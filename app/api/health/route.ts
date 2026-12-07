@@ -5,13 +5,15 @@
  * - API availability
  * - Session revocation store status
  * - Redis connectivity (if configured)
- * - Environment configuration
+ * - Environment configuration for the active sign-in provider (AUTH_PROVIDER)
  *
  * Public endpoint - no authentication required
  * Used by load balancers, monitoring systems, and ops teams
  */
 
 import { NextResponse } from 'next/server';
+import { missingAuthEnvVars } from '@/config/auth-config';
+import { type AuthProviderName, getAuthProvider } from '@/lib/auth/provider';
 import {
   getRedisStatus,
   getRevokedSessionCount,
@@ -49,14 +51,18 @@ export async function GET() {
     const redisStatus = getRedisStatus();
     const revokedCount = getRevokedSessionCount();
 
-    // Check environment configuration
-    const hasKeycloakConfig = !!(
-      process.env.KEYCLOAK_ISSUER && process.env.KEYCLOAK_ID
-    );
-
-    const hasNextAuthConfig = !!(
-      process.env.NEXTAUTH_SECRET && process.env.NEXTAUTH_URL
-    );
+    // Check only what the active sign-in provider needs: Keycloak and NextAuth
+    // under keycloak, the AuthKit variables under workos. An unknown
+    // AUTH_PROVIDER counts as missing configuration.
+    let authProvider: AuthProviderName | 'invalid';
+    let hasAuthConfig: boolean;
+    try {
+      authProvider = getAuthProvider();
+      hasAuthConfig = missingAuthEnvVars(authProvider).length === 0;
+    } catch {
+      authProvider = 'invalid';
+      hasAuthConfig = false;
+    }
 
     // Determine overall status
     let overallStatus: 'healthy' | 'degraded' | 'unhealthy' = 'healthy';
@@ -67,7 +73,7 @@ export async function GET() {
     }
 
     // Unhealthy if critical config is missing
-    if (!hasKeycloakConfig || !hasNextAuthConfig) {
+    if (!hasAuthConfig) {
       overallStatus = 'unhealthy';
     }
 
@@ -91,10 +97,10 @@ export async function GET() {
           redisAvailable: redisStatus.available,
         },
         environment: {
-          status: hasKeycloakConfig && hasNextAuthConfig ? 'ok' : 'error',
+          status: hasAuthConfig ? 'ok' : 'error',
           nodeEnv: process.env.NODE_ENV || 'unknown',
-          hasKeycloakConfig,
-          hasNextAuthConfig,
+          authProvider,
+          hasAuthConfig,
         },
       },
     };

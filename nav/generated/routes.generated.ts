@@ -523,14 +523,6 @@ export const ROUTE_TREE: RouteNode = {
     isCatchAll: false,
     children: [
       {
-        id: 'organizations-join',
-        segment: 'join',
-        path: '/users/dashboard/organizations/join',
-        isDynamic: false,
-        isCatchAll: false,
-        children: [],
-      },
-      {
         id: 'organizations-new',
         segment: 'new',
         path: '/users/dashboard/organizations/new',

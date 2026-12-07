@@ -274,6 +274,36 @@ const nextFileOverrides = {
   },
 };
 
+// SIGN-IN BOUNDARY ---
+// Pages and components reach the sign-in library only through `lib/auth`
+// (`lib/auth/client` and `lib/auth/server`), so the provider behind it can change
+// in one place. Both providers' configuration lives under `lib/auth` (Auth.js in
+// `lib/auth/keycloak`, WorkOS in `lib/auth/workos`); the Auth.js type
+// augmentation is the library's own file. Tests may mock the library directly.
+export const signInBoundaryRules = {
+  files: ['**/*.{js,jsx,ts,tsx}'],
+  ignores: [
+    'lib/auth/**',
+    'types/next-auth.d.ts',
+    '**/*.test.{ts,tsx}',
+    'test/**',
+  ],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            group: ['next-auth', 'next-auth/*', '@workos-inc/*'],
+            message:
+              'Use @/lib/auth/client or @/lib/auth/server, so the sign-in provider stays behind one module.',
+          },
+        ],
+      },
+    ],
+  },
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -281,6 +311,7 @@ const eslintConfig = defineConfig([
   perfectionistRules,
   unicornRules,
   nextFileOverrides,
+  signInBoundaryRules,
 
   // Override default ignores of eslint-config-next.
   globalIgnores([

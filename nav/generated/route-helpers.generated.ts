@@ -122,7 +122,6 @@ export const routes = {
 
   organizations: {
     href: b('/organizations'),
-    join: b('/organizations/join'),
     new: b('/organizations/new'),
     detail: (id: string | number) => ({
       href: b(`/organizations/${id}`),
