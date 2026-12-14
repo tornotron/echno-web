@@ -4,6 +4,7 @@ import { Providers } from '@/components/providers/auth-provider';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { Toaster } from '@/components/shadcn/sonner';
 import { getAuthProvider } from '@/lib/auth/provider';
+import { getInitialSession } from '@/lib/auth/server';
 
 // Auth validation handled by the sign-in provider at runtime
 // Missing/invalid env vars will produce descriptive errors when authentication is attempted
@@ -27,6 +28,8 @@ export default async function RootLayout({
   // Read per request on the server, because client components cannot read a
   // server variable and a NEXT_PUBLIC_ one would be frozen in at build.
   const authProvider = getAuthProvider();
+  // Read here so the first draw already knows who is signed in (see getInitialSession).
+  const initialSession = await getInitialSession();
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -38,7 +41,12 @@ export default async function RootLayout({
           disableTransitionOnChange
           nonce={nonce}
         >
-          <Providers authProvider={authProvider}>{children}</Providers>
+          <Providers
+            authProvider={authProvider}
+            initialSession={initialSession}
+          >
+            {children}
+          </Providers>
           <Toaster />
         </ThemeProvider>
       </body>

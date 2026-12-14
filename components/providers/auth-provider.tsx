@@ -4,12 +4,14 @@ import {
   AuthSessionProvider,
   signOut,
   useAuthSession,
+  type AuthSession,
 } from '@/lib/auth/client';
 import { QueryProvider } from './query-provider';
 import { OrgCacheGuard } from './org-cache-guard';
 import { UserPrefetcher } from './user-prefetcher';
 import { useOrganizationPrefetch } from '@/features/organization/hooks/use-organization-prefetch';
 import { useModulesPrefetch } from '@/hooks/use-modules-prefetch';
+import { useSessionOrganizationSync } from '@/hooks/use-session-organization-sync';
 import { useCallback, useEffect, useMemo } from 'react';
 import type { AuthProviderName } from '@/lib/auth/provider';
 import { apiClient } from '@/lib/api/api-client';
@@ -85,6 +87,7 @@ function SessionMonitor({ children }: { children: React.ReactNode }) {
  * QueryProvider + SessionProvider context.
  */
 function FeaturePrefetcher({ children }: { children: React.ReactNode }) {
+  useSessionOrganizationSync();
   useOrganizationPrefetch();
   useModulesPrefetch();
   return <>{children}</>;
@@ -93,10 +96,16 @@ function FeaturePrefetcher({ children }: { children: React.ReactNode }) {
 export function Providers({
   children,
   authProvider,
+  initialSession,
 }: {
   children: React.ReactNode;
   /** The sign-in provider, read on the server by the root layout. */
   authProvider?: AuthProviderName;
+  /**
+   * The session the page was rendered with, or null when nobody is signed in. Undefined leaves the
+   * browser to ask for it. See `getInitialSession` in `lib/auth/server.ts`.
+   */
+  initialSession?: AuthSession | null;
 }) {
   return (
     // NextAuth refetches the session whenever a tab becomes visible, which
@@ -105,7 +114,11 @@ export function Providers({
     // and it raced one, which is what revoked a user's session mid-form.
     // `useSessionLifecycle` owns the visibility handling instead, so the
     // refreshes all queue behind each other.
-    <AuthSessionProvider provider={authProvider} refetchOnWindowFocus={false}>
+    <AuthSessionProvider
+      provider={authProvider}
+      session={initialSession}
+      refetchOnWindowFocus={false}
+    >
       <SessionMonitor>
         <QueryProvider>
           <OrgCacheGuard>

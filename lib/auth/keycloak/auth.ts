@@ -6,6 +6,8 @@ import Credentials from 'next-auth/providers/credentials';
 import { isSessionRevoked } from '@/lib/auth/session-revocation';
 import { logger } from '@/lib/logger';
 import { TOKEN_REFRESH } from '@/lib/auth/constants';
+import { fetchDefaultOrganizationId } from '@/lib/auth/default-organization';
+import { isOrganizationSync } from '@/lib/auth/session-organization';
 import {
   RefreshRejectedError,
   createAccessTokenRefresher,
@@ -313,6 +315,25 @@ export const authConfig = {
       // One path to "the session is over" is easier to reason about than two,
       // and the old check invalidated the token outright, which left the
       // browser holding a session that had silently ceased to exist.
+
+      // ========== ORGANIZATION ==========
+      // The organization the BFF sends is read at sign-in and kept on this
+      // token. When the person changes their default organization, or creates
+      // or joins one, the client asks for it to be read again. It is taken from
+      // the backend with this token, never from the payload, and a failed read
+      // keeps the organization the session already had.
+      if (
+        trigger === 'update' &&
+        isOrganizationSync(session) &&
+        typeof token.accessToken === 'string'
+      ) {
+        const organizationId = await fetchDefaultOrganizationId(
+          token.accessToken
+        );
+        if (organizationId !== undefined) {
+          token.defaultOrganizationId = organizationId || undefined;
+        }
+      }
 
       // Token still valid (with buffer to prevent race conditions)
       if (

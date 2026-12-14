@@ -1,94 +1,53 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useAuthSession } from '@/lib/auth/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { userService } from '@tornotron/echno-core/user/services';
 import { userKeys } from '@tornotron/echno-core/user/hooks/keys';
-import { employeeKeys } from '@tornotron/echno-core/employee/hooks/keys';
 import { logger } from '@/lib/logger';
-import { ApiError } from '@/lib/api/api-client';
+
+/** Matches the hooks' own stale time, so a prefetch never repeats a read they would reuse. */
+const PREFETCH_STALE_MS = 60 * 1000;
 
 /**
  * UserPrefetcher
  *
- * Prefetches user-related data when the user is authenticated:
- * 1. User profile data
- * 2. Employee data (if user is an employee)
+ * Starts the person's profile and employee records loading as soon as the session is known, both
+ * at once, so the pages and the navigation that read them through `useUser` and
+ * `useUserEmployees` find them already on the way.
  *
- * Organization prefetching is handled separately by
- * `useOrganizationPrefetch` in `features/organization/hooks/use-organization-prefetch.ts`.
+ * It goes through the query cache under the same keys those hooks use, so a hook that mounts
+ * while a prefetch is in flight joins it instead of asking again. The previous version called the
+ * services directly and wrote the results in afterwards, which meant each of these was fetched
+ * twice on every page load, the records only after the profile had arrived, and the page drawn
+ * again for each answer.
  *
- * This ensures all user-related data is available in the React Query cache
- * before navigating to pages that need them.
- *
- * The prefetch happens once after login and the data is cached
- * according to the staleTime configured in respective hooks.
+ * Organization prefetching is handled separately by `useOrganizationPrefetch` in
+ * `features/organization/hooks/use-organization-prefetch.ts`.
  */
 export function UserPrefetcher({ children }: { children: React.ReactNode }) {
   const { status } = useAuthSession();
   const queryClient = useQueryClient();
-  const hasPrefetched = useRef(false);
 
   useEffect(() => {
-    // Only prefetch when authenticated and haven't prefetched yet
-    if (status === 'authenticated' && !hasPrefetched.current) {
-      hasPrefetched.current = true;
+    if (status !== 'authenticated') return;
 
-      // Fetch user data and then attempt to fetch related data
-      userService
-        .getCurrentUser()
-        .then((user) => {
-          // Set user data in cache
-          queryClient.setQueryData(userKeys.all, user);
-          logger.debug('User profile prefetched successfully');
-
-          if (user?.id) {
-            // Prefetch all employee records for the user
-            userService
-              .getUserEmployees()
-              .then((employees) => {
-                // Cache all employees
-                queryClient.setQueryData(userKeys.employees(), employees);
-                logger.debug('User employees prefetched successfully');
-
-                // Find and cache the current employee (matching defaultOrganizationId)
-                if (user.defaultOrganizationId) {
-                  const currentEmployee = employees.find(
-                    (emp) => emp.organizationId === user.defaultOrganizationId
-                  );
-                  if (currentEmployee) {
-                    queryClient.setQueryData(
-                      employeeKeys.detail(user.id),
-                      currentEmployee
-                    );
-                    logger.debug(
-                      'Current employee profile cached successfully'
-                    );
-                  }
-                }
-              })
-              .catch((error) => {
-                // It's okay if employee fetch fails (user might not be an employee)
-                if (error instanceof ApiError && error.isNotFound) {
-                  logger.debug('User has no employee profiles');
-                } else {
-                  logger.error('Failed to prefetch employee profiles:', error);
-                }
-              });
-          }
-        })
-        .catch((error) => {
-          logger.error('Failed to prefetch user profile:', error);
-          // Reset flag so it can retry on next mount
-          hasPrefetched.current = false;
-        });
-    }
-
-    // Reset flag when user logs out
-    if (status === 'unauthenticated') {
-      hasPrefetched.current = false;
-    }
+    // prefetchQuery never throws, and does nothing while the cached entry is still fresh.
+    void queryClient
+      .prefetchQuery({
+        queryKey: userKeys.all,
+        queryFn: () => userService.getCurrentUser(),
+        staleTime: PREFETCH_STALE_MS,
+      })
+      .then(() => logger.debug('User profile prefetched'));
+    void queryClient
+      .prefetchQuery({
+        queryKey: userKeys.employees(),
+        queryFn: () => userService.getUserEmployees(),
+        staleTime: PREFETCH_STALE_MS,
+      })
+      .then(() => logger.debug('User employee records prefetched'));
   }, [status, queryClient]);
 
   return <>{children}</>;

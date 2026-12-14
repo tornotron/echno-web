@@ -17,6 +17,8 @@ import {
 } from 'next/server';
 
 import { getSessionTokens } from '@/lib/auth/get-session-tokens';
+import { isIdlePastDeadline } from '@/lib/auth/session-idle';
+import { isSessionRevoked } from '@/lib/auth/session-revocation';
 import { auth, handlers } from '@/lib/auth/keycloak/auth';
 import { getAuthProvider } from '@/lib/auth/provider';
 import type { ProxyHandler } from '@/lib/auth/proxy-handler';
@@ -42,6 +44,59 @@ export async function getSession(): Promise<Session | null> {
     return getWorkosSession();
   }
   return auth();
+}
+
+/** How long Auth.js keeps a session cookie, which is what it reports as `expires`. */
+const AUTHJS_SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+/**
+ * The session to start the browser with, read while the page renders.
+ *
+ * Without it every page load began with no session at all, then asked for one, and the whole tree
+ * drew again when it arrived (ClickUp 14zdkkw16dv). With it the first draw already knows who is
+ * signed in and which organization they work in.
+ *
+ * It only reads, and never refreshes. Under Keycloak that rules out `auth()`, whose `jwt()` callback
+ * would exchange the refresh token here as well as in the proxy, and two exchanges of one refresh
+ * token is what revokes a session; the cookie is decrypted instead and shaped exactly as the
+ * `session()` callback shapes it. Anything that is not plainly a working session (an error on the
+ * token, idle past its deadline, revoked, or an unreadable WorkOS state) answers `undefined`, which
+ * leaves the browser to ask for the session as it always did.
+ *
+ * @returns the session, `null` when nobody is signed in, or `undefined` to let the browser ask.
+ */
+export async function getInitialSession(): Promise<Session | null | undefined> {
+  try {
+    if (isWorkos()) {
+      const { getWorkosSession } = await import('@/lib/auth/workos/session');
+      const session = await getWorkosSession();
+      return session?.error ? undefined : session;
+    }
+    const tokens = await getSessionTokens();
+    if (!tokens) return null;
+    if (
+      tokens.error ||
+      isIdlePastDeadline(tokens.lastActivityAt, Date.now()) ||
+      (tokens.sessionId && isSessionRevoked(tokens.sessionId))
+    ) {
+      return undefined;
+    }
+    return {
+      user: {
+        id: tokens.userId ?? '',
+        email: tokens.email ?? '',
+        name: tokens.name ?? '',
+        defaultOrganizationId: tokens.defaultOrganizationId ?? '',
+      },
+      provider: tokens.provider,
+      expiresAt: tokens.expiresAt,
+      sessionExpiresAt: tokens.sessionExpiresAt,
+      sessionId: tokens.sessionId,
+      expires: new Date(Date.now() + AUTHJS_SESSION_MAX_AGE_MS).toISOString(),
+    } as Session;
+  } catch {
+    return undefined;
+  }
 }
 
 /** The access token the BFF forwards to the backend, or null when there is no usable session. */

@@ -39,6 +39,14 @@ const SENSITIVE_KEYS = [
 const MAX_LOG_BODY_LENGTH = 1000;
 
 /**
+ * Every answer here is one person's data for one organization, and which organization is decided
+ * by the session cookie, not by anything in the URL. A browser that kept a response could serve it
+ * again after the session moved to another organization, or to the next person on a shared
+ * machine, so none of them may be stored.
+ */
+const PRIVATE_NO_STORE = 'private, no-store';
+
+/**
  * Sanitizes response body for logging by redacting sensitive fields
  * and truncating long content to prevent logging PII or excessive data.
  */
@@ -373,7 +381,10 @@ async function forwardToBackend(
       const data = await response.text();
       return new NextResponse(data, {
         status: response.status,
-        headers: { 'Content-Type': responseContentType },
+        headers: {
+          'Content-Type': responseContentType,
+          'Cache-Control': PRIVATE_NO_STORE,
+        },
       });
     }
 
@@ -382,6 +393,7 @@ async function forwardToBackend(
     const buffer = await response.arrayBuffer();
     const passthroughHeaders: Record<string, string> = {
       'Content-Type': responseContentType,
+      'Cache-Control': PRIVATE_NO_STORE,
     };
     const contentDisposition = response.headers.get('Content-Disposition');
     if (contentDisposition) {
