@@ -21,6 +21,7 @@ import {
   cookieJar,
   forwardedRequestHeaders,
   installWorkosFake,
+  profile,
   requestWith,
   resetWorkosFake,
   setRequestHeaders,
@@ -246,6 +247,73 @@ describe('the session the browser reads', () => {
     expect(res.status).toBe(200);
     expect(renewed?.sid).toBe(stale?.sid);
     expect(renewed?.at).toBeGreaterThan((stale?.at ?? 0) + 9 * 60 * 1000);
+  });
+
+  test('an organization sync moves the session to the default the backend now holds', async () => {
+    // 14zdkkw16d1: "Set as Default" changed the backend and left every call going to the old
+    // organization until the person signed in again.
+    await signIn();
+    const before = await currentActivity();
+    profile.defaultOrganizationId = 43;
+
+    const res = await workosSessionRoute(
+      apiRequest('/api/session', {
+        method: 'POST',
+        headers: { origin: PUBLIC_ORIGIN, 'content-type': 'application/json' },
+        body: JSON.stringify({ organizationSync: true }),
+      })
+    );
+    storeResponseCookies(res);
+    const session = await res.json();
+    const after = await currentActivity();
+
+    expect(res.status).toBe(200);
+    expect(session.user.defaultOrganizationId).toBe('43');
+    expect(after?.org).toBe('43');
+    expect(after?.at).toBe(before?.at ?? -1);
+
+    calls.backend.length = 0;
+    await callBff('projects');
+    expect(calls.backend[0].organization).toBe('43');
+  });
+
+  test('an organization sync takes the organization from the backend, not the request', async () => {
+    await signIn();
+
+    const res = await workosSessionRoute(
+      apiRequest('/api/session', {
+        method: 'POST',
+        headers: { origin: PUBLIC_ORIGIN, 'content-type': 'application/json' },
+        body: JSON.stringify({ organizationSync: true, organizationId: '99' }),
+      })
+    );
+    storeResponseCookies(res);
+    const session = await res.json();
+    const activity = await currentActivity();
+
+    expect(session.user.defaultOrganizationId).toBe(ORGANIZATION_ID);
+    expect(activity?.org).toBe(ORGANIZATION_ID);
+  });
+
+  test('an organization sync from another origin is refused', async () => {
+    await signIn();
+    profile.defaultOrganizationId = 43;
+
+    const res = await workosSessionRoute(
+      apiRequest('/api/session', {
+        method: 'POST',
+        headers: {
+          origin: 'https://evil.example',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ organizationSync: true }),
+      })
+    );
+
+    const activity = await currentActivity();
+
+    expect(res.status).toBe(403);
+    expect(activity?.org).toBe(ORGANIZATION_ID);
   });
 
   test('an assertion does not revive a session past its deadline', async () => {

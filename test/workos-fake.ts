@@ -111,6 +111,11 @@ export const calls = {
 /** Set to make the next refresh exchange answer `invalid_grant`. */
 export const behaviour = { refuseRefresh: false };
 
+/** What `GET /user/web` answers: the person's saved default organization. */
+export const profile: { defaultOrganizationId: number | null } = {
+  defaultOrganizationId: Number(ORGANIZATION_ID),
+};
+
 let signingKey: CryptoKey;
 let publicJwk: Record<string, unknown>;
 let sessionCounter = 0;
@@ -171,7 +176,10 @@ async function fakeFetch(
       organization: request.headers.get('x-organization-id'),
     });
     if (url.pathname.endsWith('/user/web')) {
-      return json({ id: 7, defaultOrganizationId: Number(ORGANIZATION_ID) });
+      return json({
+        id: 7,
+        defaultOrganizationId: profile.defaultOrganizationId,
+      });
     }
     return json({ ok: true });
   }
@@ -241,6 +249,7 @@ export function resetWorkosFake(): void {
   calls.authenticate.length = 0;
   calls.revoked.length = 0;
   behaviour.refuseRefresh = false;
+  profile.defaultOrganizationId = Number(ORGANIZATION_ID);
   tokenLifetime.seconds = 300;
   sessionCounter = 0;
 }

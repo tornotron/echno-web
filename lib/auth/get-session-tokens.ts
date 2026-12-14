@@ -47,6 +47,7 @@ export async function getSessionTokens() {
     provider: token.provider as string | undefined,
     sessionId: token.sessionId as string | undefined,
     expiresAt: token.expiresAt as number | undefined,
+    sessionExpiresAt: token.sessionExpiresAt as number | undefined,
     error: token.error as string | undefined,
     // When the server last saw the client assert that a user was present. The
     // idle deadline is measured from this rather than from browser storage,

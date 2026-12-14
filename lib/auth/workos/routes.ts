@@ -11,7 +11,8 @@ import { cookies } from 'next/headers';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { applyAuthResponseHeaders } from '@/lib/auth/bff-caller';
-import { TOKEN_REFRESH } from '@/lib/auth/constants';
+import { fetchDefaultOrganizationId } from '@/lib/auth/default-organization';
+import { isOrganizationSync } from '@/lib/auth/session-organization';
 import { isActivityAssertion } from '@/lib/auth/session-idle';
 import { signInRedirectTarget } from '@/lib/auth/sign-in-flow';
 import {
@@ -50,54 +51,6 @@ export async function handleSignIn(request: NextRequest): Promise<Response> {
 }
 
 /**
- * Reads the person's default organization from the backend with their new token.
- *
- * This is the same `GET /user/web` the Keycloak sign-in makes, and under WorkOS it is also the
- * call that links the account to its Echno user. A slow or failing backend must not stall the
- * sign-in, so it is bounded and its failure leaves the organization unset.
- */
-async function fetchDefaultOrganizationId(
-  accessToken: string
-): Promise<string | undefined> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(
-    () => controller.abort(),
-    TOKEN_REFRESH.USER_PROFILE_FETCH_TIMEOUT_MS
-  );
-  try {
-    const res = await fetch(`${process.env.BACKEND_API_URL}/user/web`, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      signal: controller.signal,
-    });
-    if (!res.ok) {
-      logger.warn('Failed to fetch user profile on login', {
-        status: res.status,
-      });
-      return undefined;
-    }
-    const userData = (await res.json()) as {
-      defaultOrganizationId?: string | number | null;
-    };
-    return userData.defaultOrganizationId?.toString();
-  } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') {
-      logger.warn(
-        'User profile fetch timed out during login; continuing without defaultOrganizationId',
-        { timeoutMs: TOKEN_REFRESH.USER_PROFILE_FETCH_TIMEOUT_MS }
-      );
-    } else {
-      logger.error('Error fetching user profile on login', error);
-    }
-    return undefined;
-  } finally {
-    clearTimeout(timeoutId);
-  }
-}
-
-/**
  * `GET /callback`. The library exchanges the code and seals its session cookie; this starts the
  * idle clock beside it, since signing in is the clearest activity there is.
  *
@@ -117,7 +70,7 @@ export async function handleCallback(request: NextRequest): Promise<Response> {
         // to the session, and the session would read as ended on the first request anyway.
         throw new Error('WorkOS access token has no session id');
       }
-      const org = await fetchDefaultOrganizationId(accessToken);
+      const org = (await fetchDefaultOrganizationId(accessToken)) || undefined;
       const cookieStore = await cookies();
       cookieStore.set(
         ACTIVITY_COOKIE_NAME,
@@ -254,6 +207,27 @@ export async function handleSessionRequest(
       payload = await request.json();
     } catch {
       payload = null;
+    }
+    if (isOrganizationSync(payload)) {
+      // Read the organization again with the session's own token. A failed read leaves the
+      // session as it was rather than clearing it, and is not activity, so `at` stays.
+      const org = await fetchDefaultOrganizationId(state.accessToken);
+      if (org === undefined || org === (state.activity.org ?? '')) {
+        const response = NextResponse.json(sessionForState(state));
+        applyAuthResponseHeaders(response, responseHeaders);
+        return response;
+      }
+      const activity = { ...state.activity, org: org || undefined };
+      const response = NextResponse.json(
+        sessionForState({ ...state, activity })
+      );
+      applyAuthResponseHeaders(response, responseHeaders);
+      response.cookies.set(
+        ACTIVITY_COOKIE_NAME,
+        await sealSessionActivity(activity, activitySecret),
+        activityCookieOptions(secureCookies)
+      );
+      return response;
     }
     if (isActivityAssertion(payload)) {
       const activity = { ...state.activity, at: Date.now() };

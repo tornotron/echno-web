@@ -4,6 +4,8 @@ import { useMemo } from 'react';
 import { useAuthSession } from '@/lib/auth/client';
 import { useEmployeeRoles } from '@tornotron/echno-core/employee/hooks';
 import { useCurrentUserAccess } from '@tornotron/echno-core/access/hooks';
+import { useUser } from '@tornotron/echno-core/user/hooks';
+import { isNavAccessPending } from '@/lib/rbac/nav-readiness';
 import {
   isAdmin as hasAdminRole,
   isManagerOrAbove as hasManagerRole,
@@ -124,7 +126,8 @@ export function AppSidebar({ chatUnreadCount = 0 }: AppSidebarProps) {
   const router = useRouter();
   const { state } = useSidebar();
 
-  const { orgRoles, employee } = useEmployeeRoles();
+  const { orgRoles, employee, isLoading: rolesLoading } = useEmployeeRoles();
+  const { isLoading: profileLoading } = useUser();
 
   // Pending leave approvals drive a badge, and only managers/admins can approve.
   const canApproveLeaves = hasManagerRole(orgRoles as string[]);
@@ -153,12 +156,21 @@ export function AppSidebar({ chatUnreadCount = 0 }: AppSidebarProps) {
 
   const { moduleIds: enabledModules, isLoading: modulesLoading } =
     useEnabledModuleIds();
-  const navPending = shouldShowNavSkeleton({
-    isLoading: modulesLoading,
-    moduleIds: enabledModules,
-  });
+  const { access, isLoading: accessLoading } = useCurrentUserAccess();
 
-  const { access } = useCurrentUserAccess();
+  // Skeleton rows until the modules, the role and the access are all known, so
+  // no entry is drawn locked and then unlocked a moment later.
+  const navPending =
+    shouldShowNavSkeleton({
+      isLoading: modulesLoading,
+      moduleIds: enabledModules,
+    }) ||
+    isNavAccessPending({
+      profileLoading,
+      rolesLoading,
+      hasEmployee: employee !== undefined,
+      accessLoading,
+    });
 
   const sections = useMemo(() => {
     const role = toNavRole(orgRoles as string[]);

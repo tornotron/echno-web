@@ -22,6 +22,8 @@ import {
   useSession,
 } from 'next-auth/react';
 
+import type { Session } from 'next-auth';
+
 import {
   clientAuthProvider,
   setClientAuthProvider,
@@ -34,6 +36,9 @@ import {
   startWorkosSignIn,
 } from '@/lib/auth/workos/client-session';
 
+/** The signed-in session, in the shape every provider serves it. */
+export type AuthSession = Session;
+
 /** Holds the session for everything below it. `provider` comes from the server layout. */
 export function AuthSessionProvider({
   provider = 'keycloak',
@@ -42,7 +47,11 @@ export function AuthSessionProvider({
 }: SessionProviderProps & { provider?: AuthProviderName }) {
   setClientAuthProvider(provider);
   if (provider === 'workos') {
-    return <WorkosSessionProvider>{children}</WorkosSessionProvider>;
+    return (
+      <WorkosSessionProvider initialSession={props.session}>
+        {children}
+      </WorkosSessionProvider>
+    );
   }
   return <SessionProvider {...props}>{children}</SessionProvider>;
 }

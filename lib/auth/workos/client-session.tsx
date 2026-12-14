@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import { isActivityAssertion } from '@/lib/auth/session-idle';
+import { isOrganizationSync } from '@/lib/auth/session-organization';
 import {
   signInRedirectTarget,
   waitForPendingSignOut,
@@ -25,8 +26,9 @@ import {
  * server. No token reaches the browser.
  *
  * `update()` keeps the Auth.js meaning. With the activity assertion it tells the server someone
- * is here, which moves the idle deadline; with nothing it only reads the session, which refreshes
- * the access token when due.
+ * is here, which moves the idle deadline; with `ORGANIZATION_SYNC` it has the server read the
+ * session's organization again; with nothing it only reads the session, which refreshes the access
+ * token when due.
  */
 
 const SESSION_ENDPOINT = '/api/session';
@@ -39,8 +41,22 @@ let state: SessionState = { data: null, status: 'loading' };
 const listeners = new Set<() => void>();
 
 function setState(next: SessionState): void {
+  // An answer that changes nothing is not passed on: every listener re-renders the whole tree
+  // below the provider, and the routine re-read after the first draw usually changes nothing.
+  if (
+    next.status === state.status &&
+    JSON.stringify(next.data) === JSON.stringify(state.data)
+  ) {
+    return;
+  }
   state = next;
   for (const listener of listeners) listener();
+}
+
+function stateFor(session: Session | null): SessionState {
+  return session
+    ? { data: session, status: 'authenticated' }
+    : { data: null, status: 'unauthenticated' };
 }
 
 function subscribe(listener: () => void): () => void {
@@ -66,11 +82,7 @@ async function requestSession(init?: RequestInit): Promise<Session | null> {
     throw new Error(`Session request failed with ${res.status}`);
   }
   const data = (await res.json()) as Session | null;
-  setState(
-    data
-      ? { data, status: 'authenticated' }
-      : { data: null, status: 'unauthenticated' }
-  );
+  setState(stateFor(data));
   return data;
 }
 
@@ -83,7 +95,7 @@ export function refreshWorkosSession(): Promise<Session | null> {
 export function updateWorkosSession(
   payload?: unknown
 ): Promise<Session | null> {
-  if (isActivityAssertion(payload)) {
+  if (isActivityAssertion(payload) || isOrganizationSync(payload)) {
     return requestSession({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -141,9 +153,45 @@ export async function startWorkosSignIn(search: string): Promise<void> {
   );
 }
 
-/** Holds the WorkOS session for everything below it, in Auth.js's session context. */
-export function WorkosSessionProvider({ children }: { children: ReactNode }) {
-  const snapshot = useSyncExternalStore(subscribe, getState, getState);
+/**
+ * Starts the store from the session the page was rendered with, once. Seeded in the browser only:
+ * on the server this module is shared by every request. Nobody is subscribed yet when it runs, so
+ * there is no one to tell.
+ */
+function seedFromRender(initialSession: Session | null | undefined): void {
+  if (
+    initialSession !== undefined &&
+    globalThis.window !== undefined &&
+    state.status === 'loading'
+  ) {
+    state = stateFor(initialSession);
+  }
+}
+
+/**
+ * Holds the WorkOS session for everything below it, in Auth.js's session context.
+ *
+ * `initialSession` is the session the page was rendered with (`getInitialSession`). When given, the
+ * first draw uses it, on the server and in the browser alike, instead of starting from `loading`;
+ * the session is still read once more after mounting, and that read only re-renders if it differs.
+ */
+export function WorkosSessionProvider({
+  children,
+  initialSession,
+}: {
+  children: ReactNode;
+  initialSession?: Session | null;
+}) {
+  seedFromRender(initialSession);
+  const serverState = useMemo(
+    () => (initialSession === undefined ? null : stateFor(initialSession)),
+    [initialSession]
+  );
+  const snapshot = useSyncExternalStore(
+    subscribe,
+    getState,
+    () => serverState ?? getState()
+  );
 
   useEffect(() => {
     requestSession().catch(() => {
