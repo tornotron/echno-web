@@ -194,7 +194,7 @@ Domain logic is shared through the **`@tornotron/echno-core`** library (publishe
 Before you begin, ensure you have the following installed:
 
 - **Node.js** (v18.17.0 or higher)
-- **npm** (v9.0.0 or higher) or **yarn** (v1.22.0 or higher) or **pnpm** (v8.0.0 or higher)
+- **Bun** (v1.x). The `preinstall` script runs `only-allow bun`, so npm, yarn and pnpm installs are rejected.
 - **Git** (v2.30.0 or higher)
 
 ### System Requirements
@@ -218,17 +218,8 @@ cd echno-web
 
 ### 2. Install Dependencies
 
-Choose your preferred package manager:
-
 ```bash
-# Using npm
-npm install
-
-# Using yarn
-yarn install
-
-# Using pnpm
-pnpm install
+bun install
 ```
 
 ### 3. Environment Setup
@@ -279,11 +270,7 @@ To set up authentication with Keycloak using PKCE:
 ### 4. Run Development Server
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
+bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
@@ -418,35 +405,26 @@ The typed client the components call is provided by `@tornotron/echno-core`, whi
 ### Available Scripts
 
 ```bash
-# Start development server
-npm run dev
+# Start development server (route watcher + Next.js)
+bun dev
 
 # Build for production
-npm run build
+bun run build
 
 # Start production server
-npm run start
+bun start
 
 # Run linting
-npm run lint
-
-# Fix linting issues
-npm run lint:fix
-
-# Format code with Prettier
-npm run format
+bun lint
 
 # Run tests
-npm run test
+bun test
 
-# Run tests in watch mode
-npm run test:watch
+# Regenerate typed routes
+bun routes:generate
 
-# Run tests with coverage
-npm run test:coverage
-
-# Type checking
-npm run type-check
+# Scaffold a new feature
+bun scaffold:feature
 ```
 
 ### Scaffolding a module feature
@@ -517,7 +495,7 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 ```bash
 # Install Vercel CLI
-npm i -g vercel
+bun add -g vercel
 
 # Deploy to production
 vercel --prod
@@ -527,13 +505,13 @@ vercel --prod
 
 ```dockerfile
 # Dockerfile
-FROM node:20-alpine AS builder
+FROM oven/bun:1-alpine AS builder
 
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci
+COPY package.json bun.lock bunfig.toml ./
+RUN bun install --frozen-lockfile
 COPY . .
-RUN npm run build
+RUN bun run build
 
 FROM node:20-alpine AS runner
 WORKDIR /app
@@ -612,10 +590,10 @@ Server state (fetching, caching, and invalidation) is handled with **TanStack Qu
 
 ```bash
 # Run unit tests
-npm run test
+bun test
 
 # Run with coverage
-npm run test:coverage
+bun test --coverage
 ```
 
 Example test:
@@ -643,8 +621,8 @@ describe('OrganizationCard', () => {
 Consider using **Playwright** or **Cypress** for E2E testing:
 
 ```bash
-npm install -D @playwright/test
-npx playwright test
+bun add -d @playwright/test
+bunx playwright test
 ```
 
 ---
