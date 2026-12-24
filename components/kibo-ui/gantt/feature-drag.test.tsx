@@ -1,8 +1,12 @@
 /**
  * Dragging a bar on the Schedule tab saved nothing: the bar read the pointer
  * from a mouse hook whose ref it never attached, so the position stayed at 0.
- * Moving the bar shifted nothing, and a handle jumped to the first visible
- * month and stuck there. The bar now reads the pointer from the drag itself.
+ * Moving the bar shifted nothing, and a handle jumped to the first months of
+ * the timeline and stuck there. The bar now follows the raw pointer.
+ *
+ * In this DOM the timeline starts on 1 January of last year at x = 0, and a
+ * monthly column is 150 px wide, so February runs 5 px a day from x = 150:
+ * x = 160 is 3 February and x = 210 is 13 February.
  */
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
@@ -17,8 +21,11 @@ const startAt = addDays(
   10
 );
 const endAt = addDays(startAt, 10);
+const thirteenthFebLastYear = new Date(today.getFullYear() - 1, 1, 13);
 
-function renderBar(onMove: (id: string, s: Date, e: Date | null) => void) {
+type Move = (id: string, s: Date, e: Date | null) => void;
+
+function renderBar(onMove: Move) {
   return render(
     <GanttProvider range="monthly" zoom={100}>
       <GanttFeatureItem
@@ -33,57 +40,89 @@ function renderBar(onMove: (id: string, s: Date, e: Date | null) => void) {
   );
 }
 
-/** Presses on the element, moves the pointer by `dx` pixels in two steps, and lets go. */
-function drag(element: Element, fromX: number, dx: number) {
+function press(element: Element, x: number) {
   act(() => {
-    fireEvent.mouseDown(element, { button: 0, clientX: fromX, clientY: 5 });
-  });
-  act(() => {
-    fireEvent.mouseMove(document, { clientX: fromX + dx / 2, clientY: 5 });
-  });
-  act(() => {
-    fireEvent.mouseMove(document, { clientX: fromX + dx, clientY: 5 });
-  });
-  act(() => {
-    fireEvent.mouseUp(document, { button: 0, clientX: fromX + dx, clientY: 5 });
+    fireEvent.mouseDown(element, { button: 0, clientX: x, clientY: 5 });
   });
 }
 
+function moveTo(x: number) {
+  act(() => {
+    fireEvent.mouseMove(document, { clientX: x, clientY: 5 });
+  });
+}
+
+/** Presses on the element at `fromX`, moves the pointer to `toX` in two steps, and lets go. */
+function drag(element: Element, fromX: number, toX: number) {
+  press(element, fromX);
+  moveTo((fromX + toX) / 2);
+  moveTo(toX);
+  act(() => {
+    fireEvent.mouseUp(document, { button: 0, clientX: toX, clientY: 5 });
+  });
+}
+
+function lastMove(onMove: ReturnType<typeof mock>) {
+  return onMove.mock.calls.at(-1) as unknown as [string, Date, Date];
+}
+
+function handles(container: HTMLElement) {
+  return container.querySelectorAll('[class*="cursor-col-resize"]');
+}
+
 describe('dragging a Gantt bar', () => {
-  test('moving the bar shifts both dates and keeps its length', () => {
+  test('moving the bar shifts both dates by the days the pointer moved', () => {
     const onMove = mock(() => {});
     const { getByText } = renderBar(onMove);
 
-    drag(getByText('Pour slab'), 200, 100);
+    drag(getByText('Pour slab'), 160, 210);
 
-    expect(onMove).toHaveBeenCalled();
-    const [id, movedStart, movedEnd] = onMove.mock.calls.at(-1) as unknown as [
-      string,
-      Date,
-      Date,
-    ];
+    const [id, movedStart, movedEnd] = lastMove(onMove);
     expect(id).toBe('task-1');
-    expect(differenceInCalendarDays(movedStart, startAt)).toBeGreaterThan(0);
-    expect(differenceInCalendarDays(movedEnd, movedStart)).toBe(
-      differenceInCalendarDays(endAt, startAt)
-    );
+    expect(differenceInCalendarDays(movedStart, startAt)).toBe(10);
+    expect(differenceInCalendarDays(movedEnd, endAt)).toBe(10);
   });
 
-  test('the start handle follows the pointer and stops at the end date', () => {
+  test('the start handle follows the pointer', () => {
     const onMove = mock(() => {});
     const { container } = renderBar(onMove);
-    const handles = container.querySelectorAll('[class*="cursor-col-resize"]');
-    expect(handles.length).toBe(2);
+    expect(handles(container).length).toBe(2);
+
+    drag(handles(container)[0]!, 160, 210);
+
+    const [, movedStart, movedEnd] = lastMove(onMove);
+    expect(movedStart.getTime()).toBe(thirteenthFebLastYear.getTime());
+    expect(movedEnd.getTime()).toBe(endAt.getTime());
+  });
+
+  test('the start handle stops at the end date', () => {
+    const onMove = mock(() => {});
+    const { container } = renderBar(onMove);
 
     // Far to the right of the bar: past its end, so the start stops there.
-    drag(handles[0], 0, 6000);
+    drag(handles(container)[0]!, 0, 6000);
 
-    const [, movedStart, movedEnd] = onMove.mock.calls.at(-1) as unknown as [
-      string,
-      Date,
-      Date,
-    ];
+    const [, movedStart, movedEnd] = lastMove(onMove);
     expect(movedStart.getTime()).toBe(endAt.getTime());
     expect(movedEnd.getTime()).toBe(endAt.getTime());
+  });
+
+  test('a cancelled drag puts the dates back, so the next drop does not save it', () => {
+    const onMove = mock(() => {});
+    const { getByText } = renderBar(onMove);
+    const bar = getByText('Pour slab');
+
+    press(bar, 160);
+    moveTo(185);
+    moveTo(210);
+    act(() => {
+      fireEvent.keyDown(document, { key: 'Escape', code: 'Escape' });
+    });
+    expect(onMove).not.toHaveBeenCalled();
+
+    drag(bar, 160, 185);
+
+    const [, movedStart] = lastMove(onMove);
+    expect(differenceInCalendarDays(movedStart, startAt)).toBe(5);
   });
 });

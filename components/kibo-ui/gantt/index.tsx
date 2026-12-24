@@ -2,7 +2,7 @@
 
 import {
   DndContext,
-  type DragMoveEvent,
+  type DragStartEvent,
   MouseSensor,
   useDraggable,
   useSensor,
@@ -838,7 +838,7 @@ export const GanttFeatureItemCard: FC<GanttFeatureItemCardProps> = ({
 };
 
 /** Where the pointer was pressed to start this drag, in viewport pixels. */
-const pressedClientX = (event: DragMoveEvent) => {
+const pressedClientX = (event: DragStartEvent) => {
   const pressed = event.activatorEvent;
   return pressed && 'clientX' in pressed ? (pressed as MouseEvent).clientX : 0;
 };
@@ -885,10 +885,16 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
     },
   });
 
-  // The pointer is read from the drag itself: where it was pressed plus how
-  // far it has moved. A mouse hook needs its ref on an element to hear
-  // anything, and a bar has none, so its position stayed at 0 for the whole
-  // drag and no drop ever moved the dates.
+  // The pointer is read from the raw mouse position during the drag. A mouse
+  // hook needs its ref on an element to hear anything, and a bar has none, so
+  // the position used to stay at 0 and no drop ever moved the dates. dnd-kit's
+  // own delta is not used either: it already counts the timeline's scrolling
+  // and is compensated for the bar's change of width, which made a bar whose
+  // width changes flip between two dates.
+  const pointerX = useRef<number | null>(null);
+  const pressedTimelineX = useRef(0);
+  const stopFollowing = useRef<(() => void) | null>(null);
+
   const timelineX = useCallback(
     (clientX: number) => {
       const ganttRect = gantt.ref?.current?.getBoundingClientRect();
@@ -897,61 +903,83 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
     [gantt, scrollX]
   );
 
-  const handleItemDragStart = useCallback(() => {
-    setPreviousStartAt(startAt);
-    setPreviousEndAt(endAt);
-  }, [startAt, endAt]);
-
-  const handleItemDragMove = useCallback(
-    (event: DragMoveEvent) => {
-      const pressedAt = pressedClientX(event);
-      const currentDate = getDateByMousePosition(
+  const pointerDate = useCallback(
+    () =>
+      getDateByMousePosition(
         gantt,
-        timelineX(pressedAt + event.delta.x)
-      );
-      const originalDate = getDateByMousePosition(gantt, timelineX(pressedAt));
-      const delta =
-        gantt.range === 'daily'
-          ? getDifferenceIn(gantt.range)(currentDate, originalDate)
-          : getInnerDifferenceIn(gantt.range)(currentDate, originalDate);
-      const newStartDate = addDays(previousStartAt, delta);
-      const newEndDate = previousEndAt ? addDays(previousEndAt, delta) : null;
+        pointerX.current === null
+          ? pressedTimelineX.current
+          : timelineX(pointerX.current)
+      ),
+    [gantt, timelineX]
+  );
 
-      setStartAt(newStartDate);
-      setEndAt(newEndDate);
+  const stop = useCallback(() => {
+    stopFollowing.current?.();
+    stopFollowing.current = null;
+    pointerX.current = null;
+  }, []);
+
+  useEffect(() => stop, [stop]);
+
+  // Every drag, of the bar or of a handle, starts from the bar's dates as they
+  // are, and a cancelled one (Escape) puts them back.
+  const handleDragStart = useCallback(
+    (event: DragStartEvent) => {
+      stop();
+      const pressedAt = pressedClientX(event);
+      pressedTimelineX.current = timelineX(pressedAt);
+      pointerX.current = pressedAt;
+      const follow = (move: MouseEvent) => {
+        pointerX.current = move.clientX;
+      };
+      document.addEventListener('mousemove', follow, true);
+      stopFollowing.current = () =>
+        document.removeEventListener('mousemove', follow, true);
+      setPreviousStartAt(startAt);
+      setPreviousEndAt(endAt);
     },
-    [gantt, timelineX, previousStartAt, previousEndAt]
+    [stop, timelineX, startAt, endAt]
   );
 
-  const onDragEnd = useCallback(
-    () => onMove?.(feature.id, startAt, endAt),
-    [onMove, feature.id, startAt, endAt]
-  );
+  const handleDragCancel = useCallback(() => {
+    stop();
+    setStartAt(previousStartAt);
+    setEndAt(previousEndAt);
+  }, [stop, previousStartAt, previousEndAt]);
+
+  const handleItemDragMove = useCallback(() => {
+    const currentDate = pointerDate();
+    const originalDate = getDateByMousePosition(
+      gantt,
+      pressedTimelineX.current
+    );
+    const delta =
+      gantt.range === 'daily'
+        ? getDifferenceIn(gantt.range)(currentDate, originalDate)
+        : getInnerDifferenceIn(gantt.range)(currentDate, originalDate);
+    const newStartDate = addDays(previousStartAt, delta);
+    const newEndDate = previousEndAt ? addDays(previousEndAt, delta) : null;
+
+    setStartAt(newStartDate);
+    setEndAt(newEndDate);
+  }, [gantt, pointerDate, previousStartAt, previousEndAt]);
+
+  const onDragEnd = useCallback(() => {
+    stop();
+    onMove?.(feature.id, startAt, endAt);
+  }, [stop, onMove, feature.id, startAt, endAt]);
 
   // A handle stops at the other end of the bar, so a bar never ends before it starts.
-  const handleLeftDragMove = useCallback(
-    (event: DragMoveEvent) => {
-      const newStartAt = getDateByMousePosition(
-        gantt,
-        timelineX(pressedClientX(event) + event.delta.x)
-      );
+  const handleLeftDragMove = useCallback(() => {
+    const newStartAt = pointerDate();
+    setStartAt(endAt && newStartAt > endAt ? endAt : newStartAt);
+  }, [pointerDate, endAt]);
 
-      setStartAt(endAt && newStartAt > endAt ? endAt : newStartAt);
-    },
-    [gantt, timelineX, endAt]
-  );
-
-  const handleRightDragMove = useCallback(
-    (event: DragMoveEvent) => {
-      const newEndAt = getDateByMousePosition(
-        gantt,
-        timelineX(pressedClientX(event) + event.delta.x)
-      );
-
-      setEndAt(newEndAt < startAt ? startAt : newEndAt);
-    },
-    [gantt, timelineX, startAt]
-  );
+  const handleRightDragMove = useCallback(() => {
+    const newEndAt = pointerDate();
+    setEndAt(newEndAt < startAt ? startAt : newEndAt);
+  }, [pointerDate, startAt]);
 
   return (
     <div
@@ -969,8 +997,10 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
         {onMove && (
           <DndContext
             modifiers={[restrictToHorizontalAxis]}
+            onDragCancel={handleDragCancel}
             onDragEnd={onDragEnd}
             onDragMove={handleLeftDragMove}
+            onDragStart={handleDragStart}
             sensors={[mouseSensor]}
           >
             <GanttFeatureDragHelper
@@ -982,9 +1012,10 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
         )}
         <DndContext
           modifiers={[restrictToHorizontalAxis]}
+          onDragCancel={handleDragCancel}
           onDragEnd={onDragEnd}
           onDragMove={handleItemDragMove}
-          onDragStart={handleItemDragStart}
+          onDragStart={handleDragStart}
           sensors={[mouseSensor]}
         >
           <GanttFeatureItemCard disabled={!onMove} id={feature.id}>
@@ -996,8 +1027,10 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
         {onMove && (
           <DndContext
             modifiers={[restrictToHorizontalAxis]}
+            onDragCancel={handleDragCancel}
             onDragEnd={onDragEnd}
             onDragMove={handleRightDragMove}
+            onDragStart={handleDragStart}
             sensors={[mouseSensor]}
           >
             <GanttFeatureDragHelper
