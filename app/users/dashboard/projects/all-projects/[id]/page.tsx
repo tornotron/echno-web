@@ -70,7 +70,10 @@ import {
 } from '@tornotron/echno-core/attachment/types';
 import { useDeleteAttachment } from '@tornotron/echno-core/attachment/hooks';
 import { format } from 'date-fns';
-import { TeamMembersSection } from '@/features/projects/components';
+import {
+  ShareWithClientToggle,
+  TeamMembersSection,
+} from '@/features/projects/components';
 import { AttachmentsUploader } from '@/components/common';
 import { ScheduleTab } from '@/features/gantt/components/schedule-tab';
 import { WBSTree } from '@/features/wbs/components/wbs-tree';
@@ -734,7 +737,8 @@ export default function ProjectDashboardPage() {
                         )}
                     </CardTitle>
                     <CardDescription className="text-muted-foreground text-xs">
-                      Files attached to this project
+                      Files attached to this project. The client sees only the
+                      ones marked Shared with Client.
                     </CardDescription>
                   </div>
                   {projectId && (
@@ -812,6 +816,12 @@ export default function ProjectDashboardPage() {
                               >
                                 <Download className="h-5 w-5 text-white" />
                               </a>
+                            )}
+                            {attachment.id && (
+                              <ShareWithClientToggle
+                                attachment={attachment}
+                                className="absolute top-1 left-1"
+                              />
                             )}
                             {attachment.id && (
                               <Button

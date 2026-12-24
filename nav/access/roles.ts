@@ -178,6 +178,16 @@ export const ASSET_CREATE_ACCESS: AccessConfig = {
   matrixPermission: 'assets:create',
 } as const;
 
+/**
+ * Sharing a file with the client or owner of its project, or stopping
+ * (`PATCH /attachment/web/attachmentId/{id}/sharing`, echno-backend #1144).
+ * The backend asks `documents:edit` across the organization, which every
+ * member of staff holds through the baseline and a client or owner never does.
+ */
+export const DOCUMENT_SHARING_ACCESS: AccessConfig = {
+  matrixPermission: 'documents:edit',
+} as const;
+
 /** Changing an asset. See {@link ASSET_CREATE_ACCESS}. */
 export const ASSET_EDIT_ACCESS: AccessConfig = {
   matrixPermission: 'assets:edit',
