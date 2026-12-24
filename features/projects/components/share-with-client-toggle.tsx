@@ -78,7 +78,7 @@ export function ShareWithClientToggle({
         'h-6 w-6',
         shared
           ? 'bg-emerald-600/90 hover:bg-emerald-700'
-          : 'bg-zinc-500/80 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-zinc-600',
+          : 'bg-zinc-500/80 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-zinc-600 focus-visible:opacity-100',
         className
       )}
       title={
