@@ -2,6 +2,7 @@
 
 import {
   DndContext,
+  type DragMoveEvent,
   MouseSensor,
   useDraggable,
   useSensor,
@@ -836,6 +837,12 @@ export const GanttFeatureItemCard: FC<GanttFeatureItemCardProps> = ({
   );
 };
 
+/** Where the pointer was pressed to start this drag, in viewport pixels. */
+const pressedClientX = (event: DragMoveEvent) => {
+  const pressed = event.activatorEvent;
+  return pressed && 'clientX' in pressed ? (pressed as MouseEvent).clientX : 0;
+};
+
 export type GanttFeatureItemProps = GanttFeature & {
   onMove?: (id: string, startDate: Date, endDate: Date | null) => void;
   children?: ReactNode;
@@ -868,9 +875,7 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
   );
 
   const addRange = useMemo(() => getAddRange(gantt.range), [gantt.range]);
-  const [mousePosition] = useMouse<HTMLDivElement>();
 
-  const [previousMouseX, setPreviousMouseX] = useState(0);
   const [previousStartAt, setPreviousStartAt] = useState(startAt);
   const [previousEndAt, setPreviousEndAt] = useState(endAt);
 
@@ -880,48 +885,73 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
     },
   });
 
+  // The pointer is read from the drag itself: where it was pressed plus how
+  // far it has moved. A mouse hook needs its ref on an element to hear
+  // anything, and a bar has none, so its position stayed at 0 for the whole
+  // drag and no drop ever moved the dates.
+  const timelineX = useCallback(
+    (clientX: number) => {
+      const ganttRect = gantt.ref?.current?.getBoundingClientRect();
+      return clientX - (ganttRect?.left ?? 0) + scrollX - gantt.sidebarWidth;
+    },
+    [gantt, scrollX]
+  );
+
   const handleItemDragStart = useCallback(() => {
-    setPreviousMouseX(mousePosition.x);
     setPreviousStartAt(startAt);
     setPreviousEndAt(endAt);
-  }, [mousePosition.x, startAt, endAt]);
+  }, [startAt, endAt]);
 
-  const handleItemDragMove = useCallback(() => {
-    const currentDate = getDateByMousePosition(gantt, mousePosition.x);
-    const originalDate = getDateByMousePosition(gantt, previousMouseX);
-    const delta =
-      gantt.range === 'daily'
-        ? getDifferenceIn(gantt.range)(currentDate, originalDate)
-        : getInnerDifferenceIn(gantt.range)(currentDate, originalDate);
-    const newStartDate = addDays(previousStartAt, delta);
-    const newEndDate = previousEndAt ? addDays(previousEndAt, delta) : null;
+  const handleItemDragMove = useCallback(
+    (event: DragMoveEvent) => {
+      const pressedAt = pressedClientX(event);
+      const currentDate = getDateByMousePosition(
+        gantt,
+        timelineX(pressedAt + event.delta.x)
+      );
+      const originalDate = getDateByMousePosition(gantt, timelineX(pressedAt));
+      const delta =
+        gantt.range === 'daily'
+          ? getDifferenceIn(gantt.range)(currentDate, originalDate)
+          : getInnerDifferenceIn(gantt.range)(currentDate, originalDate);
+      const newStartDate = addDays(previousStartAt, delta);
+      const newEndDate = previousEndAt ? addDays(previousEndAt, delta) : null;
 
-    setStartAt(newStartDate);
-    setEndAt(newEndDate);
-  }, [gantt, mousePosition.x, previousMouseX, previousStartAt, previousEndAt]);
+      setStartAt(newStartDate);
+      setEndAt(newEndDate);
+    },
+    [gantt, timelineX, previousStartAt, previousEndAt]
+  );
 
   const onDragEnd = useCallback(
     () => onMove?.(feature.id, startAt, endAt),
     [onMove, feature.id, startAt, endAt]
   );
 
-  const handleLeftDragMove = useCallback(() => {
-    const ganttRect = gantt.ref?.current?.getBoundingClientRect();
-    const x =
-      mousePosition.x - (ganttRect?.left ?? 0) + scrollX - gantt.sidebarWidth;
-    const newStartAt = getDateByMousePosition(gantt, x);
+  // A handle stops at the other end of the bar, so a bar never ends before it starts.
+  const handleLeftDragMove = useCallback(
+    (event: DragMoveEvent) => {
+      const newStartAt = getDateByMousePosition(
+        gantt,
+        timelineX(pressedClientX(event) + event.delta.x)
+      );
 
-    setStartAt(newStartAt);
-  }, [gantt, mousePosition.x, scrollX]);
+      setStartAt(endAt && newStartAt > endAt ? endAt : newStartAt);
+    },
+    [gantt, timelineX, endAt]
+  );
 
-  const handleRightDragMove = useCallback(() => {
-    const ganttRect = gantt.ref?.current?.getBoundingClientRect();
-    const x =
-      mousePosition.x - (ganttRect?.left ?? 0) + scrollX - gantt.sidebarWidth;
-    const newEndAt = getDateByMousePosition(gantt, x);
+  const handleRightDragMove = useCallback(
+    (event: DragMoveEvent) => {
+      const newEndAt = getDateByMousePosition(
+        gantt,
+        timelineX(pressedClientX(event) + event.delta.x)
+      );
 
-    setEndAt(newEndAt);
-  }, [gantt, mousePosition.x, scrollX]);
+      setEndAt(newEndAt < startAt ? startAt : newEndAt);
+    },
+    [gantt, timelineX, startAt]
+  );
 
   return (
     <div
