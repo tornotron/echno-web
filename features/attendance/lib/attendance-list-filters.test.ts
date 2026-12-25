@@ -20,6 +20,8 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  attendanceFiltersFromSearchParams,
+  attendanceFiltersToSearchParams,
   attendanceListParamsFrom,
   type AttendanceFilterState,
 } from './attendance-list-filters';
@@ -74,9 +76,7 @@ describe('the approval decision filter', () => {
   });
 
   test('is unset when the control reads all', () => {
-    expect(
-      attendanceListParamsFrom(filters())?.approvalStatus
-    ).toBeUndefined();
+    expect(attendanceListParamsFrom(filters())?.approvalStatus).toBeUndefined();
   });
 
   test('is independent of the held filter', () => {
@@ -121,5 +121,55 @@ describe('the rest of the filter bar', () => {
       page: 2,
       size: 50,
     });
+  });
+});
+
+describe('attendance filters in the URL', () => {
+  const today = '2026-12-26';
+
+  test('a bare URL gives the defaults', () => {
+    expect(
+      attendanceFiltersFromSearchParams(new URLSearchParams(''), today)
+    ).toEqual(filters({ date: today, projectFilter: 'all' }));
+  });
+
+  test('defaults are left out of the query string', () => {
+    expect(
+      attendanceFiltersToSearchParams(
+        filters({ date: today, projectFilter: 'all' }),
+        today
+      )
+    ).toBe('');
+  });
+
+  test('a set filter bar survives the round trip', () => {
+    const state = filters({
+      projectFilter: '42',
+      date: '2026-12-20',
+      statusFilter: 'present',
+      geofenceHoldFilter: 'withinBoundary',
+      decisionFilter: 'approved',
+      search: 'ravi k',
+      page: 3,
+      pageSize: 25,
+    });
+    const qs = attendanceFiltersToSearchParams(state, today);
+    expect(
+      attendanceFiltersFromSearchParams(new URLSearchParams(qs), today)
+    ).toEqual(state);
+  });
+
+  test('malformed values fall back to the defaults', () => {
+    const parsed = attendanceFiltersFromSearchParams(
+      new URLSearchParams(
+        'date=yesterday&geofence=maybe&decision=x&page=-2&size=abc'
+      ),
+      today
+    );
+    expect(parsed.date).toBe(today);
+    expect(parsed.geofenceHoldFilter).toBe('all');
+    expect(parsed.decisionFilter).toBe('all');
+    expect(parsed.page).toBe(1);
+    expect(parsed.pageSize).toBe(10);
   });
 });

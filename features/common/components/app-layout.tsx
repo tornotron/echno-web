@@ -21,6 +21,7 @@ import { useRouter } from 'next/navigation';
 import { useUser } from '@tornotron/echno-core/user/hooks';
 import { useOrganizationSummaries } from '@tornotron/echno-core/organization/hooks';
 import { useBreadcrumbData } from '@/hooks/use-breadcrumb-data';
+import { inspectionListPath } from '@/lib/utils/breadcrumb-utils';
 import { Suspense, useEffect } from 'react';
 import { routes } from '@/nav';
 import { ONBOARDING_PATH } from '@/lib/routes';
@@ -64,7 +65,9 @@ function AppLayoutContent({ children, floatingChat }: AppLayoutProps) {
   return (
     <>
       <CommandPalette />
-      <AppSidebar />
+      <AppSidebar
+        activePathHint={inspectionListPath(breadcrumbData.inspectionCategory)}
+      />
 
       <SidebarInset className="min-w-0">
         {/* Header */}
@@ -89,6 +92,8 @@ function AppLayoutContent({ children, floatingChat }: AppLayoutProps) {
               labour={breadcrumbData.labour}
               siteTransfer={breadcrumbData.siteTransfer}
               asset={breadcrumbData.asset}
+              recordNames={breadcrumbData.recordNames}
+              inspectionCategory={breadcrumbData.inspectionCategory}
             />
             <div className="flex items-center gap-2 sm:gap-3">
               {/* Organizations — hidden on mobile to keep header clean */}

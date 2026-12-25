@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "tw-animate-css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
 
 /**
  * App-wide dark mode selector used by Tailwind custom variants.
@@ -164,6 +164,13 @@
    */
   html {
     font-size: 93.75%;
+    /*
+     * Keeps the scrollbar's space reserved whether or not the page scrolls.
+     * Where scrollbars take up room (Windows, macOS set to always show them)
+     * the menu, header and content otherwise shifted sideways each time a
+     * page grew past the window, or a dialog hid the scrollbar.
+     */
+    scrollbar-gutter: stable;
   }
   * {
     @apply border-border outline-ring/50;
@@ -174,23 +181,42 @@
 }
 
 /**
+ * Radix dialogs and menus lock scrolling by hiding the scrollbar and adding a
+ * margin of its width to the body so the page does not move. With the gutter
+ * above already reserved, that margin would push the page left by the same
+ * amount instead, so it is cancelled. The extra `html` raises specificity
+ * over the rule the scroll lock injects.
+ */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+}
+
+/**
  * Dialog entry/exit clip-path animations.
  */
 @keyframes dialog-slide-in {
-  from { clip-path: inset(100% 0% 0% 0% round 1rem); }
-  to { clip-path: inset(0% 0% 0% 0% round 1rem); }
+  from {
+    clip-path: inset(100% 0% 0% 0% round 1rem);
+  }
+  to {
+    clip-path: inset(0% 0% 0% 0% round 1rem);
+  }
 }
 
 @keyframes dialog-slide-out {
-  from { clip-path: inset(0% 0% 0% 0% round 1rem); }
-  to { clip-path: inset(100% 0% 0% 0% round 1rem); }
+  from {
+    clip-path: inset(0% 0% 0% 0% round 1rem);
+  }
+  to {
+    clip-path: inset(100% 0% 0% 0% round 1rem);
+  }
 }
 
-.dialog-slide-up[data-state="open"] {
+.dialog-slide-up[data-state='open'] {
   animation: dialog-slide-in 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.dialog-slide-up[data-state="closed"] {
+.dialog-slide-up[data-state='closed'] {
   animation: dialog-slide-out 0.5s cubic-bezier(0.7, 0, 0.84, 0) forwards;
 }
 
@@ -198,76 +224,163 @@
  * Marketing motion keyframes.
  */
 @keyframes echno-fade-up {
-  from { opacity: 0; transform: translateY(48px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes echno-fade-left {
-  from { opacity: 0; transform: translateX(-24px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @keyframes echno-fade-right {
-  from { opacity: 0; transform: translateX(24px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @keyframes echno-float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-22px); }
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-22px);
+  }
 }
 
 @keyframes echno-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @keyframes echno-shimmer {
-  0% { background-position: -400% center; }
-  100% { background-position: 400% center; }
+  0% {
+    background-position: -400% center;
+  }
+  100% {
+    background-position: 400% center;
+  }
 }
 
 @keyframes echno-glow-pulse {
-  0%, 100% { box-shadow: 0 0 24px rgba(245, 158, 11, 0.25); }
-  50% { box-shadow: 0 0 52px rgba(245, 158, 11, 0.55); }
+  0%,
+  100% {
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 52px rgba(245, 158, 11, 0.55);
+  }
 }
 
 @keyframes echno-scan-down {
-  0% { top: 0%; opacity: 1; }
-  90% { opacity: 1; }
-  100% { top: 100%; opacity: 0; }
+  0% {
+    top: 0%;
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
 }
 
 @keyframes echno-count-pop {
-  from { opacity: 0; transform: scale(0.75); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @keyframes echno-border-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /**
  * Animation utility classes.
  */
-.animate-fade-up { animation: echno-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.animate-fade-left { animation: echno-fade-left 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.animate-fade-right { animation: echno-fade-right 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.animate-float { animation: echno-float 4s ease-in-out infinite; }
-.animate-marquee { animation: echno-marquee 45s linear infinite; }
-.animate-shimmer-text { background-size: 400% auto; animation: echno-shimmer 3.5s linear infinite; }
-.animate-glow-pulse { animation: echno-glow-pulse 2.5s ease-in-out infinite; }
-.animate-count-pop { animation: echno-count-pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+.animate-fade-up {
+  animation: echno-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-fade-left {
+  animation: echno-fade-left 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-fade-right {
+  animation: echno-fade-right 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-float {
+  animation: echno-float 4s ease-in-out infinite;
+}
+.animate-marquee {
+  animation: echno-marquee 45s linear infinite;
+}
+.animate-shimmer-text {
+  background-size: 400% auto;
+  animation: echno-shimmer 3.5s linear infinite;
+}
+.animate-glow-pulse {
+  animation: echno-glow-pulse 2.5s ease-in-out infinite;
+}
+.animate-count-pop {
+  animation: echno-count-pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)
+    forwards;
+}
 
 /**
  * Scroll-reveal helper classes.
  */
-.reveal-hidden { opacity: 0; transform: translateY(48px); }
-.reveal-hidden[data-visible="true"] { animation: echno-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(48px);
+}
+.reveal-hidden[data-visible='true'] {
+  animation: echno-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
 
-.reveal-left-hidden { opacity: 0; transform: translateX(-24px); }
-.reveal-left-hidden[data-visible="true"] { animation: echno-fade-left 0.65s ease-out forwards; }
+.reveal-left-hidden {
+  opacity: 0;
+  transform: translateX(-24px);
+}
+.reveal-left-hidden[data-visible='true'] {
+  animation: echno-fade-left 0.65s ease-out forwards;
+}
 
-.reveal-right-hidden { opacity: 0; transform: translateX(24px); }
-.reveal-right-hidden[data-visible="true"] { animation: echno-fade-right 0.65s ease-out forwards; }
+.reveal-right-hidden {
+  opacity: 0;
+  transform: translateX(24px);
+}
+.reveal-right-hidden[data-visible='true'] {
+  animation: echno-fade-right 0.65s ease-out forwards;
+}

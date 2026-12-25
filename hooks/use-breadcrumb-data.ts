@@ -15,6 +15,17 @@ import { useLabourById } from '@tornotron/echno-core/labour/hooks';
 import { usePurchaseOrder } from '@tornotron/echno-core/purchase-orders/hooks';
 import { useSiteTransfer } from '@tornotron/echno-core/site-transfers/hooks';
 import { useAsset } from '@/hooks/assets';
+import {
+  useChecklistTemplateById,
+  useInspectionById,
+  useNcrById,
+} from '@/hooks/inspection';
+import {
+  useBill,
+  useContractBilling,
+} from '@tornotron/echno-core/contract-billing/hooks';
+import { billTitle } from '@/features/contract-billing/lib/labels';
+import { parseInspectionRecordIds } from '@/lib/utils/breadcrumb-utils';
 import { Employee } from '@tornotron/echno-core/employee/types';
 import { Project } from '@tornotron/echno-core/project/types';
 import { OrganizationSummary } from '@tornotron/echno-core/organization/types';
@@ -47,6 +58,13 @@ interface BreadcrumbData {
   labour?: Labour;
   siteTransfer?: SiteTransfer;
   asset?: Asset;
+  /**
+   * Display names for records whose id is not a plain number (inspections,
+   * NCRs, checklists, bills, contracts), keyed by the id segment in the URL.
+   */
+  recordNames?: Record<string, string>;
+  /** Category of the open inspection, which decides its QA/QC or Safety step. */
+  inspectionCategory?: string;
 }
 
 /**
@@ -205,7 +223,37 @@ export function useBreadcrumbData(): BreadcrumbData {
   const { data: siteTransfer } = useSiteTransfer(siteTransferId ?? 0);
   const { data: asset } = useAsset(assetId ?? 0);
 
+  const recordIds = useMemo(
+    () => parseInspectionRecordIds(pathname),
+    [pathname]
+  );
+  const { data: inspection } = useInspectionById(recordIds.inspectionId ?? '');
+  const { data: ncr } = useNcrById(recordIds.ncrId ?? '');
+  const { data: checklistTemplate } = useChecklistTemplateById(
+    recordIds.checklistTemplateId ?? ''
+  );
+  const { data: bill } = useBill(recordIds.billId);
+  const { data: contract } = useContractBilling(
+    recordIds.contractId ? Number(recordIds.contractId) : undefined
+  );
+
+  const recordNames = useMemo(() => {
+    const names: Record<string, string> = {};
+    if (recordIds.inspectionId && inspection?.title)
+      names[recordIds.inspectionId] = inspection.title;
+    if (recordIds.ncrId && ncr)
+      names[recordIds.ncrId] = ncr.title || ncr.ncrNumber;
+    if (recordIds.checklistTemplateId && checklistTemplate?.name)
+      names[recordIds.checklistTemplateId] = checklistTemplate.name;
+    if (recordIds.billId && bill) names[recordIds.billId] = billTitle(bill);
+    if (recordIds.contractId && contract?.summary.contractName)
+      names[recordIds.contractId] = contract.summary.contractName;
+    return names;
+  }, [recordIds, inspection, ncr, checklistTemplate, bill, contract]);
+
   return {
+    recordNames,
+    inspectionCategory: inspection?.category,
     employee,
     project,
     organizations,

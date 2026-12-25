@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Pagination, PageHeader } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
 import { Card, CardContent } from '@/components/shadcn/card';
@@ -82,7 +82,7 @@ import {
   getMovementTypeLabel,
   getMovementTypeIcon,
 } from '@tornotron/echno-core/attendance/types';
-import { format } from 'date-fns';
+import { format, parse } from 'date-fns';
 import { MarkedByNote } from '@/features/attendance/components/marked-by-note';
 import { toast } from '@/lib/styles/toast-styles';
 import {
@@ -103,6 +103,8 @@ import {
   pendingAttendanceApprovalCount,
 } from '@/features/attendance/lib/approval-gate';
 import {
+  attendanceFiltersFromSearchParams,
+  attendanceFiltersToSearchParams,
   attendanceListParamsFrom,
   type ApprovalDecisionFilter,
   type GeofenceHoldFilter,
@@ -115,6 +117,8 @@ const ATTENDANCE_DASHBOARD_PREFERENCE_KEY = 'attendance-dashboard-preference';
 
 function AttendancePage() {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   // ── Role-based view ────────────────────────────────────────────────────────
   const {
     availableRoles,
@@ -152,16 +156,61 @@ function AttendancePage() {
     localStorage.setItem(ATTENDANCE_DASHBOARD_PREFERENCE_KEY, newView);
   };
   // ── End role-based view ────────────────────────────────────────────────────
-  const [selectedDate, setSelectedDate] = useState(new Date());
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [projectFilter, setProjectFilter] = useState<string>('all');
+  // The filter bar starts from the URL and writes itself back to it, so that
+  // opening a record and pressing Back lands on the same day, project, search
+  // and page instead of a fresh list.
+  const [initialFilters] = useState(() =>
+    attendanceFiltersFromSearchParams(
+      searchParams,
+      format(new Date(), 'yyyy-MM-dd')
+    )
+  );
+  const [selectedDate, setSelectedDate] = useState(() =>
+    parse(initialFilters.date, 'yyyy-MM-dd', new Date())
+  );
+  const [searchQuery, setSearchQuery] = useState(initialFilters.search);
+  const [statusFilter, setStatusFilter] = useState<string>(
+    initialFilters.statusFilter
+  );
+  const [projectFilter, setProjectFilter] = useState<string>(
+    initialFilters.projectFilter
+  );
   const [geofenceHoldFilter, setGeofenceHoldFilter] =
-    useState<GeofenceHoldFilter>('all');
-  const [decisionFilter, setDecisionFilter] =
-    useState<ApprovalDecisionFilter>('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+    useState<GeofenceHoldFilter>(initialFilters.geofenceHoldFilter);
+  const [decisionFilter, setDecisionFilter] = useState<ApprovalDecisionFilter>(
+    initialFilters.decisionFilter
+  );
+  const [currentPage, setCurrentPage] = useState(initialFilters.page);
+  const [itemsPerPage, setItemsPerPage] = useState(initialFilters.pageSize);
+
+  useEffect(() => {
+    const next = attendanceFiltersToSearchParams(
+      {
+        projectFilter,
+        date: format(selectedDate, 'yyyy-MM-dd'),
+        statusFilter,
+        geofenceHoldFilter,
+        decisionFilter,
+        search: searchQuery,
+        page: currentPage,
+        pageSize: itemsPerPage,
+      },
+      format(new Date(), 'yyyy-MM-dd')
+    );
+    if (next === globalThis.location.search.replace(/^\?/, '')) return;
+    router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
+  }, [
+    router,
+    pathname,
+    projectFilter,
+    selectedDate,
+    statusFilter,
+    geofenceHoldFilter,
+    decisionFilter,
+    searchQuery,
+    currentPage,
+    itemsPerPage,
+  ]);
 
   const [selectedAttendance, setSelectedAttendance] = useState<number[]>([]);
 
@@ -565,7 +614,7 @@ function AttendancePage() {
               key={attendance.id}
               className="cursor-pointer transition-shadow hover:shadow-md"
               onClick={() =>
-                (globalThis.location.href = `/users/dashboard/attendance/${attendance.id}`)
+                router.push(`/users/dashboard/attendance/${attendance.id}`)
               }
             >
               <CardContent className="p-4">
@@ -753,7 +802,9 @@ function AttendancePage() {
                       if (target.closest('button') || target.closest('a')) {
                         return;
                       }
-                      globalThis.location.href = `/users/dashboard/attendance/${attendance.id}`;
+                      router.push(
+                        `/users/dashboard/attendance/${attendance.id}`
+                      );
                     }}
                   >
                     <TableCell onClick={(e) => e.stopPropagation()}>

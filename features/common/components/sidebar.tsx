@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useAuthSession } from '@/lib/auth/client';
 import { useEmployeeRoles } from '@tornotron/echno-core/employee/hooks';
 import { useCurrentUserAccess } from '@tornotron/echno-core/access/hooks';
@@ -91,12 +91,21 @@ function toNavRole(orgRoles: string[]): Role {
 // Active-path resolution
 // ---------------------------------------------------------------------------
 
+/**
+ * The paths the sidebar actually draws: top-level entries and their direct
+ * children. Deeper routes (the Leave Dashboard's own pages, say) have no row
+ * of their own, so they must resolve to the row that contains them; matching
+ * against them picked a path no row carried and nothing lit up.
+ */
 function collectPaths(items: ResolvedNavItem[]): string[] {
-  return items.flatMap((item) => [item.path, ...collectPaths(item.children)]);
+  return items.flatMap((item) => [
+    item.path,
+    ...item.children.map((child) => child.path),
+  ]);
 }
 
 /**
- * The single most specific nav path matching the current URL.
+ * The single most specific drawn nav path matching the current URL.
  * Longest match wins, so /…/chat never lights up Home as well.
  */
 function findActivePath(
@@ -115,12 +124,21 @@ function findActivePath(
 interface AppSidebarProps {
   /** Total unread chat messages across all rooms, injected by the app layer. */
   chatUnreadCount?: number;
+  /**
+   * The list the current record belongs to, when the URL alone cannot say
+   * (an inspection's URL carries no QA/QC or Safety). Takes precedence over
+   * the pathname when it matches a drawn entry.
+   */
+  activePathHint?: string;
 }
 
 /** Rows the nav shows while the enabled-module set is still loading. */
 const SKELETON_ROWS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 
-export function AppSidebar({ chatUnreadCount = 0 }: AppSidebarProps) {
+export function AppSidebar({
+  chatUnreadCount = 0,
+  activePathHint,
+}: AppSidebarProps) {
   const { data: session } = useAuthSession();
   const pathname = usePathname();
   const router = useRouter();
@@ -189,14 +207,43 @@ export function AppSidebar({ chatUnreadCount = 0 }: AppSidebarProps) {
     return groupBySection(items);
   }, [orgRoles, access, enabledModules]);
 
-  const activePath = useMemo(
-    () =>
-      findActivePath(
-        sections.flatMap((g) => g.items),
-        pathname
-      ),
-    [sections, pathname]
+  const activePath = useMemo(() => {
+    const items = sections.flatMap((g) => g.items);
+    return (
+      (activePathHint && findActivePath(items, activePathHint)) ||
+      findActivePath(items, pathname)
+    );
+  }, [sections, pathname, activePathHint]);
+
+  // Groups the user has open. The group holding the current page is opened
+  // whenever the page moves into it, and stays as the user leaves it after,
+  // so a detail page never folds away the menu the user came from.
+  const activeGroupId = sections
+    .flatMap((g) => g.items)
+    .find(
+      (item) =>
+        item.children.length > 0 &&
+        (item.path === activePath ||
+          item.children.some((c) => c.path === activePath))
+    )?.id;
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(
+    () => new Set()
   );
+  const [openedFor, setOpenedFor] = useState<string | undefined>();
+  if (activeGroupId !== openedFor) {
+    setOpenedFor(activeGroupId);
+    if (activeGroupId && !openGroups.has(activeGroupId)) {
+      setOpenGroups(new Set([...openGroups, activeGroupId]));
+    }
+  }
+  function toggleGroup(id: string, open: boolean) {
+    setOpenGroups((prev) => {
+      const next = new Set(prev);
+      if (open) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
 
   // Only show sidebar for authenticated users
   if (!session) {
@@ -223,7 +270,12 @@ export function AppSidebar({ chatUnreadCount = 0 }: AppSidebarProps) {
   function renderItem(item: ResolvedNavItem) {
     const Icon = item.icon;
     const hasChildren = item.children.length > 0;
-    const childActive = item.children.some((c) => c.path === activePath);
+    // A group is lit when one of its rows is, and also when the page is the
+    // group's own (an overview such as Finance or Inspections) or a record
+    // under it that no row names (an open attendance record).
+    const childActive =
+      item.path === activePath ||
+      item.children.some((c) => c.path === activePath);
 
     // ── Locked ──────────────────────────────────────────────────────────────
     if (item.locked) {
@@ -305,7 +357,8 @@ export function AppSidebar({ chatUnreadCount = 0 }: AppSidebarProps) {
     return (
       <Collapsible
         key={item.id}
-        defaultOpen={childActive}
+        open={openGroups.has(item.id)}
+        onOpenChange={(open) => toggleGroup(item.id, open)}
         className="group/collapsible"
       >
         <SidebarMenuItem>
