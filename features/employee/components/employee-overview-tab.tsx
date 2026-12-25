@@ -38,9 +38,10 @@ import {
 import { formatRupees } from '@/lib/utils/currency';
 import { format } from 'date-fns';
 import { getDepartmentLabel } from '@tornotron/echno-core/employee/types';
-import type { Employee } from '@tornotron/echno-core/employee/types';
-import type { OrgRole } from '@tornotron/echno-core/employee/types';
-import { getOrgRoleLabel } from '@tornotron/echno-core/employee/types';
+import type {
+  Employee,
+  EmployeeAccessRole,
+} from '@tornotron/echno-core/employee/types';
 import type { Project } from '@tornotron/echno-core/project/types';
 import { CurrentProjectsCard } from './current-projects-card';
 import Link from 'next/link';
@@ -51,7 +52,11 @@ interface EmployeeOverviewTabProps {
   employee: Employee;
   employeeProjects: Project[] | undefined;
   projectsLoading: boolean;
-  currentRoles: OrgRole[];
+  /**
+   * Every role the person holds, as the Roles & Permissions screen names
+   * them, including roles the organisation made and roles held on one project.
+   */
+  roles: EmployeeAccessRole[];
   /**
    * Where this person's roles are changed: the organisation's Roles &
    * Permissions screen, opened on them. Absent when the viewer may not open
@@ -69,7 +74,7 @@ export function EmployeeOverviewTab({
   employee,
   employeeProjects,
   projectsLoading,
-  currentRoles,
+  roles,
   manageRolesHref,
   onAssignManager,
 }: EmployeeOverviewTabProps) {
@@ -163,7 +168,7 @@ export function EmployeeOverviewTab({
         <StatTile
           label="Roles"
           icon={Shield}
-          value={currentRoles.length}
+          value={roles.length}
           onClick={() => scrollToSection('employee-roles')}
         />
         <StatTile
@@ -270,16 +275,18 @@ export function EmployeeOverviewTab({
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
-            {currentRoles.length > 0 ? (
+            {roles.length > 0 ? (
               <div className="flex flex-wrap gap-2">
-                {currentRoles.map((role) => (
+                {roles.map((role) => (
                   <Badge
-                    key={role}
+                    key={`${role.roleId}:${role.projectId ?? 'organization'}`}
                     variant="outline"
                     className="flex items-center gap-1.5"
                   >
                     <Shield className="h-3 w-3" />
-                    {getOrgRoleLabel(role)}
+                    {role.projectName
+                      ? `${role.name} · ${role.projectName}`
+                      : role.name}
                   </Badge>
                 ))}
               </div>

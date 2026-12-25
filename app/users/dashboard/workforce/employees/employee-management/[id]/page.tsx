@@ -9,7 +9,6 @@ import {
   useManagers,
 } from '@tornotron/echno-core/employee/hooks';
 import { useAssignManager } from '@tornotron/echno-core/employee/hooks';
-import { useRoleManagement } from '@tornotron/echno-core/role-management/hooks';
 import { useCurrentUserAccess } from '@tornotron/echno-core/access/hooks';
 import { mayOpenScreen } from '@/features/access/lib/permissions';
 import { routes } from '@/nav';
@@ -46,8 +45,8 @@ export default function EmployeeDetailPage({
   // Roles are shown here read-only. They are changed on the organisation's
   // Roles & Permissions screen, which assigns through the access API and
   // checks that the caller may hand out each role; the link opens it on this
-  // person, for a viewer who may open that screen at all.
-  const { currentRoles } = useRoleManagement(employeeId);
+  // person, for a viewer who may open that screen at all. The employee read
+  // names every role held, including ones the organisation made.
   const { access } = useCurrentUserAccess();
 
   if (isLoading) {
@@ -107,7 +106,7 @@ export default function EmployeeDetailPage({
           employee={employee}
           employeeProjects={employeeProjects}
           projectsLoading={projectsLoading}
-          currentRoles={currentRoles}
+          roles={employee.accessRoles ?? []}
           manageRolesHref={manageRolesHref}
           onAssignManager={() => setShowAssignManagerDialog(true)}
         />
