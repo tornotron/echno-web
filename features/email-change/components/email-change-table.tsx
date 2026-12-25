@@ -51,33 +51,35 @@ export function EmailChangeDecision({
   const busy = approve.isPending || reject.isPending;
   const who = request.userName ?? request.currentEmail ?? 'this person';
 
+  // Promise callbacks, not mutate options: a decided row leaves the Waiting
+  // list and unmounts, which would drop per-call callbacks and their toast.
   const onApprove = () =>
-    approve.mutate(request.id, {
-      onSuccess: () =>
+    approve
+      .mutateAsync(request.id)
+      .then(() =>
         toast.success('Approved', {
           description: `${who} will sign in with ${request.newEmail} once the change goes through, usually within a minute or two.`,
-        }),
-      onError: (error) =>
+        })
+      )
+      .catch((error: unknown) =>
         toast.error(getErrorTitle(error, 'Could not approve the request'), {
           description: getErrorMessage(error),
-        }),
-    });
+        })
+      );
 
   const onReject = () =>
-    reject.mutate(
-      { id: request.id, reason },
-      {
-        onSuccess: () => {
-          setRejecting(false);
-          setReason('');
-          toast.success('Rejected', { description: `${who} has been told.` });
-        },
-        onError: (error) =>
-          toast.error(getErrorTitle(error, 'Could not reject the request'), {
-            description: getErrorMessage(error),
-          }),
-      }
-    );
+    reject
+      .mutateAsync({ id: request.id, reason })
+      .then(() => {
+        setRejecting(false);
+        setReason('');
+        toast.success('Rejected', { description: `${who} has been told.` });
+      })
+      .catch((error: unknown) =>
+        toast.error(getErrorTitle(error, 'Could not reject the request'), {
+          description: getErrorMessage(error),
+        })
+      );
 
   return (
     <div className="flex items-center gap-2">

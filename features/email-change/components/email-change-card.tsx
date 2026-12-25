@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { userKeys } from '@tornotron/echno-core/user/hooks/keys';
 import { Loader2, Mail } from 'lucide-react';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
 import {
@@ -32,13 +34,26 @@ import {
  * shown with a cancel button instead of the form.
  */
 export function EmailChangeCard({ currentEmail }: { currentEmail: string }) {
-  const { data: requests, isLoading } = useMyEmailChangeRequests();
+  const { data: requests, isLoading, error } = useMyEmailChangeRequests();
+  const queryClient = useQueryClient();
   const requestChange = useRequestEmailChange();
   const cancel = useCancelEmailChange();
   const [newEmail, setNewEmail] = useState('');
 
   const current = currentRequest(requests);
   const open = current ? isEmailChangeOpen(current) : false;
+  // Without a successful read nobody knows whether a request is open, so the
+  // form waits for one rather than offering a second request.
+  const known = requests !== undefined;
+
+  // Once the change is applied the profile still holds the old address; read
+  // it again so the header and this card show the new one.
+  const applied =
+    current?.status === 'APPLIED' &&
+    current.newEmail.toLowerCase() !== currentEmail.toLowerCase();
+  useEffect(() => {
+    if (applied) void queryClient.invalidateQueries({ queryKey: userKeys.all });
+  }, [applied, queryClient]);
   const trimmed = newEmail.trim();
   const sameAsNow = trimmed.toLowerCase() === currentEmail.trim().toLowerCase();
   const canSubmit =
@@ -113,7 +128,16 @@ export function EmailChangeCard({ currentEmail }: { currentEmail: string }) {
           </div>
         )}
 
-        {!isLoading && !open && (
+        {error && !known && (
+          <p
+            className="text-destructive text-sm"
+            data-testid="email-change-load-error"
+          >
+            {getErrorMessage(error)}
+          </p>
+        )}
+
+        {!isLoading && known && !open && (
           <form
             onSubmit={onSubmit}
             className="flex flex-col gap-2 sm:flex-row"

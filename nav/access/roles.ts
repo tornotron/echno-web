@@ -94,6 +94,15 @@ export interface AccessConfig {
   requireAuth?: boolean;
 }
 
+/**
+ * Sign-in email change requests: listing and deciding them. Mirrors the
+ * backend guard on `EmailChangeControllerWeb`, `team:manage-user-accounts`,
+ * which the System Admin holds across the organization.
+ */
+export const EMAIL_CHANGE_ACCESS: AccessConfig = {
+  matrixPermission: 'team:manage-user-accounts',
+};
+
 /** Open-access config constant (no restrictions). */
 export const OPEN_ACCESS: AccessConfig = {} as const;
 

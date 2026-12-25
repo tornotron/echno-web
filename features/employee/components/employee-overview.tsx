@@ -3,6 +3,8 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { routes } from '@/nav';
+import { EMAIL_CHANGE_ACCESS } from '@/nav/access/roles';
+import { useCan } from '@/hooks/use-can';
 import { Users, Mail, MailCheck, ChevronRight } from 'lucide-react';
 import { Label, Pie, PieChart } from 'recharts';
 import {
@@ -62,16 +64,18 @@ function formatDate(date: Date | null | undefined) {
   });
 }
 
+/** Shown only to readers who can decide sign-in email change requests. */
+const EMAIL_CHANGE_ACTION = {
+  icon: MailCheck,
+  label: 'Email Change Requests',
+  href: routes.workforce.employees.emailChanges,
+};
+
 const QUICK_ACTIONS = [
   {
     icon: Mail,
     label: 'View Invitations',
     href: routes.workforce.employees.invitations.href,
-  },
-  {
-    icon: MailCheck,
-    label: 'Email Change Requests',
-    href: routes.workforce.employees.emailChanges,
   },
   {
     icon: Users,
@@ -98,6 +102,10 @@ const ACTIVE_CHART_CONFIG: ChartConfig = Object.fromEntries(
 );
 
 export function EmployeeOverview({ employees }: EmployeeOverviewProps) {
+  const { allowed: canReviewEmailChanges } = useCan(EMAIL_CHANGE_ACCESS);
+  const quickActions = canReviewEmailChanges
+    ? [QUICK_ACTIONS[0], EMAIL_CHANGE_ACTION, ...QUICK_ACTIONS.slice(1)]
+    : QUICK_ACTIONS;
   const total = employees.length;
   const activeCount = useMemo(
     () => employees.filter((e) => e.status === EmployeeStatus.active).length,
@@ -228,7 +236,7 @@ export function EmployeeOverview({ employees }: EmployeeOverviewProps) {
             Quick Actions
           </p>
           <div className="space-y-1">
-            {QUICK_ACTIONS.map((action) => (
+            {quickActions.map((action) => (
               <Link
                 key={action.label}
                 href={action.href}
