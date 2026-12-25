@@ -131,8 +131,26 @@ describe('ContractTermsRegister', () => {
         name: 'Raise a risk: Liquidated damages rate',
       })
     );
+    fireEvent.change(await screen.findByLabelText('Title'), {
+      target: { value: 'LD on late handover' },
+    });
+    fireEvent.change(screen.getByLabelText('Impact'), {
+      target: { value: 'major' },
+    });
+    fireEvent.change(screen.getByLabelText('Owner'), {
+      target: { value: 'Site manager' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Raise the risk' }));
     expect(await screen.findByText('Risk R-004 raised')).toBeInTheDocument();
     expect(ingest.raiseContractTermRisk.mock.calls[0]?.[0]).toBe('term-1');
+    expect(ingest.raiseContractTermRisk.mock.calls[0]?.[1]).toEqual({
+      title: 'LD on late handover',
+      category: 'contractual-legal',
+      probability: 'medium',
+      impact: 'major',
+      responseType: 'mitigate',
+      owner: 'Site manager',
+    });
   });
 
   test('says when the risk was raised before', async () => {
@@ -149,6 +167,9 @@ describe('ContractTermsRegister', () => {
       await screen.findByRole('button', {
         name: 'Raise a risk: Liquidated damages rate',
       })
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Raise the risk' })
     );
     expect(
       await screen.findByText('Already raised as R-004')
@@ -206,8 +227,17 @@ describe('ObligationsRegister', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Risk raised')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Raise a risk: 8.3' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Raise the risk' })
+    );
     expect(await screen.findByText('Risk R-010 raised')).toBeInTheDocument();
     expect(ingest.raiseObligationRisk.mock.calls[0]?.[0]).toBe('ob-2');
+    expect(ingest.raiseObligationRisk.mock.calls[0]?.[1]).toEqual({
+      category: 'contractual-legal',
+      probability: 'medium',
+      impact: 'moderate',
+      responseType: 'mitigate',
+    });
   });
 });
 

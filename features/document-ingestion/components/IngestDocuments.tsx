@@ -15,6 +15,7 @@ import type {
 } from '@tornotron/echno-core/document-ingestion/types';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
+import { useCan } from '@/hooks/use-can';
 import {
   Table,
   TableBody,
@@ -29,6 +30,7 @@ import {
   extractJobStatusLabels,
   segmentStatusLabels,
 } from '../lib/labels';
+import { INGEST_UPLOAD_ACCESS } from '../lib/access';
 import {
   formatBytes,
   INGEST_ACCEPT,
@@ -47,13 +49,15 @@ type UploadState =
  * Uploads one tender file straight to storage: presign, PUT the bytes to
  * the signed url with the signed content type, then register the key so the
  * file is queued for reading. Mirrors `hooks/use-direct-attachment-upload.ts`
- * with the module's own presign and register calls.
+ * with the module's own presign and register calls. Hidden from a role that
+ * may not upload.
  */
 export function IngestUpload({ packageId }: { packageId: string }) {
   const presign = usePresignIngestDocument();
   const register = useRegisterIngestDocument();
   const input = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<UploadState>({ phase: 'idle' });
+  const { allowed } = useCan(INGEST_UPLOAD_ACCESS);
 
   const upload = async (file: File) => {
     if (!isIngestFileName(file.name)) {
@@ -109,6 +113,7 @@ export function IngestUpload({ packageId }: { packageId: string }) {
     }
   };
 
+  if (!allowed) return null;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-3">

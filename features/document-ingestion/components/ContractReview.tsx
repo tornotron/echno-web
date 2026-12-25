@@ -204,7 +204,7 @@ function CoverageRow({
             riskId={entry.riskId}
             label={entry.label || contractTermLabel(entry.term)}
             pending={raise.isPending}
-            raise={() => raise.mutateAsync({ termId: entry.id })}
+            raise={(req) => raise.mutateAsync({ termId: entry.id, req })}
           />
         )}
       </td>
@@ -277,7 +277,9 @@ function ObligationRow({ obligation }: { obligation: ObligationEntry }) {
           riskId={obligation.riskId}
           label={obligation.clause ?? obligation.deadline}
           pending={raise.isPending}
-          raise={() => raise.mutateAsync({ obligationId: obligation.id })}
+          raise={(req) =>
+            raise.mutateAsync({ obligationId: obligation.id, req })
+          }
         />
       </td>
     </tr>
