@@ -16,6 +16,13 @@
  *   from the origin. Vertices are re-expressed relative to a shared origin
  *   (computed in double precision) so the GPU's float32 maths does not make
  *   the model shake as the camera moves.
+ * - **Local origin.** Since worker 0.3.0 tile positions are relative to a
+ *   per-model local origin, written in double precision as
+ *   `asset.extras.localOrigin` (and as `localOrigin` in model-meta.json), so
+ *   the float32 positions are not rounded at world scale. Older tiles have
+ *   none and are world coordinates, so a missing origin reads as zero. The
+ *   frame's origin is a world position, which lets old and new tiles share a
+ *   scene and lets `toWorld` give back world coordinates for measurement.
  *
  * Each element keeps its contiguous index range inside its merged mesh, so a
  * raycast hit (face index) resolves back to its GlobalId, and selection can
@@ -24,10 +31,68 @@
 
 import * as THREE from 'three';
 
-/** How raw tile coordinates map to the scene: subtract `origin`, then turn Z-up into Y-up. */
+/**
+ * How world coordinates map to the scene: subtract `origin`, then turn Z-up
+ * into Y-up. `origin` is the world position (in the tile's own axes, metres)
+ * of the scene origin.
+ */
 export interface TileFrame {
   origin: THREE.Vector3;
   zUp: boolean;
+}
+
+/** A world position in metres, in the tile's own axes, kept as doubles. */
+export type WorldPoint = [number, number, number];
+
+/**
+ * A tile's local origin: the world position its positions are relative to,
+ * from `asset.extras.localOrigin`. Tiles written before the worker recorded
+ * one are in world coordinates, so absent (or malformed) means zero.
+ */
+export function localOriginOf(asset: unknown): THREE.Vector3 {
+  const value = (asset as { extras?: { localOrigin?: unknown } } | undefined)
+    ?.extras?.localOrigin;
+  if (
+    Array.isArray(value) &&
+    value.length === 3 &&
+    value.every((v) => typeof v === 'number' && Number.isFinite(v))
+  ) {
+    return new THREE.Vector3(value[0], value[1], value[2]);
+  }
+  return new THREE.Vector3();
+}
+
+/**
+ * The frame for the first tile of a scene: its raw centre moved onto its
+ * local origin, so the frame origin is a world position every later tile
+ * (old or new, any local origin) can be placed against.
+ */
+export function frameFor(root: THREE.Object3D, asset: unknown): TileFrame {
+  return {
+    origin: rawCentre(root).add(localOriginOf(asset)),
+    zUp: !isYUp(asset),
+  };
+}
+
+/** Scene coordinates back to world coordinates, in double precision. */
+export function toWorld(
+  frame: TileFrame,
+  point: { x: number; y: number; z: number }
+): WorldPoint {
+  const { origin, zUp } = frame;
+  const [x, y, z] = zUp
+    ? [point.x, -point.z, point.y]
+    : [point.x, point.y, point.z];
+  return [x + origin.x, y + origin.y, z + origin.z];
+}
+
+/** World coordinates to scene coordinates; the inverse of `toWorld`. */
+export function toScene(frame: TileFrame, world: WorldPoint): THREE.Vector3 {
+  const { origin, zUp } = frame;
+  const x = world[0] - origin.x;
+  const y = world[1] - origin.y;
+  const z = world[2] - origin.z;
+  return zUp ? new THREE.Vector3(x, z, -y) : new THREE.Vector3(x, y, z);
 }
 
 /** One element's slice of a merged mesh. `start`/`count` are in index units (3 per triangle). */
@@ -117,8 +182,14 @@ function isIdentity(m: THREE.Matrix4): boolean {
 /**
  * Merges a tile's element meshes into one mesh per material. The source
  * geometries are disposed; the materials are reused by the merged meshes.
+ * `localOrigin` is the tile's own (see `localOriginOf`); zero for a tile in
+ * world coordinates.
  */
-export function mergeTile(root: THREE.Object3D, frame: TileFrame): MergedTile {
+export function mergeTile(
+  root: THREE.Object3D,
+  frame: TileFrame,
+  localOrigin: THREE.Vector3 = new THREE.Vector3()
+): MergedTile {
   const byMaterial = new Map<
     THREE.Material,
     { mesh: THREE.Mesh; globalId: string }[]
@@ -131,7 +202,11 @@ export function mergeTile(root: THREE.Object3D, frame: TileFrame): MergedTile {
     byMaterial.set(mesh.material, list);
   }
 
-  const { origin, zUp } = frame;
+  const { zUp } = frame;
+  // Tile coordinates to scene: add the tile's local origin and subtract the
+  // frame's, both world positions. Taking the difference first, in doubles,
+  // cancels the large world offset before any vertex is touched.
+  const shift = localOrigin.clone().sub(frame.origin);
   const meshes: THREE.Mesh[] = [];
   const elements = new Map<string, ElementSpan[]>();
   const p = new THREE.Vector3();
@@ -174,7 +249,7 @@ export function mergeTile(root: THREE.Object3D, frame: TileFrame): MergedTile {
         // anything is narrowed back to float32.
         p.fromBufferAttribute(position, i);
         if (!identity) p.applyMatrix4(mesh.matrixWorld);
-        p.sub(origin);
+        p.add(shift);
         if (zUp) p.set(p.x, p.z, -p.y);
         box.expandByPoint(p);
         const o = (vertexOffset + i) * 3;
