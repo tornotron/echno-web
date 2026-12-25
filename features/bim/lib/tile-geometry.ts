@@ -47,7 +47,8 @@ export type WorldPoint = [number, number, number];
 /**
  * A tile's local origin: the world position its positions are relative to,
  * from `asset.extras.localOrigin`. Tiles written before the worker recorded
- * one are in world coordinates, so absent (or malformed) means zero.
+ * one are in world coordinates, so absent (or malformed) means zero. It is
+ * added in scene space, after any node transform; the worker writes none.
  */
 export function localOriginOf(asset: unknown): THREE.Vector3 {
   const value = (asset as { extras?: { localOrigin?: unknown } } | undefined)

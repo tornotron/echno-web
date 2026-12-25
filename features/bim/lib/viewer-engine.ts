@@ -385,6 +385,13 @@ export function createViewerEngine(container: HTMLElement): ViewerEngine {
       }
       world.scene.three.remove(tile.group);
       tiles.delete(key);
+      // With nothing loaded, the next tile (often another model, on another
+      // site) gets a frame of its own instead of being placed, and rounded,
+      // kilometres away from this one.
+      if (tiles.size === 0) {
+        frame = undefined;
+        lastHit = undefined;
+      }
       updateModelSphere();
       requestRender();
     },
