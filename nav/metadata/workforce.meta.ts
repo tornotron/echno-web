@@ -55,6 +55,10 @@ export const workforceMetadata = {
     label: 'Invitation',
     sidebarHidden: true,
   },
+  'workforce-employees-email-changes': {
+    label: 'Email Change Requests',
+    sidebarHidden: true,
+  },
 
   // ── leaves ────────────────────────────────────────────────────────────────
   // Organisation-wide leave: analytics, the approvals queue, quotas and

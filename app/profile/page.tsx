@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/components/shadcn/card';
 import { toast } from '@/lib/styles/toast-styles';
 import { AppLayout } from '@/features/common/components/app-layout';
 import { FloatingChat } from '@/features/chat/components/floating';
+import { EmailChangeCard } from '@/features/email-change';
 
 /**
  * Loading skeleton for profile page
@@ -126,6 +127,9 @@ export default function ProfilePage() {
           showEditButton={true}
           onEdit={handleEdit}
         />
+        <div className="mt-6">
+          <EmailChangeCard currentEmail={user.email} />
+        </div>
       </div>
     </AppLayout>
   );

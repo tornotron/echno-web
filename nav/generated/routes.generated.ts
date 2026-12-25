@@ -1231,6 +1231,14 @@ export const ROUTE_TREE: RouteNode = {
         isCatchAll: false,
         children: [
             {
+              id: 'workforce-employees-email-changes',
+              segment: 'email-changes',
+              path: '/users/dashboard/workforce/employees/email-changes',
+              isDynamic: false,
+              isCatchAll: false,
+              children: [],
+            },
+            {
               id: 'workforce-employees-employee-management',
               segment: 'employee-management',
               path: '/users/dashboard/workforce/employees/employee-management',

@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { routes } from '@/nav';
-import { Users, Mail, ChevronRight } from 'lucide-react';
+import { Users, Mail, MailCheck, ChevronRight } from 'lucide-react';
 import { Label, Pie, PieChart } from 'recharts';
 import {
   Avatar,
@@ -67,6 +67,11 @@ const QUICK_ACTIONS = [
     icon: Mail,
     label: 'View Invitations',
     href: routes.workforce.employees.invitations.href,
+  },
+  {
+    icon: MailCheck,
+    label: 'Email Change Requests',
+    href: routes.workforce.employees.emailChanges,
   },
   {
     icon: Users,

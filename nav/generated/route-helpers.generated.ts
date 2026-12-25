@@ -284,6 +284,7 @@ export const routes = {
     href: b('/workforce'),
     employees: {
       href: b('/workforce/employees'),
+      emailChanges: b('/workforce/employees/email-changes'),
       employeeManagement: {
         href: b('/workforce/employees/employee-management'),
         detail: (id: string | number) => ({
