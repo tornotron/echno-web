@@ -18,6 +18,11 @@ export const documentIngestionMetadata = {
     moduleId: 'document-ingestion',
     access: { permissions: ['document-ingestion:read'] },
   },
+  'document-ingestion-company-profile': {
+    label: 'Company profile',
+    breadcrumb: 'Company profile',
+    sidebarHidden: true,
+  },
   'document-ingestion-[id]': {
     label: 'Package',
     breadcrumb: 'Package',

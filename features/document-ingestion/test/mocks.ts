@@ -149,6 +149,24 @@ export const ingest = {
   listObligations: mock(
     async (_packageId: string, _params?: unknown): Promise<unknown> => page([])
   ),
+  getCompanyProfile: mock(
+    async (): Promise<unknown> => ({
+      turnover: [],
+      similarProjects: [],
+      equipment: [],
+      personnel: [],
+      evidence: [],
+    })
+  ),
+  saveCompanyProfile: mock(
+    async (_req: unknown): Promise<unknown> => ({
+      turnover: [],
+      similarProjects: [],
+      equipment: [],
+      personnel: [],
+      evidence: [],
+    })
+  ),
   raiseContractTermRisk: mock(
     async (_termId: string, _req?: unknown): Promise<unknown> => ({})
   ),
