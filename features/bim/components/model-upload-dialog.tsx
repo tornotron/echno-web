@@ -26,7 +26,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/shadcn/select';
-import { useBimSourceUpload, type BimUploadStage } from '../lib/use-bim-source-upload';
+import {
+  useBimSourceUpload,
+  type BimUploadStage,
+} from '../lib/use-bim-source-upload';
 
 const STAGE_LABELS: Record<BimUploadStage, string> = {
   idle: '',
@@ -77,14 +80,17 @@ export function ModelUploadDialog({
   const { state, upload, reset } = useBimSourceUpload(modelId);
 
   const busy = useMemo(
-    () => createModel.isPending || !['idle', 'done', 'error'].includes(state.stage),
+    () =>
+      createModel.isPending || !['idle', 'done', 'error'].includes(state.stage),
     [createModel.isPending, state.stage]
   );
 
   // The upload is over once the job is queued: hand over to the model card.
   function settle(outcome: { stage: BimUploadStage }) {
     if (outcome.stage !== 'done') return;
-    toast.success('IFC uploaded. The import is queued; its progress shows on the model card.');
+    toast.success(
+      'IFC uploaded. The import is queued; its progress shows on the model card.'
+    );
     onOpenChange(false);
   }
 
@@ -93,7 +99,9 @@ export function ModelUploadDialog({
     if (choice === NEW_MODEL) {
       let model: BimModel;
       try {
-        model = await createModel.mutateAsync({ name: newName.trim() || file.name });
+        model = await createModel.mutateAsync({
+          name: newName.trim() || file.name,
+        });
       } catch {
         // The mutation surfaces its own error state; nothing to upload into.
         return;
@@ -132,8 +140,9 @@ export function ModelUploadDialog({
         <DialogHeader>
           <DialogTitle>Upload a BIM model</DialogTitle>
           <DialogDescription>
-            The IFC goes straight to the object store (up to 1 GB), then the
-            import worker parses it into storeys and elements.
+            The IFC goes straight to the object store, then the import worker
+            parses it into storeys and elements. The server sets the size limit;
+            split a large model by building.
           </DialogDescription>
         </DialogHeader>
 
@@ -150,11 +159,12 @@ export function ModelUploadDialog({
                     {m.name} (v{m.versions[0]?.versionNumber ?? 0})
                   </SelectItem>
                 ))}
-                {createModel.data && !models.some((m) => m.id === createModel.data.id) && (
-                  <SelectItem value={createModel.data.id}>
-                    {createModel.data.name} (new)
-                  </SelectItem>
-                )}
+                {createModel.data &&
+                  !models.some((m) => m.id === createModel.data.id) && (
+                    <SelectItem value={createModel.data.id}>
+                      {createModel.data.name} (new)
+                    </SelectItem>
+                  )}
                 <SelectItem value={NEW_MODEL}>New model</SelectItem>
               </SelectContent>
             </Select>
@@ -183,16 +193,25 @@ export function ModelUploadDialog({
           </div>
 
           {createModel.isError && state.stage === 'idle' && (
-            <p className="text-sm text-red-700 dark:text-red-400" data-testid="create-model-error">
+            <p
+              className="text-sm text-red-700 dark:text-red-400"
+              data-testid="create-model-error"
+            >
               Could not create the model. {createModel.error.message}
             </p>
           )}
           {state.stage !== 'idle' && (
-            <div className="space-y-2" data-testid="upload-stage" data-stage={state.stage}>
+            <div
+              className="space-y-2"
+              data-testid="upload-stage"
+              data-stage={state.stage}
+            >
               <div className="text-sm">{STAGE_LABELS[state.stage]}</div>
               {state.stage === 'put' && <Progress value={state.progress} />}
               {state.stage === 'error' && (
-                <p className="text-sm text-red-700 dark:text-red-400">{state.error}</p>
+                <p className="text-sm text-red-700 dark:text-red-400">
+                  {state.error}
+                </p>
               )}
             </div>
           )}

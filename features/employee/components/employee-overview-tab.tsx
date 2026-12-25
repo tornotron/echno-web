@@ -23,7 +23,7 @@ import {
   Building,
   Briefcase,
   IdCard,
-  DollarSign,
+  IndianRupee,
   Clock,
   Users,
   Award,
@@ -35,6 +35,7 @@ import {
   Wrench,
   CalendarDays,
 } from 'lucide-react';
+import { formatRupees } from '@/lib/utils/currency';
 import { format } from 'date-fns';
 import { getDepartmentLabel } from '@tornotron/echno-core/employee/types';
 import type { Employee } from '@tornotron/echno-core/employee/types';
@@ -126,8 +127,8 @@ export function EmployeeOverviewTab({
             </DetailField>
           )}
           {employee.salary ? (
-            <DetailField label="Salary" icon={DollarSign}>
-              ${employee.salary.toLocaleString()}
+            <DetailField label="Salary" icon={IndianRupee}>
+              {formatRupees(employee.salary)}
             </DetailField>
           ) : null}
           <DetailField label="Email" icon={Mail}>

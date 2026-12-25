@@ -30,11 +30,14 @@ export interface BimUploadState {
   error?: string;
 }
 
-/** Guards the 1 GB cap before a byte leaves the browser. */
+/**
+ * Guards the absolute cap before a byte leaves the browser. Each deployment may
+ * set a lower limit, which the presign refusal states.
+ */
 export function checkBimSourceFile(file: File): string | undefined {
   if (file.size <= 0) return 'The file is empty.';
   if (file.size > BIM_SOURCE_MAX_BYTES) {
-    return 'IFC files above 1 GB are refused. Split the model by building and upload each part.';
+    return 'This IFC file is too large. Split the model by building and upload each part.';
   }
   if (!/\.ifc(zip)?$/i.test(file.name)) {
     return 'Upload an IFC file (.ifc).';
@@ -61,11 +64,16 @@ export function isAlreadyQueued(error: unknown): boolean {
  * be DONE, and that job is still the one to show.
  */
 export function pickVersionJob(jobs: BimImportJob[]): BimImportJob | undefined {
-  const byRecency = jobs.toSorted((a, b) => (b.queuedAt ?? '').localeCompare(a.queuedAt ?? ''));
+  const byRecency = jobs.toSorted((a, b) =>
+    (b.queuedAt ?? '').localeCompare(a.queuedAt ?? '')
+  );
   return byRecency.find((j) => isBimJobActive(j.status)) ?? byRecency[0];
 }
 
-async function findVersionJob(modelId: string, versionId: string): Promise<BimImportJob | undefined> {
+async function findVersionJob(
+  modelId: string,
+  versionId: string
+): Promise<BimImportJob | undefined> {
   return pickVersionJob(await bimService.listJobs(modelId, versionId));
 }
 
@@ -88,7 +96,10 @@ async function findVersionJob(modelId: string, versionId: string): Promise<BimIm
  */
 export function useBimSourceUpload(modelId: string | undefined) {
   const queryClient = useQueryClient();
-  const [state, setState] = useState<BimUploadState>({ stage: 'idle', progress: 0 });
+  const [state, setState] = useState<BimUploadState>({
+    stage: 'idle',
+    progress: 0,
+  });
 
   const upload = useCallback(
     async (file: File, modelIdOverride?: string): Promise<BimUploadState> => {
@@ -102,7 +113,11 @@ export function useBimSourceUpload(modelId: string | undefined) {
       };
       const targetId = modelIdOverride ?? modelId;
       if (!targetId) {
-        return advance({ stage: 'error', progress: 0, error: 'Choose or create a model first.' });
+        return advance({
+          stage: 'error',
+          progress: 0,
+          error: 'Choose or create a model first.',
+        });
       }
       const problem = checkBimSourceFile(file);
       if (problem) {
@@ -122,8 +137,15 @@ export function useBimSourceUpload(modelId: string | undefined) {
           slot.upload.contentType,
           (p) => advance({ ...current, progress: p.percent ?? 0 })
         );
-        advance({ stage: 'register', progress: 100, versionId: slot.versionId });
-        const registered = await bimService.registerSource(targetId, slot.versionId);
+        advance({
+          stage: 'register',
+          progress: 100,
+          versionId: slot.versionId,
+        });
+        const registered = await bimService.registerSource(
+          targetId,
+          slot.versionId
+        );
         advance({ stage: 'enqueue', progress: 100, versionId: slot.versionId });
         let job: BimImportJob | undefined;
         if (registered.status !== 'UPLOADED') {
@@ -142,7 +164,12 @@ export function useBimSourceUpload(modelId: string | undefined) {
         }
         queryClient.setQueryData(bimKeys.job(job.id), job);
         await queryClient.invalidateQueries({ queryKey: bimKeys.all });
-        return advance({ stage: 'done', progress: 100, versionId: slot.versionId, jobId: job.id });
+        return advance({
+          stage: 'done',
+          progress: 100,
+          versionId: slot.versionId,
+          jobId: job.id,
+        });
       } catch (error) {
         return advance({
           ...current,
