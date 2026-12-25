@@ -11,20 +11,35 @@
  * Completing is gated on the checklist, here and on the server. Every check
  * point needs an outcome; one that could not be carried out is marked not done
  * with a remark saying why, and the submission then goes through with that
- * remark on the record. The button stays disabled while the gate would refuse,
- * and if the server refuses anyway (a stale screen, another editor) its 422
- * body names the items and they are highlighted from that.
+ * remark on the record. A passed or failed check point marked photo-required
+ * also needs at least one photo. The button stays disabled while the gate would
+ * refuse, and if the server refuses anyway (a stale screen, another editor) its
+ * 422 body names the items and they are highlighted from that.
+ *
+ * Photos are added and removed on their own calls, not through the full save,
+ * so the screen patches the photos of that one check point from the response
+ * and keeps every other unsaved answer as it is.
  */
 
 import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
-import { AlertCircle, ChevronDown, Save, Send } from 'lucide-react';
+import {
+  AlertCircle,
+  Camera,
+  ChevronDown,
+  Loader2,
+  Save,
+  Send,
+  X,
+} from 'lucide-react';
 import {
   checklistProgress,
   getErrorMessage,
   getErrorTitle,
+  isMissingRequiredPhoto,
   readChecklistIncomplete,
-  type ChecklistIncomplete,
+  readRequiredPhotosMissing,
+  type UnansweredCheckItem,
 } from '@tornotron/echno-core';
 import { useEmployeeLookup } from '@tornotron/echno-core/employee/hooks';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
@@ -49,7 +64,11 @@ import {
 } from '@/components/shadcn/tooltip';
 import { cn } from '@/lib/utils/index';
 import { toast } from '@/lib/styles/toast-styles';
-import { useInspectionById, useUpdateInspection } from '@/hooks/inspection';
+import {
+  useCheckItemPhotos,
+  useInspectionById,
+  useUpdateInspection,
+} from '@/hooks/inspection';
 import {
   CheckItemStatus,
   InspectionStatus,
@@ -96,14 +115,10 @@ export function InspectionRuntime({ inspectionId }: { inspectionId: string }) {
     );
   }
 
-  // Keyed on the last server write, so a save re-seeds the form from what was
-  // actually stored (ids and all) rather than syncing through an effect.
-  return (
-    <RunSheet
-      key={inspection.updatedAt ?? inspection.id}
-      inspection={inspection}
-    />
-  );
+  // Keyed on the inspection. A new server copy re-seeds the form from inside
+  // (see RunSheet), except the copies this screen made itself by adding or
+  // removing a photo, which must not throw away answers not yet saved.
+  return <RunSheet key={inspection.id} inspection={inspection} />;
 }
 
 // ---------------------------------------------------------------------------
@@ -112,37 +127,66 @@ export function InspectionRuntime({ inspectionId }: { inspectionId: string }) {
 
 /**
  * One check point being filled in. It is the request shape the update endpoint
- * wants, plus the stored row id so React keys and validation messages have
- * something stable to hang on.
+ * wants, plus the stored row id so React keys, validation messages and the
+ * photo calls have something stable to hang on, and the display URL of each
+ * photo, which is never sent back.
  */
 interface RunItem extends InspectionCheckItemRequest {
   key: string;
+  /** The stored check point id, which the photo endpoints address. */
+  itemId?: string;
+  photoUrls: (string | null)[];
 }
 
 function toRunItems(inspection: Inspection): RunItem[] {
   return inspection.checkItems.map((item, index) => ({
     key: item.id || `item-${index}`,
+    itemId: item.id || undefined,
     category: item.category,
     checkPoint: item.checkPoint,
     specification: item.specification,
     status: item.status,
     remarks: item.remarks,
     photosRequired: item.photosRequired,
-    photos: item.photos,
+    photos: item.photos ?? [],
+    photoUrls: item.photoUrls ?? [],
     measurement: item.measurement,
     expectedValue: item.expectedValue,
+    // PUT replaces every check point, so whatever the run sheet does not edit
+    // still has to go back or the save erases it.
+    acceptanceCriterion: item.acceptanceCriterion,
+    tolerance: item.tolerance,
+    bimElementGuid: item.bimElementGuid,
+    spatialNodeId: item.spatialNodeId ?? null,
     priority: item.priority,
   }));
+}
+
+/** The request row for one check point: everything but the screen's own fields. */
+function toRequestItem({
+  key: _key,
+  itemId: _itemId,
+  photoUrls: _photoUrls,
+  ...item
+}: RunItem): InspectionCheckItemRequest {
+  return item;
+}
+
+/** What the server stamps on every write, so the screen can tell its own from others'. */
+function stampOf(inspection: Inspection): string {
+  return `${inspection.version ?? ''}|${inspection.updatedAt ?? ''}`;
 }
 
 type RunErrors = Record<string, string>;
 
 /**
  * A check point is answerable in one pass, so the only things that can be
- * wrong are leaving it unanswered, failing it without saying why, or marking
- * it not done without saying why. A failure with no remark gives whoever picks
- * up the NCR nothing to act on; a not-done with no remark is refused by the
- * server outright, since the remark is what makes it an answer.
+ * wrong are leaving it unanswered, failing it without saying why, marking it
+ * not done without saying why, or passing or failing one that requires a photo
+ * without adding one. A failure with no remark gives whoever picks up the NCR
+ * nothing to act on; a not-done with no remark is refused by the server
+ * outright, since the remark is what makes it an answer; and a required photo
+ * that is missing is refused by the server too.
  */
 function validate(items: RunItem[]): RunErrors {
   const errors: RunErrors = {};
@@ -160,6 +204,8 @@ function validate(items: RunItem[]): RunErrors {
       !item.remarks?.trim()
     ) {
       errors[item.key] = 'Say why this check point was not carried out.';
+    } else if (isMissingRequiredPhoto(item)) {
+      errors[item.key] = 'Add a photo of this check point before completing.';
     }
   }
 
@@ -184,7 +230,9 @@ function missingLines(items: RunItem[], errors: RunErrors): string[] {
         ? 'no outcome'
         : item.status === CheckItemStatus.NOT_DONE
           ? 'not done, remark missing'
-          : 'failed, remark missing';
+          : item.status === CheckItemStatus.FAILED && !item.remarks?.trim()
+            ? 'failed, remark missing'
+            : 'photo required';
     lines.push(
       `${item.category?.trim() || UNGROUPED} / ${item.checkPoint}: ${reason}`
     );
@@ -193,22 +241,47 @@ function missingLines(items: RunItem[], errors: RunErrors): string[] {
 }
 
 /**
+ * A refusal from the server's gate, whichever rule it was: the sentence it
+ * wrote, the check points it named, and what to say on each row.
+ */
+interface Refusal {
+  message: string;
+  items: UnansweredCheckItem[];
+  rowError: string;
+}
+
+/** Reads either 422 the submission can get back, or undefined for any other error. */
+function readRefusal(error: unknown): Refusal | undefined {
+  const unanswered = readChecklistIncomplete(error);
+  if (unanswered)
+    return {
+      message: unanswered.message,
+      items: unanswered.unansweredItems,
+      rowError: 'The server has no outcome for this check point.',
+    };
+  const photos = readRequiredPhotosMissing(error);
+  if (photos)
+    return {
+      message: photos.message,
+      items: photos.missingPhotoItems,
+      rowError: 'The server has no photo for this check point.',
+    };
+  return undefined;
+}
+
+/**
  * Turns the server's refusal into row errors. An item is matched by the stored
  * id when the server could report one, else by position; the row is then
  * highlighted exactly as a local validation failure would be.
  */
-function errorsFromRefusal(
-  refusal: ChecklistIncomplete,
-  items: RunItem[]
-): RunErrors {
+function errorsFromRefusal(refusal: Refusal, items: RunItem[]): RunErrors {
   const errors: RunErrors = {};
-  for (const unanswered of refusal.unansweredItems) {
-    const byId = unanswered.id
-      ? items.find((item) => item.key === unanswered.id)
+  for (const named of refusal.items) {
+    const byId = named.id
+      ? items.find((item) => item.key === named.id)
       : undefined;
-    const item = byId ?? items[unanswered.index];
-    if (item)
-      errors[item.key] = 'The server has no outcome for this check point.';
+    const item = byId ?? items[named.index];
+    if (item) errors[item.key] = refusal.rowError;
   }
   return errors;
 }
@@ -217,11 +290,34 @@ function RunSheet({ inspection }: { inspection: Inspection }) {
   const { data: projects = [] } = useProjects();
   const { data: employees = [] } = useEmployeeLookup();
   const updateInspection = useUpdateInspection();
+  const photoCalls = useCheckItemPhotos();
 
   const [items, setItems] = useState<RunItem[]>(() => toRunItems(inspection));
   const [errors, setErrors] = useState<RunErrors>({});
   const [showErrors, setShowErrors] = useState(false);
-  const [refusal, setRefusal] = useState<ChecklistIncomplete | undefined>();
+  const [refusal, setRefusal] = useState<Refusal | undefined>();
+  // The version every write from this screen carries, so a copy someone else
+  // saved in between is refused with 409 rather than overwritten.
+  const [version, setVersion] = useState(inspection.version);
+  const [photoBusy, setPhotoBusy] = useState<string | undefined>();
+
+  // A new server copy re-seeds the form (a save, or someone else's change),
+  // except one this screen just made with a photo call: that response was
+  // already applied to the one check point it touched, and re-seeding would
+  // discard every answer not yet saved. Adjusted during render, as React
+  // recommends for state derived from a changed prop.
+  const stamp = stampOf(inspection);
+  const [seededFrom, setSeededFrom] = useState(stamp);
+  const [ownStamp, setOwnStamp] = useState<string | undefined>();
+  if (stamp !== seededFrom) {
+    setSeededFrom(stamp);
+    if (stamp !== ownStamp) {
+      setItems(toRunItems(inspection));
+      setVersion(inspection.version);
+      setErrors({});
+      setRefusal(undefined);
+    }
+  }
 
   const readOnly = CLOSED_STATUSES.has(inspection.status);
 
@@ -308,6 +404,63 @@ function RunSheet({ inspection }: { inspection: Inspection }) {
     setRefusal(undefined);
   };
 
+  /** Takes the photos of one check point from a photo call's response. */
+  const applyPhotoResponse = (key: string, stored: Inspection) => {
+    const row = stored.checkItems.find((item) => item.id === key);
+    setOwnStamp(stampOf(stored));
+    setVersion(stored.version);
+    if (row)
+      patchItem(key, {
+        photos: row.photos ?? [],
+        photoUrls: row.photoUrls ?? [],
+      });
+  };
+
+  const addPhotos = async (item: RunItem, files: File[]) => {
+    if (!item.itemId || files.length === 0) return;
+    setPhotoBusy(item.key);
+    try {
+      const result = await photoCalls.add(
+        inspection.id,
+        item.itemId,
+        files,
+        version
+      );
+      if (result.inspection) applyPhotoResponse(item.key, result.inspection);
+      for (const problem of result.errors) {
+        toast.error(`Could not add ${problem.filename}`, {
+          description: problem.message,
+        });
+      }
+    } catch (error) {
+      toast.error(getErrorTitle(error, 'Could not add the photo'), {
+        description: getErrorMessage(error),
+      });
+    } finally {
+      setPhotoBusy(undefined);
+    }
+  };
+
+  const removePhoto = async (item: RunItem, photo: string) => {
+    if (!item.itemId) return;
+    setPhotoBusy(item.key);
+    try {
+      const stored = await photoCalls.remove(
+        inspection.id,
+        item.itemId,
+        photo,
+        version
+      );
+      applyPhotoResponse(item.key, stored);
+    } catch (error) {
+      toast.error(getErrorTitle(error, 'Could not remove the photo'), {
+        description: getErrorMessage(error),
+      });
+    } finally {
+      setPhotoBusy(undefined);
+    }
+  };
+
   // A critical defect fails the inspection whatever the score says. Severity is
   // free text on the backend, so it is matched case-insensitively.
   const criticalDefects = inspection.defects.filter(
@@ -343,7 +496,7 @@ function RunSheet({ inspection }: { inspection: Inspection }) {
       attendees: inspection.attendees,
       weatherConditions: inspection.weatherConditions,
       temperature: inspection.temperature,
-      checkItems: items.map(({ key: _key, ...item }) => item),
+      checkItems: items.map((item) => toRequestItem(item)),
       // PUT replaces the whole inspection, so the defect rows are threaded
       // back through untouched; they are recorded elsewhere, not here.
       defects: inspection.defects.map((defect) => ({
@@ -359,6 +512,7 @@ function RunSheet({ inspection }: { inspection: Inspection }) {
         status: defect.status,
         resolvedDate: defect.resolvedDate,
       })),
+      version,
     };
 
     updateInspection.mutate(
@@ -370,7 +524,7 @@ function RunSheet({ inspection }: { inspection: Inspection }) {
         onError: (error) => {
           // The server judged the checklist and found it short: point at the
           // rows it named rather than only toasting the sentence.
-          const refused = readChecklistIncomplete(error);
+          const refused = readRefusal(error);
           if (refused) {
             setRefusal(refused);
             setErrors(errorsFromRefusal(refused, items));
@@ -516,7 +670,7 @@ function RunSheet({ inspection }: { inspection: Inspection }) {
           <AlertDescription>
             <p>{refusal.message}</p>
             <ul className="mt-1 list-disc pl-4">
-              {refusal.unansweredItems.map((item) => (
+              {refusal.items.map((item) => (
                 <li key={`${item.index}-${item.id ?? ''}`}>
                   {item.category || UNGROUPED} / {item.checkPoint}
                 </li>
@@ -571,6 +725,9 @@ function RunSheet({ inspection }: { inspection: Inspection }) {
               disabled={readOnly}
               inspectionId={inspection.id}
               onPatch={patchItem}
+              photoBusy={photoBusy}
+              onAddPhotos={addPhotos}
+              onRemovePhoto={removePhoto}
             />
           ))}
         </div>
@@ -583,7 +740,14 @@ function RunSheet({ inspection }: { inspection: Inspection }) {
 // Groups and rows
 // ---------------------------------------------------------------------------
 
-interface CheckGroupProps {
+interface PhotoHandlers {
+  /** The key of the check point whose photo call is in flight, if any. */
+  photoBusy?: string;
+  onAddPhotos: (item: RunItem, files: File[]) => void;
+  onRemovePhoto: (item: RunItem, photo: string) => void;
+}
+
+interface CheckGroupProps extends PhotoHandlers {
   category: string;
   items: RunItem[];
   errors: RunErrors;
@@ -599,6 +763,7 @@ function CheckGroup({
   disabled,
   inspectionId,
   onPatch,
+  ...photoHandlers
 }: CheckGroupProps) {
   const [open, setOpen] = useState(true);
 
@@ -663,6 +828,7 @@ function CheckGroup({
                 disabled={disabled}
                 inspectionId={inspectionId}
                 onPatch={onPatch}
+                {...photoHandlers}
               />
             ))}
           </div>
@@ -672,7 +838,7 @@ function CheckGroup({
   );
 }
 
-interface CheckRowProps {
+interface CheckRowProps extends PhotoHandlers {
   item: RunItem;
   error?: string;
   disabled: boolean;
@@ -686,10 +852,14 @@ function CheckRow({
   disabled,
   inspectionId,
   onPatch,
+  photoBusy,
+  onAddPhotos,
+  onRemovePhoto,
 }: CheckRowProps) {
   const failed = item.status === CheckItemStatus.FAILED;
   const notDone = item.status === CheckItemStatus.NOT_DONE;
   const remarkRequired = failed || notDone;
+  const photoMissing = isMissingRequiredPhoto(item);
 
   return (
     <div className={cn('space-y-3 px-5 py-4', error && 'bg-destructive/5')}>
@@ -704,12 +874,10 @@ function CheckRow({
           <div className="flex flex-wrap items-center gap-1.5">
             {item.priority && <Badge variant="outline">{item.priority}</Badge>}
             {item.photosRequired && (
-              <Badge variant="secondary">Photo evidence required</Badge>
-            )}
-            {(item.photos?.length ?? 0) > 0 && (
-              <span className="text-muted-foreground text-xs tabular-nums">
-                {item.photos?.length} attached
-              </span>
+              <Badge variant={photoMissing ? 'destructive' : 'secondary'}>
+                <Camera className="size-3" />
+                Photo required
+              </Badge>
             )}
           </div>
         </div>
@@ -789,6 +957,16 @@ function CheckRow({
         />
       </div>
 
+      <CheckPhotos
+        item={item}
+        disabled={disabled}
+        busy={photoBusy === item.key}
+        anyBusy={photoBusy !== undefined}
+        missing={photoMissing}
+        onAdd={(files) => onAddPhotos(item, files)}
+        onRemove={(photo) => onRemovePhoto(item, photo)}
+      />
+
       {error && <p className="text-destructive text-xs">{error}</p>}
 
       {/* Offered the moment an item is failed: the point of failure is when the
@@ -802,6 +980,118 @@ function CheckRow({
             </Button>
           }
         />
+      )}
+    </div>
+  );
+}
+
+interface CheckPhotosProps {
+  item: RunItem;
+  disabled: boolean;
+  busy: boolean;
+  anyBusy: boolean;
+  missing: boolean;
+  onAdd: (files: File[]) => void;
+  onRemove: (photo: string) => void;
+}
+
+/**
+ * The photos on one check point: a thumbnail per stored photo, a picker that
+ * opens the camera or the gallery on a phone, and a remove button on each
+ * thumbnail while the inspection is open.
+ */
+function CheckPhotos({
+  item,
+  disabled,
+  busy,
+  anyBusy,
+  missing,
+  onAdd,
+  onRemove,
+}: CheckPhotosProps) {
+  const photos = item.photos ?? [];
+  const inputId = `photos-${item.key}`;
+  if (disabled && photos.length === 0) return null;
+
+  return (
+    <div className="space-y-2" data-testid={`check-photos-${item.key}`}>
+      {photos.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {photos.map((photo, index) => {
+            const url = item.photoUrls[index];
+            return (
+              <div
+                key={photo}
+                className="relative size-20 overflow-hidden rounded-md border"
+              >
+                {url ? (
+                  <a href={url} target="_blank" rel="noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={url}
+                      alt={`Photo ${index + 1} of ${item.checkPoint}`}
+                      className="size-full object-cover"
+                    />
+                  </a>
+                ) : (
+                  <div className="text-muted-foreground flex size-full items-center justify-center p-1 text-center text-[10px]">
+                    Photo {index + 1}
+                  </div>
+                )}
+                {!disabled && (
+                  <button
+                    type="button"
+                    aria-label={`Remove photo ${index + 1}`}
+                    disabled={anyBusy}
+                    onClick={() => onRemove(photo)}
+                    className="bg-background/90 hover:bg-background absolute top-1 right-1 rounded-full border p-0.5 disabled:opacity-50"
+                  >
+                    <X className="size-3" />
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {!disabled && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            asChild
+            disabled={anyBusy || !item.itemId}
+          >
+            <label htmlFor={inputId} className="cursor-pointer">
+              {busy ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Camera className="size-4" />
+              )}
+              {busy ? 'Uploading' : 'Add photo'}
+              <input
+                id={inputId}
+                type="file"
+                accept="image/*"
+                multiple
+                className="sr-only"
+                aria-label={`Add photo to ${item.checkPoint}`}
+                disabled={anyBusy || !item.itemId}
+                onChange={(event) => {
+                  const files = [...(event.target.files ?? [])];
+                  event.target.value = '';
+                  onAdd(files);
+                }}
+              />
+            </label>
+          </Button>
+          {missing && (
+            <span className="text-destructive text-xs">
+              A photo is required before this inspection can be completed.
+            </span>
+          )}
+        </div>
       )}
     </div>
   );

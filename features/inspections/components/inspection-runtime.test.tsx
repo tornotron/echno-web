@@ -23,6 +23,20 @@ const updateInspection = {
   isPending: false,
 };
 
+const photoCalls = {
+  add: mock(
+    async (
+      ..._args: unknown[]
+    ): Promise<{
+      inspection?: Inspection;
+      errors: { filename: string; message: string }[];
+    }> => ({ errors: [] })
+  ),
+  remove: mock(async (..._args: unknown[]): Promise<Inspection> => {
+    throw new Error('not stubbed');
+  }),
+};
+
 let currentInspection: Inspection | undefined;
 
 mock.module('@tornotron/echno-core/project/hooks', () => ({
@@ -37,6 +51,7 @@ mock.module('@/hooks/inspection', () => ({
   ...realInspectionHooks,
   useInspectionById: () => ({ data: currentInspection, isLoading: false }),
   useUpdateInspection: () => updateInspection,
+  useCheckItemPhotos: () => photoCalls,
   // A failed check point renders the "raise an NCR" dialog beneath it, which
   // reaches for these two. Stubbed so the run sheet is the only thing here
   // talking to anything.
@@ -147,6 +162,8 @@ function renderRuntime(inspection: Inspection) {
 
 beforeEach(() => {
   updateInspection.mutate.mockReset();
+  photoCalls.add.mockReset();
+  photoCalls.remove.mockReset();
   for (const spy of Object.values(toast)) spy.mockReset();
 });
 
@@ -467,6 +484,172 @@ describe('InspectionRuntime — the save payload', () => {
       view.click('Save progress');
 
       expect(view.saved().status).toBe(InspectionStatus.IN_PROGRESS);
+    },
+    RENDER_TIMEOUT_MS
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Required photos
+// ---------------------------------------------------------------------------
+
+describe('InspectionRuntime, a check point that requires a photo', () => {
+  test(
+    'passed with no photo disables completion and the tooltip says so',
+    () => {
+      const view = renderRuntime(
+        inspectionWith([
+          checkItem('a', { photosRequired: true, photos: [], photoUrls: [] }),
+        ])
+      );
+
+      expect(view.button('Complete inspection').disabled).toBe(true);
+      expect(view.completeTooltip()).toContain(
+        'Reinforcement / Check point a: photo required'
+      );
+      expect(view.text()).toContain('Photo required');
+      expect(view.text()).toContain(
+        'A photo is required before this inspection can be completed.'
+      );
+    },
+    RENDER_TIMEOUT_MS
+  );
+
+  test(
+    'not done or not applicable needs no photo',
+    () => {
+      const view = renderRuntime(
+        inspectionWith([
+          checkItem('a', {
+            photosRequired: true,
+            status: CheckItemStatus.NOT_APPLICABLE,
+          }),
+          checkItem('b', {
+            photosRequired: true,
+            status: CheckItemStatus.NOT_DONE,
+            remarks: 'Area still shuttered.',
+          }),
+        ])
+      );
+
+      expect(view.button('Complete inspection').disabled).toBe(false);
+    },
+    RENDER_TIMEOUT_MS
+  );
+
+  test(
+    'adding a photo keeps the answers not yet saved and enables completion',
+    async () => {
+      const before = inspectionWith(
+        [
+          checkItem('a', { photosRequired: true, photos: [], photoUrls: [] }),
+          checkItem('b', { status: CheckItemStatus.PENDING }),
+        ],
+        { version: 4 }
+      );
+      const view = renderRuntime(before);
+
+      // b is answered on screen but not saved
+      const passed = [...view.container.querySelectorAll('button')].findLast(
+        (button) => button.getAttribute('aria-label') === 'Passed'
+      );
+      if (!passed) throw new Error('No "Passed" outcome on screen');
+      fireEvent.click(passed);
+
+      photoCalls.add.mockImplementation(async () => ({
+        errors: [],
+        inspection: inspectionWith(
+          [
+            checkItem('a', {
+              photosRequired: true,
+              photos: ['inspection-photos/1/x/a.jpg'],
+              photoUrls: ['https://store.example/a.jpg'],
+            }),
+            checkItem('b', { status: CheckItemStatus.PENDING }),
+          ],
+          { version: 5 }
+        ),
+      }));
+
+      const input = view.container.querySelector<HTMLInputElement>('#photos-a');
+      if (!input) throw new Error('No photo picker on check point a');
+      const file = new File(['x'], 'a.jpg', { type: 'image/jpeg' });
+      await act(async () => {
+        fireEvent.change(input, { target: { files: [file] } });
+      });
+
+      expect(photoCalls.add).toHaveBeenCalledTimes(1);
+      expect(photoCalls.add.mock.calls[0]?.[0]).toBe(INSPECTION_ID);
+      expect(photoCalls.add.mock.calls[0]?.[1]).toBe('a');
+      expect(photoCalls.add.mock.calls[0]?.[3]).toBe(4);
+      expect(
+        view.container.querySelector('img[src="https://store.example/a.jpg"]')
+      ).not.toBeNull();
+      expect(view.button('Complete inspection').disabled).toBe(false);
+
+      view.click('Complete inspection');
+
+      const request = view.saved();
+      // the photo goes back as its storage key, b keeps its unsaved answer, and
+      // the save carries the version the photo call returned
+      expect(request.checkItems[0].photos).toEqual([
+        'inspection-photos/1/x/a.jpg',
+      ]);
+      expect(request.checkItems[1].status).toBe(CheckItemStatus.PASSED);
+      expect(request.version).toBe(5);
+      for (const field of ['photoUrls', 'itemId', 'key']) {
+        expect(Object.hasOwn(request.checkItems[0], field)).toBe(false);
+      }
+    },
+    RENDER_TIMEOUT_MS
+  );
+
+  test(
+    'a missing-photo refusal from the server names the check point',
+    () => {
+      const view = renderRuntime(
+        inspectionWith([
+          checkItem('a', {
+            photosRequired: true,
+            photos: ['stale-reference'],
+          }),
+        ])
+      );
+      updateInspection.mutate.mockImplementation(
+        (_variables: unknown, options?: unknown) => {
+          const body = {
+            title: 'Photos Missing',
+            status: 422,
+            message:
+              'Inspection INS-2026-0042 cannot be submitted: 1 check point needs a photo.',
+            missingPhotoItems: [
+              {
+                index: 0,
+                id: 'a',
+                category: 'Reinforcement',
+                checkPoint: 'Check point a',
+              },
+            ],
+          };
+          (options as { onError: (error: unknown) => void }).onError(
+            new ApiError(
+              body.message,
+              422,
+              undefined,
+              undefined,
+              body.title,
+              body
+            )
+          );
+        }
+      );
+
+      view.click('Complete inspection');
+
+      expect(view.text()).toContain('1 check point needs a photo');
+      expect(view.text()).toContain(
+        'The server has no photo for this check point.'
+      );
     },
     RENDER_TIMEOUT_MS
   );

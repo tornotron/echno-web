@@ -6,6 +6,7 @@ import {
   getErrorTitle,
   getErrorMessage,
   readChecklistIncomplete,
+  readRequiredPhotosMissing,
 } from '@tornotron/echno-core';
 import { useInspectionById, useUpdateInspection } from '@/hooks/inspection';
 import type {
@@ -23,6 +24,13 @@ import {
   INSPECTION_FORM_ID,
   type InspectionFormSubmitData,
 } from '@/features/inspections/components';
+
+/** "Category / check point; ..." for a toast that names the rows a refusal is about. */
+function namedItems(items: { category: string; checkPoint: string }[]): string {
+  return items
+    .map((item) => `${item.category} / ${item.checkPoint}`)
+    .join('; ');
+}
 
 export default function EditInspectionPage() {
   const router = useRouter();
@@ -84,13 +92,16 @@ export default function EditInspectionPage() {
         onError: (err) => {
           // A status move into completed, or straight to a verdict, is refused
           // while check points are pending; the body names them, so say which.
+          // The same move is refused while a check point that requires a
+          // photo has none; that body names them too.
           const refused = readChecklistIncomplete(err);
+          const noPhotos = readRequiredPhotosMissing(err);
           toast.error(getErrorTitle(err, 'Failed to update inspection'), {
             description: refused
-              ? `${refused.message} Unanswered: ${refused.unansweredItems
-                  .map((item) => `${item.category} / ${item.checkPoint}`)
-                  .join('; ')}`
-              : getErrorMessage(err),
+              ? `${refused.message} Unanswered: ${namedItems(refused.unansweredItems)}`
+              : noPhotos
+                ? `${noPhotos.message} Photos are added from Record results.`
+                : getErrorMessage(err),
           });
         },
       }

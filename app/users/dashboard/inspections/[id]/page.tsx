@@ -39,8 +39,12 @@ import {
   ShieldAlert,
   CircleSlash,
   Camera,
+  ClipboardCheck,
 } from 'lucide-react';
-import { checklistProgress } from '@tornotron/echno-core';
+import {
+  checklistProgress,
+  isMissingRequiredPhoto,
+} from '@tornotron/echno-core';
 import { useRouter, useParams } from 'next/navigation';
 import { useInspectionById } from '@/hooks/inspection';
 import { SpatialBreadcrumb } from '@/components/shared/spatial-breadcrumb';
@@ -73,6 +77,13 @@ import {
   type InspectionDefect,
 } from '@/types/inspection';
 import { format } from 'date-fns';
+
+/** States in which outcomes and photos can still be recorded on the run sheet. */
+const RECORDABLE_STATUSES = new Set<InspectionStatus>([
+  InspectionStatus.SUGGESTED,
+  InspectionStatus.SCHEDULED,
+  InspectionStatus.IN_PROGRESS,
+]);
 
 // Helper functions
 const getStatusBadge = (status: InspectionStatus): string => {
@@ -281,6 +292,17 @@ export default function InspectionDetailsPage() {
             <Edit className="mr-2 h-4 w-4" />
             Edit
           </Button>
+          {/* The run sheet is where outcomes and photos are recorded, one
+              check point at a time, and where the inspection is completed. */}
+          {RECORDABLE_STATUSES.has(inspection.status) &&
+            inspection.checkItems.length > 0 && (
+              <Button asChild>
+                <Link href={routes.inspections.detail(inspection.id).run}>
+                  <ClipboardCheck className="mr-2 h-4 w-4" />
+                  Record results
+                </Link>
+              </Button>
+            )}
         </div>
       </div>
 
@@ -833,6 +855,44 @@ export default function InspectionDetailsPage() {
                               {item.remarks && (
                                 <div className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
                                   {item.remarks}
+                                </div>
+                              )}
+                              {item.photosRequired && (
+                                <Badge
+                                  variant={
+                                    isMissingRequiredPhoto(item)
+                                      ? 'destructive'
+                                      : 'secondary'
+                                  }
+                                  className="mt-2"
+                                >
+                                  <Camera className="size-3" />
+                                  {isMissingRequiredPhoto(item)
+                                    ? 'Photo required, none added'
+                                    : 'Photo required'}
+                                </Badge>
+                              )}
+                              {(item.photoUrls ?? []).some(Boolean) && (
+                                <div className="mt-2 flex flex-wrap gap-2">
+                                  {(item.photoUrls ?? []).map(
+                                    (url, photoIndex) =>
+                                      url ? (
+                                        <a
+                                          key={url}
+                                          href={url}
+                                          target="_blank"
+                                          rel="noreferrer"
+                                          className="size-16 overflow-hidden rounded-md border"
+                                        >
+                                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                                          <img
+                                            src={url}
+                                            alt={`Photo ${photoIndex + 1} of ${item.checkPoint}`}
+                                            className="size-full object-cover"
+                                          />
+                                        </a>
+                                      ) : null
+                                  )}
                                 </div>
                               )}
                             </div>
