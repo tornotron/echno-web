@@ -32,6 +32,8 @@ type Tier = 'roles' | 'users';
 interface AccessViewProps {
   /** Told whenever the screen gains or loses unsaved edits, so the page can ask before leaving. */
   onDirtyChange?: (dirty: boolean) => void;
+  /** Opens the Users tab on this person, as linked from their employee page. */
+  initialPersonId?: number;
 }
 
 /**
@@ -41,7 +43,10 @@ interface AccessViewProps {
  * person on the right. Only what the backend enforces is offered. Switching
  * tab, person, or leaving the page with unsaved edits asks first.
  */
-export function AccessView({ onDirtyChange }: AccessViewProps) {
+export function AccessView({
+  onDirtyChange,
+  initialPersonId,
+}: AccessViewProps) {
   const catalogQuery = useAccessCatalog();
   const rolesQuery = useAccessRoles();
   const usersQuery = useAccessUsers();
@@ -59,9 +64,11 @@ export function AccessView({ onDirtyChange }: AccessViewProps) {
     [catalog, areas]
   );
 
-  const [tier, setTier] = useState<Tier>('roles');
+  const [tier, setTier] = useState<Tier>(initialPersonId ? 'users' : 'roles');
   const [draft, setDraft] = useState<Record<string, PermissionMap>>({});
-  const [personId, setPersonId] = useState<number | null>(null);
+  const [personId, setPersonId] = useState<number | null>(
+    initialPersonId ?? null
+  );
   const [personDirty, setPersonDirty] = useState(false);
   /** A move held back until the user agrees to drop their edits. */
   const [pending, setPending] = useState<(() => void) | null>(null);

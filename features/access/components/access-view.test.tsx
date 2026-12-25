@@ -156,13 +156,13 @@ afterEach(() => {
   }
 });
 
-function renderView() {
+function renderView(initialPersonId?: number) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return render(
     <QueryClientProvider client={client}>
-      <AccessView />
+      <AccessView initialPersonId={initialPersonId} />
     </QueryClientProvider>
   );
 }
@@ -191,6 +191,13 @@ const sent = () =>
     .toSorted();
 
 describe('AccessView', () => {
+  test('opens on a linked person, in the Users tab', async () => {
+    const view = renderView(2);
+    expect(
+      await view.findByRole('complementary', { name: 'Second Person access' })
+    ).toBeInTheDocument();
+  });
+
   test('has Roles and Users tabs only', async () => {
     const view = await openMatrix();
     expect(

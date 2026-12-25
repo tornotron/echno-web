@@ -28,7 +28,6 @@ import {
 } from '@/components/shadcn/select';
 import { Loader2 } from 'lucide-react';
 import type { Employee } from '@tornotron/echno-core/employee/types';
-import { OrgRole, getOrgRoleLabel } from '@tornotron/echno-core/employee/types';
 
 // ---------------------------------------------------------------------------
 // Assign / Change Manager Dialog
@@ -137,92 +136,6 @@ export function AssignManagerDialog({
 }
 
 // ---------------------------------------------------------------------------
-// Assign Role Dialog
-// ---------------------------------------------------------------------------
-
-interface AssignRoleDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  availableRoles: OrgRole[];
-  isPending: boolean;
-  onConfirm: (role: OrgRole) => void;
-}
-
-export function AssignRoleDialog({
-  open,
-  onOpenChange,
-  availableRoles,
-  isPending,
-  onConfirm,
-}: AssignRoleDialogProps) {
-  const [selectedRole, setSelectedRole] = useState<OrgRole | ''>('');
-
-  // Adjust state during render when dialog closes (React-idiomatic, no useEffect)
-  const [prevRoleDialogOpen, setPrevRoleDialogOpen] = useState(open);
-  if (open !== prevRoleDialogOpen) {
-    setPrevRoleDialogOpen(open);
-    if (!open) {
-      setSelectedRole('');
-    }
-  }
-
-  const handleOpenChange = (next: boolean) => {
-    if (!next) setSelectedRole('');
-    onOpenChange(next);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Assign Role</DialogTitle>
-          <DialogDescription>
-            Select a role to assign to this employee.
-          </DialogDescription>
-        </DialogHeader>
-
-        <Select
-          value={selectedRole}
-          onValueChange={(value) => setSelectedRole(value as OrgRole)}
-        >
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder="Select a role to assign" />
-          </SelectTrigger>
-          <SelectContent>
-            {availableRoles.map((role) => (
-              <SelectItem key={role} value={role}>
-                {getOrgRoleLabel(role)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={() => handleOpenChange(false)}
-            disabled={isPending}
-          >
-            Cancel
-          </Button>
-          <Button
-            disabled={!selectedRole || isPending}
-            onClick={() => {
-              if (selectedRole) onConfirm(selectedRole);
-            }}
-          >
-            {isPending ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : null}
-            Assign
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-// ---------------------------------------------------------------------------
 // Save Employee Dialog
 // ---------------------------------------------------------------------------
 
@@ -267,65 +180,6 @@ export function SaveEmployeeDialog({
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : null}
             Save Changes
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Remove Role Dialog
-// ---------------------------------------------------------------------------
-
-interface RemoveRoleDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  roleName: string;
-  employeeName: string;
-  isPending: boolean;
-  onConfirm: () => void;
-}
-
-export function RemoveRoleDialog({
-  open,
-  onOpenChange,
-  roleName,
-  employeeName,
-  isPending,
-  onConfirm,
-}: RemoveRoleDialogProps) {
-  return (
-    <AlertDialog
-      open={open}
-      onOpenChange={(next) => {
-        if (isPending) return;
-        onOpenChange(next);
-      }}
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Remove Role</AlertDialogTitle>
-          <AlertDialogDescription>
-            Are you sure you want to remove the{' '}
-            <span className="font-medium text-zinc-900 dark:text-zinc-100">
-              {roleName}
-            </span>{' '}
-            role from {employeeName}? This will immediately affect their access
-            and permissions.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
-          <Button
-            variant="destructive"
-            disabled={isPending}
-            onClick={onConfirm}
-          >
-            {isPending ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : null}
-            Remove Role
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
