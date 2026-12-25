@@ -20,7 +20,7 @@ import { Input } from '@/components/shadcn/input';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import { useCan } from '@/hooks/use-can';
-import { INGEST_REVIEW_ACCESS } from '../lib/access';
+import { reviewAccessFor } from '../lib/access';
 import { candidateStatusLabels, REVIEW_STATUSES } from '../lib/labels';
 import {
   acceptDecision,
@@ -96,7 +96,7 @@ export function CandidateReview({
   const [selected, setSelected] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [results, setResults] = useState<DecisionResult[] | null>(null);
-  const { allowed: canReview } = useCan(INGEST_REVIEW_ACCESS);
+  const { allowed: canReview } = useCan(reviewAccessFor(kind));
 
   const { data, isLoading, isError, error } = useIngestCandidates(packageId, {
     kind,

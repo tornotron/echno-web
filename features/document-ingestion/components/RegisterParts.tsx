@@ -3,10 +3,34 @@
 import { useState, type ReactNode } from 'react';
 import { Loader2, ShieldAlert } from 'lucide-react';
 import { getErrorMessage } from '@tornotron/echno-core';
-import type { RaisedRisk } from '@tornotron/echno-core/document-ingestion/types';
+import type {
+  RaisedRisk,
+  RaiseRiskRequest,
+} from '@tornotron/echno-core/document-ingestion/types';
 import { Button } from '@/components/shadcn/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/shadcn/dialog';
+import { Input } from '@/components/shadcn/input';
+import { Label } from '@/components/shadcn/label';
 import { useCan } from '@/hooks/use-can';
+import {
+  IMPACT_LABELS,
+  PROBABILITY_LABELS,
+  RISK_CATEGORIES,
+  RISK_CATEGORY_LABELS,
+  RISK_RESPONSE_LABELS,
+  type RiskImpact,
+  type RiskProbability,
+  type RiskResponseType,
+} from '@/types/risk/risk';
 import { INGEST_RISK_ACCESS } from '../lib/access';
+import { SELECT_CLASS } from '../lib/styles';
 
 /**
  * Pieces the register screens share: a loading line, an error line, a plain
@@ -59,10 +83,43 @@ export function RegisterTable({
 
 export const CELL = 'px-2 py-2 align-top';
 
+/** The register's defaults when a field is left alone, as the backend applies them. */
+export const RAISE_RISK_DEFAULTS = {
+  category: 'contractual-legal',
+  probability: 'medium',
+  impact: 'moderate',
+  responseType: 'mitigate',
+} as const satisfies Required<
+  Pick<RaiseRiskRequest, 'category' | 'probability' | 'impact' | 'responseType'>
+>;
+
+/** Only the fields a person changed or typed, so the backend's defaults fill the rest. */
+export function raiseRiskRequest(form: {
+  title: string;
+  category: string;
+  probability: RiskProbability;
+  impact: RiskImpact;
+  responseType: RiskResponseType;
+  owner: string;
+}): RaiseRiskRequest {
+  const req: RaiseRiskRequest = {
+    category: form.category,
+    probability: form.probability,
+    impact: form.impact,
+    responseType: form.responseType,
+  };
+  if (form.title.trim()) req.title = form.title.trim();
+  if (form.owner.trim()) req.owner = form.owner.trim();
+  return req;
+}
+
 /**
- * Raises a project risk from one register row, once. A row that already
- * names a risk says so in place of the button, and raising again answers
- * with the risk raised before. Hidden from a role that may not manage risks.
+ * Raises a project risk from one register row, once. The button opens a
+ * dialog with the risk's title, category, probability, impact, response and
+ * owner; each starts at the register's default, and a blank title names the
+ * row and its clause. A row that already names a risk says so in place of
+ * the button, and raising again answers with the risk raised before. Hidden
+ * from a role that may not manage risks.
  */
 export function RaiseRiskButton({
   riskId,
@@ -72,12 +129,25 @@ export function RaiseRiskButton({
 }: {
   riskId?: string;
   label: string;
-  raise: () => Promise<RaisedRisk | undefined>;
+  raise: (req: RaiseRiskRequest) => Promise<RaisedRisk | undefined>;
   pending: boolean;
 }) {
   const { allowed } = useCan(INGEST_RISK_ACCESS);
+  const [open, setOpen] = useState(false);
   const [raised, setRaised] = useState<RaisedRisk | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState<string>(
+    RAISE_RISK_DEFAULTS.category
+  );
+  const [probability, setProbability] = useState<RiskProbability>(
+    RAISE_RISK_DEFAULTS.probability
+  );
+  const [impact, setImpact] = useState<RiskImpact>(RAISE_RISK_DEFAULTS.impact);
+  const [responseType, setResponseType] = useState<RiskResponseType>(
+    RAISE_RISK_DEFAULTS.responseType
+  );
+  const [owner, setOwner] = useState('');
 
   if (raised) {
     return (
@@ -92,8 +162,30 @@ export function RaiseRiskButton({
     return <span className="text-muted-foreground text-xs">Risk raised</span>;
   }
   if (!allowed) return null;
+
+  const submit = () => {
+    setError(null);
+    raise(
+      raiseRiskRequest({
+        title,
+        category,
+        probability,
+        impact,
+        responseType,
+        owner,
+      })
+    )
+      .then((risk) => {
+        if (risk) {
+          setRaised(risk);
+          setOpen(false);
+        }
+      })
+      .catch((error_: unknown) => setError(error_));
+  };
+
   return (
-    <div className="flex flex-col gap-1">
+    <Dialog open={open} onOpenChange={setOpen}>
       <Button
         type="button"
         size="sm"
@@ -102,15 +194,131 @@ export function RaiseRiskButton({
         aria-label={`Raise a risk: ${label}`}
         onClick={() => {
           setError(null);
-          raise()
-            .then((risk) => risk && setRaised(risk))
-            .catch((error_: unknown) => setError(error_));
+          setOpen(true);
         }}
       >
         <ShieldAlert className="size-4" />
         Raise a risk
       </Button>
-      {error !== null && <ErrorLine error={error} />}
-    </div>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Raise a risk</DialogTitle>
+          <DialogDescription>
+            Adds a risk to the project&apos;s register from {label}. The clause
+            is quoted as printed.
+          </DialogDescription>
+        </DialogHeader>
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit();
+          }}
+        >
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="raise-risk-title">Title</Label>
+            <Input
+              id="raise-risk-title"
+              value={title}
+              maxLength={255}
+              placeholder="Leave empty to name the clause"
+              onChange={(event) => setTitle(event.target.value)}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="raise-risk-category">Category</Label>
+            <select
+              id="raise-risk-category"
+              className={SELECT_CLASS}
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
+            >
+              {RISK_CATEGORIES.map((value) => (
+                <option key={value} value={value}>
+                  {RISK_CATEGORY_LABELS[value]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="raise-risk-probability">Probability</Label>
+              <select
+                id="raise-risk-probability"
+                className={SELECT_CLASS}
+                value={probability}
+                onChange={(event) =>
+                  setProbability(event.target.value as RiskProbability)
+                }
+              >
+                {Object.entries(PROBABILITY_LABELS).map(([value, text]) => (
+                  <option key={value} value={value}>
+                    {text}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="raise-risk-impact">Impact</Label>
+              <select
+                id="raise-risk-impact"
+                className={SELECT_CLASS}
+                value={impact}
+                onChange={(event) =>
+                  setImpact(event.target.value as RiskImpact)
+                }
+              >
+                {Object.entries(IMPACT_LABELS).map(([value, text]) => (
+                  <option key={value} value={value}>
+                    {text}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="raise-risk-response">Response</Label>
+              <select
+                id="raise-risk-response"
+                className={SELECT_CLASS}
+                value={responseType}
+                onChange={(event) =>
+                  setResponseType(event.target.value as RiskResponseType)
+                }
+              >
+                {Object.entries(RISK_RESPONSE_LABELS).map(([value, text]) => (
+                  <option key={value} value={value}>
+                    {text}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="raise-risk-owner">Owner</Label>
+            <Input
+              id="raise-risk-owner"
+              value={owner}
+              maxLength={255}
+              placeholder="Optional"
+              onChange={(event) => setOwner(event.target.value)}
+            />
+          </div>
+          {error !== null && <ErrorLine error={error} />}
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={pending}>
+              {pending && <Loader2 className="size-4 animate-spin" />}
+              Raise the risk
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
