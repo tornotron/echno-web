@@ -10,7 +10,13 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 import { createElement, useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  waitFor,
+} from '@testing-library/react';
 import * as realBimHooks from '@tornotron/echno-core/bim/hooks';
 import * as realSpatialHooks from '@tornotron/echno-core/spatial/hooks';
 import * as realInspectionHooks from '@tornotron/echno-core/inspection/hooks';
@@ -28,8 +34,20 @@ const manifest = {
   unassignedUrl: 'https://store/unassigned.glb?sig',
   expiresInSeconds: 900,
   storeys: [
-    { globalId: 'S0', name: 'Ground', elevation: 0, elementCount: 12, url: 'https://store/S0.glb?sig' },
-    { globalId: 'S1', name: 'Level 1', elevation: 3.3, elementCount: 9, url: 'https://store/S1.glb?sig' },
+    {
+      globalId: 'S0',
+      name: 'Ground',
+      elevation: 0,
+      elementCount: 12,
+      url: 'https://store/S0.glb?sig',
+    },
+    {
+      globalId: 'S1',
+      name: 'Level 1',
+      elevation: 3.3,
+      elementCount: 9,
+      url: 'https://store/S1.glb?sig',
+    },
   ],
 };
 
@@ -53,7 +71,10 @@ function resignedManifest(generation: number) {
   return {
     ...manifest,
     unassignedUrl: `https://store/unassigned.glb?${sig}`,
-    storeys: manifest.storeys.map((s) => ({ ...s, url: s.url.replace('sig', sig) })),
+    storeys: manifest.storeys.map((s) => ({
+      ...s,
+      url: s.url.replace('sig', sig),
+    })),
   };
 }
 mock.module('@tornotron/echno-core/bim/hooks', () => ({
@@ -76,7 +97,10 @@ mock.module('@tornotron/echno-core/bim/hooks', () => ({
   },
   useBimElementByGlobalId: (_m: string, globalId?: string) => {
     lookedUp = globalId;
-    return { data: globalId === element.globalId ? element : null, isLoading: false };
+    return {
+      data: globalId === element.globalId ? element : null,
+      isLoading: false,
+    };
   },
 }));
 mock.module('@tornotron/echno-core/spatial/hooks', () => ({
@@ -104,7 +128,9 @@ mock.module('@tornotron/echno-core/spatial/hooks', () => ({
 }));
 mock.module('@tornotron/echno-core/inspection/hooks', () => ({
   ...realInspectionHooks,
-  useObservations: () => ({ data: { content: [], totalElements: 0, totalPages: 0, number: 0 } }),
+  useObservations: () => ({
+    data: { content: [], totalElements: 0, totalPages: 0, number: 0 },
+  }),
 }));
 mock.module('@/hooks/inspection', () => ({
   ...realWebInspectionHooks,
@@ -115,7 +141,14 @@ mock.module('@/hooks/inspection', () => ({
             id: 'insp-1',
             title: 'Column pour check',
             status: 'completed',
-            defects: [{ id: 'd1', description: 'Honeycombing', severity: 'major', spatialNodeId: NODE }],
+            defects: [
+              {
+                id: 'd1',
+                description: 'Honeycombing',
+                severity: 'major',
+                spatialNodeId: NODE,
+              },
+            ],
           },
         ]
       : [],
@@ -145,7 +178,9 @@ function recorder(refuse: Refusal = () => {}): Recorder {
     loads: [],
     unloads: [],
     selections: [],
-    pick: (id) => { for (const h of handlers) h(id) },
+    pick: (id) => {
+      for (const h of handlers) h(id);
+    },
     async loadTile(key, url) {
       engine.loads.push({ key, url });
       const refusal = refuse(url);
@@ -167,6 +202,7 @@ function recorder(refuse: Refusal = () => {}): Recorder {
       return loaded.size > 0;
     },
     fitAll() {},
+    toWorld: ({ x, y, z }) => [x, y, z],
     toggleSectionPlane() {},
     clearSectionPlanes() {},
     dispose() {},
@@ -187,8 +223,13 @@ mock.module('../lib/viewer-engine', () => ({
   },
 }));
 
-function renderShell(engine: Recorder, props: Partial<Parameters<typeof BimViewerShell>[0]> = {}) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function renderShell(
+  engine: Recorder,
+  props: Partial<Parameters<typeof BimViewerShell>[0]> = {}
+) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return render(
     createElement(
       QueryClientProvider,
@@ -211,7 +252,9 @@ afterEach(() => {
 });
 
 function storeyRow(view: ReturnType<typeof renderShell>, key: string) {
-  return view.getAllByTestId('storey-row').find((r) => r.dataset.storey === key) as HTMLElement;
+  return view
+    .getAllByTestId('storey-row')
+    .find((r) => r.dataset.storey === key) as HTMLElement;
 }
 
 describe('BimViewerShell', () => {
@@ -222,19 +265,29 @@ describe('BimViewerShell', () => {
     // Top down, the unassigned tile last.
     expect(rows).toEqual(['S1', 'S0', '__unassigned__']);
     await waitFor(() => expect(engine.loads).toHaveLength(1));
-    expect(engine.loads[0]).toEqual({ key: 'S0', url: 'https://store/S0.glb?sig' });
+    expect(engine.loads[0]).toEqual({
+      key: 'S0',
+      url: 'https://store/S0.glb?sig',
+    });
   });
 
   test('toggling a storey requests its presigned tile and unloads the one turned off', async () => {
     const engine = recorder();
     const view = renderShell(engine);
     await waitFor(() => expect(engine.loads).toHaveLength(1));
-    const level1 = view.getAllByTestId('storey-row').find((r) => r.dataset.storey === 'S1');
-    const onlyButton = level1?.querySelector('button[title="Show only this storey"]');
+    const level1 = view
+      .getAllByTestId('storey-row')
+      .find((r) => r.dataset.storey === 'S1');
+    const onlyButton = level1?.querySelector(
+      'button[title="Show only this storey"]'
+    );
     expect(onlyButton).not.toBeNull();
     fireEvent.click(onlyButton as Element);
     await waitFor(() => expect(engine.loads).toHaveLength(2));
-    expect(engine.loads[1]).toEqual({ key: 'S1', url: 'https://store/S1.glb?sig' });
+    expect(engine.loads[1]).toEqual({
+      key: 'S1',
+      url: 'https://store/S1.glb?sig',
+    });
     expect(engine.unloads).toEqual(['S0']);
   });
 
@@ -251,16 +304,22 @@ describe('BimViewerShell', () => {
     expect(panel.textContent).toContain('IfcColumn');
     expect(panel.textContent).toContain('Pset_ColumnCommon');
     expect(panel.textContent).toContain('LoadBearing');
-    expect(view.getByTestId('element-spatial-node').textContent).toContain('Zone 1');
+    expect(view.getByTestId('element-spatial-node').textContent).toContain(
+      'Zone 1'
+    );
     expect(panel.textContent).toContain('Column pour check');
     expect(panel.textContent).toContain('Honeycombing');
     expect(engine.selections).toContain(element.globalId);
   });
 
   test('a tile that fails to load is reported on its storey row and not retried on a loop', async () => {
-    const engine = recorder((url) => (url.includes('S0') ? new Error('bad glTF') : undefined));
+    const engine = recorder((url) =>
+      url.includes('S0') ? new Error('bad glTF') : undefined
+    );
     const view = renderShell(engine);
-    await waitFor(() => expect(storeyRow(view, 'S0').dataset.error).toBe('true'));
+    await waitFor(() =>
+      expect(storeyRow(view, 'S0').dataset.error).toBe('true')
+    );
     expect(storeyRow(view, 'S0').textContent).toContain('bad glTF');
     expect(storeyRow(view, 'S1').dataset.error).toBeUndefined();
     // No refetch for a plain failure, and the failed key is left alone until
@@ -271,7 +330,9 @@ describe('BimViewerShell', () => {
   });
 
   test('a 403 refreshes the manifest and retries the tile once on the re-signed url', async () => {
-    const engine = recorder((url) => (url.endsWith('?sig') ? { status: 403 } : undefined));
+    const engine = recorder((url) =>
+      url.endsWith('?sig') ? { status: 403 } : undefined
+    );
     const view = renderShell(engine);
     await waitFor(() => expect(engine.loads).toHaveLength(2));
     expect(engine.loads.map((l) => l.url)).toEqual([
@@ -285,7 +346,9 @@ describe('BimViewerShell', () => {
   test('a second 403 after the refresh is reported instead of refetching again', async () => {
     const engine = recorder(() => ({ status: 403 }));
     const view = renderShell(engine);
-    await waitFor(() => expect(storeyRow(view, 'S0').dataset.error).toBe('true'));
+    await waitFor(() =>
+      expect(storeyRow(view, 'S0').dataset.error).toBe('true')
+    );
     expect(storeyRow(view, 'S0').textContent).toContain('expired');
     expect(manifestRefetches).toBe(1);
     expect(engine.loads).toHaveLength(2);
@@ -299,12 +362,20 @@ describe('BimViewerShell', () => {
       return refusals === 1 ? new Error('bad glTF') : undefined;
     });
     const view = renderShell(engine);
-    await waitFor(() => expect(storeyRow(view, 'S0').dataset.error).toBe('true'));
-    const retry = storeyRow(view, 'S0').querySelector('button[title="Try loading this storey again"]');
+    await waitFor(() =>
+      expect(storeyRow(view, 'S0').dataset.error).toBe('true')
+    );
+    const retry = storeyRow(view, 'S0').querySelector(
+      'button[title="Try loading this storey again"]'
+    );
     expect(retry).not.toBeNull();
     fireEvent.click(retry as Element);
-    await waitFor(() => expect(engine.loads.filter((l) => l.key === 'S0')).toHaveLength(2));
-    await waitFor(() => expect(storeyRow(view, 'S0').dataset.error).toBeUndefined());
+    await waitFor(() =>
+      expect(engine.loads.filter((l) => l.key === 'S0')).toHaveLength(2)
+    );
+    await waitFor(() =>
+      expect(storeyRow(view, 'S0').dataset.error).toBeUndefined()
+    );
   });
 
   test('opening with a focus element loads its storey and frames it once the tile is in', async () => {
@@ -315,12 +386,18 @@ describe('BimViewerShell', () => {
   });
 
   test('the canvas shows a loading state until the engine is ready', async () => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
     const view = render(
       createElement(
         QueryClientProvider,
         { client },
-        createElement(BimViewerShell, { projectId: 7, modelId: MODEL, versionId: VERSION })
+        createElement(BimViewerShell, {
+          projectId: 7,
+          modelId: MODEL,
+          versionId: VERSION,
+        })
       )
     );
     const loading = view.getByTestId('bim-canvas-loading');
@@ -344,6 +421,8 @@ describe('BimViewerShell', () => {
       await new Promise((r) => setTimeout(r, 20));
     });
     expect(view.queryByTestId('bim-canvas-loading')).toBeNull();
-    expect(view.getByTestId('bim-canvas-error').textContent).toContain('WebGL is not available');
+    expect(view.getByTestId('bim-canvas-error').textContent).toContain(
+      'WebGL is not available'
+    );
   });
 });

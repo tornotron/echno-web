@@ -9,7 +9,9 @@
  *
  * Tiles are the worker's glTF 2.0 binaries: one node and mesh per element,
  * the GlobalId as the node name and as `extras.globalId` (which GLTFLoader
- * surfaces on `userData`), positions in IFC world coordinates (Z-up). The
+ * surfaces on `userData`), positions in IFC coordinates (Z-up), relative to
+ * the tile's `asset.extras.localOrigin` when it has one (worker 0.3.0 on) and
+ * world coordinates otherwise. The
  * worker does not Draco-compress yet, so no decoder is registered; add a
  * DRACOLoader (and its wasm under `public/`) when it does.
  *
@@ -35,12 +37,14 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as OBC from '@thatopen/components';
 import {
   applyHighlight,
-  isYUp,
+  frameFor,
+  localOriginOf,
   mergeTile,
-  rawCentre,
   spanAt,
+  toWorld,
   type ElementSpan,
   type TileFrame,
+  type WorldPoint,
 } from './tile-geometry';
 
 export interface ViewerEngine {
@@ -58,6 +62,11 @@ export interface ViewerEngine {
   select(globalId: string | undefined, frame?: boolean): boolean;
   /** Frames every loaded tile. */
   fitAll(): void;
+  /**
+   * A scene point (a raycast hit, a span's box corner) in world coordinates,
+   * metres, double precision; `undefined` before the first tile loads.
+   */
+  toWorld(point: { x: number; y: number; z: number }): WorldPoint | undefined;
   /** Adds a section plane at the last click, or clears them all. */
   toggleSectionPlane(): void;
   clearSectionPlanes(): void;
@@ -335,9 +344,10 @@ export function createViewerEngine(container: HTMLElement): ViewerEngine {
       if (tiles.has(key)) return;
       const gltf = await loader.loadAsync(url);
       if (tiles.has(key)) return;
-      // Every tile shares the first tile's origin, so storeys line up.
-      frame ??= { origin: rawCentre(gltf.scene), zUp: !isYUp(gltf.asset) };
-      const merged = mergeTile(gltf.scene, frame);
+      // Every tile shares the first tile's frame, a world position, so
+      // storeys line up whatever local origin each tile was written with.
+      frame ??= frameFor(gltf.scene, gltf.asset);
+      const merged = mergeTile(gltf.scene, frame, localOriginOf(gltf.asset));
       const group = new THREE.Group();
       group.name = key;
       const base = new Map<THREE.Mesh, THREE.Material>();
@@ -423,6 +433,10 @@ export function createViewerEngine(container: HTMLElement): ViewerEngine {
       const box = new THREE.Box3();
       for (const tile of tiles.values()) box.expandByObject(tile.group);
       fit(box);
+    },
+
+    toWorld(point) {
+      return frame ? toWorld(frame, point) : undefined;
     },
 
     toggleSectionPlane() {
