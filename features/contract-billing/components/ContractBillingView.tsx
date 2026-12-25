@@ -249,6 +249,7 @@ export function ContractBillingView({
       {dialog?.kind === 'boq' && (
         <BoqItemDialog
           subContractId={subContractId}
+          projectId={summary.projectId}
           item={dialog.item}
           open
           onOpenChange={close}
@@ -325,6 +326,7 @@ function BoqTab({
                 <TableHead className="text-right">Rate</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
                 <TableHead className="text-right">Certified qty</TableHead>
+                <TableHead>Activity</TableHead>
                 {canEdit && (
                   <TableHead className="text-right">Actions</TableHead>
                 )}
@@ -347,6 +349,9 @@ function BoqTab({
                   </TableCell>
                   <TableCell className="text-right">
                     {formatQty(item.certifiedQuantity)}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {item.wbsCode ?? '-'}
                   </TableCell>
                   {canEdit && (
                     <TableCell className="text-right whitespace-nowrap">
@@ -389,7 +394,7 @@ function BoqTab({
                 <TableCell className="text-right font-semibold">
                   {formatInr(data.boqTotal)}
                 </TableCell>
-                <TableCell colSpan={canEdit ? 2 : 1} />
+                <TableCell colSpan={canEdit ? 3 : 2} />
               </TableRow>
             </TableBody>
           </Table>

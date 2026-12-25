@@ -20,6 +20,7 @@ import {
   type DeductionRule,
   type MilestoneRequirement,
 } from '@tornotron/echno-core/contract-billing/types';
+import { useWbsSchedule } from '@tornotron/echno-core/wbs/hooks';
 import { Button } from '@/components/shadcn/button';
 import {
   Dialog,
@@ -34,6 +35,7 @@ import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import { toast } from '@/lib/styles/toast-styles';
 import { parseAmountInput } from '../lib/format';
+import { boqActivityOptions, parsePosition } from '../lib/boq';
 import {
   ADDING_KINDS,
   KIND_LABELS,
@@ -75,12 +77,28 @@ function Field({
 
 export function BoqItemDialog({
   subContractId,
+  projectId,
   item,
   open,
   onOpenChange,
-}: DialogProps & { subContractId: number; item?: BoqItem }) {
+}: DialogProps & {
+  subContractId: number;
+  /** The contract's project, whose schedule activities an item can link to. */
+  projectId?: number;
+  item?: BoqItem;
+}) {
   const add = useAddBoqItem();
   const update = useUpdateBoqItem();
+  const schedule = useWbsSchedule(projectId);
+  const activities = boqActivityOptions(
+    schedule.data?.activities ?? [],
+    item?.wbsElementId,
+    item?.wbsCode
+  );
+  const [activity, setActivity] = useState(
+    item?.wbsElementId ? String(item.wbsElementId) : ''
+  );
+  const [position, setPosition] = useState(item ? String(item.sortOrder) : '');
   const [code, setCode] = useState(item?.itemCode ?? '');
   const [description, setDescription] = useState(item?.description ?? '');
   const [unit, setUnit] = useState(item?.unit ?? '');
@@ -106,14 +124,20 @@ export function BoqItemDialog({
       setError('Enter the rate in rupees.');
       return;
     }
+    const sortOrder = parsePosition(position);
+    if (sortOrder === null) {
+      setError('Enter the position as a whole number, or leave it empty.');
+      return;
+    }
     const req = {
       itemCode: code.trim(),
       description: description.trim(),
       unit: unit.trim(),
       contractQuantity: qty,
       rate: price,
-      wbsElementId: item?.wbsElementId,
-      sortOrder: item?.sortOrder,
+      // Empty means no activity: the server clears an existing link.
+      wbsElementId: activity ? Number(activity) : undefined,
+      sortOrder,
     };
     const done = {
       onSuccess: () => {
@@ -186,6 +210,38 @@ export function BoqItemDialog({
               onChange={(e) => setRate(e.target.value)}
             />
           </Field>
+          <Field id="boq-activity" label="Schedule activity (optional)">
+            <select
+              id="boq-activity"
+              className={SELECT_CLASS}
+              value={activity}
+              onChange={(e) => setActivity(e.target.value)}
+              disabled={!projectId}
+            >
+              <option value="">None</option>
+              {activities.map((a) => (
+                <option key={a.id} value={String(a.id)}>
+                  {a.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field id="boq-position" label="Position (optional)">
+            <Input
+              id="boq-position"
+              inputMode="numeric"
+              value={position}
+              onChange={(e) => setPosition(e.target.value)}
+              placeholder="0"
+            />
+          </Field>
+          <p className="text-muted-foreground col-span-2 text-xs">
+            {projectId
+              ? schedule.data && activities.length === 0
+                ? 'The project has no schedule activities yet. Add them on the project page’s WBS tab to link this item.'
+                : 'Linking an activity lets a new RA bill suggest a quantity from its inspected progress. Items are listed by position, then by code.'
+              : 'This contract has no project, so it cannot link to a schedule activity.'}
+          </p>
         </div>
         {error && (
           <p role="alert" className="text-destructive text-sm">
