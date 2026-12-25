@@ -119,4 +119,65 @@ describe('BoqApplyPanel', () => {
       await screen.findByText(/Applied 3, failed 1, still to apply 0\./)
     ).toBeInTheDocument();
   });
+
+  test('builds the WBS from the sections and lists what it made and kept', async () => {
+    ingest.buildBoqWbs.mockImplementation(async () => ({
+      projectId: 7,
+      created: 2,
+      kept: 1,
+      rowsCounted: 3,
+      rowsWithoutAmount: 1,
+      elements: [
+        {
+          id: 1,
+          wbsCode: 'BOQ-1',
+          title: 'Civil',
+          budgetedCost: 75_000,
+          rows: 3,
+          outcome: 'KEPT',
+        },
+        {
+          id: 2,
+          wbsCode: 'BOQ-1.1',
+          title: 'A EARTHWORK',
+          budgetedCost: 25_000,
+          rows: 2,
+          outcome: 'CREATED',
+          parentId: 1,
+        },
+        {
+          id: 3,
+          wbsCode: 'BOQ-1.2',
+          title: 'B CONCRETE',
+          budgetedCost: 50_000,
+          rows: 1,
+          outcome: 'CREATED',
+          parentId: 1,
+        },
+      ],
+    }));
+    const screen = open();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Build WBS from sections' })
+    );
+    expect(
+      await screen.findByText(
+        /Made 2 WBS elements, kept 1 already there, from 3 accepted rows\./
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/BOQ-1\.1 A EARTHWORK: 25,000 \(2 rows\)/)
+    ).toBeInTheDocument();
+    expect(ingest.buildBoqWbs.mock.calls[0]).toEqual(['pkg-1']);
+  });
+
+  test('a package with no project cannot build a WBS', () => {
+    const screen = open({ projectId: undefined });
+    expect(
+      screen.getByRole('button', { name: 'Build WBS from sections' })
+    ).toBeDisabled();
+    expect(
+      screen.getByText('Link the package to a project to build its WBS.')
+    ).toBeInTheDocument();
+  });
 });

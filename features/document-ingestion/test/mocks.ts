@@ -82,6 +82,16 @@ export const ingest = {
   setBoqTarget: mock(
     async (_packageId: string, _req: unknown): Promise<unknown> => ({})
   ),
+  buildBoqWbs: mock(
+    async (_packageId: string): Promise<unknown> => ({
+      projectId: 7,
+      created: 0,
+      kept: 0,
+      rowsCounted: 0,
+      rowsWithoutAmount: 0,
+      elements: [],
+    })
+  ),
   extractBoqSheet: mock(
     async (
       _documentId: string,

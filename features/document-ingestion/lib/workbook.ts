@@ -44,6 +44,20 @@ export function isReadWorkbook(doc: IngestDocument): boolean {
   return doc.status === 'PARSED' && (type === 'XLSX' || type === 'XLS');
 }
 
+/** A read PDF, whose ruled tables can be read as BOQ sheets. */
+export function isReadPdf(doc: IngestDocument): boolean {
+  const type = doc.fileType ?? extensionOf(doc.fileName).toUpperCase();
+  return doc.status === 'PARSED' && type === 'PDF';
+}
+
+/**
+ * A file a BOQ is read from: a read workbook, or a read PDF classed as a BOQ,
+ * whose tables are read as sheets named by their pages.
+ */
+export function isBoqSource(doc: IngestDocument): boolean {
+  return isReadWorkbook(doc) || (isReadPdf(doc) && doc.docClass === 'BOQ');
+}
+
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;

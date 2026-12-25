@@ -63,6 +63,7 @@ import {
   PaymentStateChip,
   RequirementStatusChip,
 } from './chips';
+import { BoqImportButton } from './BoqImportButton';
 import { NewBillDialog } from './NewBillDialog';
 import {
   BoqItemDialog,
@@ -302,10 +303,13 @@ function BoqTab({
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Bill of quantities</CardTitle>
         {canEdit && (
-          <Button size="sm" onClick={() => onEdit()}>
-            <Plus className="size-4" />
-            Add item
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <BoqImportButton contract={data.summary} />
+            <Button size="sm" onClick={() => onEdit()}>
+              <Plus className="size-4" />
+              Add item
+            </Button>
+          </div>
         )}
       </CardHeader>
       <CardContent>

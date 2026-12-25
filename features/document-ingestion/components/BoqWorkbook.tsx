@@ -15,16 +15,20 @@ import type {
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { sheetStatusLabels } from '../lib/labels';
+import { isReadPdf } from '../lib/workbook';
 import { BoqSheetMapping } from './BoqSheetMapping';
 
 /**
  * The sheets of one read workbook. Finds each sheet's header on request, then
  * shows the mapping step for a sheet not read yet and the summary for one
- * that is, with a way back to the mapping to read it again.
+ * that is, with a way back to the mapping to read it again. A PDF's ruled
+ * tables come back as sheets named by their pages ("Pages 3-17"); a scanned
+ * PDF has no table to read, and says so once the search finds none.
  */
 export function BoqWorkbook({ document }: { document: IngestDocument }) {
   const { data: sheets, isLoading, isError, error } = useBoqSheets(document.id);
   const detect = useDetectBoqSheets();
+  const pdf = isReadPdf(document);
 
   return (
     <div
@@ -47,7 +51,9 @@ export function BoqWorkbook({ document }: { document: IngestDocument }) {
           )}
           {sheets && sheets.length > 0
             ? 'Find the header rows again'
-            : 'Find the BOQ sheets'}
+            : pdf
+              ? 'Find the BOQ tables'
+              : 'Find the BOQ sheets'}
         </Button>
       </div>
       {detect.isError && (
@@ -66,14 +72,26 @@ export function BoqWorkbook({ document }: { document: IngestDocument }) {
           {getErrorMessage(error)}
         </p>
       )}
-      {sheets && sheets.length === 0 && (
+      {sheets && sheets.length === 0 && pdf && detect.isSuccess && (
         <p className="text-muted-foreground text-sm">
-          No sheets found yet. Find the BOQ sheets to see each sheet&apos;s
-          header row and proposed columns.
+          No ruled table was found in this PDF. A scanned BOQ cannot be read
+          into rows yet; upload the Excel file or a PDF with a text layer.
+        </p>
+      )}
+      {sheets && sheets.length === 0 && !(pdf && detect.isSuccess) && (
+        <p className="text-muted-foreground text-sm">
+          {pdf
+            ? 'No tables found yet. Find the BOQ tables to see the pages they run over, their header row and proposed columns.'
+            : "No sheets found yet. Find the BOQ sheets to see each sheet's header row and proposed columns."}
         </p>
       )}
       {sheets?.map((sheet) => (
-        <SheetPanel key={sheet.id} documentId={document.id} sheet={sheet} />
+        <SheetPanel
+          key={sheet.id}
+          documentId={document.id}
+          sheet={sheet}
+          pdf={pdf}
+        />
       ))}
     </div>
   );
@@ -82,9 +100,11 @@ export function BoqWorkbook({ document }: { document: IngestDocument }) {
 function SheetPanel({
   documentId,
   sheet,
+  pdf,
 }: {
   documentId: string;
   sheet: BoqSheet;
+  pdf: boolean;
 }) {
   const [remap, setRemap] = useState(false);
   const read = sheet.status === 'EXTRACTED' && sheet.summary;
@@ -92,7 +112,9 @@ function SheetPanel({
   return (
     <section className="flex flex-col gap-3 rounded-md border p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h4 className="font-medium">Sheet {sheet.sheetName}</h4>
+        <h4 className="font-medium">
+          {pdf ? sheet.sheetName : `Sheet ${sheet.sheetName}`}
+        </h4>
         <Badge variant={sheet.status === 'EXTRACTED' ? 'default' : 'outline'}>
           {sheetStatusLabels[sheet.status]}
         </Badge>
