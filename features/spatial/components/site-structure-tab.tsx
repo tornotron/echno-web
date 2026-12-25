@@ -390,12 +390,17 @@ function ImportPanel({ projectId }: { projectId: number }) {
 
   // A chosen file fills the text box, so its rows can be checked (and
   // corrected) before they are sent, exactly as a paste would be.
+  // Bumped by every edit and every file choice, so a slow read cannot
+  // overwrite what was typed or chosen after it started.
+  const revision = useRef(0);
   const loadFile = async (file: File | undefined) => {
     if (!file) return;
+    const started = ++revision.current;
     try {
-      setText(await file.text());
+      const contents = await file.text();
+      if (revision.current === started) setText(contents);
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      if (revision.current === started) toast.error(getErrorMessage(error));
     }
   };
 
@@ -437,7 +442,10 @@ function ImportPanel({ projectId }: { projectId: number }) {
         <Textarea
           aria-label="Import rows"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            revision.current++;
+            setText(e.target.value);
+          }}
           placeholder={
             'building,floor,zone,element,levelIndex,elementType\nB1,L03,Z1,C4,3,column'
           }
