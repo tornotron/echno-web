@@ -5,7 +5,7 @@
  * Run `bun routes:generate` to regenerate from the filesystem.
  *
  * Source: app/users/dashboard (scanned recursively)
- * Generated: 2026-11-08
+ * Generated: 2026-12-25
  */
 
 import type { RouteNode } from '../types';
@@ -117,6 +117,14 @@ export const ROUTE_TREE: RouteNode = {
     isDynamic: false,
     isCatchAll: false,
     children: [
+      {
+        id: 'document-ingestion-company-profile',
+        segment: 'company-profile',
+        path: '/users/dashboard/document-ingestion/company-profile',
+        isDynamic: false,
+        isCatchAll: false,
+        children: [],
+      },
       {
         id: 'document-ingestion-[id]',
         segment: '[id]',

@@ -5,7 +5,7 @@
  * Run `bun routes:generate` to regenerate from the filesystem.
  *
  * Source: app/users/dashboard (scanned recursively)
- * Generated: 2026-11-08
+ * Generated: 2026-12-25
  */
 
 const BASE = '/users/dashboard';
@@ -35,6 +35,7 @@ export const routes = {
 
   documentIngestion: {
     href: b('/document-ingestion'),
+    companyProfile: b('/document-ingestion/company-profile'),
     detail: (id: string | number) => ({ href: b(`/document-ingestion/${id}`) }),
   },
 
