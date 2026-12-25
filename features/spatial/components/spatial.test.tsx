@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 import { createElement } from 'react';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import type {
   SpatialPathSegment,
   SpatialTreeNode,
@@ -12,7 +12,8 @@ const Z1 = '8c3f3c1e-0d4e-4f5a-9b2c-1d2e3f4a5b6e';
 const C4 = '9d4f3c1e-0d4e-4f5a-9b2c-1d2e3f4a5b6f';
 
 function node(
-  partial: Partial<SpatialTreeNode> & Pick<SpatialTreeNode, 'id' | 'level' | 'code'>
+  partial: Partial<SpatialTreeNode> &
+    Pick<SpatialTreeNode, 'id' | 'level' | 'code'>
 ): SpatialTreeNode {
   return { name: partial.code, sortOrder: 0, children: [], ...partial };
 }
@@ -36,7 +37,15 @@ const tree: SpatialTreeNode[] = [
             level: 'ZONE',
             code: 'Z1',
             parentId: L03,
-            children: [node({ id: C4, level: 'ELEMENT', code: 'C4', parentId: Z1, elementType: 'column' })],
+            children: [
+              node({
+                id: C4,
+                level: 'ELEMENT',
+                code: 'C4',
+                parentId: Z1,
+                elementType: 'column',
+              }),
+            ],
           }),
         ],
       }),
@@ -46,11 +55,13 @@ const tree: SpatialTreeNode[] = [
 
 const mutate = mock((..._args: unknown[]) => {});
 const mutation = () => ({ mutate, isPending: false });
-const useSpatialTree = mock((_projectId: number | undefined, _includeArchived?: boolean) => ({
-  data: tree,
-  isPending: false,
-  error: null,
-}));
+const useSpatialTree = mock(
+  (_projectId: number | undefined, _includeArchived?: boolean) => ({
+    data: tree,
+    isPending: false,
+    error: null,
+  })
+);
 
 mock.module('@tornotron/echno-core/spatial/hooks', () => ({
   useSpatialTree,
@@ -63,14 +74,19 @@ mock.module('@tornotron/echno-core/spatial/hooks', () => ({
   useImportSpatialRows: mutation,
 }));
 mock.module('@/lib/styles/toast-styles', () => ({
-  toast: { success: mock(() => {}), error: mock(() => {}), info: mock(() => {}), warning: mock(() => {}) },
+  toast: {
+    success: mock(() => {}),
+    error: mock(() => {}),
+    info: mock(() => {}),
+    warning: mock(() => {}),
+  },
 }));
 
 const { SiteStructureTab } = await import('./index');
-const { SpatialLocationPicker } = await import(
-  '@/components/shared/spatial-location-picker'
-);
-const { SpatialBreadcrumb } = await import('@/components/shared/spatial-breadcrumb');
+const { SpatialLocationPicker } =
+  await import('@/components/shared/spatial-location-picker');
+const { SpatialBreadcrumb } =
+  await import('@/components/shared/spatial-breadcrumb');
 
 afterEach(() => {
   cleanup();
@@ -81,7 +97,11 @@ describe('SpatialLocationPicker', () => {
   test('cascades building to floor to zone and writes the picked node id', () => {
     const onChange = mock((_id: string | undefined) => {});
     const { getByLabelText, rerender } = render(
-      createElement(SpatialLocationPicker, { projectId: 12, value: undefined, onChange })
+      createElement(SpatialLocationPicker, {
+        projectId: 12,
+        value: undefined,
+        onChange,
+      })
     );
     const floor = getByLabelText('Floor') as HTMLSelectElement;
     expect(floor.disabled).toBe(true);
@@ -89,12 +109,24 @@ describe('SpatialLocationPicker', () => {
     fireEvent.change(getByLabelText('Building'), { target: { value: B1 } });
     expect(onChange).toHaveBeenLastCalledWith(B1);
 
-    rerender(createElement(SpatialLocationPicker, { projectId: 12, value: B1, onChange }));
+    rerender(
+      createElement(SpatialLocationPicker, {
+        projectId: 12,
+        value: B1,
+        onChange,
+      })
+    );
     expect((getByLabelText('Floor') as HTMLSelectElement).disabled).toBe(false);
     fireEvent.change(getByLabelText('Floor'), { target: { value: L03 } });
     expect(onChange).toHaveBeenLastCalledWith(L03);
 
-    rerender(createElement(SpatialLocationPicker, { projectId: 12, value: L03, onChange }));
+    rerender(
+      createElement(SpatialLocationPicker, {
+        projectId: 12,
+        value: L03,
+        onChange,
+      })
+    );
     fireEvent.change(getByLabelText('Zone'), { target: { value: Z1 } });
     expect(onChange).toHaveBeenLastCalledWith(Z1);
   });
@@ -102,7 +134,11 @@ describe('SpatialLocationPicker', () => {
   test('an existing pick shows its whole trail, and clearing a level falls back to the one above', () => {
     const onChange = mock((_id: string | undefined) => {});
     const { getByLabelText } = render(
-      createElement(SpatialLocationPicker, { projectId: 12, value: C4, onChange })
+      createElement(SpatialLocationPicker, {
+        projectId: 12,
+        value: C4,
+        onChange,
+      })
     );
     expect((getByLabelText('Building') as HTMLSelectElement).value).toBe(B1);
     expect((getByLabelText('Floor') as HTMLSelectElement).value).toBe(L03);
@@ -120,8 +156,16 @@ describe('SpatialLocationPicker ids', () => {
       createElement(
         'div',
         null,
-        createElement(SpatialLocationPicker, { projectId: 12, value: undefined, onChange: () => {} }),
-        createElement(SpatialLocationPicker, { projectId: 12, value: undefined, onChange: () => {} })
+        createElement(SpatialLocationPicker, {
+          projectId: 12,
+          value: undefined,
+          onChange: () => {},
+        }),
+        createElement(SpatialLocationPicker, {
+          projectId: 12,
+          value: undefined,
+          onChange: () => {},
+        })
       )
     );
     const ids = [...container.querySelectorAll('select')].map((s) => s.id);
@@ -129,7 +173,9 @@ describe('SpatialLocationPicker ids', () => {
     expect(new Set(ids).size).toBe(8);
     // Each label still points at its own select.
     for (const label of container.querySelectorAll('label')) {
-      expect(container.querySelector(`#${CSS.escape(label.htmlFor)}`)).not.toBeNull();
+      expect(
+        container.querySelector(`#${CSS.escape(label.htmlFor)}`)
+      ).not.toBeNull();
     }
   });
 });
@@ -147,7 +193,10 @@ describe('SpatialBreadcrumb', () => {
 
   test('falls back to the free-text location when there is no path', () => {
     const { queryByTestId, getByText } = render(
-      createElement(SpatialBreadcrumb, { path: [], fallback: 'Block C, Ground Floor' })
+      createElement(SpatialBreadcrumb, {
+        path: [],
+        fallback: 'Block C, Ground Floor',
+      })
     );
     expect(queryByTestId('spatial-breadcrumb')).toBeNull();
     expect(getByText('Block C, Ground Floor')).toBeTruthy();
@@ -207,12 +256,55 @@ describe('SiteStructureTab', () => {
     // no building. Only the good ones would import, silently.
     fireEvent.change(getByLabelText('Import rows'), {
       target: {
-        value: 'building,floor,zone,element,levelIndex\nB2,L01,,,1\nB2,L02,,,x\n,L03\nB2,L04',
+        value:
+          'building,floor,zone,element,levelIndex\nB2,L01,,,1\nB2,L02,,,x\n,L03\nB2,L04',
       },
     });
-    const button = getByRole('button', { name: /Fix 2 errors to import/ }) as HTMLButtonElement;
+    const button = getByRole('button', {
+      name: /Fix 2 errors to import/,
+    }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
     fireEvent.click(button);
     expect(mutate).not.toHaveBeenCalled();
+  });
+  test('keeps Import usable with an empty box: it opens the file chooser', () => {
+    const { getByRole, getByLabelText } = render(
+      createElement(SiteStructureTab, { projectId: 12 })
+    );
+    const button = getByRole('button', {
+      name: /Import from a CSV file/,
+    }) as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    const input = getByLabelText('CSV file to import') as HTMLInputElement;
+    const click = mock(() => {});
+    input.click = click;
+    fireEvent.click(button);
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(mutate).not.toHaveBeenCalled();
+  });
+
+  test('a chosen CSV file fills the box and imports like a paste', async () => {
+    const { getByRole, getByLabelText } = render(
+      createElement(SiteStructureTab, { projectId: 12 })
+    );
+    const file = new File(
+      ['building,floor\nB3,L01\nB3,L02\nB3,L03'],
+      'site.csv',
+      {
+        type: 'text/csv',
+      }
+    );
+    fireEvent.change(getByLabelText('CSV file to import'), {
+      target: { files: [file] },
+    });
+    await waitFor(() => getByRole('button', { name: /Import 3 rows/ }));
+    fireEvent.click(getByRole('button', { name: /Import 3 rows/ }));
+    expect(mutate.mock.calls[0]?.[0]).toEqual({
+      rows: [
+        { building: 'B3', floor: 'L01' },
+        { building: 'B3', floor: 'L02' },
+        { building: 'B3', floor: 'L03' },
+      ],
+    });
   });
 });

@@ -47,6 +47,7 @@ import {
 import type { ProjectSummary } from '@tornotron/echno-core/project/types';
 import { routes } from '@/nav';
 import { usePrefetchProject } from '@tornotron/echno-core/project/hooks';
+import { wholePercent } from '../lib/progress-format';
 
 interface ProjectFilters {
   search: string;
@@ -208,7 +209,7 @@ export function ProjectsGridTable({ projects }: ProjectsGridTableProps) {
         {paginatedProjects.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {paginatedProjects.map((project: ProjectSummary) => {
-              const progress = Math.round(project.progress);
+              const progress = wholePercent(project.progress);
               return (
                 <Link
                   key={project.id}
