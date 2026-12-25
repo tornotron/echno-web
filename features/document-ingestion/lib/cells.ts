@@ -64,13 +64,19 @@ export function rowSource(candidate: Candidate): SourceRef | undefined {
   return sourceOf(candidate, 'description') ?? candidate.sources[0];
 }
 
-/** `BOQ.xlsx, Sheet BOQ, Row 47`, from the file and the row's source. */
+/**
+ * `BOQ.xlsx, Sheet BOQ, Row 47`, from the file and the row's source, or
+ * `BOQ.pdf, Page 12` for a row read from a PDF table.
+ */
 export function sourceLabel(
   candidate: Candidate,
   fileName: string | undefined
 ): string {
   const item = boqItemOf(candidate);
   const source = rowSource(candidate);
+  if (source?.page !== undefined) {
+    return [fileName ?? 'File', `Page ${source.page}`].join(', ');
+  }
   const sheet = source?.sheet ?? item.sheet;
   const row = source?.rowNumber ?? item.row;
   const parts = [fileName ?? 'Workbook'];

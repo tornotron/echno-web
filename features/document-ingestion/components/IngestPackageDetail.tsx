@@ -23,7 +23,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@/components/shadcn/tabs';
-import { isReadWorkbook } from '../lib/workbook';
+import { isBoqSource } from '../lib/workbook';
 import { AiReadingNotice } from './AiReadingNotice';
 import { BoqApplyPanel } from './BoqApplyPanel';
 import { BoqReviewGrid } from './BoqReviewGrid';
@@ -63,7 +63,7 @@ export function IngestPackageDetail({ packageId }: { packageId: string }) {
     () => Object.fromEntries(docs.map((doc) => [doc.id, doc.fileName])),
     [docs]
   );
-  const workbooks = docs.filter((doc) => isReadWorkbook(doc));
+  const workbooks = docs.filter((doc) => isBoqSource(doc));
   const classes = useMemo(
     () => classifications.data?.content ?? [],
     [classifications.data]
@@ -174,7 +174,9 @@ export function IngestPackageDetail({ packageId }: { packageId: string }) {
                 <CardTitle className="text-base">Sheets and columns</CardTitle>
                 <CardDescription>
                   Confirm which row holds the headings and which column holds
-                  each field, then read each sheet.
+                  each field, then read each sheet. The tables of a PDF classed
+                  as a BOQ are read the same way, as sheets named by their
+                  pages.
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col gap-6">
