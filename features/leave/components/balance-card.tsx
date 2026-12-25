@@ -14,7 +14,10 @@ import {
   TooltipTrigger,
 } from '@/components/shadcn/tooltip';
 import type { LeaveBalanceWithQuota } from '@/features/leave/lib/leave-balance-figures';
-import { formatDayCount } from '@/features/leave/lib/leave-days';
+import {
+  floorToHalfDay,
+  formatDayCount,
+} from '@/features/leave/lib/leave-days';
 import {
   leaveEntitlement,
   leaveUsedPercent,
@@ -54,7 +57,7 @@ export function BalanceCard({
     ? Math.min(100, (balance.availableBalance / entitlement) * 100)
     : 0;
 
-  const totalAvailable = balance.availableBalance;
+  const totalAvailable = floorToHalfDay(balance.availableBalance);
 
   // Status classification. With no entitlement configured there is nothing to be
   // a proportion of, so no health claim is made either way.
@@ -360,26 +363,30 @@ export function BalanceCard({
 
         {/* Accrual Rate Info. Derived from the annual quota, which is what the
             entitlement is spread over, not from the carried-forward opening balance. */}
-        {balance.annualQuota > 0 && (
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="text-muted-foreground flex cursor-help items-center justify-center gap-1 text-center text-xs">
-                  <Info className="h-3 w-3" />
-                  Accrual rate: {formatDayCount(balance.annualQuota / 12)}{' '}
-                  days/month
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Average monthly leave accrual</p>
-                <p className="text-muted-foreground text-xs">
-                  Based on {formatDayCount(balance.annualQuota)} days annual
-                  quota
-                </p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        )}
+        {/* Shown only when a month's share is a whole or half day. */}
+        {balance.annualQuota > 0 &&
+          Number.isInteger(balance.annualQuota / 6) && (
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="text-muted-foreground flex cursor-help items-center justify-center gap-1 text-center text-xs">
+                    <Info className="h-3 w-3" />
+                    Accrual rate: {formatDayCount(
+                      balance.annualQuota / 12
+                    )}{' '}
+                    days/month
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Average monthly leave accrual</p>
+                  <p className="text-muted-foreground text-xs">
+                    Based on {formatDayCount(balance.annualQuota)} days annual
+                    quota
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )}
       </CardContent>
     </Card>
   );

@@ -612,6 +612,7 @@ function PolicyForm({ formData, setFormData }: PolicyFormProps) {
             <Input
               id="annualQuota"
               type="number"
+              step="0.5"
               value={formData.annualQuota}
               onChange={(e) =>
                 setFormData({
@@ -684,6 +685,7 @@ function PolicyForm({ formData, setFormData }: PolicyFormProps) {
             <Input
               id="carryForwardLimit"
               type="number"
+              step="0.5"
               value={formData.carryForwardLimit}
               onChange={(e) =>
                 setFormData({
@@ -740,6 +742,7 @@ function PolicyForm({ formData, setFormData }: PolicyFormProps) {
             <Input
               id="maxDaysPerRequest"
               type="number"
+              step="0.5"
               value={formData.maxDaysPerRequest}
               onChange={(e) =>
                 setFormData({
