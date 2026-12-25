@@ -484,7 +484,8 @@ does, this is the lookup.
 - **Use shadcn UI from `@/components/shadcn/*`**, never `@/components/ui/*`.
 - **Mark interactive pages `'use client'`** at the top. Most pages here do.
 - **Run `bun lint` before pushing** — Husky's pre-commit hook will run it
-  on staged files anyway.
+  on staged files anyway. The production build runs in the pull request
+  workflow, not on commit; run `bun run build` yourself to check it earlier.
 - **Route helpers**: use `routes.*` from `@/nav` instead of hardcoded strings.
   If you add a route and helpers are missing, run `bun routes:generate`.
 
