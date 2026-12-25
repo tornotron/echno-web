@@ -162,7 +162,9 @@ function buildRadialData(projects: Project[]) {
         p.projectName.length > 14
           ? `${p.projectName.slice(0, 14)}…`
           : p.projectName,
-      value: wholePercent(p.progress),
+      // Raw value for the arc, so a project under 0.5% still draws; the
+      // label and tooltip round it.
+      value: p.progress,
       fill: CHART_PALETTE[i % CHART_PALETTE.length],
     }));
 }
