@@ -5,3 +5,4 @@ export {
   EmailChangeDecision,
 } from './components/email-change-table';
 export { EMAIL_CHANGE_ACCESS } from './lib/email-change-access';
+export { EmailChangeList } from './components/email-change-list';

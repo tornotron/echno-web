@@ -2,7 +2,9 @@
  * The sign-in email card on the profile. Pinned: with nothing open the person
  * gets the request form, which refuses their current address; an open request
  * replaces the form, and only a pending one offers cancel; the request goes
- * out trimmed. Every module replaced here is put back when the file ends.
+ * out trimmed and the field clears on success; a failed read shows the error
+ * and no form; an applied change reads the profile again. Every module
+ * replaced here is put back when the file ends.
  */
 import {
   afterAll,
@@ -14,6 +16,7 @@ import {
   test,
 } from 'bun:test';
 import { createElement } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import * as realHooks from '@tornotron/echno-core/email-change-requests/hooks';
 import * as realToastStyles from '@/lib/styles/toast-styles';
@@ -21,16 +24,24 @@ import type { EmailChangeRequest } from '@tornotron/echno-core/email-change-requ
 
 const originals = { hooks: { ...realHooks }, toast: { ...realToastStyles } };
 
-let mine: EmailChangeRequest[] = [];
+let mine: EmailChangeRequest[] | undefined = [];
+let loadError: Error | null = null;
 const asked: string[] = [];
 const cancelled: string[] = [];
 
 mock.module('@tornotron/echno-core/email-change-requests/hooks', () => ({
   ...originals.hooks,
-  useMyEmailChangeRequests: () => ({ data: mine, isLoading: false }),
+  useMyEmailChangeRequests: () => ({
+    data: mine,
+    isLoading: false,
+    error: loadError,
+  }),
   useRequestEmailChange: () => ({
     isPending: false,
-    mutate: (email: string) => asked.push(email),
+    mutate: (email: string, options?: { onSuccess?: () => void }) => {
+      asked.push(email);
+      options?.onSuccess?.();
+    },
   }),
   useCancelEmailChange: () => ({
     isPending: false,
@@ -62,12 +73,28 @@ const request = (extra: Partial<EmailChangeRequest>): EmailChangeRequest => ({
 const byTestId = (id: string) =>
   document.querySelector(`[data-testid="${id}"]`);
 
+let client: QueryClient;
+const invalidated: unknown[] = [];
+
 function renderCard() {
-  render(createElement(EmailChangeCard, { currentEmail: 'asha@old.test' }));
+  client = new QueryClient();
+  client.invalidateQueries = ((filters?: { queryKey?: unknown }) => {
+    invalidated.push(filters?.queryKey);
+    return Promise.resolve();
+  }) as QueryClient['invalidateQueries'];
+  render(
+    createElement(
+      QueryClientProvider,
+      { client },
+      createElement(EmailChangeCard, { currentEmail: 'asha@old.test' })
+    )
+  );
 }
 
 beforeEach(() => {
   mine = [];
+  loadError = null;
+  invalidated.length = 0;
   asked.length = 0;
   cancelled.length = 0;
 });
@@ -84,6 +111,23 @@ describe('EmailChangeCard', () => {
       fireEvent.submit(byTestId('email-change-form') as HTMLFormElement);
     });
     expect(asked).toEqual(['asha@new.test']);
+    expect((byTestId('email-change-input') as HTMLInputElement).value).toBe('');
+  });
+
+  test('a failed read shows the error and offers no form', () => {
+    mine = undefined;
+    loadError = new Error('Network down');
+    renderCard();
+    expect(byTestId('email-change-form')).toBeNull();
+    expect(byTestId('email-change-load-error')?.textContent).toContain(
+      'Network down'
+    );
+  });
+
+  test('an applied change reads the profile again', () => {
+    mine = [request({ status: 'APPLIED' })];
+    renderCard();
+    expect(invalidated).toContainEqual(['user']);
   });
 
   test('the current address is not offered as a change', async () => {
