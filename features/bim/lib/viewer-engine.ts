@@ -299,6 +299,9 @@ export function createViewerEngine(container: HTMLElement): ViewerEngine {
   const onWheel = (event: WheelEvent) => {
     const hit = cast(event.clientX, event.clientY);
     if (hit) anchorAt(hit.point);
+    // Zooming toward empty space would carry the pivot off the model, so
+    // over the background the zoom heads for the current pivot instead.
+    controls.dollyToCursor = !!hit;
   };
   const onPointerMove = (event: PointerEvent) => {
     // Dragging a section plane moves geometry without moving the camera.
