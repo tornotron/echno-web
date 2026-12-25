@@ -67,8 +67,8 @@ export interface ViewerEngine {
 export type CreateViewerEngine = (container: HTMLElement) => ViewerEngine;
 
 const HIGHLIGHT = new THREE.MeshLambertMaterial({
-  color: 0xf5_9e_0b,
-  emissive: 0x7c_2d_12,
+  color: '#f59e0b',
+  emissive: '#7c2d12',
   emissiveIntensity: 0.35,
   // Worker tiles carry no normals; flat shading derives them per face.
   flatShading: true,
