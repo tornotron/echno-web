@@ -19,14 +19,6 @@ import {
 } from '@/components/shadcn/alert-dialog';
 import { Badge } from '@/components/shadcn/badge';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/shadcn/card';
-import { Separator } from '@/components/shadcn/separator';
-import {
   Edit,
   Download,
   DollarSign,
@@ -44,7 +36,14 @@ import {
   EmptyTitle,
   EmptyDescription,
 } from '@/components/shadcn/empty';
+import { Alert, AlertDescription, AlertTitle } from '@/components/shadcn/alert';
 import { PageHeader } from '@/components/common';
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailSummary,
+} from '@/components/shared/detail-summary';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import Link from 'next/link';
 import { routes } from '@/nav';
 import { employeeFilterHref } from '@/hooks/use-employee-filter';
@@ -214,10 +213,7 @@ export default function ExpenseDetailPage({ params }: ExpenseDetailPageProps) {
         }
       />
 
-      <AlertDialog
-        open={confirmDeleteOpen}
-        onOpenChange={setConfirmDeleteOpen}
-      >
+      <AlertDialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this expense?</AlertDialogTitle>
@@ -244,332 +240,166 @@ export default function ExpenseDetailPage({ params }: ExpenseDetailPageProps) {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Main Content */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Left Column - Expense Details */}
-        <div className="space-y-6 lg:col-span-2">
-          {/* Amount Summary */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Expense Amount</CardTitle>
-              <CardDescription>Transaction amount details</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="rounded-lg bg-zinc-50 p-6 dark:bg-zinc-800/50">
-                <div className="space-y-3">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-zinc-600 dark:text-zinc-400">
-                      Amount
-                    </span>
-                    <span className="font-medium">
-                      ₹{expense.amount.toLocaleString('en-IN')}
-                    </span>
-                  </div>
-                  {expense.taxAmount !== undefined && expense.taxAmount > 0 && (
-                    <>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-zinc-600 dark:text-zinc-400">
-                          Tax ({expense.taxRate}%)
-                        </span>
-                        <span className="font-medium">
-                          ₹{expense.taxAmount.toLocaleString('en-IN')}
-                        </span>
-                      </div>
-                    </>
-                  )}
-                  <Separator />
-                  <div className="flex justify-between">
-                    <span className="text-lg font-semibold">Total Amount</span>
-                    <span className="text-lg font-bold text-orange-600 dark:text-orange-400">
-                      ₹{expense.totalAmount.toLocaleString('en-IN')}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Expense Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Expense Information</CardTitle>
-              <CardDescription>Details about the expense</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center space-x-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-100 dark:bg-orange-900/20">
-                  <DollarSign className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-                </div>
-                <div>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                    Category
-                  </p>
-                  <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {expenseCategoryLabels[expense.category]}
-                  </p>
-                </div>
-              </div>
-              <Separator />
-              <div className="flex items-center space-x-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/20">
-                  <Calendar className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                </div>
-                <div>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                    Expense Date
-                  </p>
-                  <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {format(new Date(expense.expenseDate), 'dd MMM yyyy')}
-                  </p>
-                </div>
-              </div>
-              <Separator />
-              <div className="flex items-center space-x-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/20">
-                  <Hash className="h-5 w-5 text-green-600 dark:text-green-400" />
-                </div>
-                <div>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                    Payment Method
-                  </p>
-                  <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {expense.paymentMethod || 'Not specified'}
-                  </p>
-                </div>
-              </div>
-              {expense.billNumber && (
-                <>
-                  <Separator />
-                  <div className="flex items-center space-x-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/20">
-                      <Hash className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                        Bill Number
-                      </p>
-                      <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                        {expense.billNumber}
-                      </p>
-                    </div>
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Notes */}
-          {expense.notes && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Additional Information</CardTitle>
-                <CardDescription>Notes and remarks</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-zinc-900 dark:text-zinc-100">
-                  {expense.notes}
-                </p>
-              </CardContent>
-            </Card>
+      <DetailSummary
+        title="Expense details"
+        facts={[
+          {
+            label: 'Category',
+            value: expenseCategoryLabels[expense.category],
+          },
+          {
+            label: 'Date',
+            value: format(new Date(expense.expenseDate), 'dd MMM yyyy'),
+          },
+          {
+            label: 'Submitted by',
+            value:
+              submittedByEmployee?.name || `Employee #${expense.submittedBy}`,
+          },
+          { label: 'Bill', value: expense.billNumber },
+        ]}
+      >
+        <DetailFieldGrid>
+          <DetailField label="Category" icon={DollarSign}>
+            {expenseCategoryLabels[expense.category]}
+          </DetailField>
+          <DetailField label="Expense Date" icon={Calendar}>
+            {format(new Date(expense.expenseDate), 'dd MMM yyyy')}
+          </DetailField>
+          <DetailField label="Payment Method" icon={Hash}>
+            {expense.paymentMethod || 'Not specified'}
+          </DetailField>
+          {expense.billNumber && (
+            <DetailField label="Bill Number" icon={Hash}>
+              {expense.billNumber}
+            </DetailField>
           )}
-        </div>
-
-        {/* Right Column - Approval and Status */}
-        <div className="space-y-6">
-          {/* Payment Status */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Payment Status</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {(expense.paymentStatus === 'unpaid' ||
-                expense.paymentStatus === 'partially_paid') && (
-                <div className="flex items-center gap-3 rounded-lg border border-orange-200 bg-orange-50 p-4 dark:border-orange-900/20 dark:bg-orange-900/10">
-                  <AlertCircle className="h-5 w-5 shrink-0 text-orange-600 dark:text-orange-400" />
-                  <div>
-                    <p className="font-semibold text-orange-900 dark:text-orange-100">
-                      Outstanding Balance
-                    </p>
-                    <p className="text-sm text-orange-800 dark:text-orange-200">
-                      ₹{expense.balanceAmount.toLocaleString('en-IN')} pending
-                      payment
-                    </p>
-                  </div>
-                </div>
+          <DetailField label="Submitted" icon={DollarSign}>
+            {format(new Date(expense.submittedAt), 'dd MMM yyyy, hh:mm a')} by{' '}
+            <Link
+              href={employeeFilterHref(
+                routes.finance.expenses.href,
+                expense.submittedBy,
+                'submitter'
               )}
-              {(expense.paymentStatus === 'paid' ||
-                expense.paymentStatus === 'reimbursed') && (
-                <div className="flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-900/20 dark:bg-green-900/10">
-                  <CheckCircle className="h-5 w-5 shrink-0 text-green-600 dark:text-green-400" />
-                  <div>
-                    <p className="font-semibold text-green-900 dark:text-green-100">
-                      {expense.paymentStatus === 'reimbursed'
-                        ? 'Reimbursed'
-                        : 'Fully Paid'}
-                    </p>
-                    <p className="text-sm text-green-800 dark:text-green-200">
-                      This expense has been fully settled
-                    </p>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Approval Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Approval Information</CardTitle>
-              <CardDescription>Status and timeline</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-start space-x-3">
-                <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/20">
-                  <DollarSign className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium">Submitted</p>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                    {format(
-                      new Date(expense.submittedAt),
-                      'dd MMM yyyy, hh:mm a'
-                    )}
-                  </p>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                    By{' '}
-                    <Link
-                      href={employeeFilterHref(
-                        routes.finance.expenses.href,
-                        expense.submittedBy,
-                        'submitter'
-                      )}
-                      className="text-blue-600 hover:text-blue-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
-                    >
-                      {submittedByEmployee?.name ||
-                        `Employee #${expense.submittedBy}`}
-                    </Link>
-                  </p>
-                </div>
-              </div>
-
-              {expense.approvedBy && (
-                <>
-                  <Separator />
-                  <div className="flex items-start space-x-3">
-                    <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/20">
-                      <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium">Approved</p>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                        {expense.approvedAt
-                          ? format(
-                              new Date(expense.approvedAt),
-                              'dd MMM yyyy, hh:mm a'
-                            )
-                          : 'N/A'}
-                      </p>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                        By{' '}
-                        <Link
-                          href={employeeFilterHref(
-                            routes.finance.expenses.href,
-                            expense.approvedBy,
-                            'approver'
-                          )}
-                          className="text-blue-600 hover:text-blue-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
-                        >
-                          {approvedByEmployee?.name ||
-                            `Employee #${expense.approvedBy}`}
-                        </Link>
-                      </p>
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {expense.rejectedBy && (
-                <>
-                  <Separator />
-                  <div className="flex items-start space-x-3">
-                    <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/20">
-                      <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium">Rejected</p>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                        By{' '}
-                        <Link
-                          href={employeeFilterHref(
-                            routes.finance.expenses.href,
-                            expense.rejectedBy,
-                            'rejecter'
-                          )}
-                          className="text-blue-600 hover:text-blue-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
-                        >
-                          {rejectedByEmployee?.name ||
-                            `Employee #${expense.rejectedBy}`}
-                        </Link>
-                      </p>
-                      {expense.rejectionReason && (
-                        <p className="mt-1 text-xs text-red-700 dark:text-red-300">
-                          Reason: {expense.rejectionReason}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Audit Trail */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Audit Trail</CardTitle>
-              <CardDescription>Activity history</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-3">
-                <div className="flex items-start space-x-3">
-                  <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/20">
-                    <DollarSign className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">Created</p>
-                    <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                      {format(
-                        new Date(expense.createdAt),
-                        'dd MMM yyyy, hh:mm a'
-                      )}
-                    </p>
-                  </div>
-                </div>
-                {expense.createdAt.getTime() !==
-                  expense.updatedAt.getTime() && (
-                  <>
-                    <Separator />
-                    <div className="flex items-start space-x-3">
-                      <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-900/20">
-                        <Calendar className="h-4 w-4 text-orange-600 dark:text-orange-400" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium">Last Updated</p>
-                        <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                          {format(
-                            new Date(expense.updatedAt),
-                            'dd MMM yyyy, hh:mm a'
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                  </>
+              className="text-blue-600 hover:text-blue-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
+            >
+              {submittedByEmployee?.name || `Employee #${expense.submittedBy}`}
+            </Link>
+          </DetailField>
+          {expense.approvedBy && (
+            <DetailField label="Approved" icon={CheckCircle}>
+              {expense.approvedAt
+                ? format(new Date(expense.approvedAt), 'dd MMM yyyy, hh:mm a')
+                : 'N/A'}{' '}
+              by{' '}
+              <Link
+                href={employeeFilterHref(
+                  routes.finance.expenses.href,
+                  expense.approvedBy,
+                  'approver'
                 )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+                className="text-blue-600 hover:text-blue-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
+              >
+                {approvedByEmployee?.name || `Employee #${expense.approvedBy}`}
+              </Link>
+            </DetailField>
+          )}
+          {expense.rejectedBy && (
+            <DetailField label="Rejected by" icon={AlertCircle}>
+              <Link
+                href={employeeFilterHref(
+                  routes.finance.expenses.href,
+                  expense.rejectedBy,
+                  'rejecter'
+                )}
+                className="text-blue-600 hover:text-blue-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
+              >
+                {rejectedByEmployee?.name || `Employee #${expense.rejectedBy}`}
+              </Link>
+            </DetailField>
+          )}
+          <DetailField label="Created" icon={Calendar}>
+            {format(new Date(expense.createdAt), 'dd MMM yyyy, hh:mm a')}
+          </DetailField>
+          {expense.createdAt.getTime() !== expense.updatedAt.getTime() && (
+            <DetailField label="Last Updated" icon={Calendar}>
+              {format(new Date(expense.updatedAt), 'dd MMM yyyy, hh:mm a')}
+            </DetailField>
+          )}
+          {expense.notes && (
+            <DetailField label="Notes" className="col-span-full">
+              {expense.notes}
+            </DetailField>
+          )}
+        </DetailFieldGrid>
+      </DetailSummary>
+
+      <StatTileGrid>
+        <StatTile
+          label="Total amount"
+          icon={DollarSign}
+          value={
+            <span className="text-lg sm:text-2xl">
+              ₹{expense.totalAmount.toLocaleString('en-IN')}
+            </span>
+          }
+        />
+        <StatTile
+          label="Amount"
+          value={
+            <span className="text-lg sm:text-2xl">
+              ₹{expense.amount.toLocaleString('en-IN')}
+            </span>
+          }
+        />
+        {expense.taxAmount !== undefined && expense.taxAmount > 0 && (
+          <StatTile
+            label={`Tax (${expense.taxRate}%)`}
+            value={
+              <span className="text-lg sm:text-2xl">
+                ₹{expense.taxAmount.toLocaleString('en-IN')}
+              </span>
+            }
+          />
+        )}
+        {(expense.paymentStatus === 'unpaid' ||
+          expense.paymentStatus === 'partially_paid') && (
+          <StatTile
+            label="Outstanding Balance"
+            icon={AlertCircle}
+            tone="amber"
+            value={
+              <span className="text-lg sm:text-2xl">
+                ₹{expense.balanceAmount.toLocaleString('en-IN')}
+              </span>
+            }
+            hint="Pending payment"
+          />
+        )}
+        {(expense.paymentStatus === 'paid' ||
+          expense.paymentStatus === 'reimbursed') && (
+          <StatTile
+            label="Payment status"
+            icon={CheckCircle}
+            tone="green"
+            value={
+              expense.paymentStatus === 'reimbursed'
+                ? 'Reimbursed'
+                : 'Fully Paid'
+            }
+            hint="This expense has been fully settled"
+          />
+        )}
+      </StatTileGrid>
+
+      {expense.rejectedBy && expense.rejectionReason && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Rejected</AlertTitle>
+          <AlertDescription>Reason: {expense.rejectionReason}</AlertDescription>
+        </Alert>
+      )}
     </div>
   );
 }

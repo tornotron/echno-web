@@ -4,7 +4,12 @@ import { use } from 'react';
 import Link from 'next/link';
 import { routes } from '@/nav';
 import { employeeFilterHref } from '@/hooks/use-employee-filter';
-import { Card } from '@/components/shadcn/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/shadcn/card';
 import {
   Empty,
   EmptyMedia,
@@ -21,6 +26,9 @@ import {
   Package,
   CalendarDays,
   User,
+  FolderOpen,
+  MapPin,
+  ClipboardList,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import {
@@ -29,9 +37,11 @@ import {
 } from '@tornotron/echno-core/materials/types';
 import { useMaterialConsumption } from '@tornotron/echno-core/material-consumption/hooks';
 import {
-  ConsumptionInfoCard,
-  ConsumptionContextCard,
-} from '@/features/material-consumptions/components';
+  DetailField,
+  DetailFieldGrid,
+  DetailSummary,
+} from '@/components/shared/detail-summary';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 
 const consumptionTypeBadgeColors: Record<ConsumptionType, string> = {
   [ConsumptionType.usedFromStock]:
@@ -106,91 +116,79 @@ export default function MaterialConsumptionDetailPage({
         }
       />
 
-      {/* Key Metrics */}
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Quantity</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-                {consumption.quantity}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <Package className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              units consumed
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Date</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-green-600 dark:text-green-400">
-                {format(new Date(consumption.consumptionDate), 'dd MMM')}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <CalendarDays className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              recorded on
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Recorded By
-            </p>
-            <div className="flex min-w-0 items-center justify-between gap-2">
-              <p className="min-w-0 truncate text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {consumption.createdBy?.id ? (
-                  <Link
-                    href={employeeFilterHref(
-                      routes.resources.materialConsumptions.href,
-                      consumption.createdBy.id,
-                      'creator'
-                    )}
-                    className="hover:underline"
-                  >
-                    {consumption.createdBy.name}
-                  </Link>
-                ) : (
-                  consumption.createdBy?.name
+      <DetailSummary
+        title="Consumption details"
+        data-testid="consumption-details"
+        facts={[
+          { label: 'Recorded by', value: consumption.createdBy?.name },
+          { label: 'Project', value: consumption.projectName },
+          { label: 'Location', value: consumption.storageLocationName },
+          { label: 'Task', value: consumption.taskTitle },
+        ]}
+      >
+        <DetailFieldGrid>
+          <DetailField label="Material" icon={Package}>
+            {consumption.materialName}
+          </DetailField>
+          <DetailField label="Type" icon={FlameKindling}>
+            {consumptionTypeLabels[consumption.consumptionType]}
+          </DetailField>
+          <DetailField label="Date" icon={CalendarDays}>
+            {format(new Date(consumption.consumptionDate), 'MMM dd, yyyy')}
+          </DetailField>
+          <DetailField label="Recorded By" icon={User}>
+            {consumption.createdBy?.id ? (
+              <Link
+                href={employeeFilterHref(
+                  routes.resources.materialConsumptions.href,
+                  consumption.createdBy.id,
+                  'creator'
                 )}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-950/30">
-                <User className="size-4 text-orange-600 dark:text-orange-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              entered by
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Type</p>
-            <div className="flex items-center justify-between">
-              <Badge
-                className={
-                  consumptionTypeBadgeColors[consumption.consumptionType]
-                }
+                className="hover:underline"
               >
-                {consumptionTypeLabels[consumption.consumptionType]}
-              </Badge>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                <FlameKindling className="size-4 text-zinc-600 dark:text-zinc-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              consumption type
-            </p>
-          </div>
-        </div>
-      </Card>
+                {consumption.createdBy.name}
+              </Link>
+            ) : (
+              consumption.createdBy?.name
+            )}
+          </DetailField>
+          {consumption.projectName && (
+            <DetailField label="Project" icon={FolderOpen}>
+              {consumption.projectName}
+            </DetailField>
+          )}
+          {consumption.storageLocationName && (
+            <DetailField label="Storage Location" icon={MapPin}>
+              {consumption.storageLocationName}
+            </DetailField>
+          )}
+          {consumption.taskTitle && (
+            <DetailField label="Task" icon={ClipboardList}>
+              {consumption.taskTitle}
+            </DetailField>
+          )}
+        </DetailFieldGrid>
+      </DetailSummary>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <ConsumptionInfoCard consumption={consumption} />
-        <ConsumptionContextCard consumption={consumption} />
-      </div>
+      <StatTileGrid>
+        <StatTile
+          label="Quantity"
+          icon={Package}
+          value={consumption.quantity}
+          hint="units consumed"
+        />
+      </StatTileGrid>
+
+      {consumption.details && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Details</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm whitespace-pre-wrap">{consumption.details}</p>
+          </CardContent>
+        </Card>
+      )}
 
       <div>
         <Button variant="outline" asChild>

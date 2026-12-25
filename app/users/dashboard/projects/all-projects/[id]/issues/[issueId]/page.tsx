@@ -114,6 +114,7 @@ export default function IssueDetailPage({ params }: PageProps) {
     null
   );
   const deleteAttachment = useDeleteAttachment();
+  const [tab, setTab] = useState('overview');
 
   const commentCount = issue?.comments?.length ?? 0;
 
@@ -198,7 +199,7 @@ export default function IssueDetailPage({ params }: PageProps) {
       />
 
       {/* Tabs */}
-      <Tabs defaultValue="overview">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="w-full">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="comments">
@@ -218,6 +219,7 @@ export default function IssueDetailPage({ params }: PageProps) {
             project={project}
             projectId={projectId}
             onDeleteAttachment={setAttachmentToDelete}
+            onOpenComments={() => setTab('comments')}
           />
         </TabsContent>
 

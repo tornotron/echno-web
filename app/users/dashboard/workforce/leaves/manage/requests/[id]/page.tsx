@@ -59,6 +59,12 @@ import {
   leaveWithdrawalGate,
 } from '@/features/leave/lib/withdrawal-gate';
 import { PhoneDisplay } from '@/components/shadcn/phone-input';
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailSummary,
+} from '@/components/shared/detail-summary';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { canActOnLeaveApproval } from '@/features/leave/lib/approval-gate';
 import {
   useLeaveRequest,
@@ -345,7 +351,7 @@ export default function LeaveRequestDetailsPage({ params }: PageProps) {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <PageHeader
         title="Leave Request Details"
@@ -367,177 +373,92 @@ export default function LeaveRequestDetailsPage({ params }: PageProps) {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <DetailSummary
+        title="Request information"
+        data-testid="leave-request-details"
+        facts={[
+          { label: 'Employee', value: request.employeeName },
+          { label: 'Type', value: request.leaveTypeName },
+          {
+            label: 'Submitted',
+            value: request.submittedAt
+              ? format(request.submittedAt, 'MMM dd, yyyy')
+              : undefined,
+          },
+        ]}
+      >
+        <DetailFieldGrid>
+          <DetailField label="Request Number">
+            <span className="font-mono">{request.requestNumber}</span>
+          </DetailField>
+          <DetailField label="Status">
+            <LeaveStatusBadge status={request.status} />
+          </DetailField>
+          {request.submittedAt && (
+            <DetailField label="Submitted" icon={Clock}>
+              {format(request.submittedAt, 'MMM dd, yyyy HH:mm')}
+            </DetailField>
+          )}
+          {request.approvedAt && (
+            <DetailField label="Approved" icon={Check}>
+              {format(request.approvedAt, 'MMM dd, yyyy HH:mm')}
+            </DetailField>
+          )}
+          {request.rejectedAt && (
+            <DetailField label="Rejected" icon={X}>
+              {format(request.rejectedAt, 'MMM dd, yyyy HH:mm')}
+            </DetailField>
+          )}
+        </DetailFieldGrid>
+      </DetailSummary>
+
+      <StatTileGrid className="xl:grid-cols-4">
+        <StatTile
+          label="Total Duration"
+          icon={Clock}
+          value={`${request.totalDays} ${request.totalDays === 1 ? 'day' : 'days'}`}
+          hint={
+            <span className="whitespace-normal">
+              Charged under:{' '}
+              {request.deductionRule
+                ? getWeekendHolidayTreatmentLabel(request.deductionRule)
+                : 'every calendar day counted'}
+            </span>
+          }
+        />
+        <StatTile
+          label="Start Date"
+          icon={Calendar}
+          value={format(request.startDate, 'MMM dd')}
+          hint={[format(request.startDate, 'yyyy'), request.startHalfDayType]
+            .filter(Boolean)
+            .join(' · ')}
+        />
+        <StatTile
+          label="End Date"
+          icon={Calendar}
+          value={format(request.endDate, 'MMM dd')}
+          hint={[format(request.endDate, 'yyyy'), request.endHalfDayType]
+            .filter(Boolean)
+            .join(' · ')}
+        />
+        <StatTile
+          label="Approval Actions"
+          icon={UserCheck}
+          tone={isPending ? 'amber' : 'neutral'}
+          value={approvalHistory.length}
+          hint={isPending ? 'awaiting a decision' : undefined}
+          onClick={() =>
+            document
+              .querySelector('#leave-approval-history')
+              ?.scrollIntoView({ behavior: 'smooth' })
+          }
+        />
+      </StatTileGrid>
+
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
         {/* Main Content */}
-        <div className="space-y-6 lg:col-span-2">
-          {/* Leave Details Card */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm font-semibold">
-                Leave Information
-              </CardTitle>
-              <CardDescription className="text-xs">
-                Details about the leave request
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {/* Employee Info */}
-              <div className="flex items-center gap-3">
-                <User className="text-muted-foreground h-5 w-5" />
-                <div>
-                  <p className="text-muted-foreground text-sm">Employee</p>
-                  <p className="font-medium">
-                    {request.employeeId ? (
-                      <Link
-                        href={employeeFilterHref(
-                          routes.workforce.leaves.manage.requests.href,
-                          request.employeeId,
-                          'requester'
-                        )}
-                        className="hover:underline"
-                      >
-                        {request.employeeName || 'N/A'}
-                      </Link>
-                    ) : (
-                      request.employeeName || 'N/A'
-                    )}
-                  </p>
-                </div>
-              </div>
-
-              <Separator />
-
-              {/* Leave Type */}
-              <div>
-                <p className="text-muted-foreground mb-2 text-sm">Leave Type</p>
-                <Badge variant="outline" className="text-xm">
-                  {request.leaveTypeName || 'N/A'}
-                </Badge>
-              </div>
-
-              <Separator />
-
-              {/* Date Range */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="flex items-start gap-3">
-                  <Calendar className="text-muted-foreground mt-0.5 h-5 w-5" />
-                  <div>
-                    <p className="text-muted-foreground text-sm">Start Date</p>
-                    <p className="font-medium">
-                      {format(request.startDate, 'MMMM dd, yyyy')}
-                    </p>
-                    {request.startHalfDayType && (
-                      <Badge variant="secondary" className="mt-1">
-                        {request.startHalfDayType}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <Calendar className="text-muted-foreground mt-0.5 h-5 w-5" />
-                  <div>
-                    <p className="text-muted-foreground text-sm">End Date</p>
-                    <p className="font-medium">
-                      {format(request.endDate, 'MMMM dd, yyyy')}
-                    </p>
-                    {request.endHalfDayType && (
-                      <Badge variant="secondary" className="mt-1">
-                        {request.endHalfDayType}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <Clock className="text-muted-foreground h-5 w-5" />
-                <div>
-                  <p className="text-muted-foreground text-sm">
-                    Total Duration
-                  </p>
-                  <p className="text-primary text-2xl font-bold">
-                    {request.totalDays}{' '}
-                    {request.totalDays === 1 ? 'day' : 'days'}
-                  </p>
-                  <p className="text-muted-foreground text-xs">
-                    Charged under:{' '}
-                    {request.deductionRule
-                      ? getWeekendHolidayTreatmentLabel(request.deductionRule)
-                      : 'every calendar day counted'}
-                  </p>
-                </div>
-              </div>
-
-              <Separator />
-
-              {/* Reason */}
-              <div>
-                <div className="mb-2 flex items-center gap-2">
-                  <FileText className="text-muted-foreground h-4 w-4" />
-                  <p className="text-sm font-medium">Reason for Leave</p>
-                </div>
-                <p className="text-muted-foreground text-sm whitespace-pre-wrap">
-                  {request.reason || 'No reason provided'}
-                </p>
-              </div>
-
-              {/* Contact Info */}
-              {request.contactDuringLeave && (
-                <>
-                  <Separator />
-                  <div>
-                    <div className="mb-2 flex items-center gap-2">
-                      <Phone className="text-muted-foreground h-4 w-4" />
-                      <p className="text-sm font-medium">
-                        Contact During Leave
-                      </p>
-                    </div>
-                    <PhoneDisplay
-                      value={request.contactDuringLeave}
-                      asLink
-                      className="text-muted-foreground"
-                    />
-                  </div>
-                </>
-              )}
-
-              {/* Handover Info */}
-              {request.handoverToName && (
-                <>
-                  <Separator />
-                  <div>
-                    <div className="mb-2 flex items-center gap-2">
-                      <UserCheck className="text-muted-foreground h-4 w-4" />
-                      <p className="text-sm font-medium">Handover To</p>
-                    </div>
-                    <p className="mb-2 font-medium">
-                      {request.handoverToId ? (
-                        <Link
-                          href={employeeFilterHref(
-                            routes.workforce.leaves.manage.requests.href,
-                            request.handoverToId,
-                            'handover'
-                          )}
-                          className="hover:underline"
-                        >
-                          {request.handoverToName}
-                        </Link>
-                      ) : (
-                        request.handoverToName
-                      )}
-                    </p>
-                    {request.handoverNotes && (
-                      <p className="text-muted-foreground text-sm whitespace-pre-wrap">
-                        {request.handoverNotes}
-                      </p>
-                    )}
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
+        <div className="space-y-4 sm:space-y-6 lg:col-span-2">
           {/* Approval Actions - shown to whoever the server names as approver */}
           {canApproveRequest && (
             <Card className="border-yellow-500/50 bg-yellow-500/5">
@@ -766,62 +687,106 @@ export default function LeaveRequestDetailsPage({ params }: PageProps) {
               </CardContent>
             </Card>
           )}
-        </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Request Metadata */}
+          {/* What is being asked for, and why */}
           <Card>
             <CardHeader>
               <CardTitle className="text-sm font-semibold">
-                Request Information
+                Leave Information
               </CardTitle>
-              <CardDescription className="text-xs">
-                Metadata about this leave request
-              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div>
-                <p className="text-muted-foreground text-sm">Request Number</p>
-                <p className="font-mono font-medium">{request.requestNumber}</p>
-              </div>
-              <Separator />
-              <div>
-                <p className="text-muted-foreground text-sm">Status</p>
-                <div className="mt-1">
-                  <LeaveStatusBadge status={request.status} />
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <User className="text-muted-foreground h-5 w-5" />
+                  <div>
+                    <p className="text-muted-foreground text-sm">Employee</p>
+                    <p className="font-medium">
+                      {request.employeeId ? (
+                        <Link
+                          href={employeeFilterHref(
+                            routes.workforce.leaves.manage.requests.href,
+                            request.employeeId,
+                            'requester'
+                          )}
+                          className="hover:underline"
+                        >
+                          {request.employeeName || 'N/A'}
+                        </Link>
+                      ) : (
+                        request.employeeName || 'N/A'
+                      )}
+                    </p>
+                  </div>
                 </div>
+                <Badge variant="outline">
+                  {request.leaveTypeName || 'N/A'}
+                </Badge>
               </div>
-              {request.submittedAt && (
+
+              <Separator />
+
+              {/* Reason */}
+              <div>
+                <div className="mb-2 flex items-center gap-2">
+                  <FileText className="text-muted-foreground h-4 w-4" />
+                  <p className="text-sm font-medium">Reason for Leave</p>
+                </div>
+                <p className="text-muted-foreground text-sm whitespace-pre-wrap">
+                  {request.reason || 'No reason provided'}
+                </p>
+              </div>
+
+              {/* Contact Info */}
+              {request.contactDuringLeave && (
                 <>
                   <Separator />
                   <div>
-                    <p className="text-muted-foreground text-sm">Submitted</p>
-                    <p className="text-sm font-medium">
-                      {format(request.submittedAt, 'MMM dd, yyyy HH:mm')}
-                    </p>
+                    <div className="mb-2 flex items-center gap-2">
+                      <Phone className="text-muted-foreground h-4 w-4" />
+                      <p className="text-sm font-medium">
+                        Contact During Leave
+                      </p>
+                    </div>
+                    <PhoneDisplay
+                      value={request.contactDuringLeave}
+                      asLink
+                      className="text-muted-foreground"
+                    />
                   </div>
                 </>
               )}
-              {request.approvedAt && (
+
+              {/* Handover Info */}
+              {request.handoverToName && (
                 <>
                   <Separator />
                   <div>
-                    <p className="text-muted-foreground text-sm">Approved</p>
-                    <p className="text-sm font-medium">
-                      {format(request.approvedAt, 'MMM dd, yyyy HH:mm')}
+                    <div className="mb-2 flex items-center gap-2">
+                      <UserCheck className="text-muted-foreground h-4 w-4" />
+                      <p className="text-sm font-medium">Handover To</p>
+                    </div>
+                    <p className="mb-2 font-medium">
+                      {request.handoverToId ? (
+                        <Link
+                          href={employeeFilterHref(
+                            routes.workforce.leaves.manage.requests.href,
+                            request.handoverToId,
+                            'handover'
+                          )}
+                          className="hover:underline"
+                        >
+                          {request.handoverToName}
+                        </Link>
+                      ) : (
+                        request.handoverToName
+                      )}
                     </p>
-                  </div>
-                </>
-              )}
-              {request.rejectedAt && (
-                <>
-                  <Separator />
-                  <div>
-                    <p className="text-muted-foreground text-sm">Rejected</p>
-                    <p className="text-sm font-medium">
-                      {format(request.rejectedAt, 'MMM dd, yyyy HH:mm')}
-                    </p>
+                    {request.handoverNotes && (
+                      <p className="text-muted-foreground text-sm whitespace-pre-wrap">
+                        {request.handoverNotes}
+                      </p>
+                    )}
                   </div>
                 </>
               )}
@@ -829,7 +794,7 @@ export default function LeaveRequestDetailsPage({ params }: PageProps) {
           </Card>
 
           {/* Approval History Timeline */}
-          <Card>
+          <Card id="leave-approval-history">
             <CardHeader>
               <CardTitle className="text-sm font-semibold">
                 Approval History
@@ -923,7 +888,10 @@ export default function LeaveRequestDetailsPage({ params }: PageProps) {
               )}
             </CardContent>
           </Card>
+        </div>
 
+        {/* Sidebar */}
+        <div className="space-y-4 sm:space-y-6">
           {/* Quick Actions */}
           <Card>
             <CardHeader>

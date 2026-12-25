@@ -6,16 +6,19 @@ import Link from 'next/link';
 import { routes } from '@/nav';
 import { employeeFilterHref } from '@/hooks/use-employee-filter';
 import { format } from 'date-fns';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { PageHeader } from '@/components/common';
 import { Badge } from '@/components/shadcn/badge';
-import { Separator } from '@/components/shadcn/separator';
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailSummary,
+} from '@/components/shared/detail-summary';
+import {
+  StatTile,
+  StatTileGrid,
+  type StatTone,
+} from '@/components/shared/stat-tiles';
 import {
   Cog,
   Edit,
@@ -72,11 +75,10 @@ import {
 // So, we remove the local getStatusColor and ensure getAssetStatusBadgeColor is used where appropriate.
 // The provided snippet for `getStatusColor` definition was malformed, so assuming the intent was to remove it.
 
-const getUtilizationColor = (utilization: number) => {
-  if (utilization >= 80) return 'bg-red-500';
-  if (utilization >= 60) return 'bg-orange-500';
-  if (utilization >= 40) return 'bg-yellow-500';
-  return 'bg-green-500';
+const getUtilizationTone = (utilization: number): StatTone => {
+  if (utilization >= 80) return 'red';
+  if (utilization >= 40) return 'amber';
+  return 'green';
 };
 
 export default function AssetDetailPage() {
@@ -189,436 +191,191 @@ export default function AssetDetailPage() {
         )}
       </div>
 
+      {/* Actions stay in view, above the folded record */}
+      <div className="flex flex-wrap gap-2">
+        {canTransfer && !asset.inTransitSiteTransferId && (
+          <Button asChild variant="outline">
+            <Link
+              href={`${routes.resources.transfers.new}?assetId=${asset.id}`}
+            >
+              <TrendingUp className="mr-2 h-4 w-4" />
+              Transfer to another site
+            </Link>
+          </Button>
+        )}
+        <Button variant="outline">
+          <Wrench className="mr-2 h-4 w-4" />
+          Schedule Maintenance
+        </Button>
+        <Button variant="outline">
+          <FileText className="mr-2 h-4 w-4" />
+          View Documents
+        </Button>
+        <Button variant="outline">
+          <Download className="mr-2 h-4 w-4" />
+          Download Report
+        </Button>
+      </div>
+
       <AssetInTransitNotice asset={asset} />
 
-      {/* Main Content Grid */}
-      <div className="grid gap-6 md:grid-cols-3">
-        {/* Left Column - Main Info (2 cols) */}
-        <div className="space-y-6 md:col-span-2">
-          {/* Overview */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Overview</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <h4 className="text-muted-foreground mb-1 text-sm font-medium">
-                  Description
-                </h4>
-                <p className="text-zinc-900 dark:text-zinc-100">
-                  {asset.description || 'No description provided'}
-                </p>
-              </div>
-
-              <Separator />
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                    <Truck className="h-4 w-4" />
-                    <span>Manufacturer</span>
-                  </div>
-                  <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {asset.manufacturer || 'N/A'}
-                  </p>
-                </div>
-                <div>
-                  <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                    <Cog className="h-4 w-4" />
-                    <span>Model</span>
-                  </div>
-                  <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {asset.model || 'N/A'}
-                  </p>
-                </div>
-                <div>
-                  <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                    <FileText className="h-4 w-4" />
-                    <span>Serial Number</span>
-                  </div>
-                  <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {asset.serialNumber || 'N/A'}
-                  </p>
-                </div>
-                {asset.registrationNumber && (
-                  <div>
-                    <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                      <Shield className="h-4 w-4" />
-                      <span>Registration No.</span>
-                    </div>
-                    <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                      {asset.registrationNumber}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Financial Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Financial Information</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-6">
-                <div>
-                  <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                    <DollarSign className="h-4 w-4" />
-                    <span>Purchase Price</span>
-                  </div>
-                  <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-                    ₹{(asset.purchasePrice / 100_000).toFixed(2)}L
-                  </p>
-                  <p className="text-muted-foreground text-xs">
-                    {format(asset.purchaseDate, 'MMM d, yyyy')}
-                  </p>
-                </div>
-                <div>
-                  <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                    <TrendingDown className="h-4 w-4" />
-                    <span>Current Value</span>
-                  </div>
-                  <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                    ₹{(currentValue / 100_000).toFixed(2)}L
-                  </p>
-                  <p className="text-muted-foreground text-xs">
-                    {asset.depreciationRate}% annual depreciation
-                  </p>
-                </div>
-              </div>
-
-              {asset.warrantyExpiry && (
-                <>
-                  <Separator className="my-4" />
-                  <div>
-                    <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                      <Shield className="h-4 w-4" />
-                      <span>Warranty</span>
-                    </div>
-                    <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                      Valid until {format(asset.warrantyExpiry, 'MMM d, yyyy')}
-                    </p>
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Operational Details */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Operational Details</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {asset.usageHours !== undefined && asset.maxUsageHours && (
-                <div>
-                  <div className="mb-2 flex items-center justify-between">
-                    <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                      <Clock className="h-4 w-4" />
-                      <span>Usage Hours</span>
-                    </div>
-                    <span className="text-sm font-medium">
-                      {asset.usageHours} / {asset.maxUsageHours} hrs
-                    </span>
-                  </div>
-                  <div className="h-3 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
-                    <div
-                      className={`h-full transition-all ${getUtilizationColor(utilization)}`}
-                      style={{ width: `${Math.min(utilization, 100)}%` }}
-                    />
-                  </div>
-                  <p className="text-muted-foreground mt-1 text-xs">
-                    {utilization.toFixed(1)}% utilization
-                  </p>
-                </div>
-              )}
-
-              <Separator />
-
-              <div className="grid grid-cols-2 gap-4">
-                {asset.fuelType && (
-                  <div>
-                    <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                      <Fuel className="h-4 w-4" />
-                      <span>Fuel Type</span>
-                    </div>
-                    <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                      {asset.fuelType}
-                    </p>
-                  </div>
-                )}
-                {asset.maintenanceSchedule && (
-                  <div>
-                    <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                      <Wrench className="h-4 w-4" />
-                      <span>Maintenance Schedule</span>
-                    </div>
-                    <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                      {asset.maintenanceSchedule}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Maintenance History */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Maintenance Schedule</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                {asset.lastMaintenanceDate && (
-                  <div>
-                    <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                      <CheckCircle2 className="h-4 w-4" />
-                      <span>Last Maintenance</span>
-                    </div>
-                    <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                      {format(asset.lastMaintenanceDate, 'MMM d, yyyy')}
-                    </p>
-                  </div>
-                )}
-                {asset.nextMaintenanceDate && (
-                  <div>
-                    <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                      <Calendar className="h-4 w-4" />
-                      <span>Next Maintenance</span>
-                    </div>
-                    <p
-                      className={`font-medium ${
-                        maintenanceDue
-                          ? 'text-orange-600 dark:text-orange-400'
-                          : 'text-zinc-900 dark:text-zinc-100'
-                      }`}
-                    >
-                      {format(asset.nextMaintenanceDate, 'MMM d, yyyy')}
-                      {maintenanceDue && ' (Due Soon!)'}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Insurance Details */}
-          {asset.insuranceProvider && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Insurance Information</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                      <Shield className="h-4 w-4" />
-                      <span>Provider</span>
-                    </div>
-                    <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                      {asset.insuranceProvider}
-                    </p>
-                  </div>
-                  {asset.policyNumber && (
-                    <div>
-                      <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                        <FileText className="h-4 w-4" />
-                        <span>Policy Number</span>
-                      </div>
-                      <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                        {asset.policyNumber}
-                      </p>
-                    </div>
+      <DetailSummary
+        title="Asset details"
+        data-testid="asset-details"
+        facts={[
+          { label: 'Location', value: asset.location.name },
+          { label: 'Assigned to', value: asset.assignedTo },
+          { label: 'Project', value: asset.assignedProject },
+          { label: 'Category', value: asset.category },
+        ]}
+      >
+        <DetailFieldGrid>
+          <DetailField
+            label="Description"
+            className="sm:col-span-2 lg:col-span-3"
+          >
+            {asset.description || 'No description provided'}
+          </DetailField>
+          <DetailField label="Current Location" icon={MapPin}>
+            {asset.location.name}
+            <div className="text-sm font-normal text-zinc-600 dark:text-zinc-400">
+              {asset.location.address}
+            </div>
+          </DetailField>
+          {asset.assignedTo && (
+            <DetailField label="Assigned To" icon={User}>
+              {asset.assignedToId ? (
+                <Link
+                  href={employeeFilterHref(
+                    routes.resources.assets.href,
+                    asset.assignedToId,
+                    'assignee'
                   )}
-                  {asset.insuranceExpiry && (
-                    <div className="col-span-2">
-                      <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                        <Calendar className="h-4 w-4" />
-                        <span>Expiry Date</span>
-                      </div>
-                      <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                        {format(asset.insuranceExpiry, 'MMM d, yyyy')}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Notes */}
-          {asset.notes && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Notes</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="whitespace-pre-wrap text-zinc-700 dark:text-zinc-300">
-                  {asset.notes}
-                </p>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-
-        {/* Right Column - Quick Info */}
-        <div className="space-y-6">
-          {/* Location & Assignment */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Location & Assignment</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                  <MapPin className="h-4 w-4" />
-                  <span>Current Location</span>
-                </div>
-                <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                  {asset.location.name}
-                </p>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                  {asset.location.address}
-                </p>
-              </div>
-
-              {asset.assignedTo && (
-                <>
-                  <Separator />
-                  <div>
-                    <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                      <User className="h-4 w-4" />
-                      <span>Assigned To</span>
-                    </div>
-                    <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                      {asset.assignedToId ? (
-                        <Link
-                          href={employeeFilterHref(
-                            routes.resources.assets.href,
-                            asset.assignedToId,
-                            'assignee'
-                          )}
-                          className="hover:underline"
-                        >
-                          {asset.assignedTo}
-                        </Link>
-                      ) : (
-                        asset.assignedTo
-                      )}
-                    </p>
-                  </div>
-                </>
-              )}
-
-              {asset.assignedProject && (
-                <>
-                  <Separator />
-                  <div>
-                    <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
-                      <Building2 className="h-4 w-4" />
-                      <span>Assigned Project</span>
-                    </div>
-                    <p className="font-medium text-blue-600 dark:text-blue-400">
-                      {asset.assignedProject}
-                    </p>
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Quick Stats */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Stats</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                  Age
-                </span>
-                <span className="font-medium">
-                  {Math.floor(
-                    (now - asset.purchaseDate.getTime()) /
-                      (1000 * 60 * 60 * 24 * 365)
-                  )}{' '}
-                  years
-                </span>
-              </div>
-              <Separator />
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                  Category
-                </span>
-                <span className="font-medium">{asset.category}</span>
-              </div>
-              {asset.specifications && (
-                <>
-                  <Separator />
-                  <div>
-                    <span className="mb-2 block text-sm text-zinc-600 dark:text-zinc-400">
-                      Specifications
-                    </span>
-                    <div className="space-y-1">
-                      {Object.entries(asset.specifications).map(
-                        ([key, value]) => (
-                          <div
-                            key={key}
-                            className="flex justify-between text-xs"
-                          >
-                            <span className="text-muted-foreground">
-                              {key}:
-                            </span>
-                            <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                              {value as string}
-                            </span>
-                          </div>
-                        )
-                      )}
-                    </div>
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Actions */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {canTransfer && !asset.inTransitSiteTransferId && (
-                <Button
-                  asChild
-                  variant="outline"
-                  className="w-full justify-start"
+                  className="hover:underline"
                 >
-                  <Link
-                    href={`${routes.resources.transfers.new}?assetId=${asset.id}`}
-                  >
-                    <TrendingUp className="mr-2 h-4 w-4" />
-                    Transfer to another site
-                  </Link>
-                </Button>
+                  {asset.assignedTo}
+                </Link>
+              ) : (
+                asset.assignedTo
               )}
-              <Button variant="outline" className="w-full justify-start">
-                <Wrench className="mr-2 h-4 w-4" />
-                Schedule Maintenance
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <FileText className="mr-2 h-4 w-4" />
-                View Documents
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <Download className="mr-2 h-4 w-4" />
-                Download Report
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+            </DetailField>
+          )}
+          {asset.assignedProject && (
+            <DetailField label="Assigned Project" icon={Building2}>
+              {asset.assignedProject}
+            </DetailField>
+          )}
+          <DetailField label="Category">{asset.category}</DetailField>
+          <DetailField label="Age" icon={Calendar}>
+            {Math.floor(
+              (now - asset.purchaseDate.getTime()) / (1000 * 60 * 60 * 24 * 365)
+            )}{' '}
+            years
+          </DetailField>
+          <DetailField label="Manufacturer" icon={Truck}>
+            {asset.manufacturer || 'N/A'}
+          </DetailField>
+          <DetailField label="Model" icon={Cog}>
+            {asset.model || 'N/A'}
+          </DetailField>
+          <DetailField label="Serial Number" icon={FileText}>
+            {asset.serialNumber || 'N/A'}
+          </DetailField>
+          {asset.registrationNumber && (
+            <DetailField label="Registration No." icon={Shield}>
+              {asset.registrationNumber}
+            </DetailField>
+          )}
+          {asset.warrantyExpiry && (
+            <DetailField label="Warranty" icon={Shield}>
+              Valid until {format(asset.warrantyExpiry, 'MMM d, yyyy')}
+            </DetailField>
+          )}
+          {asset.fuelType && (
+            <DetailField label="Fuel Type" icon={Fuel}>
+              {asset.fuelType}
+            </DetailField>
+          )}
+          {asset.maintenanceSchedule && (
+            <DetailField label="Maintenance Schedule" icon={Wrench}>
+              {asset.maintenanceSchedule}
+            </DetailField>
+          )}
+          {asset.lastMaintenanceDate && (
+            <DetailField label="Last Maintenance" icon={CheckCircle2}>
+              {format(asset.lastMaintenanceDate, 'MMM d, yyyy')}
+            </DetailField>
+          )}
+          {asset.insuranceProvider && (
+            <>
+              <DetailField label="Insurance Provider" icon={Shield}>
+                {asset.insuranceProvider}
+              </DetailField>
+              {asset.policyNumber && (
+                <DetailField label="Policy Number" icon={FileText}>
+                  {asset.policyNumber}
+                </DetailField>
+              )}
+              {asset.insuranceExpiry && (
+                <DetailField label="Insurance Expiry" icon={Calendar}>
+                  {format(asset.insuranceExpiry, 'MMM d, yyyy')}
+                </DetailField>
+              )}
+            </>
+          )}
+          {asset.specifications && (
+            <DetailField
+              label="Specifications"
+              className="sm:col-span-2 lg:col-span-3"
+            >
+              {Object.entries(asset.specifications).map(([key, value]) => (
+                <div key={key} className="text-sm">
+                  <span className="text-muted-foreground">{key}:</span>{' '}
+                  {value as string}
+                </div>
+              ))}
+            </DetailField>
+          )}
+          {asset.notes && (
+            <DetailField label="Notes" className="sm:col-span-2 lg:col-span-3">
+              <span className="whitespace-pre-wrap">{asset.notes}</span>
+            </DetailField>
+          )}
+        </DetailFieldGrid>
+      </DetailSummary>
+
+      <StatTileGrid>
+        <StatTile
+          label="Current Value"
+          icon={TrendingDown}
+          value={`₹${(currentValue / 100_000).toFixed(2)}L`}
+          hint={`${asset.depreciationRate}% annual depreciation`}
+        />
+        <StatTile
+          label="Purchase Price"
+          icon={DollarSign}
+          value={`₹${(asset.purchasePrice / 100_000).toFixed(2)}L`}
+          hint={format(asset.purchaseDate, 'MMM d, yyyy')}
+        />
+        {asset.usageHours !== undefined && asset.maxUsageHours ? (
+          <StatTile
+            label="Utilization"
+            icon={Clock}
+            tone={getUtilizationTone(utilization)}
+            value={`${utilization.toFixed(1)}%`}
+            hint={`${asset.usageHours} / ${asset.maxUsageHours} hrs`}
+          />
+        ) : null}
+        {asset.nextMaintenanceDate && (
+          <StatTile
+            label="Next Maintenance"
+            icon={Calendar}
+            tone={maintenanceDue ? 'amber' : 'neutral'}
+            value={format(asset.nextMaintenanceDate, 'MMM d, yyyy')}
+            hint={maintenanceDue ? 'Due Soon!' : undefined}
+          />
+        )}
+      </StatTileGrid>
 
       <AssetMovementHistory assetId={asset.id} />
     </div>

@@ -7,7 +7,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/shadcn/card';
-import { Separator } from '@/components/shadcn/separator';
 import { Badge } from '@/components/shadcn/badge';
 import { PhoneDisplay } from '@/components/shadcn/phone-input';
 import {
@@ -28,6 +27,12 @@ import {
   LucideIcon,
 } from 'lucide-react';
 import { PageHeader } from '@/components/common';
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailSummary,
+} from '@/components/shared/detail-summary';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { format } from 'date-fns';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -114,11 +119,21 @@ export default function SubContractDetailPage() {
     );
   }
 
+  const milestones = subContract.milestones ?? [];
+  const completedMilestones = milestones.filter(
+    (milestone) => milestone.status === 'completed'
+  ).length;
+
   return (
     <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title={subContract.contractorName}
         description={`Contract ID: ${subContract.contractId}`}
+        badge={
+          <Badge className={contractStatusClasses[subContract.status]}>
+            {getContractStatusLabel(subContract.status)}
+          </Badge>
+        }
         actions={
           canWrite ? (
             <>
@@ -145,377 +160,169 @@ export default function SubContractDetailPage() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Main Info */}
-        <div className="space-y-6 lg:col-span-2">
-          {/* Basic Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <User className="h-5 w-5" />
-                <span>Contractor Information</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Contractor Name
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {subContract.contractorName}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Contract ID
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {subContract.contractId}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Contact Person
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {subContract.contactPerson}
-                  </p>
-                </div>
-                <div>
-                  <label className="flex items-center space-x-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    <Phone className="h-3 w-3" />
-                    <span>Phone</span>
-                  </label>
-                  <PhoneDisplay
-                    value={subContract.phone}
-                    asLink
-                    numberClassName="text-base text-zinc-900 dark:text-zinc-100"
-                  />
-                </div>
-                <div>
-                  <label className="flex items-center space-x-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    <Mail className="h-3 w-3" />
-                    <span>Email</span>
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {subContract.email}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Contract Type
-                  </label>
-                  <div className="mt-1">
-                    <Badge variant="outline">
-                      {getContractTypeLabel(subContract.type)}
-                    </Badge>
-                  </div>
-                </div>
-                <div className="md:col-span-2">
-                  <label className="flex items-center space-x-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    <MapPin className="h-3 w-3" />
-                    <span>Address</span>
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {subContract.address}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+      <DetailSummary
+        title="Contract details"
+        data-testid="sub-contract-details"
+        facts={[
+          { label: 'Contact', value: subContract.contactPerson },
+          { label: 'Type', value: getContractTypeLabel(subContract.type) },
+          {
+            label: 'Start',
+            value: format(subContract.startDate, 'MMM dd, yyyy'),
+          },
+          { label: 'End', value: format(subContract.endDate, 'MMM dd, yyyy') },
+        ]}
+      >
+        <DetailFieldGrid>
+          <DetailField label="Contractor Name" icon={User}>
+            {subContract.contractorName}
+          </DetailField>
+          <DetailField label="Contract ID">
+            {subContract.contractId}
+          </DetailField>
+          <DetailField label="Contact Person">
+            {subContract.contactPerson}
+          </DetailField>
+          <DetailField label="Phone" icon={Phone}>
+            <PhoneDisplay value={subContract.phone} asLink />
+          </DetailField>
+          <DetailField label="Email" icon={Mail}>
+            {subContract.email}
+          </DetailField>
+          <DetailField label="Contract Type" icon={Briefcase}>
+            {getContractTypeLabel(subContract.type)}
+          </DetailField>
+          <DetailField label="Address" icon={MapPin}>
+            {subContract.address}
+          </DetailField>
+          <DetailField label="Payment Terms">
+            <span className="capitalize">{subContract.paymentTerms}</span>
+          </DetailField>
+          <DetailField label="Start Date">
+            {format(subContract.startDate, 'MMM dd, yyyy')}
+          </DetailField>
+          <DetailField label="End Date">
+            {format(subContract.endDate, 'MMM dd, yyyy')}
+          </DetailField>
+          <DetailField label="Bank Account">
+            {subContract.accountNumber}
+            <div className="text-sm font-normal text-zinc-500">
+              {subContract.bankName}
+            </div>
+          </DetailField>
+          <DetailField label="IFSC Code">{subContract.ifscCode}</DetailField>
+          <DetailField label="GST Number" icon={FileText}>
+            {subContract.gstNumber}
+          </DetailField>
+          <DetailField label="PAN Number" icon={FileText}>
+            {subContract.panNumber}
+          </DetailField>
+          <DetailField label="Notes" className="sm:col-span-2 lg:col-span-3">
+            {subContract.notes}
+          </DetailField>
+        </DetailFieldGrid>
+      </DetailSummary>
 
-          {/* Contract Details */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Briefcase className="h-5 w-5" />
-                <span>Contract Details</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Status
-                  </label>
-                  <div className="mt-1">
-                    <Badge
-                      className={contractStatusClasses[subContract.status]}
-                    >
-                      {getContractStatusLabel(subContract.status)}
-                    </Badge>
+      <StatTileGrid>
+        <StatTile
+          label="Contract Value"
+          icon={DollarSign}
+          value={`₹${(subContract.contractValue / 100_000).toFixed(2)}L`}
+        />
+        <StatTile
+          label="Paid"
+          tone="green"
+          value={`₹${(subContract.totalPaid / 100_000).toFixed(2)}L`}
+        />
+        <StatTile
+          label="Pending"
+          tone={subContract.totalDue > 0 ? 'amber' : 'neutral'}
+          value={`₹${(subContract.totalDue / 100_000).toFixed(2)}L`}
+        />
+        <StatTile
+          label="Completion"
+          icon={TrendingUp}
+          value={`${subContract.completionPercentage}%`}
+          hint={
+            <span className="mt-1 block h-2 rounded-full bg-zinc-200 dark:bg-zinc-700">
+              <span
+                className="block h-2 rounded-full bg-blue-500"
+                style={{ width: `${subContract.completionPercentage}%` }}
+              />
+            </span>
+          }
+        />
+        <StatTile
+          label="Duration"
+          icon={Clock}
+          value={`${subContract.duration} days`}
+        />
+        <StatTile
+          label="Milestones"
+          icon={CheckCircle2}
+          value={milestones.length}
+          hint={`${completedMilestones} completed`}
+          onClick={() =>
+            document
+              .querySelector('#sub-contract-milestones')
+              ?.scrollIntoView({ behavior: 'smooth' })
+          }
+        />
+      </StatTileGrid>
+
+      {/* The scope is what the contract is for, so it stays on the page. */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Scope of Work</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-base whitespace-pre-wrap text-zinc-900 dark:text-zinc-100">
+            {subContract.scope}
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Project Milestones */}
+      <Card id="sub-contract-milestones">
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <TrendingUp className="h-5 w-5" />
+            <span>Project Milestones</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {milestones.map((milestone, idx) => {
+              const StatusIcon =
+                milestoneStatusIcons[milestone.status] ?? AlertCircle;
+              return (
+                <div
+                  key={idx}
+                  className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
+                >
+                  <div className="mb-2 flex items-center space-x-2">
+                    <StatusIcon
+                      className={`h-4 w-4 ${milestoneStatusColors[milestone.status] ?? 'text-zinc-500'}`}
+                    />
+                    <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                      {milestone.name}
+                    </h4>
                   </div>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Payment Terms
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 capitalize dark:text-zinc-100">
-                    {subContract.paymentTerms}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Start Date
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {format(subContract.startDate, 'MMM dd, yyyy')}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    End Date
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {format(subContract.endDate, 'MMM dd, yyyy')}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Duration
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {subContract.duration} days
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Completion
-                  </label>
-                  <div className="mt-1 flex items-center space-x-2">
-                    <div className="h-2 flex-1 rounded-full bg-zinc-200 dark:bg-zinc-700">
-                      <div
-                        className="h-2 rounded-full bg-blue-500"
-                        style={{
-                          width: `${subContract.completionPercentage}%`,
-                        }}
-                      />
-                    </div>
-                    <span className="text-sm font-semibold">
-                      {subContract.completionPercentage}%
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-zinc-600 dark:text-zinc-400">
+                      Due: {format(milestone.targetDate, 'MMM dd, yyyy')}
+                    </span>
+                    <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                      {milestone.paymentPercentage}% • ₹
+                      {(milestone.amount / 100_000).toFixed(2)}L
                     </span>
                   </div>
                 </div>
-                <div className="md:col-span-2">
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Scope of Work
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {subContract.scope}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Financial Details */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <DollarSign className="h-5 w-5" />
-                <span>Financial Details</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Contract Value
-                  </label>
-                  <p className="mt-1 text-xl font-bold text-zinc-900 dark:text-zinc-100">
-                    ₹{(subContract.contractValue / 100_000).toFixed(2)}L
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Paid Amount
-                  </label>
-                  <p className="mt-1 text-xl font-bold text-green-600 dark:text-green-400">
-                    ₹{(subContract.totalPaid / 100_000).toFixed(2)}L
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Pending Amount
-                  </label>
-                  <p className="mt-1 text-xl font-bold text-orange-600 dark:text-orange-400">
-                    ₹{(subContract.totalDue / 100_000).toFixed(2)}L
-                  </p>
-                </div>
-              </div>
-              <Separator />
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Bank Account
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {subContract.accountNumber}
-                  </p>
-                  <p className="text-sm text-zinc-500 dark:text-zinc-500">
-                    {subContract.bankName}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    IFSC Code
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {subContract.ifscCode}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Quick Stats */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Stats</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <div className="mb-1 flex items-center justify-between">
-                  <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                    Progress
-                  </span>
-                  <span className="text-sm font-bold">
-                    {subContract.completionPercentage}%
-                  </span>
-                </div>
-                <div className="h-2 w-full rounded-full bg-zinc-200 dark:bg-zinc-700">
-                  <div
-                    className="h-2 rounded-full bg-blue-500"
-                    style={{ width: `${subContract.completionPercentage}%` }}
-                  />
-                </div>
-              </div>
-              <Separator />
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                    Contract Value
-                  </span>
-                  <span className="text-sm font-semibold">
-                    ₹{(subContract.contractValue / 100_000).toFixed(2)}L
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                    Paid
-                  </span>
-                  <span className="text-sm font-semibold text-green-600">
-                    ₹{(subContract.totalPaid / 100_000).toFixed(2)}L
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                    Pending
-                  </span>
-                  <span className="text-sm font-semibold text-orange-600">
-                    ₹{(subContract.totalDue / 100_000).toFixed(2)}L
-                  </span>
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                    Duration
-                  </span>
-                  <span className="text-sm font-semibold">
-                    {subContract.duration} days
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Project Milestones */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <TrendingUp className="h-5 w-5" />
-                <span>Project Milestones</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {(subContract.milestones ?? []).map((milestone, idx) => {
-                  const StatusIcon =
-                    milestoneStatusIcons[milestone.status] ?? AlertCircle;
-                  return (
-                    <div
-                      key={idx}
-                      className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
-                    >
-                      <div className="mb-2 flex items-center space-x-2">
-                        <StatusIcon
-                          className={`h-4 w-4 ${milestoneStatusColors[milestone.status] ?? 'text-zinc-500'}`}
-                        />
-                        <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                          {milestone.name}
-                        </h4>
-                      </div>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-zinc-600 dark:text-zinc-400">
-                          Due: {format(milestone.targetDate, 'MMM dd, yyyy')}
-                        </span>
-                        <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-                          {milestone.paymentPercentage}% • ₹
-                          {(milestone.amount / 100_000).toFixed(2)}L
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Tax & Legal */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <FileText className="h-5 w-5" />
-                <span>Tax & Legal</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                  GST Number
-                </label>
-                <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                  {subContract.gstNumber}
-                </p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                  PAN Number
-                </label>
-                <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                  {subContract.panNumber}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Notes */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Notes</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-zinc-700 dark:text-zinc-300">
-                {subContract.notes}
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

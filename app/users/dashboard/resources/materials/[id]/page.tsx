@@ -36,6 +36,11 @@ import {
   useDeleteMaterial,
   useMaterial,
 } from '@tornotron/echno-core/materials/hooks';
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailSummary,
+} from '@/components/shared/detail-summary';
 import { toast } from '@/lib/styles/toast-styles';
 import { useMaterialStock } from '@tornotron/echno-core/inventory-transactions/hooks';
 import {
@@ -186,6 +191,47 @@ export default function MaterialDetailPage({
           </>
         }
       />
+
+      <DetailSummary
+        title="Material details"
+        data-testid="material-details"
+        facts={[
+          { label: 'Unit', value: material.unit },
+          { label: 'HSN', value: material.hsn },
+          { label: 'SKU', value: material.sku },
+          {
+            label: 'GST',
+            value:
+              material.gstRate === undefined
+                ? undefined
+                : `${material.gstRate}%`,
+          },
+        ]}
+      >
+        <DetailFieldGrid>
+          <DetailField label="Name">{material.materialName}</DetailField>
+          {material.description && (
+            <DetailField label="Description">
+              {material.description}
+            </DetailField>
+          )}
+          <DetailField label="Unit of Measure">{material.unit}</DetailField>
+          {material.hsn && (
+            <DetailField label="HSN Code">{material.hsn}</DetailField>
+          )}
+          <DetailField label="GST Rate">
+            {material.gstRate === undefined ? '—' : `${material.gstRate}%`}
+          </DetailField>
+          {material.sku && (
+            <DetailField label="SKU">{material.sku}</DetailField>
+          )}
+          <DetailField label="Opening Stock">
+            {material.openingStock === undefined
+              ? '—'
+              : `${material.openingStock} ${material.unit}`}
+          </DetailField>
+        </DetailFieldGrid>
+      </DetailSummary>
 
       {/* Tabs */}
       <Tabs defaultValue="overview">

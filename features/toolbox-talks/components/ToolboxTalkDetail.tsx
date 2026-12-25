@@ -9,6 +9,7 @@ import {
   Pencil,
   UserMinus,
   UserPlus,
+  Users,
 } from 'lucide-react';
 import { getErrorMessage } from '@tornotron/echno-core';
 import { useEmployeeLookup } from '@tornotron/echno-core/employee/hooks';
@@ -25,6 +26,12 @@ import { ToolboxTalkStatus } from '@tornotron/echno-core/toolbox-talks/types';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Skeleton } from '@/components/shadcn/skeleton';
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailSummary,
+} from '@/components/shared/detail-summary';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { triggerBlobDownload } from '@/lib/utils/download';
 import { routes } from '@/nav';
 import { toolboxTalkStatusLabels } from '../lib/labels';
@@ -91,6 +98,11 @@ export function ToolboxTalkDetail({ talkId }: ToolboxTalkDetailProps) {
         ? removeAttendee.error
         : null;
 
+  const projectName = project?.projectName ?? `#${talk.projectId}`;
+  const heldOn = `${talk.talkDate}${
+    talk.talkTime ? ` at ${talk.talkTime.slice(0, 5)}` : ''
+  }`;
+
   const downloadPdf = async () => {
     setDownloading(true);
     setDownloadError(null);
@@ -110,37 +122,11 @@ export function ToolboxTalkDetail({ talkId }: ToolboxTalkDetailProps) {
   return (
     <div className="flex flex-col gap-6" data-testid="toolbox-talk-detail">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold">{talk.topic}</h2>
-            <Badge variant={draft ? 'outline' : 'default'}>
-              {toolboxTalkStatusLabels[talk.status]}
-            </Badge>
-          </div>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="text-muted-foreground">Project</dt>
-            <dd>{project?.projectName ?? `#${talk.projectId}`}</dd>
-            <dt className="text-muted-foreground">Location</dt>
-            <dd>
-              <ToolboxTalkLocation
-                projectId={talk.projectId}
-                spatialNodeId={talk.spatialNodeId}
-              />
-            </dd>
-            <dt className="text-muted-foreground">Held on</dt>
-            <dd>
-              {talk.talkDate}
-              {talk.talkTime ? ` at ${talk.talkTime.slice(0, 5)}` : ''}
-            </dd>
-            <dt className="text-muted-foreground">Conducted by</dt>
-            <dd>{employeeName(talk.conductorEmployeeId)}</dd>
-            {talk.recordedAt && (
-              <>
-                <dt className="text-muted-foreground">Recorded</dt>
-                <dd>{new Date(talk.recordedAt).toLocaleString()}</dd>
-              </>
-            )}
-          </dl>
+        <div className="flex items-center gap-2">
+          <h2 className="text-lg font-semibold">{talk.topic}</h2>
+          <Badge variant={draft ? 'outline' : 'default'}>
+            {toolboxTalkStatusLabels[talk.status]}
+          </Badge>
         </div>
         <div className="flex flex-wrap gap-2">
           {draft && (
@@ -186,6 +172,52 @@ export function ToolboxTalkDetail({ talkId }: ToolboxTalkDetailProps) {
         </div>
       </div>
 
+      <DetailSummary
+        title="Talk details"
+        data-testid="toolbox-talk-info"
+        facts={[
+          { label: 'Project', value: projectName },
+          { label: 'Held on', value: heldOn },
+          {
+            label: 'Conducted by',
+            value: employeeName(talk.conductorEmployeeId),
+          },
+        ]}
+      >
+        <DetailFieldGrid>
+          <DetailField label="Project">{projectName}</DetailField>
+          <DetailField label="Location">
+            <ToolboxTalkLocation
+              projectId={talk.projectId}
+              spatialNodeId={talk.spatialNodeId}
+            />
+          </DetailField>
+          <DetailField label="Held on">{heldOn}</DetailField>
+          <DetailField label="Conducted by">
+            {employeeName(talk.conductorEmployeeId)}
+          </DetailField>
+          {talk.recordedAt && (
+            <DetailField label="Recorded">
+              {new Date(talk.recordedAt).toLocaleString()}
+            </DetailField>
+          )}
+        </DetailFieldGrid>
+      </DetailSummary>
+
+      <StatTileGrid>
+        <StatTile
+          label="Attendees"
+          icon={Users}
+          value={talk.attendees.length}
+          tone={draft && talk.attendees.length === 0 ? 'amber' : 'neutral'}
+          onClick={() =>
+            document
+              .querySelector('#toolbox-talk-attendees')
+              ?.scrollIntoView({ behavior: 'smooth' })
+          }
+        />
+      </StatTileGrid>
+
       {talk.notes && (
         <section className="flex flex-col gap-1">
           <h3 className="text-sm font-medium">Notes</h3>
@@ -194,6 +226,7 @@ export function ToolboxTalkDetail({ talkId }: ToolboxTalkDetailProps) {
       )}
 
       <section
+        id="toolbox-talk-attendees"
         className="flex flex-col gap-2"
         data-testid="toolbox-talk-attendees"
       >

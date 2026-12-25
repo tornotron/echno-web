@@ -20,7 +20,6 @@ import {
 } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
-import { Separator } from '@/components/shadcn/separator';
 import {
   Tabs,
   TabsContent,
@@ -57,6 +56,8 @@ import {
   Clock,
   CheckCircle,
   Building2,
+  Calendar,
+  CalendarClock,
 } from 'lucide-react';
 import {
   ProjectStatus,
@@ -103,6 +104,12 @@ import {
   getSafeDownloadUrl,
 } from '@/lib/utils/attachment-url';
 import { PageHeader } from '@/components/common/page-header';
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailSummary,
+} from '@/components/shared/detail-summary';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import {
   Empty,
   EmptyErrorMedia,
@@ -158,6 +165,10 @@ const getAttachmentIcon = (type: AttachmentType) => {
     }
   }
 };
+
+function scrollToSection(id: string) {
+  document.querySelector(`#${id}`)?.scrollIntoView({ behavior: 'smooth' });
+}
 
 export default function ProjectDashboardPage() {
   // Raising an issue is the project pair's (echno-backend #853).
@@ -281,6 +292,16 @@ export default function ProjectDashboardPage() {
       )
     : null;
 
+  const startLabel = project.startDate
+    ? format(project.startDate, 'MMM dd, yyyy')
+    : undefined;
+  const endLabel = project.endDate
+    ? format(project.endDate, 'MMM dd, yyyy')
+    : undefined;
+  const createdLabel = project.createdAt
+    ? format(project.createdAt, 'MMM dd, yyyy')
+    : undefined;
+
   const resolvedTasks = tasks ?? [];
   const resolvedIssues = issues ?? [];
 
@@ -390,89 +411,95 @@ export default function ProjectDashboardPage() {
 
         {/* ── Overview ─────────────────────────────────────────────────────── */}
         <TabsContent value="overview" className="mt-6 space-y-4 sm:space-y-6">
-          {/* Progress Overview */}
-          {project.status !== ProjectStatus.upcoming && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-                  <Activity className="h-4 w-4" />
-                  Project Progress
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <div className="mb-2 flex justify-between text-sm">
-                    <span className="text-zinc-600 dark:text-zinc-400">
-                      Overall Progress
-                    </span>
-                    <span className="font-bold">{progress}%</span>
-                  </div>
-                  <div className="h-4 w-full rounded-full bg-zinc-200 dark:bg-zinc-800">
-                    <div
-                      className={`h-4 rounded-full transition-all ${
-                        progress === 100 ? 'bg-purple-600' : 'bg-green-600'
-                      }`}
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4 pt-2 md:grid-cols-4">
-                  <div>
-                    <div className="text-muted-foreground text-xs">
-                      Start Date
+          <DetailSummary
+            title="Project details"
+            data-testid="project-details"
+            facts={[
+              { label: 'Start', value: startLabel },
+              { label: 'End', value: endLabel },
+              { label: 'Created', value: createdLabel },
+            ]}
+          >
+            <DetailFieldGrid>
+              <DetailField label="Start Date" icon={Calendar}>
+                {startLabel ?? 'Not set'}
+              </DetailField>
+              <DetailField label="End Date" icon={Calendar}>
+                {endLabel ?? 'Not set'}
+              </DetailField>
+              <DetailField label="Duration" icon={Clock}>
+                {project.endDate && project.startDate
+                  ? `${Math.round(
+                      (new Date(project.endDate).getTime() -
+                        new Date(project.startDate).getTime()) /
+                        86_400_000
+                    )} days`
+                  : 'Not set'}
+              </DetailField>
+              <DetailField label="Created On" icon={Clock}>
+                {createdLabel ?? 'Unknown'}
+              </DetailField>
+              <DetailField label="Location" icon={MapPin}>
+                {project.projectAddress}
+              </DetailField>
+              <DetailField label="Coordinates" icon={MapPin}>
+                {project.projectLatitude.toFixed(4)},{' '}
+                {project.projectLongitude.toFixed(4)}
+              </DetailField>
+            </DetailFieldGrid>
+          </DetailSummary>
+
+          <StatTileGrid className="xl:grid-cols-4">
+            {project.status !== ProjectStatus.upcoming && (
+              <>
+                <StatTile
+                  label="Overall Progress"
+                  icon={Activity}
+                  value={`${progress}%`}
+                  tone={progress === 100 ? 'violet' : 'green'}
+                  hint={
+                    <div className="mt-1 h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800">
+                      <div
+                        className={cn(
+                          'h-1.5 rounded-full',
+                          progress === 100 ? 'bg-purple-600' : 'bg-green-600'
+                        )}
+                        style={{ width: `${progress}%` }}
+                      />
                     </div>
-                    <div className="text-sm font-medium">
-                      {project.startDate
-                        ? format(project.startDate, 'MMM dd, yyyy')
-                        : 'Not set'}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-muted-foreground text-xs">
-                      End Date
-                    </div>
-                    <div className="text-sm font-medium">
-                      {project.endDate
-                        ? format(project.endDate, 'MMM dd, yyyy')
-                        : 'Not set'}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-muted-foreground text-xs">
-                      Days Remaining
-                    </div>
-                    <div
-                      className={`text-sm font-medium ${
-                        daysRemaining !== null && daysRemaining < 30
-                          ? 'text-red-600'
-                          : 'text-zinc-900 dark:text-zinc-100'
-                      }`}
-                    >
-                      {daysRemaining === null
-                        ? 'Not set'
-                        : daysRemaining > 0
-                          ? `${daysRemaining} days`
-                          : 'Overdue'}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-muted-foreground text-xs">
-                      Duration
-                    </div>
-                    <div className="text-sm font-medium">
-                      {project.endDate && project.startDate
-                        ? `${Math.round(
-                            (new Date(project.endDate).getTime() -
-                              new Date(project.startDate).getTime()) /
-                              86_400_000
-                          )} days`
-                        : 'Not set'}
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+                  }
+                />
+                <StatTile
+                  label="Days Remaining"
+                  icon={CalendarClock}
+                  value={
+                    daysRemaining === null
+                      ? 'Not set'
+                      : daysRemaining > 0
+                        ? `${daysRemaining} days`
+                        : 'Overdue'
+                  }
+                  tone={
+                    daysRemaining !== null && daysRemaining < 30
+                      ? 'red'
+                      : 'neutral'
+                  }
+                />
+              </>
+            )}
+            <StatTile
+              label="Team Members"
+              icon={Users}
+              value={project.members.length}
+              onClick={() => scrollToSection('project-team')}
+            />
+            <StatTile
+              label="Attachments"
+              icon={Paperclip}
+              value={project.attachments?.length ?? 0}
+              onClick={() => scrollToSection('project-attachments')}
+            />
+          </StatTileGrid>
 
           {/* Task & Issue Stats */}
           <div className="grid gap-4 lg:grid-cols-2">
@@ -689,7 +716,7 @@ export default function ProjectDashboardPage() {
             {/* Main content */}
             <div className="space-y-6 lg:col-span-2">
               {/* Team Members */}
-              <Card>
+              <Card id="project-team">
                 <CardHeader className="flex flex-row items-start justify-between">
                   <div>
                     <CardTitle className="flex items-center gap-2 text-sm font-semibold">
@@ -723,7 +750,7 @@ export default function ProjectDashboardPage() {
               </Card>
 
               {/* Attachments */}
-              <Card>
+              <Card id="project-attachments">
                 <CardHeader className="flex flex-row items-start justify-between">
                   <div>
                     <CardTitle className="flex items-center gap-2 text-sm font-semibold">
@@ -914,48 +941,6 @@ export default function ProjectDashboardPage() {
                       Material Request
                     </Link>
                   </Button>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm font-semibold">
-                    Project Information
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div>
-                    <div className="text-xs text-zinc-600 dark:text-zinc-400">
-                      Created On
-                    </div>
-                    <div className="text-sm font-medium">
-                      {project.createdAt
-                        ? format(project.createdAt, 'MMM dd, yyyy')
-                        : 'Unknown'}
-                    </div>
-                  </div>
-                  <Separator />
-                  <div>
-                    <div className="text-xs text-zinc-600 dark:text-zinc-400">
-                      Location
-                    </div>
-                    <div className="flex items-start gap-1 font-medium">
-                      <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
-                      <span className="text-sm font-medium wrap-break-word">
-                        {project.projectAddress}
-                      </span>
-                    </div>
-                  </div>
-                  <Separator />
-                  <div>
-                    <div className="text-xs text-zinc-600 dark:text-zinc-400">
-                      Coordinates
-                    </div>
-                    <div className="text-sm font-medium">
-                      {project.projectLatitude.toFixed(4)},{' '}
-                      {project.projectLongitude.toFixed(4)}
-                    </div>
-                  </div>
                 </CardContent>
               </Card>
             </div>
