@@ -38,6 +38,7 @@ import {
   Sparkles,
   ShieldAlert,
   CircleSlash,
+  ChevronDown,
 } from 'lucide-react';
 import { checklistProgress } from '@tornotron/echno-core';
 import { useRouter, useParams } from 'next/navigation';
@@ -123,6 +124,25 @@ const getCheckItemIcon = (status: CheckItemStatus) => {
     }
   }
 };
+
+// Failed check points lead the checklist, then the ones still open, so the
+// result of an inspection reads from the top. Order within each group is kept.
+const CHECK_ITEM_ORDER: Record<string, number> = {
+  [CheckItemStatus.FAILED]: 0,
+  [CheckItemStatus.PENDING]: 1,
+  [CheckItemStatus.NOT_DONE]: 2,
+  [CheckItemStatus.PASSED]: 3,
+  [CheckItemStatus.NOT_APPLICABLE]: 4,
+};
+
+function checklistResultsFirst(
+  items: InspectionCheckItem[]
+): InspectionCheckItem[] {
+  return items.toSorted(
+    (a, b) =>
+      (CHECK_ITEM_ORDER[a.status] ?? 5) - (CHECK_ITEM_ORDER[b.status] ?? 5)
+  );
+}
 
 export default function InspectionDetailsPage() {
   const router = useRouter();
@@ -266,7 +286,7 @@ export default function InspectionDetailsPage() {
                 {inspection.totalCheckPoints > 0 && (
                   <div className="text-right">
                     <div className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-                      {compliance.toFixed(1)}%
+                      {Math.round(compliance)}%
                     </div>
                     <div className="text-sm text-zinc-600 dark:text-zinc-400">
                       Compliance
@@ -367,191 +387,6 @@ export default function InspectionDetailsPage() {
                 </Card>
               )}
 
-              {/* Basic Information */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Basic Information</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="flex items-start gap-3">
-                      <Building2 className="mt-1 h-5 w-5 text-zinc-500" />
-                      <div>
-                        <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                          Project
-                        </div>
-                        <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                          {project?.projectName || 'Unknown Project'}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3">
-                      <MapPin className="mt-1 h-5 w-5 text-zinc-500" />
-                      <div>
-                        <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                          Location
-                        </div>
-                        <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                          <SpatialBreadcrumb
-                            path={inspection.spatialPath}
-                            fallback={inspection.location || 'Not specified'}
-                          />
-                          <ShowInModelLink
-                            projectId={inspection.projectId}
-                            spatialNodeId={inspection.spatialNodeId}
-                            className="ml-2"
-                          />
-                          {(inspection.spatialPath?.length ?? 0) > 0 &&
-                            inspection.location && (
-                              <div className="text-sm font-normal text-zinc-600 dark:text-zinc-400">
-                                {inspection.location}
-                              </div>
-                            )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {inspection.areaInspected && (
-                      <div className="flex items-start gap-3">
-                        <FileText className="mt-1 h-5 w-5 text-zinc-500" />
-                        <div>
-                          <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                            Area Inspected
-                          </div>
-                          <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                            {inspection.areaInspected}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="flex items-start gap-3">
-                      <Calendar className="mt-1 h-5 w-5 text-zinc-500" />
-                      <div>
-                        <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                          Scheduled Date
-                        </div>
-                        <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                          {inspection.scheduledDate
-                            ? format(new Date(inspection.scheduledDate), 'PPP')
-                            : 'Not scheduled'}
-                          {inspection.scheduledTime &&
-                            ` at ${inspection.scheduledTime}`}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3">
-                      <User className="mt-1 h-5 w-5 text-zinc-500" />
-                      <div>
-                        <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                          Inspector
-                        </div>
-                        <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                          {inspection.inspectorId ? (
-                            <Link
-                              href={employeeFilterHref(
-                                routes.inspections.href,
-                                inspection.inspectorId,
-                                'inspector'
-                              )}
-                              className="hover:underline"
-                            >
-                              {inspector?.name || 'Unknown Inspector'}
-                            </Link>
-                          ) : (
-                            (inspector?.name ?? 'Unknown Inspector')
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {inspection.drawingReference && (
-                      <div className="flex items-start gap-3">
-                        <FileText className="mt-1 h-5 w-5 text-zinc-500" />
-                        <div>
-                          <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                            Drawing Reference
-                          </div>
-                          <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                            {inspection.drawingReference}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {(inspection.clientRepresentative ||
-                    inspection.attendees.length > 0) && (
-                    <div className="mt-4 border-t pt-4">
-                      <div className="grid gap-4 md:grid-cols-2">
-                        {inspection.clientRepresentative && (
-                          <div>
-                            <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                              Client Representative
-                            </div>
-                            <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                              {inspection.clientRepresentative}
-                            </div>
-                          </div>
-                        )}
-                        {inspection.attendees.length > 0 && (
-                          <div>
-                            <div className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-                              <Users className="h-4 w-4" />
-                              Attendees
-                            </div>
-                            <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                              {inspection.attendees.join(', ')}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Weather Conditions */}
-              {(inspection.weatherConditions || inspection.temperature) && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Weather Conditions</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid gap-4 md:grid-cols-2">
-                      {inspection.weatherConditions && (
-                        <div className="flex items-start gap-3">
-                          <Cloud className="mt-1 h-5 w-5 text-zinc-500" />
-                          <div>
-                            <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                              Weather
-                            </div>
-                            <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                              {inspection.weatherConditions}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                      {inspection.temperature && (
-                        <div className="flex items-start gap-3">
-                          <Thermometer className="mt-1 h-5 w-5 text-zinc-500" />
-                          <div>
-                            <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                              Temperature
-                            </div>
-                            <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                              {inspection.temperature}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
               {/* Check points the inspector could not carry out. Ahead of the
               checklist, because an approver reads what was not done, and why,
               before the scores that leave it out. */}
@@ -641,7 +476,7 @@ export default function InspectionDetailsPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      {inspection.checkItems.map(
+                      {checklistResultsFirst(inspection.checkItems).map(
                         (item: InspectionCheckItem, index: number) => (
                           <div
                             key={item.id || index}
@@ -812,6 +647,193 @@ export default function InspectionDetailsPage() {
                     </div>
                   )}
                 </CardContent>
+              </Card>
+
+              {/* Who, where and when. Kept below the results and closed by
+              default: someone opening a passed or failed inspection wants to
+              know what passed and what failed first. */}
+              <Card>
+                <details data-testid="inspection-details" className="group">
+                  <summary className="flex cursor-pointer list-none items-center justify-between px-6 font-semibold">
+                    Inspection details
+                    <ChevronDown className="h-4 w-4 text-zinc-500 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <CardContent className="space-y-4 pt-4">
+                    <div className="grid grid-cols-1 gap-4">
+                      <div className="flex items-start gap-3">
+                        <Building2 className="mt-1 h-5 w-5 text-zinc-500" />
+                        <div>
+                          <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                            Project
+                          </div>
+                          <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                            {project?.projectName || 'Unknown Project'}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <MapPin className="mt-1 h-5 w-5 text-zinc-500" />
+                        <div>
+                          <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                            Location
+                          </div>
+                          <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                            <SpatialBreadcrumb
+                              path={inspection.spatialPath}
+                              fallback={inspection.location || 'Not specified'}
+                            />
+                            <ShowInModelLink
+                              projectId={inspection.projectId}
+                              spatialNodeId={inspection.spatialNodeId}
+                              className="ml-2"
+                            />
+                            {(inspection.spatialPath?.length ?? 0) > 0 &&
+                              inspection.location && (
+                                <div className="text-sm font-normal text-zinc-600 dark:text-zinc-400">
+                                  {inspection.location}
+                                </div>
+                              )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {inspection.areaInspected && (
+                        <div className="flex items-start gap-3">
+                          <FileText className="mt-1 h-5 w-5 text-zinc-500" />
+                          <div>
+                            <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                              Area Inspected
+                            </div>
+                            <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                              {inspection.areaInspected}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="flex items-start gap-3">
+                        <Calendar className="mt-1 h-5 w-5 text-zinc-500" />
+                        <div>
+                          <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                            Scheduled Date
+                          </div>
+                          <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                            {inspection.scheduledDate
+                              ? format(
+                                  new Date(inspection.scheduledDate),
+                                  'PPP'
+                                )
+                              : 'Not scheduled'}
+                            {inspection.scheduledTime &&
+                              ` at ${inspection.scheduledTime}`}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <User className="mt-1 h-5 w-5 text-zinc-500" />
+                        <div>
+                          <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                            Inspector
+                          </div>
+                          <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                            {inspection.inspectorId ? (
+                              <Link
+                                href={employeeFilterHref(
+                                  routes.inspections.href,
+                                  inspection.inspectorId,
+                                  'inspector'
+                                )}
+                                className="hover:underline"
+                              >
+                                {inspector?.name || 'Unknown Inspector'}
+                              </Link>
+                            ) : (
+                              (inspector?.name ?? 'Unknown Inspector')
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {inspection.drawingReference && (
+                        <div className="flex items-start gap-3">
+                          <FileText className="mt-1 h-5 w-5 text-zinc-500" />
+                          <div>
+                            <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                              Drawing Reference
+                            </div>
+                            <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                              {inspection.drawingReference}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {(inspection.clientRepresentative ||
+                      inspection.attendees.length > 0) && (
+                      <div className="mt-4 border-t pt-4">
+                        <div className="grid grid-cols-1 gap-4">
+                          {inspection.clientRepresentative && (
+                            <div>
+                              <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                                Client Representative
+                              </div>
+                              <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                                {inspection.clientRepresentative}
+                              </div>
+                            </div>
+                          )}
+                          {inspection.attendees.length > 0 && (
+                            <div>
+                              <div className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+                                <Users className="h-4 w-4" />
+                                Attendees
+                              </div>
+                              <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                                {inspection.attendees.join(', ')}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                    {(inspection.weatherConditions ||
+                      inspection.temperature) && (
+                      <div className="border-t pt-4">
+                        <div className="grid grid-cols-1 gap-4">
+                          {inspection.weatherConditions && (
+                            <div className="flex items-start gap-3">
+                              <Cloud className="mt-1 h-5 w-5 text-zinc-500" />
+                              <div>
+                                <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                                  Weather
+                                </div>
+                                <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                                  {inspection.weatherConditions}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                          {inspection.temperature && (
+                            <div className="flex items-start gap-3">
+                              <Thermometer className="mt-1 h-5 w-5 text-zinc-500" />
+                              <div>
+                                <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                                  Temperature
+                                </div>
+                                <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                                  {inspection.temperature}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </details>
               </Card>
 
               {/* Timestamps */}

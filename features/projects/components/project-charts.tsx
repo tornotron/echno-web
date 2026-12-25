@@ -36,6 +36,7 @@ import { cn } from '@/lib/utils/index';
 import { ProjectStatus } from '@tornotron/echno-core/project/types';
 import { TaskStatus } from '@tornotron/echno-core/task/types';
 import type { Project } from '@tornotron/echno-core/project/types';
+import { formatPercent, wholePercent } from '../lib/progress-format';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -161,7 +162,7 @@ function buildRadialData(projects: Project[]) {
         p.projectName.length > 14
           ? `${p.projectName.slice(0, 14)}…`
           : p.projectName,
-      value: p.progress,
+      value: wholePercent(p.progress),
       fill: CHART_PALETTE[i % CHART_PALETTE.length],
     }));
 }
@@ -170,7 +171,7 @@ function buildHealthRadar(projects: Project[]) {
   if (projects.length === 0) return [];
   const now = new Date();
 
-  const avgProgress = Math.round(
+  const avgProgress = wholePercent(
     projects.reduce((s, p) => s + p.progress, 0) / projects.length
   );
 
@@ -425,8 +426,7 @@ export function ProjectCharts({ projects = [] }: ProjectChartsProps) {
                 fill: '#fff',
                 fontSize: 9,
                 fontWeight: 600,
-                formatter: (value: unknown) =>
-                  `${typeof value === 'number' ? value : String(value)}%`,
+                formatter: (value: unknown) => formatPercent(value),
               }}
             />
             <ChartLegend
@@ -443,7 +443,7 @@ export function ProjectCharts({ projects = [] }: ProjectChartsProps) {
                         {String(name)}
                       </span>
                       <span className="text-foreground font-mono font-medium tabular-nums">
-                        {`${typeof value === 'number' ? value : String(value)}%`}
+                        {formatPercent(value)}
                       </span>
                     </div>
                   )}

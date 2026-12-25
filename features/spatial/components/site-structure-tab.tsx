@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
   Archive,
   ArchiveRestore,
@@ -54,7 +54,12 @@ interface SiteStructureTabProps {
 
 interface NodeEditorProps {
   level: SpatialLevel;
-  initial?: { code: string; name: string; levelIndex?: number; elementType?: string };
+  initial?: {
+    code: string;
+    name: string;
+    levelIndex?: number;
+    elementType?: string;
+  };
   busy: boolean;
   onSubmit: (values: {
     code: string;
@@ -65,7 +70,13 @@ interface NodeEditorProps {
   onCancel: () => void;
 }
 
-function NodeEditor({ level, initial, busy, onSubmit, onCancel }: NodeEditorProps) {
+function NodeEditor({
+  level,
+  initial,
+  busy,
+  onSubmit,
+  onCancel,
+}: NodeEditorProps) {
   const [code, setCode] = useState(initial?.code ?? '');
   const [name, setName] = useState(initial?.name ?? '');
   const [levelIndex, setLevelIndex] = useState(
@@ -102,7 +113,9 @@ function NodeEditor({ level, initial, busy, onSubmit, onCancel }: NodeEditorProp
           id={`${ids}-code`}
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder={level === 'FLOOR' ? 'L03' : level === 'ELEMENT' ? 'C4' : 'B1'}
+          placeholder={
+            level === 'FLOOR' ? 'L03' : level === 'ELEMENT' ? 'C4' : 'B1'
+          }
           className="h-8 w-28"
           autoFocus
         />
@@ -220,7 +233,9 @@ function NodeRow({ node, depth, projectId, showArchived }: NodeRowProps) {
           </span>
         )}
         {node.elementType && (
-          <span className="text-muted-foreground text-xs">{node.elementType}</span>
+          <span className="text-muted-foreground text-xs">
+            {node.elementType}
+          </span>
         )}
         {archived && (
           <Badge variant="secondary" className="text-[10px]">
@@ -364,21 +379,39 @@ function importLabel(rows: number, errors: number): string {
   if (errors > 0) {
     return `Fix ${errors} error${errors === 1 ? '' : 's'} to import`;
   }
-  return rows > 0 ? `Import ${rows} rows` : 'Import';
+  return rows > 0 ? `Import ${rows} rows` : 'Import from a CSV file';
 }
 
 function ImportPanel({ projectId }: { projectId: number }) {
   const [text, setText] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
   const importRows = useImportSpatialRows(projectId);
   const parsed = parseSpatialImportText(text);
 
+  // A chosen file fills the text box, so its rows can be checked (and
+  // corrected) before they are sent, exactly as a paste would be.
+  const loadFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      setText(await file.text());
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  };
+
   const run = () => {
-    if (parsed.rows.length === 0) return;
+    if (parsed.rows.length === 0) {
+      // Nothing typed yet: Import picks a file instead of doing nothing.
+      fileInput.current?.click();
+      return;
+    }
     importRows.mutate(
       { rows: parsed.rows },
       {
         onSuccess: (result) => {
-          toast.success(importSummary(parsed.rows.length, result.created, result.skipped));
+          toast.success(
+            importSummary(parsed.rows.length, result.created, result.skipped)
+          );
           setText('');
         },
         onError: (error) => toast.error(getErrorMessage(error)),
@@ -394,10 +427,10 @@ function ImportPanel({ projectId }: { projectId: number }) {
           Import from a spreadsheet
         </CardTitle>
         <CardDescription>
-          Paste rows as CSV or straight from a sheet. Columns: building, floor,
-          zone, element, levelIndex, elementType (a header line is optional).
-          Rows already in the tree are skipped, so the same paste can be
-          repeated.
+          Paste rows as CSV or straight from a sheet, or choose a CSV file.
+          Columns: building, floor, zone, element, levelIndex, elementType (a
+          header line is optional). Rows already in the tree are skipped, so the
+          same rows can be imported again.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -405,7 +438,9 @@ function ImportPanel({ projectId }: { projectId: number }) {
           aria-label="Import rows"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={'building,floor,zone,element,levelIndex,elementType\nB1,L03,Z1,C4,3,column'}
+          placeholder={
+            'building,floor,zone,element,levelIndex,elementType\nB1,L03,Z1,C4,3,column'
+          }
           rows={6}
           className="font-mono text-xs"
         />
@@ -421,17 +456,35 @@ function ImportPanel({ projectId }: { projectId: number }) {
             type="button"
             size="sm"
             onClick={run}
-            disabled={
-              parsed.rows.length === 0 ||
-              parsed.errors.length > 0 ||
-              importRows.isPending
-            }
+            disabled={parsed.errors.length > 0 || importRows.isPending}
           >
             {importRows.isPending && (
               <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
             )}
             {importLabel(parsed.rows.length, parsed.errors.length)}
           </Button>
+          {text.trim() !== '' && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => fileInput.current?.click()}
+              disabled={importRows.isPending}
+            >
+              Choose a CSV file
+            </Button>
+          )}
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".csv,.tsv,.txt,text/csv,text/plain"
+            aria-label="CSV file to import"
+            className="hidden"
+            onChange={(e) => {
+              void loadFile(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
         </div>
       </CardContent>
     </Card>
@@ -450,10 +503,11 @@ function ImportPanel({ projectId }: { projectId: number }) {
 export function SiteStructureTab({ projectId }: SiteStructureTabProps) {
   const [showArchived, setShowArchived] = useState(false);
   const [addingBuilding, setAddingBuilding] = useState(false);
-  const { data: tree = [], isPending, error } = useSpatialTree(
-    projectId,
-    showArchived
-  );
+  const {
+    data: tree = [],
+    isPending,
+    error,
+  } = useSpatialTree(projectId, showArchived);
   const create = useCreateSpatialNode(projectId);
   const buildings = tree.filter((b) => showArchived || !b.archivedAt);
 
@@ -464,8 +518,8 @@ export function SiteStructureTab({ projectId }: SiteStructureTabProps) {
           <div>
             <CardTitle className="text-base">Site structure</CardTitle>
             <CardDescription>
-              Buildings, floors, zones and elements. Inspections and defects
-              are placed on these; archiving keeps old references readable.
+              Buildings, floors, zones and elements. Inspections and defects are
+              placed on these; archiving keeps old references readable.
             </CardDescription>
           </div>
           <div className="flex items-center gap-2">
@@ -509,7 +563,8 @@ export function SiteStructureTab({ projectId }: SiteStructureTabProps) {
           )}
           {isPending ? (
             <div className="text-muted-foreground flex items-center gap-2 text-sm">
-              <Loader2 className="h-4 w-4 animate-spin" /> Loading site structure
+              <Loader2 className="h-4 w-4 animate-spin" /> Loading site
+              structure
             </div>
           ) : error ? (
             <p className="text-sm text-red-600">{getErrorMessage(error)}</p>
