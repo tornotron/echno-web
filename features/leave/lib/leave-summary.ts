@@ -14,6 +14,7 @@ import type {
   LeaveBalance,
   LeavePolicy,
 } from '@tornotron/echno-core/leave/types';
+import { floorToHalfDay } from './leave-days';
 
 export interface LeaveTypeSummaryRow {
   balanceId: number;
@@ -40,12 +41,6 @@ export function appliesToEveryone(
   return !applicableGenders || applicableGenders.trim().toUpperCase() === 'ALL';
 }
 
-// Two decimals, the scale the backend keeps day counts at, so a sum of
-// 0.33-day accruals does not print a float tail.
-function roundDays(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
 export function summariseLeaveByType(
   balances: readonly LeaveBalance[],
   policies: readonly LeavePolicy[] | undefined
@@ -63,9 +58,10 @@ export function summariseLeaveByType(
       balanceId: b.id,
       leavePolicyId: b.leavePolicyId,
       leaveTypeName: b.leaveTypeName ?? 'Leave',
-      available: b.availableBalance ?? 0,
-      used: b.used ?? 0,
-      pending: b.pending ?? 0,
+      // Rounded per type, so the total is the sum of the figures on screen.
+      available: floorToHalfDay(b.availableBalance ?? 0),
+      used: floorToHalfDay(b.used ?? 0),
+      pending: floorToHalfDay(b.pending ?? 0),
     };
     (restricted.has(b.leavePolicyId) ? separate : combined).push(row);
   }
@@ -77,13 +73,5 @@ export function summariseLeaveByType(
     total.pending += r.pending;
   }
 
-  return {
-    combined,
-    separate,
-    total: {
-      available: roundDays(total.available),
-      used: roundDays(total.used),
-      pending: roundDays(total.pending),
-    },
-  };
+  return { combined, separate, total };
 }

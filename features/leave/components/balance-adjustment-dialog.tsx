@@ -59,6 +59,12 @@ export function BalanceAdjustmentDialog({
       });
       return;
     }
+    if (!Number.isInteger(Number(days) * 2)) {
+      toast.error('Validation Error', {
+        description: 'Days must be in steps of half a day',
+      });
+      return;
+    }
     if (!reason.trim()) {
       toast.error('Validation Error', {
         description: 'Please provide a reason for the adjustment',

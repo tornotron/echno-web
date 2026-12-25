@@ -24,7 +24,11 @@ import { TransactionsTabContent } from '@/features/leave/components/transactions
 import { useCurrentUserEmployee } from '@tornotron/echno-core/employee/hooks';
 import { format } from 'date-fns';
 import { downloadCsv } from '@/lib/utils/csv-utils';
-import { formatDayCount } from '@/features/leave/lib/leave-days';
+import {
+  floorToHalfDay,
+  formatDayCount,
+  ledgerDayChange,
+} from '@/features/leave/lib/leave-days';
 import { leaveEntitlement } from '@/features/leave/lib/leave-balance-figures';
 
 export default function BalanceDetailsPage() {
@@ -48,15 +52,21 @@ export default function BalanceDetailsPage() {
     y.toString()
   );
 
-  const totalAvailable = balanceSummary?.totalAvailable || 0;
-  const totalUsed = balanceSummary?.totalUsed || 0;
-  const totalPending = balanceSummary?.totalPending || 0;
+  // Summed from the rounded rows, so each total matches the table under it.
+  const sumOfRows = (field: 'availableBalance' | 'used' | 'pending') =>
+    balanceSummary?.balances?.reduce(
+      (sum, b) => sum + floorToHalfDay(b[field] ?? 0),
+      0
+    ) || 0;
+  const totalAvailable = sumOfRows('availableBalance');
+  const totalUsed = sumOfRows('used');
+  const totalPending = sumOfRows('pending');
   // The year's entitlement across every policy. openingBalance already holds the
   // carried-forward days, so the old sum counted them twice and added days earned
   // so far to days granted for the year.
   const totalAllocated =
     balanceSummary?.balances?.reduce(
-      (sum, b) => sum + leaveEntitlement(b),
+      (sum, b) => sum + floorToHalfDay(leaveEntitlement(b)),
       0
     ) || 0;
 
@@ -98,8 +108,8 @@ export default function BalanceDetailsPage() {
         format(new Date(tx.transactionDate), 'yyyy-MM-dd'),
         tx.leaveTypeName ?? '',
         tx.transactionType.replaceAll('_', ' '),
-        (tx.days > 0 ? '+' : '') + tx.days.toFixed(1),
-        tx.balanceAfter.toFixed(1),
+        (ledgerDayChange(tx) > 0 ? '+' : '') + ledgerDayChange(tx),
+        formatDayCount(tx.balanceAfter),
         tx.reason ?? '',
       ]);
       downloadCsv(`leave-transactions-${selectedYear}.csv`, [header, ...rows]);

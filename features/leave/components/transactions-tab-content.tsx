@@ -1,5 +1,9 @@
 'use client';
 
+import {
+  formatDayCount,
+  ledgerDayChange,
+} from '@/features/leave/lib/leave-days';
 import { useState, useMemo } from 'react';
 import { Search, FileText, TrendingUp, TrendingDown } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
@@ -388,13 +392,13 @@ export function TransactionsTabContent({
                   <span
                     className={`font-semibold ${getAmountColor(transaction.transactionType)}`}
                   >
-                    {transaction.days > 0 ? '+' : ''}
-                    {transaction.days.toFixed(1)}
+                    {ledgerDayChange(transaction) > 0 ? '+' : ''}
+                    {ledgerDayChange(transaction)}
                   </span>
                 </TableCell>
                 <TableCell>
                   <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {transaction.balanceAfter.toFixed(1)}
+                    {formatDayCount(transaction.balanceAfter)}
                   </span>
                 </TableCell>
                 <TableCell>

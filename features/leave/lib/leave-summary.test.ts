@@ -47,7 +47,7 @@ describe('summariseLeaveByType', () => {
       'Sick',
       'Earned',
     ]);
-    expect(s.total).toEqual({ available: 30.67, used: 3.33, pending: 1.5 });
+    expect(s.total).toEqual({ available: 30.5, used: 3, pending: 1.5 });
     expect(s.separate).toEqual([]);
   });
 

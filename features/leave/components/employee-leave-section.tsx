@@ -32,7 +32,10 @@ import { format } from 'date-fns';
 import { useTransactionHistory } from '@tornotron/echno-core/leave/hooks';
 import { useEmployeeBalancesWithQuota } from '@/hooks/leave/use-balances-with-quota';
 import { TransactionType } from '@tornotron/echno-core/leave/types';
-import { formatDayCount } from '@/features/leave/lib/leave-days';
+import {
+  formatDayCount,
+  ledgerDayChange,
+} from '@/features/leave/lib/leave-days';
 import { leaveUsedPercent } from '@/features/leave/lib/leave-balance-figures';
 import { BalanceAdjustmentDialog } from './balance-adjustment-dialog';
 
@@ -317,11 +320,11 @@ export function EmployeeLeaveSection({
                         <span
                           className={`font-semibold ${getTransactionColor(tx.transactionType)}`}
                         >
-                          {tx.days > 0 ? '+' : ''}
-                          {tx.days.toFixed(1)}
+                          {ledgerDayChange(tx) > 0 ? '+' : ''}
+                          {ledgerDayChange(tx)}
                         </span>
                         <p className="text-muted-foreground text-xs">
-                          Bal: {tx.balanceAfter.toFixed(1)}
+                          Bal: {formatDayCount(tx.balanceAfter)}
                         </p>
                       </div>
                     </div>
@@ -370,15 +373,15 @@ export function EmployeeLeaveSection({
                               <span
                                 className={`font-semibold ${getTransactionColor(tx.transactionType)}`}
                               >
-                                {tx.days > 0 ? '+' : ''}
-                                {tx.days.toFixed(1)}
+                                {ledgerDayChange(tx) > 0 ? '+' : ''}
+                                {ledgerDayChange(tx)}
                               </span>
                             </TableCell>
                             <TableCell className="text-muted-foreground">
-                              {tx.balanceBefore.toFixed(1)}
+                              {formatDayCount(tx.balanceBefore)}
                             </TableCell>
                             <TableCell className="font-medium">
-                              {tx.balanceAfter.toFixed(1)}
+                              {formatDayCount(tx.balanceAfter)}
                             </TableCell>
                             <TableCell className="text-muted-foreground max-w-[200px] truncate text-sm">
                               {tx.reason || '-'}
