@@ -41,6 +41,7 @@ export function createBreadcrumbUtils(nav: ComposedNavItem[]) {
     'leave-requests': 'Leave Requests',
     'employee-management': 'Employee Management',
     invitations: 'Invitations',
+    'email-changes': 'Email Changes',
     manage: 'Leave Dashboard',
     balance: 'Balance',
     calendar: 'Calendar',
