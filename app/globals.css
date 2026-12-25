@@ -185,10 +185,13 @@
  * margin of its width to the body so the page does not move. With the gutter
  * above already reserved, that margin would push the page left by the same
  * amount instead, so it is cancelled. The extra `html` raises specificity
- * over the rule the scroll lock injects.
+ * over the rule the scroll lock injects. Browsers without scrollbar-gutter
+ * reserve no space, so they keep the lock's compensation.
  */
-html body[data-scroll-locked] {
-  margin-right: 0 !important;
+@supports (scrollbar-gutter: stable) {
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
 }
 
 /**
