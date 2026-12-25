@@ -29,6 +29,11 @@ import {
   Calendar,
   User,
   FileText,
+  TrendingDown,
+  TrendingUp,
+  IndianRupee,
+  MapPin,
+  FolderOpen,
   ExternalLink,
   ArrowLeftRight,
   Settings,
@@ -50,6 +55,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/shadcn/alert-dialog';
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailSummary,
+} from '@/components/shared/detail-summary';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { toast } from '@/lib/styles/toast-styles';
 import Link from 'next/link';
 import { useUser } from '@tornotron/echno-core/user/hooks';
@@ -101,6 +112,12 @@ const getStatusBadgeColor = (status: string) => {
     }
   }
 };
+
+function scrollToItems() {
+  document
+    .querySelector('#adjustment-items')
+    ?.scrollIntoView({ behavior: 'smooth' });
+}
 
 function StockAdjustmentDetailPageContent({
   params,
@@ -253,13 +270,138 @@ function StockAdjustmentDetailPageContent({
         }
       />
 
-      {/* Status and Type Badges */}
-      <div className="flex gap-2">
-        <Badge className={getStatusBadgeColor(adjustment.status)}>
-          {adjustment.status}
-        </Badge>
-        <Badge variant="outline">{adjustment.type}</Badge>
+      {/* Status and Type Badges, with the document actions */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-2">
+          <Badge className={getStatusBadgeColor(adjustment.status)}>
+            {adjustment.status}
+          </Badge>
+          <Badge variant="outline">{adjustment.type}</Badge>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={handleDownloadPDF}>
+            <Download className="mr-2 h-4 w-4" />
+            Download PDF
+          </Button>
+          <Button variant="outline" size="sm" onClick={handlePrint}>
+            <Printer className="mr-2 h-4 w-4" />
+            Print Adjustment
+          </Button>
+        </div>
       </div>
+
+      <DetailSummary
+        title="Adjustment details"
+        data-testid="stock-adjustment-details"
+        facts={[
+          {
+            label: 'Created by',
+            value: userStampLabel(
+              adjustment.submittedByName,
+              adjustment.submittedBy
+            ),
+          },
+          { label: 'Date', value: format(adjustment.adjustmentDate, 'PPP') },
+          {
+            label: 'Location',
+            value: adjustment.locationName || adjustment.locationId,
+          },
+          {
+            label: 'Project',
+            value: adjustment.projectName || adjustment.projectId,
+          },
+        ]}
+      >
+        <DetailFieldGrid>
+          <DetailField label="Adjustment Number" icon={FileText}>
+            {adjustment.adjustmentNumber}
+          </DetailField>
+          <DetailField label="Adjustment Type" icon={Settings}>
+            {adjustment.type}
+          </DetailField>
+          <DetailField label="Project" icon={FolderOpen}>
+            {adjustment.projectName || adjustment.projectId || 'Not set'}
+          </DetailField>
+          <DetailField label="Storage Location" icon={MapPin}>
+            {adjustment.locationName || adjustment.locationId || 'Not set'}
+          </DetailField>
+          <DetailField label="Adjustment Date" icon={Calendar}>
+            {format(adjustment.adjustmentDate, 'PPP')}
+          </DetailField>
+          <DetailField label="Created By" icon={User}>
+            <Link
+              href={userFilterHref(
+                routes.resources.stockAdjustments.href,
+                adjustment.submittedBy,
+                'submitter'
+              )}
+              className="hover:underline"
+            >
+              {userStampLabel(
+                adjustment.submittedByName,
+                adjustment.submittedBy
+              )}
+            </Link>
+          </DetailField>
+          {adjustment.approvedBy && (
+            <DetailField label="Approved By" icon={CheckCircle2}>
+              <Link
+                href={userFilterHref(
+                  routes.resources.stockAdjustments.href,
+                  adjustment.approvedBy,
+                  'approver'
+                )}
+                className="hover:underline"
+              >
+                {userStampLabel(
+                  adjustment.approvedByName,
+                  adjustment.approvedBy
+                )}
+              </Link>
+            </DetailField>
+          )}
+          {adjustment.approvedAt && (
+            <DetailField label="Approved Date" icon={Calendar}>
+              {format(adjustment.approvedAt, 'PPP')}
+            </DetailField>
+          )}
+          <DetailField label="Created Date" icon={Calendar}>
+            {format(adjustment.submittedAt, 'PPP')}
+          </DetailField>
+          <DetailField label="Last Updated" icon={Calendar}>
+            {format(adjustment.updatedAt, 'PPP')}
+          </DetailField>
+        </DetailFieldGrid>
+      </DetailSummary>
+
+      <StatTileGrid>
+        <StatTile
+          label="Total Items"
+          icon={Package}
+          value={adjustment.lineItems.length}
+          onClick={scrollToItems}
+        />
+        <StatTile
+          label="Shortage Items"
+          icon={TrendingDown}
+          tone={shortageItems > 0 ? 'red' : 'neutral'}
+          value={shortageItems}
+          onClick={scrollToItems}
+        />
+        <StatTile
+          label="Surplus Items"
+          icon={TrendingUp}
+          tone={surplusItems > 0 ? 'green' : 'neutral'}
+          value={surplusItems}
+          onClick={scrollToItems}
+        />
+        <StatTile
+          label="Net Impact"
+          icon={IndianRupee}
+          tone={totalImpact > 0 ? 'green' : totalImpact < 0 ? 'red' : 'neutral'}
+          value={`${totalImpact > 0 ? '+' : ''}₹${totalImpact.toLocaleString()}`}
+        />
+      </StatTileGrid>
 
       {/* The refusal, which is the whole point of rejecting rather than deleting. */}
       {amendment.rejected && (
@@ -420,465 +562,216 @@ function StockAdjustmentDetailPageContent({
         </AlertDialogContent>
       </AlertDialog>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Main Content */}
-        <div className="space-y-6 lg:col-span-2">
-          {/* Adjustment Details */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Adjustment Details</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <div className="text-sm text-zinc-500 dark:text-zinc-400">
-                    Adjustment Type
-                  </div>
-                  <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {adjustment.type}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="text-sm text-zinc-500 dark:text-zinc-400">
-                    Project
-                  </div>
-                  <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {adjustment.projectName ||
-                      adjustment.projectId ||
-                      'Not set'}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="text-sm text-zinc-500 dark:text-zinc-400">
-                    Storage Location
-                  </div>
-                  <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {adjustment.locationName ||
-                      adjustment.locationId ||
-                      'Not set'}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="text-sm text-zinc-500 dark:text-zinc-400">
-                    Adjustment Date
-                  </div>
-                  <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {format(adjustment.adjustmentDate, 'PPP')}
-                  </div>
-                </div>
-
-                {adjustment.approvedAt && (
+      {/* Adjustment Items */}
+      <Card id="adjustment-items">
+        <CardHeader>
+          <CardTitle>Adjustment Items</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {adjustment.lineItems.map((item, index) => (
+              <div key={item.id} className="space-y-3 rounded-lg border p-4">
+                <div className="flex items-start justify-between">
                   <div>
-                    <div className="text-sm text-zinc-500 dark:text-zinc-400">
-                      Approved Date
+                    <div className="font-semibold text-zinc-900 dark:text-zinc-100">
+                      {index + 1}. {item.description}
+                    </div>
+                    <div className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                      {item.reason}
+                    </div>
+                  </div>
+                  <Badge
+                    className={
+                      item.adjustmentQuantity > 0
+                        ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                        : item.adjustmentQuantity < 0
+                          ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
+                          : 'bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-400'
+                    }
+                  >
+                    {item.adjustmentQuantity > 0 ? '+' : ''}
+                    {item.adjustmentQuantity} {item.unit}
+                  </Badge>
+                </div>
+
+                <Separator />
+
+                <div className="grid grid-cols-3 gap-4 text-sm">
+                  <div>
+                    <div className="text-zinc-500 dark:text-zinc-400">
+                      System Quantity
                     </div>
                     <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                      {format(adjustment.approvedAt, 'PPP')}
+                      {item.systemQuantity} {item.unit}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-zinc-500 dark:text-zinc-400">
+                      Physical Quantity
+                    </div>
+                    <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                      {item.physicalQuantity} {item.unit}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-zinc-500 dark:text-zinc-400">
+                      Unit Value
+                    </div>
+                    <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                      ₹{item.unitValue.toLocaleString()}
+                    </div>
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-zinc-500 dark:text-zinc-400">
+                    Financial Impact:
+                  </span>
+                  <span
+                    className={`font-semibold ${
+                      item.totalAdjustmentValue > 0
+                        ? 'text-green-600 dark:text-green-400'
+                        : item.totalAdjustmentValue < 0
+                          ? 'text-red-600 dark:text-red-400'
+                          : 'text-zinc-900 dark:text-zinc-100'
+                    }`}
+                  >
+                    {item.totalAdjustmentValue > 0 ? '+' : ''}₹
+                    {item.totalAdjustmentValue.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <Separator className="my-6" />
+
+          {/* Total Impact */}
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+              Total Financial Impact:
+            </span>
+            <span
+              className={`text-xl font-bold ${
+                totalImpact > 0
+                  ? 'text-green-600 dark:text-green-400'
+                  : totalImpact < 0
+                    ? 'text-red-600 dark:text-red-400'
+                    : 'text-zinc-900 dark:text-zinc-100'
+              }`}
+            >
+              {totalImpact > 0 ? '+' : ''}₹{totalImpact.toLocaleString()}
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+      {/* Why the stock is being corrected */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Reason</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="font-medium text-zinc-900 dark:text-zinc-100">
+            {adjustment.primaryReason}
+          </div>
+          {adjustment.notes && (
+            <>
+              <Separator />
+              <div>
+                <div className="mb-1 text-sm text-zinc-500 dark:text-zinc-400">
+                  Notes
+                </div>
+                <div className="text-zinc-900 dark:text-zinc-100">
+                  {adjustment.notes}
+                </div>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* What this adjustment was raised to answer */}
+      {sourceTransferId && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Closes a site transfer</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900/50 dark:bg-blue-950/20">
+              <div className="mb-2 flex items-center gap-2">
+                <ArrowLeftRight className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                <span className="font-semibold text-blue-900 dark:text-blue-100">
+                  Raised against site transfer #{sourceTransferId}
+                </span>
+              </div>
+              <div className="text-sm text-blue-700 dark:text-blue-300">
+                That transfer arrived short and left a quantity accounted for at
+                neither site. It writes no loss movement of its own, so this
+                document is what settles the difference, and the transfer shows
+                it as its answer.
+              </div>
+            </div>
+
+            <Separator />
+
+            <div className="grid grid-cols-2 gap-4">
+              {adjustment.costImpact !== undefined &&
+                adjustment.costImpact !== null && (
+                  <div>
+                    <div className="text-sm text-zinc-500 dark:text-zinc-400">
+                      Cost Impact
+                    </div>
+                    <div
+                      className={`font-semibold ${
+                        adjustment.costImpact > 0
+                          ? 'text-green-600 dark:text-green-400'
+                          : adjustment.costImpact < 0
+                            ? 'text-red-600 dark:text-red-400'
+                            : 'text-zinc-900 dark:text-zinc-100'
+                      }`}
+                    >
+                      {adjustment.costImpact > 0 ? '+' : ''}₹
+                      {adjustment.costImpact.toLocaleString()}
                     </div>
                   </div>
                 )}
-              </div>
-
-              <Separator />
-
               <div>
-                <div className="mb-1 text-sm text-zinc-500 dark:text-zinc-400">
-                  Reason
+                <div className="text-sm text-zinc-500 dark:text-zinc-400">
+                  Financially Processed
                 </div>
-                <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                  {adjustment.primaryReason}
-                </div>
-              </div>
-
-              {adjustment.notes && (
-                <>
-                  <Separator />
-                  <div>
-                    <div className="mb-1 text-sm text-zinc-500 dark:text-zinc-400">
-                      Notes
-                    </div>
-                    <div className="text-zinc-900 dark:text-zinc-100">
-                      {adjustment.notes}
-                    </div>
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* What this adjustment was raised to answer */}
-          {sourceTransferId && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Closes a site transfer</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900/50 dark:bg-blue-950/20">
-                  <div className="mb-2 flex items-center gap-2">
-                    <ArrowLeftRight className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                    <span className="font-semibold text-blue-900 dark:text-blue-100">
-                      Raised against site transfer #{sourceTransferId}
-                    </span>
-                  </div>
-                  <div className="text-sm text-blue-700 dark:text-blue-300">
-                    That transfer arrived short and left a quantity accounted
-                    for at neither site. It writes no loss movement of its own,
-                    so this document is what settles the difference, and the
-                    transfer shows it as its answer.
-                  </div>
-                </div>
-
-                <Separator />
-
-                <div className="grid grid-cols-2 gap-4">
-                  {adjustment.costImpact !== undefined &&
-                    adjustment.costImpact !== null && (
-                      <div>
-                        <div className="text-sm text-zinc-500 dark:text-zinc-400">
-                          Cost Impact
-                        </div>
-                        <div
-                          className={`font-semibold ${
-                            adjustment.costImpact > 0
-                              ? 'text-green-600 dark:text-green-400'
-                              : adjustment.costImpact < 0
-                                ? 'text-red-600 dark:text-red-400'
-                                : 'text-zinc-900 dark:text-zinc-100'
-                          }`}
-                        >
-                          {adjustment.costImpact > 0 ? '+' : ''}₹
-                          {adjustment.costImpact.toLocaleString()}
-                        </div>
-                      </div>
-                    )}
-                  <div>
-                    <div className="text-sm text-zinc-500 dark:text-zinc-400">
-                      Financially Processed
-                    </div>
-                    <div>
-                      {adjustment.isFinanciallyProcessed ? (
-                        <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
-                          <CheckCircle2 className="mr-1 h-3 w-3" />
-                          Yes
-                        </Badge>
-                      ) : (
-                        <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400">
-                          <AlertCircle className="mr-1 h-3 w-3" />
-                          Pending
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <Separator />
-
                 <div>
-                  <Link
-                    href={
-                      routes.resources.transfers.detail(sourceTransferId).href
-                    }
-                  >
-                    <Button className="w-full" variant="outline">
-                      <ExternalLink className="mr-2 h-4 w-4" />
-                      Open the site transfer
-                    </Button>
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Adjustment Items */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Adjustment Items</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {adjustment.lineItems.map((item, index) => (
-                  <div
-                    key={item.id}
-                    className="space-y-3 rounded-lg border p-4"
-                  >
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <div className="font-semibold text-zinc-900 dark:text-zinc-100">
-                          {index + 1}. {item.description}
-                        </div>
-                        <div className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                          {item.reason}
-                        </div>
-                      </div>
-                      <Badge
-                        className={
-                          item.adjustmentQuantity > 0
-                            ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-                            : item.adjustmentQuantity < 0
-                              ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
-                              : 'bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-400'
-                        }
-                      >
-                        {item.adjustmentQuantity > 0 ? '+' : ''}
-                        {item.adjustmentQuantity} {item.unit}
-                      </Badge>
-                    </div>
-
-                    <Separator />
-
-                    <div className="grid grid-cols-3 gap-4 text-sm">
-                      <div>
-                        <div className="text-zinc-500 dark:text-zinc-400">
-                          System Quantity
-                        </div>
-                        <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                          {item.systemQuantity} {item.unit}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-zinc-500 dark:text-zinc-400">
-                          Physical Quantity
-                        </div>
-                        <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                          {item.physicalQuantity} {item.unit}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-zinc-500 dark:text-zinc-400">
-                          Unit Value
-                        </div>
-                        <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                          ₹{item.unitValue.toLocaleString()}
-                        </div>
-                      </div>
-                    </div>
-
-                    <Separator />
-
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-zinc-500 dark:text-zinc-400">
-                        Financial Impact:
-                      </span>
-                      <span
-                        className={`font-semibold ${
-                          item.totalAdjustmentValue > 0
-                            ? 'text-green-600 dark:text-green-400'
-                            : item.totalAdjustmentValue < 0
-                              ? 'text-red-600 dark:text-red-400'
-                              : 'text-zinc-900 dark:text-zinc-100'
-                        }`}
-                      >
-                        {item.totalAdjustmentValue > 0 ? '+' : ''}₹
-                        {item.totalAdjustmentValue.toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <Separator className="my-6" />
-
-              {/* Total Impact */}
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-                  Total Financial Impact:
-                </span>
-                <span
-                  className={`text-xl font-bold ${
-                    totalImpact > 0
-                      ? 'text-green-600 dark:text-green-400'
-                      : totalImpact < 0
-                        ? 'text-red-600 dark:text-red-400'
-                        : 'text-zinc-900 dark:text-zinc-100'
-                  }`}
-                >
-                  {totalImpact > 0 ? '+' : ''}₹{totalImpact.toLocaleString()}
-                </span>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Quick Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Quick Information</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="flex items-start gap-2">
-                <FileText className="mt-0.5 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
-                <div className="flex-1">
-                  <div className="text-zinc-500 dark:text-zinc-400">
-                    Adjustment Number
-                  </div>
-                  <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {adjustment.adjustmentNumber}
-                  </div>
+                  {adjustment.isFinanciallyProcessed ? (
+                    <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
+                      <CheckCircle2 className="mr-1 h-3 w-3" />
+                      Yes
+                    </Badge>
+                  ) : (
+                    <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400">
+                      <AlertCircle className="mr-1 h-3 w-3" />
+                      Pending
+                    </Badge>
+                  )}
                 </div>
               </div>
+            </div>
 
-              <div className="flex items-start gap-2">
-                <Package className="mt-0.5 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
-                <div className="flex-1">
-                  <div className="text-zinc-500 dark:text-zinc-400">
-                    Total Items
-                  </div>
-                  <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {adjustment.lineItems.length}
-                  </div>
-                </div>
-              </div>
+            <Separator />
 
-              <div className="flex items-start gap-2">
-                <User className="mt-0.5 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
-                <div className="flex-1">
-                  <div className="text-zinc-500 dark:text-zinc-400">
-                    Created By
-                  </div>
-                  <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                    <Link
-                      href={userFilterHref(
-                        routes.resources.stockAdjustments.href,
-                        adjustment.submittedBy,
-                        'submitter'
-                      )}
-                      className="hover:underline"
-                    >
-                      {userStampLabel(
-                        adjustment.submittedByName,
-                        adjustment.submittedBy
-                      )}
-                    </Link>
-                  </div>
-                </div>
-              </div>
-
-              {adjustment.approvedBy && (
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
-                  <div className="flex-1">
-                    <div className="text-zinc-500 dark:text-zinc-400">
-                      Approved By
-                    </div>
-                    <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                      <Link
-                        href={userFilterHref(
-                          routes.resources.stockAdjustments.href,
-                          adjustment.approvedBy,
-                          'approver'
-                        )}
-                        className="hover:underline"
-                      >
-                        {userStampLabel(
-                          adjustment.approvedByName,
-                          adjustment.approvedBy
-                        )}
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="flex items-start gap-2">
-                <Calendar className="mt-0.5 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
-                <div className="flex-1">
-                  <div className="text-zinc-500 dark:text-zinc-400">
-                    Created Date
-                  </div>
-                  <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {format(adjustment.submittedAt, 'PPP')}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2">
-                <Calendar className="mt-0.5 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
-                <div className="flex-1">
-                  <div className="text-zinc-500 dark:text-zinc-400">
-                    Last Updated
-                  </div>
-                  <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {format(adjustment.updatedAt, 'PPP')}
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Summary */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Summary</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-zinc-500 dark:text-zinc-400">
-                  Surplus Items:
-                </span>
-                <span className="font-medium text-green-600 dark:text-green-400">
-                  {surplusItems}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-500 dark:text-zinc-400">
-                  Shortage Items:
-                </span>
-                <span className="font-medium text-red-600 dark:text-red-400">
-                  {shortageItems}
-                </span>
-              </div>
-              <Separator />
-              <div className="flex justify-between">
-                <span className="text-zinc-500 dark:text-zinc-400">
-                  Net Impact:
-                </span>
-                <span
-                  className={`font-bold ${
-                    totalImpact > 0
-                      ? 'text-green-600 dark:text-green-400'
-                      : totalImpact < 0
-                        ? 'text-red-600 dark:text-red-400'
-                        : 'text-zinc-900 dark:text-zinc-100'
-                  }`}
-                >
-                  {totalImpact > 0 ? '+' : ''}₹
-                  {(Math.abs(totalImpact) / 1000).toFixed(2)}K
-                </span>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Actions */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Button
-                variant="outline"
-                className="w-full justify-start"
-                onClick={handleDownloadPDF}
+            <div>
+              <Link
+                href={routes.resources.transfers.detail(sourceTransferId).href}
               >
-                <Download className="mr-2 h-4 w-4" />
-                Download PDF
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full justify-start"
-                onClick={handlePrint}
-              >
-                <Printer className="mr-2 h-4 w-4" />
-                Print Adjustment
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+                <Button className="w-full" variant="outline">
+                  <ExternalLink className="mr-2 h-4 w-4" />
+                  Open the site transfer
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

@@ -35,7 +35,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/shadcn/select';
-import { Badge } from '@/components/shadcn/badge';
 import {
   Building2,
   DollarSign,
@@ -65,6 +64,12 @@ import type {
 } from '@tornotron/echno-core/vendor/types';
 import { VendorStatusBadge } from './vendor-status-badge';
 import { VendorField } from './vendor-field';
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailSummary,
+} from '@/components/shared/detail-summary';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useCan } from '@/hooks/use-can';
 import { VENDOR_WRITE_ACCESS } from '@/nav/access/roles';
 
@@ -128,226 +133,171 @@ export function VendorOverviewTab({
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          {/* Company Info */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Building2 className="h-5 w-5" /> Company Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {vendor.type && (
-                  <VendorField
-                    label="Vendor Type"
-                    value={
-                      <Badge variant="outline">
-                        {getVendorTypeLabel(vendor.type)}
-                      </Badge>
-                    }
-                  />
-                )}
-                <VendorField
-                  label="Status"
-                  value={<VendorStatusBadge status={vendor.status} />}
-                />
-                {vendor.contactPerson && (
-                  <VendorField
-                    label="Primary Contact"
-                    value={vendor.contactPerson}
-                  />
-                )}
-                {vendor.phone && (
-                  <VendorField
-                    label="Phone"
-                    value={<PhoneDisplay value={vendor.phone} asLink />}
-                  />
-                )}
-                <VendorField
-                  label="Email"
-                  value={
-                    <span className="flex items-center gap-1">
-                      <Mail className="h-3.5 w-3.5 text-zinc-400" />
-                      {vendor.email}
-                    </span>
-                  }
-                />
-                {vendor.website && (
-                  <VendorField
-                    label="Website"
-                    value={
-                      <a
-                        href={vendor.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400"
-                      >
-                        <Globe className="h-3.5 w-3.5" />
-                        {vendor.website}
-                      </a>
-                    }
-                  />
-                )}
-                {vendor.address && (
-                  <div className="sm:col-span-2">
-                    <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                      <MapPin className="mr-1 inline h-3.5 w-3.5" />
-                      Address
-                    </p>
-                    <p className="mt-1 text-base">{vendor.address}</p>
-                    {locationParts.length > 0 && (
-                      <p className="text-sm text-zinc-500">
-                        {locationParts.join(', ')}
-                      </p>
-                    )}
+      <div className="space-y-4 sm:space-y-6">
+        <DetailSummary
+          title="Company information"
+          data-testid="vendor-details"
+          facts={[
+            { label: 'Contact', value: vendor.contactPerson },
+            { label: 'Email', value: vendor.email },
+            { label: 'City', value: vendor.city },
+          ]}
+        >
+          <DetailFieldGrid>
+            {vendor.type && (
+              <DetailField label="Vendor Type" icon={Building2}>
+                {getVendorTypeLabel(vendor.type)}
+              </DetailField>
+            )}
+            <DetailField label="Status">
+              <VendorStatusBadge status={vendor.status} />
+            </DetailField>
+            {vendor.contactPerson && (
+              <DetailField label="Primary Contact">
+                {vendor.contactPerson}
+              </DetailField>
+            )}
+            {vendor.phone && (
+              <DetailField label="Phone">
+                <PhoneDisplay value={vendor.phone} asLink />
+              </DetailField>
+            )}
+            <DetailField label="Email" icon={Mail}>
+              {vendor.email}
+            </DetailField>
+            {vendor.website && (
+              <DetailField label="Website" icon={Globe}>
+                <a
+                  href={vendor.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 hover:underline dark:text-blue-400"
+                >
+                  {vendor.website}
+                </a>
+              </DetailField>
+            )}
+            {vendor.address && (
+              <DetailField label="Address" icon={MapPin}>
+                {vendor.address}
+                {locationParts.length > 0 && (
+                  <div className="text-sm font-normal text-zinc-500">
+                    {locationParts.join(', ')}
                   </div>
                 )}
-              </div>
-            </CardContent>
-          </Card>
+              </DetailField>
+            )}
+            {vendor.notes && (
+              <DetailField
+                label="Notes"
+                className="sm:col-span-2 lg:col-span-3"
+              >
+                {vendor.notes}
+              </DetailField>
+            )}
+          </DetailFieldGrid>
+        </DetailSummary>
 
-          {/* Financial Summary */}
+        <StatTileGrid className="xl:grid-cols-4">
+          <StatTile
+            label="Outstanding"
+            icon={DollarSign}
+            tone={vendor.totalOutstanding ? 'amber' : 'neutral'}
+            value={
+              vendor.totalOutstanding
+                ? `₹${(vendor.totalOutstanding / 1000).toFixed(0)}K`
+                : '—'
+            }
+          />
+          <StatTile
+            label="Total Purchase"
+            value={
+              vendor.totalPurchaseValue
+                ? `₹${(vendor.totalPurchaseValue / 100_000).toFixed(2)}L`
+                : '—'
+            }
+          />
+          <StatTile
+            label="Pending Orders"
+            tone={vendor.pendingOrders ? 'amber' : 'neutral'}
+            value={vendor.pendingOrders ?? 0}
+          />
+          <StatTile label="Total Orders" value={vendor.totalOrders ?? 0} />
+        </StatTileGrid>
+
+        {/* Payment Terms */}
+        {canManage && (
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <DollarSign className="h-5 w-5" /> Financial Summary
+            <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Receipt className="h-4 w-4" /> Payment Terms
               </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                <VendorField
-                  label="Total Purchase"
-                  value={
-                    <span className="text-xl font-bold">
-                      {vendor.totalPurchaseValue
-                        ? `₹${(vendor.totalPurchaseValue / 100_000).toFixed(2)}L`
-                        : '—'}
-                    </span>
-                  }
-                />
-                <VendorField
-                  label="Outstanding"
-                  value={
-                    <span className="text-xl font-bold text-orange-600 dark:text-orange-400">
-                      {vendor.totalOutstanding
-                        ? `₹${(vendor.totalOutstanding / 1000).toFixed(0)}K`
-                        : '—'}
-                    </span>
-                  }
-                />
-                <VendorField
-                  label="Total Orders"
-                  value={
-                    <span className="text-xl font-bold">
-                      {vendor.totalOrders ?? 0}
-                    </span>
-                  }
-                />
-                <VendorField
-                  label="Pending Orders"
-                  value={
-                    <span className="text-xl font-bold">
-                      {vendor.pendingOrders ?? 0}
-                    </span>
-                  }
-                />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Payment Terms */}
-          {canManage && (
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-3">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Receipt className="h-4 w-4" /> Payment Terms
-                </CardTitle>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => openSetPaymentTerms(paymentTerms ?? undefined)}
-                >
-                  {paymentTerms ? (
-                    <Edit className="h-3.5 w-3.5" />
-                  ) : (
-                    <Plus className="h-3.5 w-3.5" />
-                  )}
-                </Button>
-              </CardHeader>
-              <CardContent className="space-y-3">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => openSetPaymentTerms(paymentTerms ?? undefined)}
+              >
                 {paymentTerms ? (
-                  <>
+                  <Edit className="h-3.5 w-3.5" />
+                ) : (
+                  <Plus className="h-3.5 w-3.5" />
+                )}
+              </Button>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {paymentTerms ? (
+                <>
+                  <VendorField
+                    label="Terms"
+                    value={
+                      PAYMENT_TERMS_LABELS[
+                        paymentTerms.paymentTerms as PaymentTerms
+                      ] ?? paymentTerms.paymentTerms
+                    }
+                  />
+                  {paymentTerms.creditLimit !== undefined && (
                     <VendorField
-                      label="Terms"
+                      label="Credit Limit"
                       value={
-                        PAYMENT_TERMS_LABELS[
-                          paymentTerms.paymentTerms as PaymentTerms
-                        ] ?? paymentTerms.paymentTerms
+                        paymentTerms.creditLimit === 0
+                          ? 'No limit'
+                          : `₹${paymentTerms.creditLimit.toLocaleString()}`
                       }
                     />
-                    {paymentTerms.creditLimit !== undefined && (
-                      <VendorField
-                        label="Credit Limit"
-                        value={
-                          paymentTerms.creditLimit === 0
-                            ? 'No limit'
-                            : `₹${paymentTerms.creditLimit.toLocaleString()}`
-                        }
-                      />
-                    )}
-                    {paymentTerms.creditDays !== undefined && (
-                      <VendorField
-                        label="Credit Days"
-                        value={
-                          paymentTerms.creditDays === 0
-                            ? 'Immediate payment'
-                            : `${paymentTerms.creditDays} days`
-                        }
-                      />
-                    )}
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="w-full text-red-500 hover:text-red-600"
-                      onClick={() => setDeletePt(true)}
-                    >
-                      <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Remove
-                    </Button>
-                  </>
-                ) : (
-                  <p className="text-sm text-zinc-400">
-                    No payment terms set.{' '}
-                    <button
-                      className="text-blue-500 hover:underline"
-                      onClick={() => openSetPaymentTerms()}
-                    >
-                      Set now
-                    </button>
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Notes */}
-          {vendor.notes && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Notes</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-zinc-700 dark:text-zinc-300">
-                  {vendor.notes}
+                  )}
+                  {paymentTerms.creditDays !== undefined && (
+                    <VendorField
+                      label="Credit Days"
+                      value={
+                        paymentTerms.creditDays === 0
+                          ? 'Immediate payment'
+                          : `${paymentTerms.creditDays} days`
+                      }
+                    />
+                  )}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="w-full text-red-500 hover:text-red-600"
+                    onClick={() => setDeletePt(true)}
+                  >
+                    <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Remove
+                  </Button>
+                </>
+              ) : (
+                <p className="text-sm text-zinc-400">
+                  No payment terms set.{' '}
+                  <button
+                    className="text-blue-500 hover:underline"
+                    onClick={() => openSetPaymentTerms()}
+                  >
+                    Set now
+                  </button>
                 </p>
-              </CardContent>
-            </Card>
-          )}
-        </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       {/* Payment Terms Dialog */}

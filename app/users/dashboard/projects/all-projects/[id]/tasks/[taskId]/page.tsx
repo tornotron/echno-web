@@ -79,6 +79,7 @@ export default function TaskDetailPage({ params }: PageProps) {
     null
   );
   const deleteAttachment = useDeleteAttachment();
+  const [tab, setTab] = useState('overview');
 
   if (isLoading) {
     return (
@@ -101,11 +102,7 @@ export default function TaskDetailPage({ params }: PageProps) {
           </EmptyDescription>
         </EmptyHeader>
         <Button asChild>
-          <Link
-            href={
-              routes.projects.allProjects.detail(projectId).tasks.href
-            }
-          >
+          <Link href={routes.projects.allProjects.detail(projectId).tasks.href}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Tasks
           </Link>
@@ -128,9 +125,7 @@ export default function TaskDetailPage({ params }: PageProps) {
         description={
           project ? (
             <Link
-              href={
-                routes.projects.allProjects.detail(project.id).href
-              }
+              href={routes.projects.allProjects.detail(project.id).href}
               className="inline-flex items-center gap-1.5 hover:opacity-80"
             >
               <FolderOpen className="h-3.5 w-3.5" />
@@ -155,7 +150,7 @@ export default function TaskDetailPage({ params }: PageProps) {
       />
 
       {/* Tabs */}
-      <Tabs defaultValue="overview">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 rounded-xl bg-zinc-100 px-1.5 py-1.5 dark:bg-zinc-800/60">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="issues">
@@ -174,6 +169,7 @@ export default function TaskDetailPage({ params }: PageProps) {
             task={task}
             taskId={taskId}
             onDeleteAttachment={setAttachmentToDelete}
+            onOpenIssues={() => setTab('issues')}
           />
         </TabsContent>
 

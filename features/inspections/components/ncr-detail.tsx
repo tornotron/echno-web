@@ -7,13 +7,15 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { format } from 'date-fns';
+import { differenceInCalendarDays, format } from 'date-fns';
 import {
   ArrowRight,
+  CalendarClock,
   CheckCircle2,
   ClipboardCheck,
   Flag,
   FolderKanban,
+  RotateCcw,
   ShieldCheck,
   Wrench,
   type LucideIcon,
@@ -65,6 +67,7 @@ import { routes } from '@/nav';
 import {
   type Ncr,
   type NcrAction,
+  NcrStatus,
   type Reinspection,
   availableNcrActions,
   ncrActionLabels,
@@ -76,6 +79,12 @@ import { InspectionEventTimeline } from './inspection-event-timeline';
 import { ReinspectionSection } from './reinspection-section';
 import { ShowInModelLink } from '@/components/shared/show-in-model-link';
 import { SpatialBreadcrumb } from '@/components/shared/spatial-breadcrumb';
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailSummary,
+} from '@/components/shared/detail-summary';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 
 export function NcrDetail({ ncrId }: { ncrId: string }) {
   const { data: ncr, isLoading } = useNcrById(ncrId);
@@ -83,6 +92,7 @@ export function NcrDetail({ ncrId }: { ncrId: string }) {
   // fetched for the matching defect row and the spatial reference.
   const { data: inspection } = useInspectionById(ncr?.inspectionId ?? '');
   const employeeName = useEmployeeNames();
+  const { data: attempts = [] } = useReinspectionsByNcr(ncr?.id ?? '');
 
   if (isLoading) return <DetailSkeleton />;
 
@@ -95,6 +105,24 @@ export function NcrDetail({ ncrId }: { ncrId: string }) {
   }
 
   const defect = inspection?.defects.find((row) => row.id === ncr.defectId);
+  const engineerName =
+    ncr.siteEngineerId == null
+      ? 'Unassigned'
+      : (employeeName(ncr.siteEngineerId) ??
+        employeeReferenceLabel(ncr.siteEngineerId));
+  const targetLabel = ncr.targetDate
+    ? format(new Date(ncr.targetDate), 'dd MMM yyyy')
+    : undefined;
+  const raisedLabel = ncr.createdAt
+    ? format(new Date(ncr.createdAt), 'dd MMM yyyy')
+    : undefined;
+  // Once the work is accepted the target date no longer counts down.
+  const daysLeft =
+    ncr.targetDate &&
+    ncr.status !== NcrStatus.VERIFIED &&
+    ncr.status !== NcrStatus.CLOSED
+      ? differenceInCalendarDays(new Date(ncr.targetDate), new Date())
+      : undefined;
 
   return (
     <Tabs defaultValue="details" className="space-y-4">
@@ -118,9 +146,19 @@ export function NcrDetail({ ncrId }: { ncrId: string }) {
           {ncr.description && (
             <p className="text-sm leading-relaxed">{ncr.description}</p>
           )}
+        </div>
 
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
-            <Fact label="Site engineer">
+        <DetailSummary
+          title="NCR details"
+          data-testid="ncr-details"
+          facts={[
+            { label: 'Engineer', value: engineerName },
+            { label: 'Target', value: targetLabel },
+            { label: 'Raised', value: raisedLabel },
+          ]}
+        >
+          <DetailFieldGrid className="lg:grid-cols-2">
+            <DetailField label="Site engineer">
               {ncr.siteEngineerId == null ? (
                 'Unassigned'
               ) : (
@@ -142,12 +180,12 @@ export function NcrDetail({ ncrId }: { ncrId: string }) {
                     employeeReferenceLabel(ncr.siteEngineerId)}
                 </Link>
               )}
-            </Fact>
-            <Fact label="Target date">
+            </DetailField>
+            <DetailField label="Target date">
               {ncr.targetDate
                 ? format(new Date(ncr.targetDate), 'dd MMM yyyy')
                 : '—'}
-            </Fact>
+            </DetailField>
             {/*
             A link now. echno-backend#626 gave `GET /ncrs/web` a `raisedById`
             filter and echno-core reaches it from v3.5.0, so the register
@@ -160,7 +198,7 @@ export function NcrDetail({ ncrId }: { ncrId: string }) {
             through `findByUserIdAndOrganizationId`, so it is not a user id even
             though it records who acted.
           */}
-            <Fact label="Raised by">
+            <DetailField label="Raised by">
               {ncr.raisedById == null ? (
                 '—'
               ) : (
@@ -176,14 +214,43 @@ export function NcrDetail({ ncrId }: { ncrId: string }) {
                     employeeReferenceLabel(ncr.raisedById)}
                 </Link>
               )}
-            </Fact>
-            <Fact label="Raised">
+            </DetailField>
+            <DetailField label="Raised">
               {ncr.createdAt
                 ? format(new Date(ncr.createdAt), 'dd MMM yyyy')
                 : '—'}
-            </Fact>
-          </dl>
-        </div>
+            </DetailField>
+            <DetailField label="Project" icon={FolderKanban}>
+              {ncr.projectId == null ? (
+                'The inspection was recorded without a project.'
+              ) : (
+                <Link
+                  href={routes.projects.allProjects.detail(ncr.projectId).href}
+                  className="hover:underline"
+                >
+                  {ncr.projectName ?? `Project #${ncr.projectId}`}
+                </Link>
+              )}
+            </DetailField>
+          </DetailFieldGrid>
+        </DetailSummary>
+
+        <StatTileGrid className="lg:grid-cols-3 xl:grid-cols-3">
+          {daysLeft !== undefined && (
+            <StatTile
+              label={daysLeft < 0 ? 'Days Overdue' : 'Days to Target'}
+              icon={CalendarClock}
+              value={Math.abs(daysLeft)}
+              tone={daysLeft < 0 ? 'red' : 'amber'}
+            />
+          )}
+          <StatTile
+            label="Reinspections"
+            icon={RotateCcw}
+            value={attempts.length}
+            hint={`${passedReinspections(attempts).length} passed`}
+          />
+        </StatTileGrid>
 
         {/* ── Workflow ────────────────────────────────────────────────────── */}
         <NcrActions ncr={ncr} />
@@ -191,38 +258,13 @@ export function NcrDetail({ ncrId }: { ncrId: string }) {
         {/* ── Reinspections ───────────────────────────────────────────────── */}
         <ReinspectionSection ncr={ncr} />
 
-        {/* ── Project ─────────────────────────────────────────────────────── */}
-        <Card variant="panel" className="p-3">
-          {ncr.projectId == null ? (
-            <div className="flex items-start gap-3">
-              <div className="bg-muted grid size-9 shrink-0 place-items-center rounded-lg">
-                <FolderKanban className="text-muted-foreground size-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-muted-foreground text-xs">Project</p>
-                <p className="text-muted-foreground text-sm">
-                  The inspection was recorded without a project.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <Link
-              href={routes.projects.allProjects.detail(ncr.projectId).href}
-              className="group flex items-start gap-3"
-            >
-              <div className="bg-muted grid size-9 shrink-0 place-items-center rounded-lg">
-                <FolderKanban className="text-muted-foreground size-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-muted-foreground text-xs">Project</p>
-                <p className="truncate text-sm font-medium group-hover:underline">
-                  {ncr.projectName ?? `Project #${ncr.projectId}`}
-                </p>
-              </div>
-              <ArrowRight className="text-muted-foreground mt-1 size-4 shrink-0" />
-            </Link>
-          )}
-        </Card>
+        <Separator />
+
+        {/* ── Timeline ────────────────────────────────────────────────────── */}
+        <section className="space-y-4">
+          <h3 className="text-sm font-semibold">Progress</h3>
+          <Timeline ncr={ncr} employeeName={employeeName} />
+        </section>
 
         {/* ── Source inspection ───────────────────────────────────────────── */}
         <Card variant="panel" className="p-3">
@@ -270,14 +312,6 @@ export function NcrDetail({ ncrId }: { ncrId: string }) {
             </div>
           )}
         </Card>
-
-        <Separator />
-
-        {/* ── Timeline ────────────────────────────────────────────────────── */}
-        <section className="space-y-4">
-          <h3 className="text-sm font-semibold">Progress</h3>
-          <Timeline ncr={ncr} employeeName={employeeName} />
-        </section>
       </TabsContent>
 
       <TabsContent value="history">
@@ -792,21 +826,6 @@ function useEmployeeNames() {
     // still reads as a person rather than as nobody.
     return byId.get(id) ?? `#${id}`;
   };
-}
-
-function Fact({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-muted-foreground text-xs font-medium">{label}</dt>
-      <dd className="truncate text-sm">{children}</dd>
-    </div>
-  );
 }
 
 function DetailSkeleton() {

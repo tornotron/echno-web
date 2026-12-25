@@ -3,22 +3,9 @@
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { routes } from '@/nav';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { PageHeader, AccessGate } from '@/components/common';
 import { Badge } from '@/components/shadcn/badge';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/components/shadcn/tabs';
 import {
   MapPin,
   Edit,
@@ -28,7 +15,6 @@ import {
   Box,
   CheckCircle2,
   XCircle,
-  Calendar,
   FolderOpen,
   Package,
   TrendingUp,
@@ -47,6 +33,12 @@ import {
 } from '@/components/shadcn/empty';
 import { useStorageLocation } from '@tornotron/echno-core/storage-locations/hooks';
 import { StorageLocationStockTab } from '@/features/storage-locations/components';
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailSummary,
+} from '@/components/shared/detail-summary';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useCan } from '@/hooks/use-can';
 import {
   STORAGE_LOCATION_WRITE_ACCESS,
@@ -156,155 +148,62 @@ function ViewLocationPageContent() {
         }
       />
 
-      {/* Tabs: Details | Stock */}
-      <Tabs defaultValue="details">
-        <TabsList className="w-full">
-          <TabsTrigger value="details" className="flex items-center gap-1.5">
-            <Building2 className="h-4 w-4" />
-            Details
-          </TabsTrigger>
-          <TabsTrigger value="stock" className="flex items-center gap-1.5">
-            <Package className="h-4 w-4" />
-            Stock
-          </TabsTrigger>
-        </TabsList>
+      <DetailSummary
+        title="Location details"
+        data-testid="storage-location-details"
+        facts={[
+          {
+            label: 'Type',
+            value: STORAGE_LOCATION_TYPE_LABELS[location.locationType],
+          },
+          { label: 'Project', value: location.projectName },
+          { label: 'Address', value: location.address },
+        ]}
+      >
+        <DetailFieldGrid>
+          <DetailField label="Address" icon={MapPin}>
+            {location.address || 'No address provided'}
+          </DetailField>
+          {(location.latitude != null || location.longitude != null) && (
+            <DetailField label="Coordinates" icon={MapPin}>
+              {location.latitude ?? '—'}, {location.longitude ?? '—'}
+            </DetailField>
+          )}
+          <DetailField label="Type" icon={Building2}>
+            {STORAGE_LOCATION_TYPE_LABELS[location.locationType]}
+          </DetailField>
+          {location.projectName && (
+            <DetailField label="Project" icon={FolderOpen}>
+              {location.projectName}
+            </DetailField>
+          )}
+        </DetailFieldGrid>
+      </DetailSummary>
 
-        <TabsContent value="details" className="mt-6 space-y-6">
-          {/* Stats Cards */}
-          <Card className="gap-0 p-6">
-            <div className="sm:divide-border grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-0 sm:divide-x">
-              <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pr-6">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Total Capacity
-                </p>
-                <div className="flex items-center justify-between">
-                  <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                    {location.capacity ?? '—'}
-                  </p>
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                    <Package className="size-4 text-zinc-600 dark:text-zinc-400" />
-                  </div>
-                </div>
-                <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                  as recorded
-                </p>
-              </div>
-              <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Items Stored
-                </p>
-                <div className="flex items-center justify-between">
-                  <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-                    {location.storageItemsCount ?? 0}
-                  </p>
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                    <Box className="size-4 text-blue-600 dark:text-blue-400" />
-                  </div>
-                </div>
-                <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                  total items
-                </p>
-              </div>
-              <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pl-6">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Status
-                </p>
-                <div className="flex items-center justify-between">
-                  <p className="text-2xl font-bold tracking-tight text-green-600 dark:text-green-400">
-                    {location.active ? 'Active' : 'Inactive'}
-                  </p>
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                    <TrendingUp className="size-4 text-green-600 dark:text-green-400" />
-                  </div>
-                </div>
-                <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                  {location.active ? 'receiving stock' : 'not receiving stock'}
-                </p>
-              </div>
-            </div>
-          </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Items Stored"
+          icon={Box}
+          value={location.storageItemsCount ?? 0}
+          hint="total items"
+        />
+        <StatTile
+          label="Total Capacity"
+          icon={Package}
+          value={location.capacity ?? '—'}
+          hint="as recorded"
+        />
+        <StatTile
+          label="Status"
+          icon={TrendingUp}
+          tone={location.active ? 'green' : 'amber'}
+          value={location.active ? 'Active' : 'Inactive'}
+          hint={location.active ? 'receiving stock' : 'not receiving stock'}
+        />
+      </StatTileGrid>
 
-          <div className="grid gap-6 md:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Location Information</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {location.address ? (
-                  <div>
-                    <div className="text-muted-foreground mb-1 text-sm font-medium">
-                      Address
-                    </div>
-                    <div className="flex items-start gap-2 text-base">
-                      <MapPin className="mt-1 h-4 w-4 shrink-0" />
-                      <span>{location.address}</span>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-muted-foreground text-sm">
-                    No address provided
-                  </p>
-                )}
-
-                {(location.latitude != null || location.longitude != null) && (
-                  <div>
-                    <div className="text-muted-foreground mb-1 text-sm font-medium">
-                      Coordinates
-                    </div>
-                    <div className="text-base">
-                      {location.latitude ?? '—'}, {location.longitude ?? '—'}
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Quick Info</CardTitle>
-                <CardDescription>Status and type details</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Building2 className="text-muted-foreground h-4 w-4" />
-                    <span className="text-sm">Type</span>
-                  </div>
-                  <span className="font-semibold">
-                    {STORAGE_LOCATION_TYPE_LABELS[location.locationType]}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="text-muted-foreground h-4 w-4" />
-                    <span className="text-sm">Status</span>
-                  </div>
-                  <Badge variant={location.active ? 'default' : 'secondary'}>
-                    {location.active ? 'Active' : 'Inactive'}
-                  </Badge>
-                </div>
-
-                {location.projectName && (
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <FolderOpen className="text-muted-foreground h-4 w-4" />
-                      <span className="text-sm">Project</span>
-                    </div>
-                    <span className="font-semibold">
-                      {location.projectName}
-                    </span>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="stock" className="mt-6 space-y-4">
-          <StorageLocationStockTab storageLocationId={locationId} />
-        </TabsContent>
-      </Tabs>
+      {/* The stock is what the page is opened for, so it is not behind a tab */}
+      <StorageLocationStockTab storageLocationId={locationId} />
     </div>
   );
 }

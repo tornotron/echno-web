@@ -2,13 +2,6 @@
 import { use } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/shadcn/button';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/shadcn/card';
-import { Separator } from '@/components/shadcn/separator';
 import { Badge } from '@/components/shadcn/badge';
 import { PhoneDisplay } from '@/components/shadcn/phone-input';
 import {
@@ -24,6 +17,12 @@ import {
   HardHat,
 } from 'lucide-react';
 import { PageHeader, AccessGate } from '@/components/common';
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailSummary,
+} from '@/components/shared/detail-summary';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { format } from 'date-fns';
 import Link from 'next/link';
 import { routes } from '@/nav';
@@ -144,6 +143,13 @@ function LabourDetailPageContent({ params }: PageProps) {
       <PageHeader
         title={labour.fullName ?? 'Labour Record'}
         description={`Labour ID: ${labour.labourId ?? '—'}`}
+        badge={
+          labour.status && (
+            <Badge className={statusClassMap[labour.status]}>
+              {statusLabels[labour.status]}
+            </Badge>
+          )
+        }
         actions={
           <>
             <Button variant="outline" size="sm" asChild>
@@ -170,327 +176,110 @@ function LabourDetailPageContent({ params }: PageProps) {
         }
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Main Info */}
-        <div className="space-y-6 lg:col-span-2">
-          {/* Basic Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <User className="h-5 w-5" />
-                <span>Basic Information</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Full Name
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {labour.fullName ?? '—'}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Labour ID
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {labour.labourId ?? '—'}
-                  </p>
-                </div>
-                <div>
-                  <label className="flex items-center space-x-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    <Phone className="h-3 w-3" />
-                    <span>Phone</span>
-                  </label>
-                  <PhoneDisplay
-                    value={labour.phoneNumber}
-                    asLink
-                    numberClassName="text-base text-zinc-900 dark:text-zinc-100"
-                  />
-                </div>
-                <div>
-                  <label className="flex items-center space-x-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    <Mail className="h-3 w-3" />
-                    <span>Email</span>
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {labour.email ?? 'N/A'}
-                  </p>
-                </div>
-                <div className="md:col-span-2">
-                  <label className="flex items-center space-x-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    <MapPin className="h-3 w-3" />
-                    <span>Address</span>
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {labour.address ?? '—'}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+      <DetailSummary
+        title="Labour details"
+        data-testid="labour-details"
+        facts={[
+          { label: 'Trade', value: labour.specialization },
+          { label: 'Project', value: labour.currentProjectName },
+          {
+            label: 'Joined',
+            value: labour.joiningDate
+              ? formatDate(labour.joiningDate)
+              : undefined,
+          },
+          { label: 'Contractor', value: labour.contractorName },
+        ]}
+      >
+        <DetailFieldGrid>
+          <DetailField label="Full Name" icon={User}>
+            {labour.fullName ?? '—'}
+          </DetailField>
+          <DetailField label="Labour ID">{labour.labourId ?? '—'}</DetailField>
+          <DetailField label="Phone" icon={Phone}>
+            <PhoneDisplay value={labour.phoneNumber} asLink />
+          </DetailField>
+          <DetailField label="Email" icon={Mail}>
+            {labour.email ?? 'N/A'}
+          </DetailField>
+          <DetailField label="Address" icon={MapPin}>
+            {labour.address ?? '—'}
+          </DetailField>
+          <DetailField label="Trade/Specialization" icon={HardHat}>
+            {labour.specialization ?? '—'}
+          </DetailField>
+          <DetailField label="Skill Level">
+            {labour.skillLevel ? skillLevelLabels[labour.skillLevel] : '—'}
+          </DetailField>
+          <DetailField label="Employment Type">
+            {labour.employmentType ? typeLabels[labour.employmentType] : '—'}
+          </DetailField>
+          <DetailField label="Joining Date" icon={Calendar}>
+            {formatDate(labour.joiningDate)}
+          </DetailField>
+          <DetailField label="Current Project">
+            {labour.currentProjectName ?? '—'}
+          </DetailField>
+          {labour.contractorName && (
+            <DetailField label="Contractor">
+              {labour.contractorName}
+              <PhoneDisplay
+                value={labour.contractorPhone}
+                asLink
+                className="text-zinc-500 dark:text-zinc-500"
+              />
+            </DetailField>
+          )}
+          <DetailField label="Emergency Contact" icon={User}>
+            {labour.emergencyContactName ?? 'Not provided'}
+          </DetailField>
+          <DetailField label="Emergency Phone" icon={Phone}>
+            <PhoneDisplay value={labour.emergencyContactNumber} asLink />
+          </DetailField>
+          {labour.bankName && (
+            <DetailField label="Bank">{labour.bankName}</DetailField>
+          )}
+          {labour.bankAccountNumber && (
+            <DetailField label="Account Number">
+              {labour.bankAccountNumber}
+            </DetailField>
+          )}
+          {(labour.bankName || labour.bankAccountNumber) && labour.ifscCode && (
+            <DetailField label="IFSC Code">{labour.ifscCode}</DetailField>
+          )}
+          {labour.additionalNotes && (
+            <DetailField
+              label="Additional Notes"
+              className="sm:col-span-2 lg:col-span-3"
+            >
+              <span className="whitespace-pre-wrap">
+                {labour.additionalNotes}
+              </span>
+            </DetailField>
+          )}
+        </DetailFieldGrid>
+      </DetailSummary>
 
-          {/* Work Details */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <HardHat className="h-5 w-5" />
-                <span>Work Details</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Trade/Specialization
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {labour.specialization ?? '—'}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Skill Level
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {labour.skillLevel
-                      ? skillLevelLabels[labour.skillLevel]
-                      : '—'}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Employment Type
-                  </label>
-                  <div className="mt-1">
-                    {labour.employmentType ? (
-                      <Badge variant="outline">
-                        {typeLabels[labour.employmentType]}
-                      </Badge>
-                    ) : (
-                      '—'
-                    )}
-                  </div>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Status
-                  </label>
-                  <div className="mt-1">
-                    {labour.status ? (
-                      <Badge className={statusClassMap[labour.status]}>
-                        {statusLabels[labour.status]}
-                      </Badge>
-                    ) : (
-                      '—'
-                    )}
-                  </div>
-                </div>
-                <div>
-                  <label className="flex items-center space-x-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    <Calendar className="h-3 w-3" />
-                    <span>Joining Date</span>
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {formatDate(labour.joiningDate)}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Current Project
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {labour.currentProjectName ?? '—'}
-                  </p>
-                </div>
-                {labour.contractorName && (
-                  <div>
-                    <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                      Contractor
-                    </label>
-                    <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                      {labour.contractorName}
-                    </p>
-                    <PhoneDisplay
-                      value={labour.contractorPhone}
-                      asLink
-                      className="text-zinc-500 dark:text-zinc-500"
-                    />
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Payment Details */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <DollarSign className="h-5 w-5" />
-                <span>Payment Details</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Daily Rate
-                  </label>
-                  <p className="mt-1 text-xl font-bold text-zinc-900 dark:text-zinc-100">
-                    {labour.dailyRate ? `₹${labour.dailyRate}` : '—'}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Overtime Rate
-                  </label>
-                  <p className="mt-1 text-xl font-bold text-zinc-900 dark:text-zinc-100">
-                    {labour.overTimeRate ? `₹${labour.overTimeRate}/hr` : '—'}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Total Outstanding
-                  </label>
-                  <p className="mt-1 text-xl font-bold text-orange-600 dark:text-orange-400">
-                    ₹{(labour.totalDue ?? 0).toLocaleString()}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Estimated Monthly
-                  </label>
-                  <p className="mt-1 text-xl font-bold text-zinc-900 dark:text-zinc-100">
-                    ₹{((labour.dailyRate ?? 0) * 26).toLocaleString()}
-                  </p>
-                </div>
-              </div>
-              {(labour.bankName || labour.bankAccountNumber) && (
-                <>
-                  <Separator />
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {labour.bankName && (
-                      <div>
-                        <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                          Bank
-                        </label>
-                        <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                          {labour.bankName}
-                        </p>
-                      </div>
-                    )}
-                    {labour.bankAccountNumber && (
-                      <div>
-                        <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                          Account Number
-                        </label>
-                        <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                          {labour.bankAccountNumber}
-                        </p>
-                      </div>
-                    )}
-                    {labour.ifscCode && (
-                      <div>
-                        <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                          IFSC Code
-                        </label>
-                        <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                          {labour.ifscCode}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-              {labour.additionalNotes && (
-                <>
-                  <Separator />
-                  <div>
-                    <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                      Additional Notes
-                    </label>
-                    <p className="mt-1 text-base whitespace-pre-wrap text-zinc-900 dark:text-zinc-100">
-                      {labour.additionalNotes}
-                    </p>
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Quick Stats */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Stats</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Separator />
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                    Daily Rate
-                  </span>
-                  <span className="text-sm font-semibold">
-                    {labour.dailyRate ? `₹${labour.dailyRate}` : '—'}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                    Overtime Rate
-                  </span>
-                  <span className="text-sm font-semibold">
-                    {labour.overTimeRate ? `₹${labour.overTimeRate}/hr` : '—'}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                    Outstanding
-                  </span>
-                  <span className="text-sm font-semibold text-orange-600">
-                    ₹{(labour.totalDue ?? 0).toLocaleString()}
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Emergency Contact */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Emergency Contact</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Name
-                  </label>
-                  <p className="mt-1 text-base text-zinc-900 dark:text-zinc-100">
-                    {labour.emergencyContactName ?? 'Not provided'}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                    Phone
-                  </label>
-                  <div className="mt-1">
-                    <PhoneDisplay
-                      value={labour.emergencyContactNumber}
-                      asLink
-                      numberClassName="text-base text-zinc-900 dark:text-zinc-100"
-                    />
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+      <StatTileGrid className="xl:grid-cols-4">
+        <StatTile
+          label="Outstanding"
+          icon={DollarSign}
+          tone={(labour.totalDue ?? 0) > 0 ? 'amber' : 'neutral'}
+          value={`₹${(labour.totalDue ?? 0).toLocaleString()}`}
+        />
+        <StatTile
+          label="Daily Rate"
+          value={labour.dailyRate ? `₹${labour.dailyRate}` : '—'}
+        />
+        <StatTile
+          label="Overtime Rate"
+          value={labour.overTimeRate ? `₹${labour.overTimeRate}/hr` : '—'}
+        />
+        <StatTile
+          label="Estimated Monthly"
+          value={`₹${((labour.dailyRate ?? 0) * 26).toLocaleString()}`}
+        />
+      </StatTileGrid>
     </div>
   );
 }

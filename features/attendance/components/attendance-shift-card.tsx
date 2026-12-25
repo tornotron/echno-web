@@ -1,79 +1,30 @@
 'use client';
 
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/shadcn/card';
+import { DetailField } from '@/components/shared/detail-summary';
 import type { Attendance } from '@tornotron/echno-core/attendance/types';
 
 interface Props {
   attendance: Attendance;
 }
 
+/** The shift the day was measured against, as fields of the details strip. */
 export function AttendanceShiftCard({ attendance }: Props) {
   const { shiftTiming } = attendance;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Shift Details</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <div>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">Shift Name</p>
-          <p className="font-medium text-zinc-900 dark:text-zinc-100">
-            {shiftTiming.shiftName}
-          </p>
-        </div>
-
-        <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-sm text-zinc-600 dark:text-zinc-400">
-              Start Time
-            </span>
-            <span className="font-medium text-zinc-900 dark:text-zinc-100">
-              {shiftTiming.startTime}
-            </span>
-          </div>
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-sm text-zinc-600 dark:text-zinc-400">
-              End Time
-            </span>
-            <span className="font-medium text-zinc-900 dark:text-zinc-100">
-              {shiftTiming.endTime}
-            </span>
-          </div>
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-sm text-zinc-600 dark:text-zinc-400">
-              Lunch Break
-            </span>
-            <span className="font-medium text-zinc-900 dark:text-zinc-100">
-              {shiftTiming.lunchBreakStart} – {shiftTiming.lunchBreakEnd}
-            </span>
-          </div>
-        </div>
-
-        <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-sm text-zinc-600 dark:text-zinc-400">
-              Grace Period
-            </span>
-            <span className="font-medium text-zinc-900 dark:text-zinc-100">
-              {shiftTiming.gracePeriodMinutes} min
-            </span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-zinc-600 dark:text-zinc-400">
-              Min Work Hours
-            </span>
-            <span className="font-medium text-zinc-900 dark:text-zinc-100">
-              {shiftTiming.minimumWorkHours}h
-            </span>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <>
+      <DetailField label="Shift Name">{shiftTiming.shiftName}</DetailField>
+      <DetailField label="Start Time">{shiftTiming.startTime}</DetailField>
+      <DetailField label="End Time">{shiftTiming.endTime}</DetailField>
+      <DetailField label="Lunch Break">
+        {shiftTiming.lunchBreakStart} – {shiftTiming.lunchBreakEnd}
+      </DetailField>
+      <DetailField label="Grace Period">
+        {shiftTiming.gracePeriodMinutes} min
+      </DetailField>
+      <DetailField label="Min Work Hours">
+        {shiftTiming.minimumWorkHours}h
+      </DetailField>
+    </>
   );
 }

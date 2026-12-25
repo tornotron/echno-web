@@ -10,10 +10,15 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/shadcn/card';
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailSummary,
+} from '@/components/shared/detail-summary';
 import { Input } from '@/components/shadcn/input';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
-import { formatDate, formatDateTime, formatInr } from '../lib/format';
+import { formatDate, formatDateTime } from '../lib/format';
 import type { ClaimHeader, MeasurementForm } from '../lib/requests';
 
 interface BillOverviewProps {
@@ -26,38 +31,107 @@ interface BillOverviewProps {
   measuring: boolean;
 }
 
-function Info({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div>
-      <p className="text-muted-foreground text-xs">{label}</p>
-      <div className="text-sm font-medium">{value || '-'}</div>
-    </div>
-  );
+function milestoneLabel(bill: Bill) {
+  return `${bill.milestoneName ?? '-'} (target ${formatDate(bill.milestoneTargetDate)})`;
 }
 
-function Row({
-  label,
-  value,
-  strong,
+function stamp(at: Parameters<typeof formatDateTime>[0], by?: string) {
+  return at ? `${formatDateTime(at)} by ${by ?? 'unknown'}` : 'Not yet';
+}
+
+/**
+ * The bill's reference data, folded into one strip under the header. Whatever
+ * is being edited in {@link BillOverview} is left out, so it appears once.
+ */
+export function BillDetails({
+  bill,
+  editable,
+  measuring,
 }: {
-  label: string;
-  value: string;
-  strong?: boolean;
+  bill: Bill;
+  editable: boolean;
+  measuring: boolean;
 }) {
+  const ra = bill.billingModel === BillingModel.RUNNING_ACCOUNT;
+  const period = `${formatDate(bill.periodFrom)} to ${formatDate(bill.periodTo)}`;
   return (
-    <div
-      className={`flex justify-between border-b py-1.5 text-sm last:border-0 ${strong ? 'font-semibold' : ''}`}
+    <DetailSummary
+      title="Bill details"
+      facts={[
+        { label: 'Contractor', value: bill.contractorName },
+        ra
+          ? { label: 'Period', value: editable ? '' : period }
+          : { label: 'Milestone', value: bill.milestoneName },
+        {
+          label: "Contractor's bill",
+          value: editable ? '' : bill.contractorReference,
+        },
+        { label: 'Prepared by', value: bill.preparedByName },
+      ]}
     >
-      <span className={strong ? '' : 'text-muted-foreground'}>{label}</span>
-      <span>{value}</span>
-    </div>
+      <DetailFieldGrid>
+        <DetailField label="Project">{bill.projectName || '-'}</DetailField>
+        <DetailField label="Contract">
+          {`${bill.contractName}${bill.contractRef ? ` (${bill.contractRef})` : ''}`}
+        </DetailField>
+        <DetailField label="Contractor">
+          {bill.contractorName || '-'}
+        </DetailField>
+        {!ra && (
+          <DetailField label="Milestone">{milestoneLabel(bill)}</DetailField>
+        )}
+        {ra && !editable && (
+          <DetailField label="Billing period">{period}</DetailField>
+        )}
+        {!editable && (
+          <>
+            <DetailField label="Contractor's bill no.">
+              {bill.contractorReference || '-'}
+            </DetailField>
+            <DetailField label="Location">{bill.location || '-'}</DetailField>
+            <DetailField label="Remarks">{bill.remarks || '-'}</DetailField>
+          </>
+        )}
+        <DetailField label="Prepared by">
+          {bill.preparedByName || '-'}
+        </DetailField>
+        <DetailField label="Submitted">
+          {stamp(bill.submittedAt, bill.submittedByName)}
+        </DetailField>
+        <DetailField label="Verified">
+          {stamp(bill.verifiedAt, bill.verifiedByName)}
+        </DetailField>
+        <DetailField label="Certified">
+          {stamp(bill.certifiedAt, bill.certifiedByName)}
+        </DetailField>
+        <DetailField label="Approved">
+          {stamp(bill.approvedAt, bill.approvedByName)}
+        </DetailField>
+        {!measuring && (
+          <>
+            <DetailField label="Measurement date">
+              {formatDate(bill.measurementDate) || '-'}
+            </DetailField>
+            <DetailField label="Engineer">{bill.measuredBy || '-'}</DetailField>
+            <DetailField label="Client representative">
+              {bill.clientRepresentative || '-'}
+            </DetailField>
+          </>
+        )}
+      </DetailFieldGrid>
+      {!bill.measurementDate && !measuring && (
+        <p className="text-muted-foreground mt-4 text-sm">
+          The joint measurement is recorded after the bill is submitted, on
+          site.
+        </p>
+      )}
+    </DetailSummary>
   );
 }
 
 /**
- * The bill's basic information, summary and joint measurement. The header of
- * the claim is edited here while the bill is a draft or returned, and the
- * measurement header while it is submitted.
+ * The forms that are open on the bill right now: the header of the claim while
+ * it is a draft or returned, and the measurement header while it is submitted.
  */
 export function BillOverview({
   bill,
@@ -79,20 +153,14 @@ export function BillOverview({
       onMeasurementChange({ ...measurement, [field]: e.target.value });
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
-      <Card className="lg:col-span-2">
-        <CardHeader>
-          <CardTitle>Basic information</CardTitle>
-        </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Info label="Project" value={bill.projectName} />
-          <Info
-            label="Contract"
-            value={`${bill.contractName}${bill.contractRef ? ` (${bill.contractRef})` : ''}`}
-          />
-          <Info label="Contractor" value={bill.contractorName} />
-          {ra ? (
-            editable ? (
+    <div className="space-y-4">
+      {editable && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Claim details</CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {ra && (
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
                   <Label htmlFor="ov-from">Period from</Label>
@@ -113,181 +181,70 @@ export function BillOverview({
                   />
                 </div>
               </div>
-            ) : (
-              <Info
-                label="Billing period"
-                value={`${formatDate(bill.periodFrom)} to ${formatDate(bill.periodTo)}`}
+            )}
+            <div className="space-y-1">
+              <Label htmlFor="ov-ref">Contractor&apos;s bill no.</Label>
+              <Input
+                id="ov-ref"
+                value={header.contractorReference}
+                onChange={set('contractorReference')}
               />
-            )
-          ) : (
-            <Info
-              label="Milestone"
-              value={`${bill.milestoneName ?? '-'} (target ${formatDate(bill.milestoneTargetDate)})`}
-            />
-          )}
-          {editable ? (
-            <>
-              <div className="space-y-1">
-                <Label htmlFor="ov-ref">Contractor&apos;s bill no.</Label>
-                <Input
-                  id="ov-ref"
-                  value={header.contractorReference}
-                  onChange={set('contractorReference')}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="ov-location">Location</Label>
-                <Input
-                  id="ov-location"
-                  value={header.location}
-                  onChange={set('location')}
-                />
-              </div>
-              <div className="space-y-1 sm:col-span-2">
-                <Label htmlFor="ov-remarks">Remarks</Label>
-                <Textarea
-                  id="ov-remarks"
-                  rows={2}
-                  value={header.remarks}
-                  onChange={set('remarks')}
-                />
-              </div>
-            </>
-          ) : (
-            <>
-              <Info
-                label="Contractor's bill no."
-                value={bill.contractorReference}
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="ov-location">Location</Label>
+              <Input
+                id="ov-location"
+                value={header.location}
+                onChange={set('location')}
               />
-              <Info label="Location" value={bill.location} />
-              <Info label="Remarks" value={bill.remarks} />
-            </>
-          )}
-          <Info label="Prepared by" value={bill.preparedByName} />
-          <Info
-            label="Submitted"
-            value={
-              bill.submittedAt
-                ? `${formatDateTime(bill.submittedAt)} by ${bill.submittedByName ?? 'unknown'}`
-                : 'Not yet'
-            }
-          />
-          <Info
-            label="Verified"
-            value={
-              bill.verifiedAt
-                ? `${formatDateTime(bill.verifiedAt)} by ${bill.verifiedByName ?? 'unknown'}`
-                : 'Not yet'
-            }
-          />
-          <Info
-            label="Certified"
-            value={
-              bill.certifiedAt
-                ? `${formatDateTime(bill.certifiedAt)} by ${bill.certifiedByName ?? 'unknown'}`
-                : 'Not yet'
-            }
-          />
-          <Info
-            label="Approved"
-            value={
-              bill.approvedAt
-                ? `${formatDateTime(bill.approvedAt)} by ${bill.approvedByName ?? 'unknown'}`
-                : 'Not yet'
-            }
-          />
-        </CardContent>
-      </Card>
+            </div>
+            <div className="space-y-1 sm:col-span-2">
+              <Label htmlFor="ov-remarks">Remarks</Label>
+              <Textarea
+                id="ov-remarks"
+                rows={2}
+                value={header.remarks}
+                onChange={set('remarks')}
+              />
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Bill summary</CardTitle>
-          {!bill.amountsFinal && (
-            <p className="text-muted-foreground text-xs">
-              Provisional until certification: accepted quantities where
-              measured, claimed otherwise, and the contract&apos;s rules as they
-              stand today.
-            </p>
-          )}
-        </CardHeader>
-        <CardContent>
-          <Row
-            label="Gross amount claimed"
-            value={formatInr(bill.grossClaimed)}
-          />
-          <Row
-            label="Gross amount of this bill"
-            value={formatInr(bill.grossAmount)}
-          />
-          <Row label="Additions" value={formatInr(bill.additionsTotal)} />
-          <Row label="Deductions" value={formatInr(bill.deductionsTotal)} />
-          <Row label="Net payable" value={formatInr(bill.netPayable)} strong />
-          <Row
-            label="Previous certified"
-            value={formatInr(bill.previousCertified)}
-          />
-          <Row
-            label="Cumulative certified"
-            value={formatInr(bill.cumulativeCertified)}
-          />
-          <Row label="Contract value" value={formatInr(bill.contractValue)} />
-        </CardContent>
-      </Card>
-
-      <Card className="lg:col-span-3">
-        <CardHeader>
-          <CardTitle>Joint measurement</CardTitle>
-        </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {measuring ? (
-            <>
-              <div className="space-y-1">
-                <Label htmlFor="jm-date">Measurement date</Label>
-                <Input
-                  id="jm-date"
-                  type="date"
-                  value={measurement.measurementDate}
-                  onChange={setM('measurementDate')}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="jm-engineer">Engineer</Label>
-                <Input
-                  id="jm-engineer"
-                  value={measurement.measuredBy}
-                  onChange={setM('measuredBy')}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="jm-client">Client representative</Label>
-                <Input
-                  id="jm-client"
-                  value={measurement.clientRepresentative}
-                  onChange={setM('clientRepresentative')}
-                />
-              </div>
-            </>
-          ) : (
-            <>
-              <Info
-                label="Measurement date"
-                value={formatDate(bill.measurementDate)}
+      {measuring && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Joint measurement</CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="space-y-1">
+              <Label htmlFor="jm-date">Measurement date</Label>
+              <Input
+                id="jm-date"
+                type="date"
+                value={measurement.measurementDate}
+                onChange={setM('measurementDate')}
               />
-              <Info label="Engineer" value={bill.measuredBy} />
-              <Info
-                label="Client representative"
-                value={bill.clientRepresentative}
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="jm-engineer">Engineer</Label>
+              <Input
+                id="jm-engineer"
+                value={measurement.measuredBy}
+                onChange={setM('measuredBy')}
               />
-            </>
-          )}
-          {!bill.measurementDate && !measuring && (
-            <p className="text-muted-foreground text-sm sm:col-span-3">
-              Recorded after the bill is submitted, during the joint measurement
-              on site.
-            </p>
-          )}
-        </CardContent>
-      </Card>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="jm-client">Client representative</Label>
+              <Input
+                id="jm-client"
+                value={measurement.clientRepresentative}
+                onChange={setM('clientRepresentative')}
+              />
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

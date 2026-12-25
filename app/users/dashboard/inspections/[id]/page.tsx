@@ -38,13 +38,19 @@ import {
   Sparkles,
   ShieldAlert,
   CircleSlash,
-  ChevronDown,
+  Camera,
 } from 'lucide-react';
 import { checklistProgress } from '@tornotron/echno-core';
 import { useRouter, useParams } from 'next/navigation';
 import { useInspectionById } from '@/hooks/inspection';
 import { SpatialBreadcrumb } from '@/components/shared/spatial-breadcrumb';
 import { ShowInModelLink } from '@/components/shared/show-in-model-link';
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailSummary,
+} from '@/components/shared/detail-summary';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useEmployees } from '@tornotron/echno-core/employee/hooks';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
 import { routes } from '@/nav';
@@ -144,6 +150,42 @@ function checklistResultsFirst(
   );
 }
 
+interface CategoryRow {
+  category: string;
+  passed: number;
+  failed: number;
+  scored: number;
+}
+
+// Passed against scored (passed plus failed) per checklist category, in the
+// order the categories first appear. Pending, not done and not applicable
+// points are left out of the score, the same way the compliance figure is.
+function complianceByCategory(items: InspectionCheckItem[]): CategoryRow[] {
+  const rows = new Map<string, CategoryRow>();
+  for (const item of items) {
+    const category = item.category?.trim() || 'General';
+    const row = rows.get(category) ?? {
+      category,
+      passed: 0,
+      failed: 0,
+      scored: 0,
+    };
+    if (item.status === CheckItemStatus.PASSED) {
+      row.passed += 1;
+      row.scored += 1;
+    } else if (item.status === CheckItemStatus.FAILED) {
+      row.failed += 1;
+      row.scored += 1;
+    }
+    rows.set(category, row);
+  }
+  return [...rows.values()];
+}
+
+function scrollToSection(id: string) {
+  document.querySelector(`#${id}`)?.scrollIntoView({ behavior: 'smooth' });
+}
+
 export default function InspectionDetailsPage() {
   const router = useRouter();
   const params = useParams();
@@ -175,6 +217,29 @@ export default function InspectionDetailsPage() {
   const notDoneItems = inspection.checkItems.filter(
     (item) => item.status === CheckItemStatus.NOT_DONE
   );
+  const failedItems = inspection.checkItems.filter(
+    (item) => item.status === CheckItemStatus.FAILED
+  );
+  const openDefects = inspection.defects.filter(
+    (defect) =>
+      defect.status !== DefectStatus.RESOLVED &&
+      defect.status !== DefectStatus.VERIFIED
+  ).length;
+  const evidenceCount =
+    inspection.checkItems.reduce(
+      (sum, item) => sum + (item.photos?.length ?? 0),
+      0
+    ) +
+    inspection.defects.reduce(
+      (sum, defect) => sum + (defect.photos?.length ?? 0),
+      0
+    );
+  const categoryRows = complianceByCategory(inspection.checkItems);
+  const scheduledLabel = inspection.scheduledDate
+    ? `${format(new Date(inspection.scheduledDate), 'PPP')}${
+        inspection.scheduledTime ? ` at ${inspection.scheduledTime}` : ''
+      }`
+    : undefined;
   const compliance =
     inspection.totalCheckPoints > 0
       ? (inspection.passedCheckPoints / inspection.totalCheckPoints) * 100
@@ -297,150 +362,428 @@ export default function InspectionDetailsPage() {
             </CardHeader>
           </Card>
 
-          <div className="grid gap-6 lg:grid-cols-3">
-            {/* Main Details - 2 columns */}
-            <div className="space-y-6 lg:col-span-2">
-              {/* AI Compliance Analysis (AI-generated compliance inspections only) */}
-              {inspection.origin === InspectionOrigin.AI_GENERATED && (
-                <Card className="border-violet-200 dark:border-violet-900">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Sparkles className="h-5 w-5 text-violet-600" />
-                      AI-suggested Compliance
-                    </CardTitle>
-                    <CardDescription>
-                      This compliance was proposed by the AI compliance
-                      analysis. Review it before acting on it.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex flex-wrap items-center gap-3">
-                      {inspection.riskLevel && (
-                        <div className="flex items-center gap-2">
-                          <ShieldAlert className="h-4 w-4 text-zinc-500" />
-                          <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                            Risk level
-                          </span>
-                          <Badge
-                            className={
-                              complianceRiskLevelBadgeColors[
-                                inspection.riskLevel
-                              ]
-                            }
-                          >
-                            {complianceRiskLevelLabels[inspection.riskLevel]}
-                          </Badge>
-                        </div>
-                      )}
-                      {inspection.compliancePhase && (
-                        <Badge variant="outline">
-                          {compliancePhaseLabels[inspection.compliancePhase]}
-                        </Badge>
-                      )}
+          <DetailSummary
+            title="Inspection details"
+            data-testid="inspection-details"
+            facts={[
+              { label: 'Inspector', value: inspector?.name },
+              { label: 'Scheduled', value: scheduledLabel },
+              { label: 'Area', value: inspection.areaInspected },
+              { label: 'Drawing', value: inspection.drawingReference },
+            ]}
+          >
+            <DetailFieldGrid>
+              <DetailField label="Project" icon={Building2}>
+                {project?.projectName || 'Unknown Project'}
+              </DetailField>
+              <DetailField label="Location" icon={MapPin}>
+                <SpatialBreadcrumb
+                  path={inspection.spatialPath}
+                  fallback={inspection.location || 'Not specified'}
+                />
+                <ShowInModelLink
+                  projectId={inspection.projectId}
+                  spatialNodeId={inspection.spatialNodeId}
+                  className="ml-2"
+                />
+                {(inspection.spatialPath?.length ?? 0) > 0 &&
+                  inspection.location && (
+                    <div className="text-sm font-normal text-zinc-600 dark:text-zinc-400">
+                      {inspection.location}
                     </div>
-
-                    <div>
-                      <div className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                        Observation
-                      </div>
-                      <div className="mt-1">
-                        <ComplianceObservationStatus
-                          projectId={inspection.projectId}
-                          inspectionId={inspection.id}
-                        />
-                      </div>
-                    </div>
-
-                    {inspection.aiRationale && (
-                      <div>
-                        <div className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                          Rationale
-                        </div>
-                        <p className="mt-1 text-sm whitespace-pre-line text-zinc-600 dark:text-zinc-400">
-                          {inspection.aiRationale}
-                        </p>
-                      </div>
-                    )}
-
-                    {inspection.resolutionOptions && (
-                      <div>
-                        <div className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                          Resolution options
-                        </div>
-                        <p className="mt-1 text-sm whitespace-pre-line text-zinc-600 dark:text-zinc-400">
-                          {inspection.resolutionOptions}
-                        </p>
-                      </div>
-                    )}
-
-                    {inspection.complianceRuleRef && (
-                      <div>
-                        <div className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                          Reference
-                        </div>
-                        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                          {inspection.complianceRuleRef}
-                        </p>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
+                  )}
+              </DetailField>
+              {inspection.areaInspected && (
+                <DetailField label="Area Inspected" icon={FileText}>
+                  {inspection.areaInspected}
+                </DetailField>
               )}
+              <DetailField label="Scheduled Date" icon={Calendar}>
+                {scheduledLabel ?? 'Not scheduled'}
+              </DetailField>
+              <DetailField label="Inspector" icon={User}>
+                {inspection.inspectorId ? (
+                  <Link
+                    href={employeeFilterHref(
+                      routes.inspections.href,
+                      inspection.inspectorId,
+                      'inspector'
+                    )}
+                    className="hover:underline"
+                  >
+                    {inspector?.name || 'Unknown Inspector'}
+                  </Link>
+                ) : (
+                  (inspector?.name ?? 'Unknown Inspector')
+                )}
+              </DetailField>
+              {inspection.drawingReference && (
+                <DetailField label="Drawing Reference" icon={FileText}>
+                  {inspection.drawingReference}
+                </DetailField>
+              )}
+              {inspection.clientRepresentative && (
+                <DetailField label="Client Representative" icon={User}>
+                  {inspection.clientRepresentative}
+                </DetailField>
+              )}
+              {inspection.attendees.length > 0 && (
+                <DetailField label="Attendees" icon={Users}>
+                  {inspection.attendees.join(', ')}
+                </DetailField>
+              )}
+              {inspection.weatherConditions && (
+                <DetailField label="Weather" icon={Cloud}>
+                  {inspection.weatherConditions}
+                </DetailField>
+              )}
+              {inspection.temperature && (
+                <DetailField label="Temperature" icon={Thermometer}>
+                  {inspection.temperature}
+                </DetailField>
+              )}
+              {inspection.createdAt && (
+                <DetailField label="Created" icon={Clock}>
+                  {format(new Date(inspection.createdAt), 'PPp')}
+                </DetailField>
+              )}
+              {inspection.updatedAt && (
+                <DetailField label="Last Updated" icon={Clock}>
+                  {format(new Date(inspection.updatedAt), 'PPp')}
+                </DetailField>
+              )}
+            </DetailFieldGrid>
+          </DetailSummary>
 
-              {/* Check points the inspector could not carry out. Ahead of the
-              checklist, because an approver reads what was not done, and why,
-              before the scores that leave it out. */}
-              {notDoneItems.length > 0 && (
-                <Card
-                  className="border-amber-300 dark:border-amber-800"
-                  data-testid="not-done-items"
-                >
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <CircleSlash className="h-5 w-5 text-amber-600" />
-                      Not carried out
-                    </CardTitle>
-                    <CardDescription>
-                      {notDoneItems.length === 1
-                        ? '1 check point was marked not done'
-                        : `${notDoneItems.length} check points were marked not done`}{' '}
-                      and submitted with a remark in place of a result. They
-                      count as neither passed nor failed.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      {notDoneItems.map(
-                        (item: InspectionCheckItem, index: number) => (
-                          <div
-                            key={item.id || index}
-                            className="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950"
-                          >
-                            <div className="text-xs font-medium tracking-wide text-amber-800 uppercase dark:text-amber-300">
-                              {item.category}
-                            </div>
-                            <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                              {item.checkPoint}
-                            </div>
-                            <div className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
-                              {item.remarks?.trim() ||
-                                'No remark was recorded.'}
-                            </div>
+          {/* The result in one look: each tile is a number someone opening
+          the inspection acts on. */}
+          <StatTileGrid>
+            <StatTile
+              label="Compliance"
+              icon={CheckCircle2}
+              tone={
+                inspection.totalCheckPoints === 0
+                  ? 'neutral'
+                  : inspection.failedCheckPoints > 0
+                    ? 'amber'
+                    : 'green'
+              }
+              value={
+                inspection.totalCheckPoints > 0
+                  ? `${Math.round(compliance)}%`
+                  : 'None'
+              }
+              hint={`${inspection.passedCheckPoints} passed of ${inspection.totalCheckPoints} checks`}
+            />
+            <StatTile
+              label="Failed checks"
+              icon={XCircle}
+              tone={inspection.failedCheckPoints > 0 ? 'red' : 'neutral'}
+              value={inspection.failedCheckPoints}
+              onClick={() => scrollToSection('inspection-failed-checks')}
+            />
+            <StatTile
+              label="Defects"
+              icon={AlertTriangle}
+              tone={openDefects > 0 ? 'red' : 'neutral'}
+              value={inspection.defects.length}
+              hint={`${openDefects} open`}
+              onClick={() => scrollToSection('inspection-defects')}
+            />
+            <StatTile
+              label="Not carried out"
+              icon={CircleSlash}
+              tone={notDoneItems.length > 0 ? 'amber' : 'neutral'}
+              value={notDoneItems.length}
+              onClick={
+                notDoneItems.length > 0
+                  ? () => scrollToSection('inspection-not-done')
+                  : undefined
+              }
+            />
+            <StatTile
+              label="Pending checks"
+              icon={Clock}
+              tone={progress.pending > 0 ? 'blue' : 'neutral'}
+              value={progress.pending}
+              hint={`${progress.answered}/${progress.total} answered`}
+            />
+            <StatTile
+              label="Evidence"
+              icon={Camera}
+              value={evidenceCount}
+              hint="photos attached"
+            />
+          </StatTileGrid>
+
+          <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
+            {/* Failed check points, on their own, so the reason an inspection
+            failed is the first list on the page. */}
+            <Card id="inspection-failed-checks" className="scroll-mt-20">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <XCircle className="h-5 w-5 text-red-600" />
+                  Failed checks ({failedItems.length})
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {failedItems.length === 0 ? (
+                  <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                    No check point has failed.
+                  </p>
+                ) : (
+                  <div className="divide-y">
+                    {failedItems.map((item, index) => (
+                      <div
+                        key={item.id || index}
+                        className="flex items-start justify-between gap-3 py-2 first:pt-0 last:pb-0"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                            {item.checkPoint}
                           </div>
-                        )
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
+                          {item.remarks && (
+                            <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                              {item.remarks}
+                            </div>
+                          )}
+                        </div>
+                        {item.category && (
+                          <Badge variant="outline" className="shrink-0">
+                            {item.category}
+                          </Badge>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+            {/* Defects */}
+            <Card id="inspection-defects" className="scroll-mt-20">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <AlertTriangle className="h-5 w-5 text-red-600" />
+                  Defects ({inspection.defects.length})
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {inspection.defects.length === 0 && (
+                  <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                    No defects recorded.
+                  </p>
+                )}
+                <div className="space-y-3">
+                  {inspection.defects.map(
+                    (defect: InspectionDefect, index: number) => (
+                      <div
+                        key={defect.id || index}
+                        className="rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex-1">
+                            <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                              {defect.description}
+                            </div>
+                            {(defect.spatialPath?.length ?? 0) > 0 && (
+                              <div className="mt-1 flex flex-wrap items-center gap-2">
+                                <SpatialBreadcrumb path={defect.spatialPath} />
+                                <ShowInModelLink
+                                  projectId={inspection.projectId}
+                                  spatialNodeId={defect.spatialNodeId}
+                                />
+                              </div>
+                            )}
+                            {defect.location && (
+                              <div className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                                Location: {defect.location}
+                              </div>
+                            )}
+                            {defect.correctiveAction && (
+                              <div className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">
+                                <strong>Corrective Action:</strong>{' '}
+                                {defect.correctiveAction}
+                              </div>
+                            )}
+                            {/*
+                          A resolved defect with no NCR is re-checked
+                          through its own reinspection; the backend only
+                          accepts the schedule from `resolved`.
+                        */}
+                            {defect.id &&
+                              defect.status === DefectStatus.RESOLVED && (
+                                <div className="mt-3">
+                                  <DefectReinspectionButton
+                                    defectId={defect.id}
+                                    label={`defect "${defect.description}"`}
+                                  />
+                                </div>
+                              )}
+                          </div>
+                          {defect.severity && (
+                            <Badge
+                              variant="outline"
+                              className={
+                                defect.severity === 'critical'
+                                  ? 'border-red-600 text-red-600'
+                                  : defect.severity === 'major'
+                                    ? 'border-orange-600 text-orange-600'
+                                    : 'border-yellow-600 text-yellow-600'
+                              }
+                            >
+                              {defect.severity}
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
 
+          {/* AI Compliance Analysis (AI-generated compliance inspections only) */}
+          {inspection.origin === InspectionOrigin.AI_GENERATED && (
+            <Card className="border-violet-200 dark:border-violet-900">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-violet-600" />
+                  AI-suggested Compliance
+                </CardTitle>
+                <CardDescription>
+                  This compliance was proposed by the AI compliance analysis.
+                  Review it before acting on it.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  {inspection.riskLevel && (
+                    <div className="flex items-center gap-2">
+                      <ShieldAlert className="h-4 w-4 text-zinc-500" />
+                      <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                        Risk level
+                      </span>
+                      <Badge
+                        className={
+                          complianceRiskLevelBadgeColors[inspection.riskLevel]
+                        }
+                      >
+                        {complianceRiskLevelLabels[inspection.riskLevel]}
+                      </Badge>
+                    </div>
+                  )}
+                  {inspection.compliancePhase && (
+                    <Badge variant="outline">
+                      {compliancePhaseLabels[inspection.compliancePhase]}
+                    </Badge>
+                  )}
+                </div>
+
+                <div>
+                  <div className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                    Observation
+                  </div>
+                  <div className="mt-1">
+                    <ComplianceObservationStatus
+                      projectId={inspection.projectId}
+                      inspectionId={inspection.id}
+                    />
+                  </div>
+                </div>
+
+                {inspection.aiRationale && (
+                  <div>
+                    <div className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                      Rationale
+                    </div>
+                    <p className="mt-1 text-sm whitespace-pre-line text-zinc-600 dark:text-zinc-400">
+                      {inspection.aiRationale}
+                    </p>
+                  </div>
+                )}
+
+                {inspection.resolutionOptions && (
+                  <div>
+                    <div className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                      Resolution options
+                    </div>
+                    <p className="mt-1 text-sm whitespace-pre-line text-zinc-600 dark:text-zinc-400">
+                      {inspection.resolutionOptions}
+                    </p>
+                  </div>
+                )}
+
+                {inspection.complianceRuleRef && (
+                  <div>
+                    <div className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                      Reference
+                    </div>
+                    <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                      {inspection.complianceRuleRef}
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Check points the inspector could not carry out. Ahead of the
+          checklist, because an approver reads what was not done, and why,
+          before the scores that leave it out. */}
+          {notDoneItems.length > 0 && (
+            <Card
+              id="inspection-not-done"
+              className="scroll-mt-20 border-amber-300 dark:border-amber-800"
+              data-testid="not-done-items"
+            >
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <CircleSlash className="h-5 w-5 text-amber-600" />
+                  Not carried out
+                </CardTitle>
+                <CardDescription>
+                  {notDoneItems.length === 1
+                    ? '1 check point was marked not done'
+                    : `${notDoneItems.length} check points were marked not done`}{' '}
+                  and submitted with a remark in place of a result. They count
+                  as neither passed nor failed.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {notDoneItems.map(
+                    (item: InspectionCheckItem, index: number) => (
+                      <div
+                        key={item.id || index}
+                        className="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950"
+                      >
+                        <div className="text-xs font-medium tracking-wide text-amber-800 uppercase dark:text-amber-300">
+                          {item.category}
+                        </div>
+                        <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                          {item.checkPoint}
+                        </div>
+                        <div className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
+                          {item.remarks?.trim() || 'No remark was recorded.'}
+                        </div>
+                      </div>
+                    )
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+            <div className="lg:col-span-2">
               {/* Check Items. Rendered even when there are none, because an
-              inspection with no checkpoints is exactly the case where the user
-              needs to be told they can add some. */}
+            inspection with no checkpoints is exactly the case where the user
+            needs to be told they can add some. */}
               {inspection.checkItems.length === 0 ? (
                 <Card>
                   <CardHeader>
-                    <CardTitle>Inspection Checklist</CardTitle>
+                    <CardTitle>All check points</CardTitle>
                     <CardDescription>
                       The individual checks this inspection covers
                     </CardDescription>
@@ -464,7 +807,7 @@ export default function InspectionDetailsPage() {
               ) : (
                 <Card>
                   <CardHeader>
-                    <CardTitle>Inspection Checklist</CardTitle>
+                    <CardTitle>All check points</CardTitle>
                     <CardDescription>
                       {inspection.passedCheckPoints}/
                       {inspection.totalCheckPoints} items passed,{' '}
@@ -503,368 +846,46 @@ export default function InspectionDetailsPage() {
                   </CardContent>
                 </Card>
               )}
-
-              {/* Defects */}
-              {inspection.defects.length > 0 && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <AlertTriangle className="h-5 w-5 text-red-600" />
-                      Defects Found
-                    </CardTitle>
-                    <CardDescription>
-                      {inspection.defectsFound} defects identified
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      {inspection.defects.map(
-                        (defect: InspectionDefect, index: number) => (
-                          <div
-                            key={defect.id || index}
-                            className="rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950"
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="flex-1">
-                                <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                                  {defect.description}
-                                </div>
-                                {(defect.spatialPath?.length ?? 0) > 0 && (
-                                  <div className="mt-1 flex flex-wrap items-center gap-2">
-                                    <SpatialBreadcrumb
-                                      path={defect.spatialPath}
-                                    />
-                                    <ShowInModelLink
-                                      projectId={inspection.projectId}
-                                      spatialNodeId={defect.spatialNodeId}
-                                    />
-                                  </div>
-                                )}
-                                {defect.location && (
-                                  <div className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                                    Location: {defect.location}
-                                  </div>
-                                )}
-                                {defect.correctiveAction && (
-                                  <div className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">
-                                    <strong>Corrective Action:</strong>{' '}
-                                    {defect.correctiveAction}
-                                  </div>
-                                )}
-                                {/*
-                              A resolved defect with no NCR is re-checked
-                              through its own reinspection; the backend only
-                              accepts the schedule from `resolved`.
-                            */}
-                                {defect.id &&
-                                  defect.status === DefectStatus.RESOLVED && (
-                                    <div className="mt-3">
-                                      <DefectReinspectionButton
-                                        defectId={defect.id}
-                                        label={`defect "${defect.description}"`}
-                                      />
-                                    </div>
-                                  )}
-                              </div>
-                              {defect.severity && (
-                                <Badge
-                                  variant="outline"
-                                  className={
-                                    defect.severity === 'critical'
-                                      ? 'border-red-600 text-red-600'
-                                      : defect.severity === 'major'
-                                        ? 'border-orange-600 text-orange-600'
-                                        : 'border-yellow-600 text-yellow-600'
-                                  }
-                                >
-                                  {defect.severity}
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                        )
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
             </div>
 
-            {/* Sidebar - 1 column */}
-            <div className="space-y-6">
-              {/* Statistics */}
+            {categoryRows.length > 0 && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Statistics</CardTitle>
+                  <CardTitle className="flex items-center gap-2">
+                    <ListChecks className="h-5 w-5 text-zinc-500" />
+                    Compliance by category
+                  </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                        Check Points
-                      </span>
-                      <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-                        {inspection.totalCheckPoints}
-                      </span>
-                    </div>
-                    <div className="mt-2 h-2 rounded-full bg-zinc-200 dark:bg-zinc-700">
-                      <div
-                        className="h-2 rounded-full bg-green-600"
-                        style={{ width: `${compliance}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="rounded-lg bg-green-50 p-3 dark:bg-green-950">
-                      <div className="text-2xl font-bold text-green-700 dark:text-green-400">
-                        {inspection.passedCheckPoints}
-                      </div>
-                      <div className="text-xs text-green-600 dark:text-green-500">
-                        Passed
-                      </div>
-                    </div>
-                    <div className="rounded-lg bg-red-50 p-3 dark:bg-red-950">
-                      <div className="text-2xl font-bold text-red-700 dark:text-red-400">
-                        {inspection.failedCheckPoints}
-                      </div>
-                      <div className="text-xs text-red-600 dark:text-red-500">
-                        Failed
-                      </div>
-                    </div>
-                  </div>
-
-                  {inspection.defectsFound > 0 && (
-                    <div className="border-t pt-4">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                          Defects Found
+                <CardContent className="space-y-3">
+                  {categoryRows.map((row) => (
+                    <div key={row.category}>
+                      <div className="flex items-center justify-between gap-2 text-sm">
+                        <span className="truncate text-zinc-700 dark:text-zinc-300">
+                          {row.category}
                         </span>
-                        <span className="font-semibold text-red-700 dark:text-red-400">
-                          {inspection.defectsFound}
+                        <span className="shrink-0 text-zinc-600 tabular-nums dark:text-zinc-400">
+                          {row.scored > 0
+                            ? `${Math.round((row.passed / row.scored) * 100)}% (${row.passed}/${row.scored})`
+                            : 'Not scored yet'}
                         </span>
                       </div>
+                      <div className="mt-1 h-2 rounded-full bg-zinc-200 dark:bg-zinc-700">
+                        <div
+                          className={
+                            row.failed > 0
+                              ? 'h-2 rounded-full bg-amber-500'
+                              : 'h-2 rounded-full bg-green-600'
+                          }
+                          style={{
+                            width: `${row.scored > 0 ? (row.passed / row.scored) * 100 : 0}%`,
+                          }}
+                        />
+                      </div>
                     </div>
-                  )}
+                  ))}
                 </CardContent>
               </Card>
-
-              {/* Who, where and when. Kept below the results and closed by
-              default: someone opening a passed or failed inspection wants to
-              know what passed and what failed first. */}
-              <Card>
-                <details data-testid="inspection-details" className="group">
-                  <summary className="flex cursor-pointer list-none items-center justify-between px-6 font-semibold">
-                    Inspection details
-                    <ChevronDown className="h-4 w-4 text-zinc-500 transition-transform group-open:rotate-180" />
-                  </summary>
-                  <CardContent className="space-y-4 pt-4">
-                    <div className="grid grid-cols-1 gap-4">
-                      <div className="flex items-start gap-3">
-                        <Building2 className="mt-1 h-5 w-5 text-zinc-500" />
-                        <div>
-                          <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                            Project
-                          </div>
-                          <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                            {project?.projectName || 'Unknown Project'}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-3">
-                        <MapPin className="mt-1 h-5 w-5 text-zinc-500" />
-                        <div>
-                          <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                            Location
-                          </div>
-                          <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                            <SpatialBreadcrumb
-                              path={inspection.spatialPath}
-                              fallback={inspection.location || 'Not specified'}
-                            />
-                            <ShowInModelLink
-                              projectId={inspection.projectId}
-                              spatialNodeId={inspection.spatialNodeId}
-                              className="ml-2"
-                            />
-                            {(inspection.spatialPath?.length ?? 0) > 0 &&
-                              inspection.location && (
-                                <div className="text-sm font-normal text-zinc-600 dark:text-zinc-400">
-                                  {inspection.location}
-                                </div>
-                              )}
-                          </div>
-                        </div>
-                      </div>
-
-                      {inspection.areaInspected && (
-                        <div className="flex items-start gap-3">
-                          <FileText className="mt-1 h-5 w-5 text-zinc-500" />
-                          <div>
-                            <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                              Area Inspected
-                            </div>
-                            <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                              {inspection.areaInspected}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="flex items-start gap-3">
-                        <Calendar className="mt-1 h-5 w-5 text-zinc-500" />
-                        <div>
-                          <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                            Scheduled Date
-                          </div>
-                          <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                            {inspection.scheduledDate
-                              ? format(
-                                  new Date(inspection.scheduledDate),
-                                  'PPP'
-                                )
-                              : 'Not scheduled'}
-                            {inspection.scheduledTime &&
-                              ` at ${inspection.scheduledTime}`}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-3">
-                        <User className="mt-1 h-5 w-5 text-zinc-500" />
-                        <div>
-                          <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                            Inspector
-                          </div>
-                          <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                            {inspection.inspectorId ? (
-                              <Link
-                                href={employeeFilterHref(
-                                  routes.inspections.href,
-                                  inspection.inspectorId,
-                                  'inspector'
-                                )}
-                                className="hover:underline"
-                              >
-                                {inspector?.name || 'Unknown Inspector'}
-                              </Link>
-                            ) : (
-                              (inspector?.name ?? 'Unknown Inspector')
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      {inspection.drawingReference && (
-                        <div className="flex items-start gap-3">
-                          <FileText className="mt-1 h-5 w-5 text-zinc-500" />
-                          <div>
-                            <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                              Drawing Reference
-                            </div>
-                            <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                              {inspection.drawingReference}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {(inspection.clientRepresentative ||
-                      inspection.attendees.length > 0) && (
-                      <div className="mt-4 border-t pt-4">
-                        <div className="grid grid-cols-1 gap-4">
-                          {inspection.clientRepresentative && (
-                            <div>
-                              <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                                Client Representative
-                              </div>
-                              <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                                {inspection.clientRepresentative}
-                              </div>
-                            </div>
-                          )}
-                          {inspection.attendees.length > 0 && (
-                            <div>
-                              <div className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-                                <Users className="h-4 w-4" />
-                                Attendees
-                              </div>
-                              <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                                {inspection.attendees.join(', ')}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                    {(inspection.weatherConditions ||
-                      inspection.temperature) && (
-                      <div className="border-t pt-4">
-                        <div className="grid grid-cols-1 gap-4">
-                          {inspection.weatherConditions && (
-                            <div className="flex items-start gap-3">
-                              <Cloud className="mt-1 h-5 w-5 text-zinc-500" />
-                              <div>
-                                <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                                  Weather
-                                </div>
-                                <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                                  {inspection.weatherConditions}
-                                </div>
-                              </div>
-                            </div>
-                          )}
-                          {inspection.temperature && (
-                            <div className="flex items-start gap-3">
-                              <Thermometer className="mt-1 h-5 w-5 text-zinc-500" />
-                              <div>
-                                <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                                  Temperature
-                                </div>
-                                <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                                  {inspection.temperature}
-                                </div>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </CardContent>
-                </details>
-              </Card>
-
-              {/* Timestamps */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Timestamps</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm">
-                  {inspection.createdAt && (
-                    <div>
-                      <div className="text-zinc-600 dark:text-zinc-400">
-                        Created
-                      </div>
-                      <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                        {format(new Date(inspection.createdAt), 'PPp')}
-                      </div>
-                    </div>
-                  )}
-                  {inspection.updatedAt && (
-                    <div>
-                      <div className="text-zinc-600 dark:text-zinc-400">
-                        Last Updated
-                      </div>
-                      <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                        {format(new Date(inspection.updatedAt), 'PPp')}
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
+            )}
           </div>
         </TabsContent>
 

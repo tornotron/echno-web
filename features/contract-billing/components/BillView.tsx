@@ -36,6 +36,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/shadcn/alert-dialog';
+import {
+  StatTile,
+  StatTileGrid,
+  type StatTone,
+} from '@/components/shared/stat-tiles';
 import { Button } from '@/components/shadcn/button';
 import { Card, CardContent } from '@/components/shadcn/card';
 import {
@@ -81,7 +86,7 @@ import {
 import { BillAdjustments } from './BillAdjustments';
 import { BillDocuments } from './BillDocuments';
 import { BillMilestone } from './BillMilestone';
-import { BillOverview } from './BillOverview';
+import { BillDetails, BillOverview } from './BillOverview';
 import { BillPaymentsPanel } from './BillPaymentsPanel';
 import { BillQuantities } from './BillQuantities';
 import { BillTimeline } from './BillTimeline';
@@ -314,11 +319,44 @@ function BillWorkspace({
     .filter(Boolean)
     .join(' · ');
 
+  // The overview tab only holds forms, so it is offered while one is open and
+  // the claim itself leads otherwise.
+  const hasForms = can('saveClaim') || can('saveMeasurement');
+  const claimTab = ra ? 'quantities' : 'milestone';
+  const shownTab = tab === 'overview' && !hasForms ? claimTab : tab;
+  const openTab = (value: string) => {
+    onTabChange(value);
+    document
+      .querySelector('#bill-sections')
+      ?.scrollIntoView({ behavior: 'smooth' });
+  };
+  const figure = (
+    label: string,
+    amount: number | undefined,
+    extra: { tone?: StatTone; hint?: string; tab?: string } = {}
+  ) => (
+    <StatTile
+      label={label}
+      value={<span className="text-base sm:text-2xl">{formatInr(amount)}</span>}
+      tone={extra.tone}
+      hint={extra.hint}
+      onClick={extra.tab ? () => openTab(extra.tab as string) : undefined}
+    />
+  );
+
   return (
     <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title={billTitle(bill)}
         description={subtitle}
+        badge={
+          <div className="flex flex-wrap items-center gap-2">
+            <BillStatusChip status={bill.status} />
+            <span className="rounded-full border px-2 py-0.5 text-xs">
+              {MODEL_LABELS[bill.billingModel]}
+            </span>
+          </div>
+        }
         actions={
           <>
             <Button asChild variant="outline">
@@ -345,25 +383,34 @@ function BillWorkspace({
         }
       />
 
+      <BillDetails
+        bill={bill}
+        editable={can('saveClaim')}
+        measuring={can('saveMeasurement')}
+      />
+
+      <StatTileGrid className="lg:grid-cols-4 xl:grid-cols-4">
+        {figure('Net payable', bill.netPayable, { tone: 'blue' })}
+        {figure('Gross amount claimed', bill.grossClaimed, { tab: claimTab })}
+        {figure('Gross amount of this bill', bill.grossAmount, {
+          tab: claimTab,
+        })}
+        {figure('Additions', bill.additionsTotal, { tab: 'adjustments' })}
+        {figure('Deductions', bill.deductionsTotal, { tab: 'adjustments' })}
+        {figure('Previous certified', bill.previousCertified)}
+        {figure('Cumulative certified', bill.cumulativeCertified)}
+        {figure('Contract value', bill.contractValue)}
+      </StatTileGrid>
+
       <Card>
         <CardContent className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <BillStatusChip status={bill.status} />
-            <span className="rounded-full border px-2 py-0.5 text-xs">
-              {MODEL_LABELS[bill.billingModel]}
-            </span>
-            {!bill.amountsFinal && bill.status !== BillStatus.CANCELLED && (
-              <span className="text-muted-foreground text-xs">
-                Figures are provisional until certification
-              </span>
-            )}
-            <div className="ml-auto text-right">
-              <p className="text-xl font-semibold">
-                {formatInr(bill.netPayable)}
-              </p>
-              <p className="text-muted-foreground text-xs">Net payable</p>
-            </div>
-          </div>
+          {!bill.amountsFinal && bill.status !== BillStatus.CANCELLED && (
+            <p className="text-muted-foreground text-xs">
+              Figures are provisional until certification: accepted quantities
+              where measured, claimed otherwise, and the contract&apos;s rules
+              as they stand today.
+            </p>
+          )}
           <Stepper bill={bill} />
           <div className="flex flex-wrap gap-2" data-testid="bill-actions">
             {can('saveClaim') && (
@@ -469,9 +516,14 @@ function BillWorkspace({
         </Alert>
       )}
 
-      <Tabs value={tab} onValueChange={(value) => onTabChange(String(value))}>
+      <Tabs
+        id="bill-sections"
+        className="scroll-mt-20"
+        value={shownTab}
+        onValueChange={(value) => onTabChange(String(value))}
+      >
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
+          {hasForms && <TabsTrigger value="overview">Overview</TabsTrigger>}
           {ra ? (
             <TabsTrigger value="quantities">Claimed quantities</TabsTrigger>
           ) : (
@@ -484,17 +536,19 @@ function BillWorkspace({
           )}
           <TabsTrigger value="timeline">Timeline</TabsTrigger>
         </TabsList>
-        <TabsContent value="overview">
-          <BillOverview
-            bill={bill}
-            header={header}
-            onHeaderChange={setHeader}
-            editable={can('saveClaim')}
-            measurement={measurement}
-            onMeasurementChange={setMeasurement}
-            measuring={can('saveMeasurement')}
-          />
-        </TabsContent>
+        {hasForms && (
+          <TabsContent value="overview">
+            <BillOverview
+              bill={bill}
+              header={header}
+              onHeaderChange={setHeader}
+              editable={can('saveClaim')}
+              measurement={measurement}
+              onMeasurementChange={setMeasurement}
+              measuring={can('saveMeasurement')}
+            />
+          </TabsContent>
+        )}
         {ra ? (
           <TabsContent value="quantities">
             <BillQuantities
