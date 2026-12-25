@@ -4,6 +4,10 @@ import { SubcategoryField } from './subcategory-field';
 
 afterEach(cleanup);
 
+const OPTION_WAIT_MS = 5000;
+/** Above the option wait, so a slow runner does not fail the test first. */
+const CHOOSE_TEST_MS = 15_000;
+
 const options = [
   { name: 'Excavation', description: 'Digging to the required depth.' },
   { name: 'Backfilling' },
@@ -11,13 +15,21 @@ const options = [
 
 async function choose(
   getByRole: (role: string) => HTMLElement,
-  findByRole: (role: string, opts: { name: string }) => Promise<HTMLElement>,
+  findByRole: (
+    role: string,
+    opts: { name: string },
+    waitForOptions: { timeout: number }
+  ) => Promise<HTMLElement>,
   name: string
 ) {
   const trigger = getByRole('combobox');
   fireEvent.pointerDown(trigger, { button: 0 });
   fireEvent.click(trigger);
-  fireEvent.click(await findByRole('option', { name }));
+  // A role query with a name is slow to compute, and the default one second
+  // wait has run out on a loaded CI runner.
+  fireEvent.click(
+    await findByRole('option', { name }, { timeout: OPTION_WAIT_MS })
+  );
 }
 
 describe('SubcategoryField', () => {
@@ -51,48 +63,60 @@ describe('SubcategoryField', () => {
     );
   });
 
-  test('choosing a sub-category hands back its name', async () => {
-    const calls: string[] = [];
-    const { getByRole, findByRole } = render(
-      <SubcategoryField
-        id="sub"
-        value=""
-        onChange={(v) => calls.push(v)}
-        options={options}
-      />
-    );
-    await choose(getByRole, findByRole, 'Backfilling');
-    expect(calls).toEqual(['Backfilling']);
-  });
+  test(
+    'choosing a sub-category hands back its name',
+    async () => {
+      const calls: string[] = [];
+      const { getByRole, findByRole } = render(
+        <SubcategoryField
+          id="sub"
+          value=""
+          onChange={(v) => calls.push(v)}
+          options={options}
+        />
+      );
+      await choose(getByRole, findByRole, 'Backfilling');
+      expect(calls).toEqual(['Backfilling']);
+    },
+    CHOOSE_TEST_MS
+  );
 
-  test('choosing Other opens the text box, and typing hands back the text', async () => {
-    const calls: string[] = [];
-    const { getByRole, findByRole, findByLabelText } = render(
-      <SubcategoryField
-        id="sub"
-        value=""
-        onChange={(v) => calls.push(v)}
-        options={options}
-      />
-    );
-    await choose(getByRole, findByRole, 'Other (type your own)');
-    fireEvent.change(await findByLabelText('Sub-category, typed in'), {
-      target: { value: 'Dewatering' },
-    });
-    expect(calls).toEqual(['Dewatering']);
-  });
+  test(
+    'choosing Other opens the text box, and typing hands back the text',
+    async () => {
+      const calls: string[] = [];
+      const { getByRole, findByRole, findByLabelText } = render(
+        <SubcategoryField
+          id="sub"
+          value=""
+          onChange={(v) => calls.push(v)}
+          options={options}
+        />
+      );
+      await choose(getByRole, findByRole, 'Other (type your own)');
+      fireEvent.change(await findByLabelText('Sub-category, typed in'), {
+        target: { value: 'Dewatering' },
+      });
+      expect(calls).toEqual(['Dewatering']);
+    },
+    CHOOSE_TEST_MS
+  );
 
-  test('choosing No sub-category hands back an empty string', async () => {
-    const calls: string[] = [];
-    const { getByRole, findByRole } = render(
-      <SubcategoryField
-        id="sub"
-        value="Excavation"
-        onChange={(v) => calls.push(v)}
-        options={options}
-      />
-    );
-    await choose(getByRole, findByRole, 'No sub-category');
-    expect(calls).toEqual(['']);
-  });
+  test(
+    'choosing No sub-category hands back an empty string',
+    async () => {
+      const calls: string[] = [];
+      const { getByRole, findByRole } = render(
+        <SubcategoryField
+          id="sub"
+          value="Excavation"
+          onChange={(v) => calls.push(v)}
+          options={options}
+        />
+      );
+      await choose(getByRole, findByRole, 'No sub-category');
+      expect(calls).toEqual(['']);
+    },
+    CHOOSE_TEST_MS
+  );
 });

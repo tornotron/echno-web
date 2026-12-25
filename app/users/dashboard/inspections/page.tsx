@@ -59,6 +59,14 @@ export default function InspectionsPage() {
   );
   const [projectFilter, setProjectFilter] = useState<number | 'all'>('all');
 
+  // The inspector filter arrives from an employee's page and is part of the
+  // list request, so the totals and pages cover that inspector only.
+  const {
+    employeeId: inspectorId,
+    chip,
+    clear: clearInspector,
+  } = useEmployeeFilterFromParams({ roles: { inspector: {} } });
+
   const listParams = useMemo(
     () => ({
       ...(search ? { search } : {}),
@@ -66,26 +74,16 @@ export default function InspectionsPage() {
       ...(typeFilter === 'all' ? {} : { type: typeFilter }),
       ...(resultFilter === 'all' ? {} : { result: resultFilter }),
       ...(projectFilter === 'all' ? {} : { projectId: projectFilter }),
+      ...(inspectorId === null ? {} : { inspectorId }),
     }),
-    [search, statusFilter, typeFilter, resultFilter, projectFilter]
+    [search, statusFilter, typeFilter, resultFilter, projectFilter, inspectorId]
   );
   const { data: pageData, isLoading } = useInspectionPage({
     ...listParams,
     page: currentPage - 1,
     size: PAGE_SIZE,
   });
-  const rows = useMemo(() => pageData?.content ?? [], [pageData?.content]);
-
-  // The inspector filter arrives from an employee's page. The list endpoint
-  // takes no inspector, so it narrows the rows on screen.
-  const { chip, matches: matchesEmployeeFilter } = useEmployeeFilterFromParams({
-    rows,
-    roles: { inspector: (i) => i.inspectorId },
-  });
-  const inspections = useMemo(
-    () => rows.filter((row) => matchesEmployeeFilter(row)),
-    [rows, matchesEmployeeFilter]
-  );
+  const inspections = pageData?.content ?? [];
 
   const statsQuery = useInspectionStatsRows();
   const stats = useMemo(
@@ -107,6 +105,7 @@ export default function InspectionsPage() {
     setResultFilter('all');
     setProjectFilter('all');
     setCurrentPage(1);
+    if (inspectorId !== null) clearInspector();
   };
 
   return (
@@ -165,7 +164,15 @@ export default function InspectionsPage() {
         ]}
       />
 
-      {chip && <ActiveFilterChip {...chip} />}
+      {chip && (
+        <ActiveFilterChip
+          {...chip}
+          onDismiss={() => {
+            setCurrentPage(1);
+            chip.onDismiss();
+          }}
+        />
+      )}
 
       <SearchAndFilter
         variant="card"

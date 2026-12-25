@@ -15,7 +15,6 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { Bot, Cpu, Server, User } from 'lucide-react';
-import { useEmployeeLookup } from '@tornotron/echno-core/employee/hooks';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import {
@@ -29,12 +28,10 @@ import { Skeleton } from '@/components/shadcn/skeleton';
 import { useInspectionEvents, useNcrEvents } from '@/hooks/inspection';
 import { ApiError } from '@/lib/api/api-client';
 import { moduleDeniedPath } from '@/lib/billing/paths';
-import { employeeReferenceLabel } from '@/lib/utils/user-reference';
 import {
   type InspectionEvent,
   type InspectionEventActorType,
   inspectionEventChanges,
-  inspectionEventEmployeeId,
   inspectionEventSubjectTypeLabels,
   inspectionEventTypeLabel,
 } from '@/types/inspection';
@@ -43,8 +40,7 @@ const PAGE_SIZE = 25;
 
 /** Which timeline to read: an inspection's, including everything under it, or one NCR's. */
 export type TimelineSource =
-  | { kind: 'inspection'; id: string }
-  | { kind: 'ncr'; id: string };
+  { kind: 'inspection'; id: string } | { kind: 'ncr'; id: string };
 
 const ALL_TYPES = 'ALL';
 
@@ -68,8 +64,6 @@ export function InspectionEventTimeline({
     params
   );
   const query = source.kind === 'inspection' ? byInspection : byNcr;
-
-  const employeeName = useEmployeeNames();
 
   if (query.isLoading) {
     return (
@@ -155,7 +149,7 @@ export function InspectionEventTimeline({
 
       <ol className="space-y-4">
         {shown.map((event) => (
-          <EventRow key={event.id} event={event} employeeName={employeeName} />
+          <EventRow key={event.id} event={event} />
         ))}
       </ol>
 
@@ -190,19 +184,12 @@ const ACTOR_ICONS: Record<InspectionEventActorType, typeof User> = {
   SYSTEM: Server,
 };
 
-function EventRow({
-  event,
-  employeeName,
-}: {
-  event: InspectionEvent;
-  employeeName: (id?: number) => string | undefined;
-}) {
+function EventRow({ event }: { event: InspectionEvent }) {
   const Icon = ACTOR_ICONS[event.actorType];
   const changes = inspectionEventChanges(event);
-  const employeeId = inspectionEventEmployeeId(event);
   const actor =
     event.actorType === 'USER'
-      ? (employeeName(employeeId) ?? employeeReferenceLabel(employeeId))
+      ? (event.actorName ?? 'Unknown user')
       : `${event.actorId ?? event.actorType.toLowerCase()} (${event.actorType.toLowerCase()})`;
 
   return (
@@ -283,15 +270,4 @@ function display(value: unknown): string {
   } catch {
     return String(value);
   }
-}
-
-function useEmployeeNames() {
-  const { data: employees = [] } = useEmployeeLookup();
-  const byId = new Map(
-    employees.map((employee) => [employee.id, employee.name])
-  );
-  return (id?: number): string | undefined => {
-    if (id == null) return undefined;
-    return byId.get(id) ?? `#${id}`;
-  };
 }

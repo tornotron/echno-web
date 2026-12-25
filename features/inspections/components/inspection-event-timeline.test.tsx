@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 import { createElement } from 'react';
 import { cleanup, fireEvent, render } from '@testing-library/react';
-import * as realEmployeeHooks from '@tornotron/echno-core/employee/hooks';
 import * as realInspectionHooks from '@/hooks/inspection';
 import { ApiError } from '@/lib/api/api-client';
 import type { InspectionEvent } from '@/types/inspection';
@@ -25,11 +24,6 @@ let ncrPage: Page | undefined;
 let ncrError: Error | undefined;
 const inspectionCalls: Array<[string | undefined, { page?: number }]> = [];
 const ncrCalls: Array<[string | undefined, { page?: number }]> = [];
-
-mock.module('@tornotron/echno-core/employee/hooks', () => ({
-  ...realEmployeeHooks,
-  useEmployeeLookup: () => ({ data: [{ id: 7, name: 'Anita Rao' }] }),
-}));
 
 mock.module('@/hooks/inspection', () => ({
   ...realInspectionHooks,
@@ -68,6 +62,7 @@ function event(
     eventType: 'ncr.status.changed',
     actorType: 'USER',
     actorId: '7',
+    actorName: 'Anita Rao',
     occurredAt: '2026-09-12T09:30:00',
     ...overrides,
   };
@@ -107,6 +102,7 @@ describe('InspectionEventTimeline', () => {
         eventType: 'ncr.verified',
         actorType: 'AI',
         actorId: 'compliance-generator',
+        actorName: undefined,
         after: { verifiedById: 7 },
       }),
     ]);
@@ -132,6 +128,16 @@ describe('InspectionEventTimeline', () => {
     // Only the NCR hook was enabled; the inspection one was called with no id.
     expect(ncrCalls.every(([id]) => id === NCR_ID)).toBe(true);
     expect(inspectionCalls.every(([id]) => id === undefined)).toBe(true);
+  });
+
+  test('a person the server could not name reads as Unknown user', () => {
+    ncrPage = page([event({ id: 'e1', actorName: undefined })]);
+    const { container } = render(
+      createElement(InspectionEventTimeline, {
+        source: { kind: 'ncr', id: NCR_ID },
+      })
+    );
+    expect(container.textContent).toInclude('Unknown user');
   });
 
   test('reads an inspection source through the inspection hook', () => {
