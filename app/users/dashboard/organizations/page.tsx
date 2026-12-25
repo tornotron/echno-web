@@ -1,5 +1,6 @@
 'use client';
 
+import { PageSkeleton } from '@/components/common/page-skeleton';
 import { useState } from 'react';
 import { OrganizationCard } from '@/features/organization';
 import { SearchAndFilter } from '@/components/common';
@@ -21,11 +22,7 @@ export default function OrganizationsPage() {
   const { data: organizations, isLoading, error } = useOrganizationSummaries();
 
   if (isLoading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        Loading...
-      </div>
-    );
+    return <PageSkeleton label="Loading organizations" />;
   }
 
   if (error) {

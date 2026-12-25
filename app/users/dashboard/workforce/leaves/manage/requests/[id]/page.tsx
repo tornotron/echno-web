@@ -6,6 +6,7 @@
 
 'use client';
 
+import { PageSkeleton } from '@/components/common/page-skeleton';
 import { use, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -312,11 +313,7 @@ export default function LeaveRequestDetailsPage({ params }: PageProps) {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader2 className="text-muted-foreground h-8 w-8 animate-spin" />
-      </div>
-    );
+    return <PageSkeleton variant="detail" label="Loading leave request" />;
   }
 
   if (!request) {

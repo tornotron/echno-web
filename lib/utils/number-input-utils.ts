@@ -42,3 +42,40 @@ export function blockNonNumericKeys(
     event.preventDefault();
   }
 }
+
+/**
+ * Drops the zeros a number field picks up in front of its first digit, so
+ * typing `5` into a field showing `0` reads `5` and not `05`. A single zero
+ * before the decimal point stays (`0.5`), as does a lone `0`.
+ *
+ * @param raw - The text the input holds.
+ * @returns The same number without leading zeros.
+ */
+export function stripLeadingZeros(raw: string): string {
+  return raw.replace(/^([+-]?)0+(?=\d)/, '$1');
+}
+
+/**
+ * The text a controlled number field should show for a numeric `value`.
+ *
+ * A field bound to a number cannot hold the in-between states typing goes
+ * through: emptied, the form stores 0 and the 0 comes straight back, so it
+ * could never be deleted. The field keeps what the user typed as `draft` and
+ * shows it while it still means the stored number; an empty draft stands for
+ * the 0 or NaN a cleared field is parsed to. Once the value is changed from
+ * elsewhere (a reset, a computed total) the stored number wins.
+ *
+ * @param value - The number the form holds.
+ * @param draft - What the user last typed, if anything.
+ * @returns The text to render.
+ */
+export function numberFieldDisplay(
+  value: number,
+  draft: string | undefined
+): string {
+  if (draft !== undefined) {
+    if (draft === '' && (value === 0 || Number.isNaN(value))) return '';
+    if (draft !== '' && Number(draft) === value) return draft;
+  }
+  return Number.isNaN(value) ? '' : String(value);
+}

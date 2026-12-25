@@ -11,3 +11,4 @@ export * from './load-error';
 export * from './active-filter-chip';
 export * from './form-draft-banner';
 export * from './access-gate';
+export * from './page-skeleton';

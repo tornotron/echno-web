@@ -1,5 +1,6 @@
 'use client';
 
+import { PageSkeleton } from '@/components/common/page-skeleton';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Loader2, Save } from 'lucide-react';
@@ -58,11 +59,7 @@ export default function NewOrganizationPage() {
   };
 
   if (isUserLoading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        Loading...
-      </div>
-    );
+    return <PageSkeleton variant="form" />;
   }
 
   if (!currentUser) {

@@ -40,6 +40,7 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Skeleton } from '@/components/shadcn/skeleton';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 import { Button } from '@/components/shadcn/button';
 import {
   Tabs,
@@ -159,9 +160,12 @@ export function HomeDashboard() {
   const tasks = tasksQuery.data ?? [];
   const issues = issuesQuery.data ?? [];
 
-  const finance = useCan(FINANCE_REPORTS_ACCESS).allowed;
-  const leave = useCan(LEAVE_ORG_READ_ACCESS).allowed;
-  const stores = useCan(STORES_ACCESS).allowed;
+  const financeAccess = useCan(FINANCE_REPORTS_ACCESS);
+  const leaveAccess = useCan(LEAVE_ORG_READ_ACCESS);
+  const storesAccess = useCan(STORES_ACCESS);
+  const finance = financeAccess.allowed;
+  const leave = leaveAccess.allowed;
+  const stores = storesAccess.allowed;
 
   const [tab, setTab] = useState<TabKey>('projects');
 
@@ -191,6 +195,17 @@ export function HomeDashboard() {
       : []),
   ];
   const activeTab = tabs.some((t) => t.key === tab) ? tab : 'projects';
+
+  // The finance card, the extra tabs and their sections depend on the
+  // caller's access. Drawing the page before that is known laid it out for
+  // four cards and two tabs, then grew it once the answer came back.
+  if (
+    financeAccess.isLoading ||
+    leaveAccess.isLoading ||
+    storesAccess.isLoading
+  ) {
+    return <PageSkeleton variant="dashboard" withHeader={false} />;
+  }
 
   return (
     <div className="space-y-4 sm:space-y-6">

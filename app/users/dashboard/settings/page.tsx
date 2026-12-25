@@ -1,5 +1,6 @@
 'use client';
 
+import { PageSkeleton } from '@/components/common/page-skeleton';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
@@ -140,11 +141,7 @@ export default function SettingsPage() {
   };
 
   if (isUserLoading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <div className="text-center">Loading...</div>
-      </div>
-    );
+    return <PageSkeleton variant="form" label="Loading settings" />;
   }
 
   if (!user) {
