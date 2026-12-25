@@ -10,7 +10,9 @@ import {
 } from 'lucide-react';
 import { useEmployeeLookup } from '@tornotron/echno-core/employee/hooks';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
-import { ActiveFilterChip, PageHeader } from '@/components/common';
+import { ActiveFilterChip, PageHeader, Pagination } from '@/components/common';
+import { Input } from '@/components/shadcn/input';
+import { useDebounce } from '@/hooks/use-debounce';
 import { Card } from '@/components/shadcn/card';
 import { Label } from '@/components/shadcn/label';
 import {
@@ -20,7 +22,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/shadcn/select';
-import { useInspections, useNcrs } from '@/hooks/inspection';
+import {
+  STATS_READ_SIZE,
+  useInspectionStatsRows,
+  useNcrPage,
+} from '@/hooks/inspection';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
 import type { NcrListParams } from '@tornotron/echno-core/ncr/services';
 import {
@@ -39,6 +45,9 @@ import { NcrTable } from '@/features/inspections/components/ncr-table';
 /** Sentinel for "no filter": Radix Select cannot hold an empty string value. */
 const ALL = 'ALL';
 
+/** Rows per page, as on the other Inspections lists. */
+const PAGE_SIZE = 10;
+
 export default function NcrPage() {
   const [projectId, setProjectId] = useState(ALL);
   const [inspectionId, setInspectionId] = useState(ALL);
@@ -46,9 +55,18 @@ export default function NcrPage() {
   const [status, setStatus] = useState(ALL);
   const [engineerChoice, setEngineerChoice] = useState(ALL);
   const [openOnly, setOpenOnly] = useState(false);
+  const [searchText, setSearchText] = useState('');
+  const search = useDebounce(searchText.trim(), 300);
+  const [page, setPage] = useState(1);
 
   const { data: projects = [] } = useProjects();
-  const { data: inspections = [] } = useInspections();
+  // List rows for the inspection dropdown, as many as one read serves. The
+  // plain list call stopped at its default page of 20.
+  const { data: inspectionRows } = useInspectionStatsRows();
+  const inspections = useMemo(
+    () => inspectionRows?.content ?? [],
+    [inspectionRows?.content]
+  );
   const { data: employees = [] } = useEmployeeLookup();
 
   // The inspection dropdown follows the project, so a chosen project offers
@@ -155,13 +173,33 @@ export default function NcrPage() {
     ]
   );
 
-  const { data: ncrs = [], isLoading } = useNcrs(params);
+  // A filter change starts again from the first page. Tracked during render
+  // rather than in an effect, so the stale page is never requested.
+  const filterKey = JSON.stringify([params, search]);
+  const [pagedFor, setPagedFor] = useState(filterKey);
+  if (pagedFor !== filterKey) {
+    setPagedFor(filterKey);
+    setPage(1);
+  }
 
-  // Counted over what the current filters returned, not over the whole
-  // register: the endpoint answers one filtered query at a time.
+  const { data: pageData, isLoading } = useNcrPage({
+    ...params,
+    ...(search ? { search } : {}),
+    page: page - 1,
+    size: PAGE_SIZE,
+  });
+
+  // Counted over what the current filters return, not over the whole
+  // register. The total is the server's; the rest count the rows read.
+  const { data: statsPage, isLoading: statsLoading } = useNcrPage({
+    ...params,
+    page: 0,
+    size: STATS_READ_SIZE,
+  });
+  const ncrs = useMemo(() => statsPage?.content ?? [], [statsPage?.content]);
   const stats = useMemo(
     () => ({
-      total: ncrs.length,
+      total: statsPage?.totalElements ?? 0,
       active: ncrs.filter((ncr) => !SETTLED_NCR_STATUSES.has(ncr.status))
         .length,
       overdue: ncrs.filter((ncr) => isNcrOverdue(ncr)).length,
@@ -172,7 +210,7 @@ export default function NcrPage() {
       ).length,
       closed: ncrs.filter((ncr) => ncr.status === NcrStatus.CLOSED).length,
     }),
-    [ncrs]
+    [ncrs, statsPage?.totalElements]
   );
 
   return (
@@ -186,7 +224,7 @@ export default function NcrPage() {
       {chip && <ActiveFilterChip {...chip} />}
 
       <InspectionStats
-        isLoading={isLoading}
+        isLoading={statsLoading}
         stats={[
           {
             label: 'In View',
@@ -249,6 +287,17 @@ export default function NcrPage() {
                 ))}
               </SelectContent>
             </Select>
+          </FilterField>
+
+          <FilterField label="Search" htmlFor="ncr-filter-search">
+            <Input
+              id="ncr-filter-search"
+              type="search"
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+              placeholder="NCR number or title"
+              className="w-full sm:w-56"
+            />
           </FilterField>
 
           <FilterField label="Inspection" htmlFor="ncr-filter-inspection">
@@ -342,7 +391,15 @@ export default function NcrPage() {
         </div>
       </Card>
 
-      <NcrTable ncrs={ncrs} isLoading={isLoading} />
+      <NcrTable ncrs={pageData?.content ?? []} isLoading={isLoading} />
+
+      {(pageData?.totalPages ?? 0) > 1 && (
+        <Pagination
+          currentPage={page}
+          totalPages={pageData?.totalPages ?? 0}
+          onPageChange={setPage}
+        />
+      )}
     </div>
   );
 }

@@ -3,17 +3,14 @@
 /**
  * Filter bar for the inspection lists.
  *
- * The four selects mirror the filters the list endpoint actually accepts
- * (project, type, status, result). There is deliberately no free-text search:
- * the backend offers none, and searching client-side would only look at the
- * page already in hand while quietly hiding matches on the next one.
- *
- * The date range is the exception, and it is off by default. The backend has
- * no date param either, so it is a purely local narrowing; that is honest on
- * the reports page, which already derives every figure from the rows it holds,
- * and misleading on a paginated list, which does not.
+ * Every control mirrors a parameter the list endpoint accepts (project, type,
+ * status, result, trade, and the scheduled-date window as `from`/`to`), so the
+ * paged lists hand the whole bar to the server through
+ * {@link filtersToListParams}. The reports page still narrows the rows it holds
+ * with {@link matchesFilters}, since it derives every figure from those rows.
  */
 
+import type { InspectionListParams } from '@/services/inspection-service';
 import { X } from 'lucide-react';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
@@ -74,6 +71,24 @@ export function hasActiveFilters(filters: InspectionFilterState): boolean {
     filters.fromDate !== '' ||
     filters.toDate !== ''
   );
+}
+
+/**
+ * The filter bar as list request params, for lists that filter on the server.
+ * Every control here has a matching query parameter on the list endpoint.
+ */
+export function filtersToListParams(
+  filters: InspectionFilterState
+): InspectionListParams {
+  const params: InspectionListParams = {};
+  if (filters.projectId !== ALL) params.projectId = Number(filters.projectId);
+  if (filters.type !== ALL) params.type = filters.type;
+  if (filters.status !== ALL) params.status = filters.status;
+  if (filters.result !== ALL) params.result = filters.result;
+  if (filters.trade !== ALL) params.trade = filters.trade;
+  if (filters.fromDate) params.from = filters.fromDate;
+  if (filters.toDate) params.to = filters.toDate;
+  return params;
 }
 
 interface ProjectFilterOption {

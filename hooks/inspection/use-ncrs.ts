@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import {
   ncrService,
   type NcrListParams,
@@ -26,6 +31,17 @@ export const useNcrs = (params?: NcrListParams) =>
  * The NCRs raised against one inspection. Stays disabled until the id
  * resolves, so it is safe to call before the route param arrives.
  */
+/**
+ * One server page of the NCR register with its totals. Search, filters and
+ * paging run on the server; the previous page stays up while the next loads.
+ */
+export const useNcrPage = (params: NcrListParams) =>
+  useQuery({
+    queryKey: ncrKeys.page(params),
+    queryFn: () => ncrService.getPage(params),
+    placeholderData: keepPreviousData,
+  });
+
 export const useNcrsByInspection = (inspectionId?: string) => {
   const params: NcrListParams = { inspectionId };
   return useQuery({

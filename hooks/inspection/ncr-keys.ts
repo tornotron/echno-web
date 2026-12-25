@@ -7,5 +7,8 @@ export const ncrKeys = {
   // `lists()` prefix (as the mutation hooks do) also invalidates every
   // filtered list.
   list: (params: NcrListParams) => [...ncrKeys.lists(), params] as const,
+  // One server page of the register. Nested under `lists()` as well.
+  page: (params: NcrListParams) =>
+    [...ncrKeys.lists(), 'page', params] as const,
   detail: (id: string) => [...ncrKeys.all, 'detail', id] as const,
 };

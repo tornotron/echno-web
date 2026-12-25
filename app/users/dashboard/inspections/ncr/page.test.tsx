@@ -48,10 +48,10 @@ import * as realInspectionHooks from '@/hooks/inspection';
 
 mock.module('@/hooks/inspection', () => ({
   ...realInspectionHooks,
-  useInspections: () => ({ data: [], isLoading: false }),
-  useNcrs: (params: Record<string, unknown>) => {
+  useInspectionStatsRows: () => ({ data: undefined, isLoading: false }),
+  useNcrPage: (params: Record<string, unknown>) => {
     listCalls.push(params);
-    return { data: [], isLoading: false };
+    return { data: undefined, isLoading: false };
   },
 }));
 

@@ -51,8 +51,10 @@ export function NcrTable({ ncrs, isLoading = false }: NcrTableProps) {
     return (
       <Card variant="panel" className="p-4">
         <div className="space-y-3">
-          {Array.from({ length: 5 }, (_, index) => (
-            <Skeleton key={index} className="h-10 w-full" />
+          {/* One bar per row of a full page, so the list keeps its height
+              when the rows arrive. */}
+          {Array.from({ length: 10 }, (_, index) => (
+            <Skeleton key={index} className="h-12 w-full" />
           ))}
         </div>
       </Card>
