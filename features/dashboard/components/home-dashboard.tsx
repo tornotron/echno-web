@@ -39,6 +39,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/shadcn/card';
+import { Skeleton } from '@/components/shadcn/skeleton';
 import { Button } from '@/components/shadcn/button';
 import {
   Tabs,
@@ -94,12 +95,15 @@ function StatCard({
   icon: Icon,
   value,
   note,
+  loading = false,
   failed = false,
 }: {
   title: string;
   icon: typeof Users;
   value: number;
   note: React.ReactNode;
+  /** The count is still on its way: show a placeholder, never a zero. */
+  loading?: boolean;
   /** The count's request failed: show a dash, never a zero. */
   failed?: boolean;
 }) {
@@ -114,12 +118,21 @@ function StatCard({
         </div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold text-zinc-900 sm:text-3xl dark:text-zinc-100">
-          {failed ? '—' : value}
-        </div>
-        <p className="mt-1 text-xs text-zinc-600 sm:text-sm dark:text-zinc-400">
-          {failed ? 'could not load' : note}
-        </p>
+        {loading ? (
+          <div role="status" aria-label={`Loading ${title}`}>
+            <Skeleton className="h-8 w-16 sm:h-9" />
+            <Skeleton className="mt-2 h-4 w-24" />
+          </div>
+        ) : (
+          <>
+            <div className="text-2xl font-bold text-zinc-900 sm:text-3xl dark:text-zinc-100">
+              {failed ? '—' : value}
+            </div>
+            <p className="mt-1 text-xs text-zinc-600 sm:text-sm dark:text-zinc-400">
+              {failed ? 'could not load' : note}
+            </p>
+          </>
+        )}
       </CardContent>
     </Card>
   );
@@ -236,6 +249,7 @@ export function HomeDashboard() {
       >
         <StatCard
           title="Employees"
+          loading={employeesQuery.isLoading}
           failed={employeesQuery.isError}
           icon={Users}
           value={employees.length}
@@ -250,6 +264,7 @@ export function HomeDashboard() {
         />
         <StatCard
           title="Projects"
+          loading={projectsQuery.isLoading}
           failed={projectsQuery.isError}
           icon={FolderKanban}
           value={projects.length}
@@ -261,6 +276,7 @@ export function HomeDashboard() {
         />
         <StatCard
           title="Tasks"
+          loading={tasksQuery.isLoading}
           failed={tasksQuery.isError}
           icon={ClipboardList}
           value={activeTasks}
@@ -268,6 +284,7 @@ export function HomeDashboard() {
         />
         <StatCard
           title="Open Issues"
+          loading={issuesQuery.isLoading}
           failed={issuesQuery.isError}
           icon={TriangleAlert}
           value={openIssues}
