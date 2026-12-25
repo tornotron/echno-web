@@ -1,5 +1,6 @@
 'use client';
 
+import { PageSkeleton } from '@/components/common/page-skeleton';
 import { useAuthSession } from '@/lib/auth/client';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
@@ -52,11 +53,7 @@ export default function DashboardPage() {
   }, [status]);
 
   if (status === 'loading') {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-indigo-500"></div>
-      </div>
-    );
+    return <PageSkeleton variant="dashboard" />;
   }
 
   if (!session) {

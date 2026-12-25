@@ -4,7 +4,11 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils/index';
-import { blockNonNumericKeys } from '@/lib/utils/number-input-utils';
+import {
+  blockNonNumericKeys,
+  numberFieldDisplay,
+  stripLeadingZeros,
+} from '@/lib/utils/number-input-utils';
 
 // Extended variants — add new ones here, never edit components/ui/input.tsx
 const inputVariants = cva(
@@ -41,9 +45,29 @@ function Input({
   type,
   variant,
   onKeyDown,
+  onChange,
+  value,
   allowSigned = false,
   ...props
 }: InputProps) {
+  // What the user last typed into a number field. A field bound to a number
+  // cannot hold "" (the form stores 0 and the 0 comes back) or tell "05" from
+  // 5, so it shows this while it still means the stored value.
+  const [draft, setDraft] = React.useState<string | undefined>();
+  const isNumber = type === 'number';
+  const shownValue =
+    isNumber && typeof value === 'number'
+      ? numberFieldDisplay(value, draft)
+      : value;
+  const handleChange = isNumber
+    ? (event: React.ChangeEvent<HTMLInputElement>) => {
+        const cleaned = stripLeadingZeros(event.target.value);
+        if (cleaned !== event.target.value) event.target.value = cleaned;
+        setDraft(cleaned);
+        onChange?.(event);
+      }
+    : onChange;
+
   // Number inputs accept `e`/`E`/`+`/`-` by default (exponent/sign notation);
   // guard those keys while still forwarding any caller-supplied handler.
   const handleKeyDown =
@@ -59,6 +83,8 @@ function Input({
       type={type}
       data-slot="input"
       onKeyDown={handleKeyDown}
+      onChange={handleChange}
+      {...(value === undefined ? {} : { value: shownValue })}
       className={cn(inputVariants({ variant }), className)}
       {...props}
     />

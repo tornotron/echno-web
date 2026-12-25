@@ -1,5 +1,6 @@
 'use client';
 
+import { PageSkeleton } from '@/components/common/page-skeleton';
 import { notFound, useSearchParams } from 'next/navigation';
 import { useState, use } from 'react';
 import { Button } from '@/components/shadcn/button';
@@ -15,7 +16,6 @@ import {
   Calendar,
   Settings,
   Network,
-  Loader2,
   Star,
   ShieldCheck,
 } from 'lucide-react';
@@ -95,11 +95,7 @@ export default function OrganizationDetailPage({
   };
 
   if (isLoading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-500" />
-      </div>
-    );
+    return <PageSkeleton variant="detail" label="Loading organization" />;
   }
 
   if (error || !organization) {

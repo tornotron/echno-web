@@ -44,6 +44,7 @@ export default function NewLeaveRequestPage() {
       }
       error={null}
       organizationId={employee?.organizationId}
+      skeleton="form"
     >
       {isEditMode && !existingRequest ? (
         <div className="flex h-screen items-center justify-center">

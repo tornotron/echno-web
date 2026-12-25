@@ -1,11 +1,14 @@
-import { Loader2, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { LoadErrorNotice } from './load-error';
+import { PageSkeleton, type PageSkeletonVariant } from './page-skeleton';
 
 interface OrgGuardProps {
   isLoading: boolean;
   error: unknown;
   organizationId?: number;
   children: React.ReactNode;
+  /** Shape of the placeholder shown while loading. Defaults to a list page. */
+  skeleton?: PageSkeletonVariant;
 }
 
 export function OrgGuard({
@@ -13,13 +16,10 @@ export function OrgGuard({
   error,
   organizationId,
   children,
+  skeleton = 'list',
 }: OrgGuardProps) {
   if (isLoading) {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />
-      </div>
-    );
+    return <PageSkeleton variant={skeleton} />;
   }
 
   if (error) {
