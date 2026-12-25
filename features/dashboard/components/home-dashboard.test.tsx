@@ -173,4 +173,16 @@ describe('Home dashboard for a new organization', () => {
     expect(text).toContain('could not load');
     expect(view.queryByText('No projects yet')).toBeNull();
   });
+
+  test('a count still loading shows a placeholder, never a zero', () => {
+    projectsResult = {
+      data: undefined,
+      isLoading: true,
+      isError: false,
+      error: null,
+    };
+    const view = render(<HomeDashboard />);
+    const card = view.getByRole('status', { name: 'Loading Projects' });
+    expect(card.textContent).toBe('');
+  });
 });
