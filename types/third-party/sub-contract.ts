@@ -141,6 +141,8 @@ export interface ContractMilestone {
   amount: number;
   status: 'pending' | 'inProgress' | 'completed' | 'delayed';
   remarks?: string;
+  /** The schedule milestone (WBS element of the contract's project) the payment is tied to. */
+  wbsElementId?: number;
 }
 
 export function getContractTypeLabel(type: ContractType): string {

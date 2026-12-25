@@ -68,6 +68,10 @@ function parseMilestone(raw: Raw): ContractMilestone {
     amount: num(raw?.amount),
     status,
     remarks: raw?.remarks ?? undefined,
+    wbsElementId:
+      raw?.wbsElementId === null || raw?.wbsElementId === undefined
+        ? undefined
+        : Number(raw.wbsElementId),
   };
 }
 
@@ -293,6 +297,8 @@ export function toPayload(
       amount: m.amount,
       status: m.status,
       targetDate: empty(m.date),
+      // Always sent: the backend sets the link from each milestone it receives, so null unlinks.
+      wbsElementId: m.wbsElementId ?? null,
     })),
   };
 }

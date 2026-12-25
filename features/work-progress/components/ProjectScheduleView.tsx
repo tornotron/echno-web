@@ -4,6 +4,7 @@ import { useState } from 'react';
 import {
   CalendarClock,
   ClipboardCheck,
+  FileSpreadsheet,
   History,
   Link2,
   Pencil,
@@ -64,12 +65,14 @@ import { ActivityFormDialog } from './ActivityFormDialog';
 import { DependenciesDialog } from './DependenciesDialog';
 import { ProgressHistoryDialog } from './ProgressHistoryDialog';
 import { RecordProgressDialog } from './RecordProgressDialog';
+import { WbsImportDialog } from './WbsImportDialog';
 
 /** The Work Progress module's id, as `/modules/web/enabled` names it. */
 export const WORK_PROGRESS_MODULE_ID = 'work-progress';
 
 type Dialog =
   | { kind: 'add' }
+  | { kind: 'import' }
   | {
       kind: 'edit' | 'links' | 'record' | 'history' | 'delete';
       activity: WbsActivity;
@@ -150,10 +153,19 @@ export function ProjectScheduleView({ projectId }: ProjectScheduleViewProps) {
           </p>
         </div>
         {canManage && (
-          <Button onClick={() => setDialog({ kind: 'add' })}>
-            <Plus className="size-4" />
-            Add activity
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setDialog({ kind: 'import' })}
+            >
+              <FileSpreadsheet className="size-4" />
+              Import from Excel
+            </Button>
+            <Button onClick={() => setDialog({ kind: 'add' })}>
+              <Plus className="size-4" />
+              Add activity
+            </Button>
+          </div>
         )}
       </div>
 
@@ -236,13 +248,17 @@ export function ProjectScheduleView({ projectId }: ProjectScheduleViewProps) {
                           </div>
                           <span className="text-muted-foreground text-xs">
                             {STATUS_LABELS[a.status]}
+                            {a.scheduleId && ` · ID ${a.scheduleId}`}
+                            {a.workPackage && ` · ${a.workPackage}`}
                           </span>
                         </div>
                       </TableCell>
                       <TableCell className="text-sm">
                         {a.responsibleEmployeeName ||
-                        a.responsibleSubContractorName ? (
+                        a.responsibleSubContractorName ||
+                        a.doneBy ? (
                           <>
+                            {a.doneBy && <div>{a.doneBy}</div>}
                             {a.responsibleEmployeeName && (
                               <div>{a.responsibleEmployeeName}</div>
                             )}
@@ -358,6 +374,9 @@ export function ProjectScheduleView({ projectId }: ProjectScheduleViewProps) {
         </>
       )}
 
+      {dialog?.kind === 'import' && (
+        <WbsImportDialog projectId={projectId} open onOpenChange={close} />
+      )}
       {dialog?.kind === 'add' && (
         <ActivityFormDialog
           projectId={projectId}
