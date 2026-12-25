@@ -17,38 +17,31 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, ClipboardCheck, Clock, Percent } from 'lucide-react';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
-import { PageHeader } from '@/components/common';
+import { PageHeader, Pagination } from '@/components/common';
 import { Card } from '@/components/shadcn/card';
-import { useInspections } from '@/hooks/inspection';
+import {
+  STATS_READ_SIZE,
+  useInspectionPage,
+  useInspectionStatsRows,
+} from '@/hooks/inspection';
 import {
   type InspectionCategory,
-  InspectionStatus,
   InspectionType,
-  compliancePercentage,
   defaultInspectionCategoryFor,
 } from '@/types/inspection';
+import { inspectionListStats } from '../lib/inspection-list-stats';
 import { CreateInspectionDialog } from './create-inspection-dialog';
 import {
   EMPTY_FILTERS,
   InspectionFilters,
-  matchesFilters,
+  filtersToListParams,
   type InspectionFilterState,
 } from './inspection-filters';
 import { InspectionStats } from './inspection-stats';
 import { InspectionTable } from './inspection-table';
 
-/**
- * Statuses that mean the inspection is over and its score is final. The
- * backend concludes an inspection into one of the outcome statuses rather
- * than leaving everything at COMPLETED, so an average that only counted
- * COMPLETED would miss most of the finished work.
- */
-const CONCLUDED_STATUSES = new Set<InspectionStatus>([
-  InspectionStatus.COMPLETED,
-  InspectionStatus.PASSED,
-  InspectionStatus.PASSED_WITH_REMARKS,
-  InspectionStatus.FAILED,
-]);
+/** Rows per page, as on the other paged lists. */
+const PAGE_SIZE = 10;
 
 interface TypedInspectionViewProps {
   /** The axis the page is pinned to, and the filter the server applies. */
@@ -74,16 +67,41 @@ export function TypedInspectionView({
   description,
   showTradeFilter = false,
 }: TypedInspectionViewProps) {
-  // Filtered by the server, not in the browser: the endpoint takes `category`,
-  // and narrowing here would only ever look at the page already loaded.
-  const { data: inspections = [], isLoading } = useInspections({ category });
+  // Filtered, searched and paged by the server: narrowing in the browser
+  // would only ever look at the rows already loaded.
   const { data: projects = [] } = useProjects();
   const [filters, setFilters] = useState<InspectionFilterState>(EMPTY_FILTERS);
-
-  const filtered = useMemo(
-    () => inspections.filter((item) => matchesFilters(item, filters)),
-    [inspections, filters]
+  const [page, setPage] = useState(1);
+  const listParams = useMemo(
+    () => ({ category, ...filtersToListParams(filters) }),
+    [category, filters]
   );
+  const { data: pageData, isLoading } = useInspectionPage({
+    ...listParams,
+    page: page - 1,
+    size: PAGE_SIZE,
+  });
+  const inspections = pageData?.content ?? [];
+  const totalPages = pageData?.totalPages ?? 0;
+
+  // The headline counts describe the whole category, not the filtered page.
+  const statsQuery = useInspectionStatsRows({ category });
+  const stats = useMemo(
+    () =>
+      inspectionListStats(
+        statsQuery.data?.content ?? [],
+        statsQuery.data?.totalElements ?? 0
+      ),
+    [statsQuery.data]
+  );
+
+  // Past one read of rows, the counts below Total cover the latest ones.
+  const sampleNote = stats.sampled ? `, latest ${STATS_READ_SIZE}` : '';
+
+  const changeFilters = (next: InspectionFilterState) => {
+    setFilters(next);
+    setPage(1);
+  };
 
   /**
    * Whether this category covers more than one type, read off core's mapping
@@ -100,32 +118,6 @@ export function TypedInspectionView({
     [category]
   );
 
-  const stats = useMemo(() => {
-    const concluded = inspections.filter((item) =>
-      CONCLUDED_STATUSES.has(item.status)
-    );
-    const compliance =
-      concluded.length === 0
-        ? 0
-        : Math.round(
-            concluded.reduce(
-              (sum, item) => sum + compliancePercentage(item),
-              0
-            ) / concluded.length
-          );
-
-    return {
-      total: inspections.length,
-      open: inspections.filter(
-        (item) =>
-          item.status === InspectionStatus.SCHEDULED ||
-          item.status === InspectionStatus.IN_PROGRESS
-      ).length,
-      completed: concluded.length,
-      compliance,
-    };
-  }, [inspections]);
-
   return (
     <div className="space-y-4 sm:space-y-6">
       <PageHeader
@@ -135,7 +127,7 @@ export function TypedInspectionView({
       />
 
       <InspectionStats
-        isLoading={isLoading}
+        isLoading={statsQuery.isLoading}
         stats={[
           {
             label: 'Total',
@@ -148,16 +140,16 @@ export function TypedInspectionView({
             label: 'Open',
             count: stats.open,
             icon: Clock,
-            description: 'scheduled or in progress',
+            description: `scheduled or in progress${sampleNote}`,
             valueClass: 'text-blue-600 dark:text-blue-400',
             iconBg: 'bg-blue-50 dark:bg-blue-950/30',
             iconClass: 'text-blue-600 dark:text-blue-400',
           },
           {
             label: 'Concluded',
-            count: stats.completed,
+            count: stats.concluded,
             icon: CheckCircle2,
-            description: 'completed, passed or failed',
+            description: `completed, passed or failed${sampleNote}`,
             valueClass: 'text-emerald-600 dark:text-emerald-400',
             iconBg: 'bg-emerald-50 dark:bg-emerald-950/30',
             iconClass: 'text-emerald-600 dark:text-emerald-400',
@@ -166,7 +158,7 @@ export function TypedInspectionView({
             label: 'Avg. Compliance',
             count: `${stats.compliance}%`,
             icon: Percent,
-            description: 'across concluded',
+            description: `across concluded${sampleNote}`,
             iconBg: 'bg-violet-50 dark:bg-violet-950/30',
             iconClass: 'text-violet-600 dark:text-violet-400',
           },
@@ -176,7 +168,7 @@ export function TypedInspectionView({
       <Card className="p-4">
         <InspectionFilters
           filters={filters}
-          onChange={setFilters}
+          onChange={changeFilters}
           showTypeFilter={false}
           showTradeFilter={showTradeFilter}
           projects={projects.map((project) => ({
@@ -187,11 +179,23 @@ export function TypedInspectionView({
       </Card>
 
       <InspectionTable
-        inspections={filtered}
+        inspections={inspections}
         isLoading={isLoading}
         showType={spansSeveralTypes}
-        emptyMessage={`No ${title.toLowerCase()} inspections yet. Create one to get started.`}
+        emptyMessage={
+          Object.keys(listParams).length > 1
+            ? 'No inspections match the current filters.'
+            : `No ${title.toLowerCase()} inspections yet. Create one to get started.`
+        }
       />
+
+      {totalPages > 1 && (
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        />
+      )}
     </div>
   );
 }
