@@ -1,6 +1,7 @@
 export * from './inspection-keys';
 export * from './use-inspections';
 export * from './use-inspection-mutations';
+export * from './use-check-item-photos';
 export * from './use-compliance-generation';
 export * from './ncr-keys';
 export * from './use-ncrs';

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { isMissingRequiredPhoto } from '@tornotron/echno-core';
 import {
   Card,
   CardContent,
@@ -95,6 +96,25 @@ interface EditProps {
 type InspectionFormProps = CreateProps | EditProps;
 
 export const INSPECTION_FORM_ID = 'inspection-form';
+
+const OPEN_STATUSES = new Set<string>([
+  InspectionStatus.SUGGESTED,
+  InspectionStatus.SCHEDULED,
+  InspectionStatus.IN_PROGRESS,
+]);
+const CONCLUDED_STATUSES = new Set<string>([
+  InspectionStatus.COMPLETED,
+  InspectionStatus.PASSED,
+  InspectionStatus.PASSED_WITH_REMARKS,
+  InspectionStatus.FAILED,
+]);
+
+/** Whether the status change submits the checklist, as the server judges it. */
+function submits(stored: string, next: string): boolean {
+  return (
+    stored !== next && OPEN_STATUSES.has(stored) && CONCLUDED_STATUSES.has(next)
+  );
+}
 
 const EMPTY_FORM: InspectionFormState = {
   title: '',
@@ -248,6 +268,20 @@ export function InspectionForm(props: InspectionFormProps) {
         // remark is what makes "not done" an answer rather than a gap.
         newCheckItemErrors[item.key] =
           'Say why this check point was not carried out';
+      }
+    }
+    // Moving an open inspection into completed or a verdict submits it, and the
+    // server refuses that while a passed or failed check point that requires a
+    // photo has none. Photos are added on the run sheet, so say where.
+    if (
+      isEdit &&
+      submits((props as EditProps).inspection.status, form.status)
+    ) {
+      for (const item of checkItems) {
+        if (!newCheckItemErrors[item.key] && isMissingRequiredPhoto(item)) {
+          newCheckItemErrors[item.key] =
+            'This check point needs a photo before the inspection is submitted. Add it from Record results.';
+        }
       }
     }
     setCheckItemErrors(newCheckItemErrors);
