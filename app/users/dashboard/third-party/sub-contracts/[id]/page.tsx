@@ -35,9 +35,12 @@ import {
 import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { format } from 'date-fns';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { ConfirmDialog } from '@/features/access/components/confirm-dialog';
+import { toast } from '@/lib/styles/toast-styles';
 import { routes } from '@/nav';
-import { useSubContract } from '@/hooks/sub-contracts';
+import { useDeleteSubContract, useSubContract } from '@/hooks/sub-contracts';
 import {
   getContractTypeLabel,
   getContractStatusLabel,
@@ -89,6 +92,22 @@ export default function SubContractDetailPage() {
   const params = useParams();
   const contractId = Number(params.id);
   const { data: subContract, isLoading, isError } = useSubContract(contractId);
+  const router = useRouter();
+  const deleteSubContract = useDeleteSubContract();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+
+  const handleDelete = async () => {
+    try {
+      await deleteSubContract.mutateAsync(contractId);
+      toast.success('Sub-contract deleted');
+      router.push(routes.thirdParty.subContracts.href);
+    } catch (error) {
+      setConfirmingDelete(false);
+      toast.error('Failed to delete sub-contract', {
+        description: error instanceof Error ? error.message : undefined,
+      });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -151,6 +170,7 @@ export default function SubContractDetailPage() {
                 variant="outline"
                 size="sm"
                 className="text-red-600 hover:text-red-700"
+                onClick={() => setConfirmingDelete(true)}
               >
                 <Trash2 className="mr-2 h-4 w-4" />
                 Delete
@@ -158,6 +178,16 @@ export default function SubContractDetailPage() {
             </>
           ) : undefined
         }
+      />
+
+      <ConfirmDialog
+        open={confirmingDelete}
+        onOpenChange={setConfirmingDelete}
+        title="Delete sub-contract?"
+        description={`The contract with ${subContract.contractorName} will be permanently deleted. This cannot be undone.`}
+        confirmLabel="Delete"
+        onConfirm={() => void handleDelete()}
+        pending={deleteSubContract.isPending}
       />
 
       <DetailSummary

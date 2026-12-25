@@ -42,6 +42,8 @@ import {
   getAttendanceStatusLabel,
 } from '@tornotron/echno-core/attendance/types';
 import { toast } from '@/lib/styles/toast-styles';
+import { attendanceCsvRows } from '@/features/attendance/lib/attendance-export';
+import { downloadCsv } from '@/lib/utils/csv-utils';
 import { format } from 'date-fns';
 
 const statusColorMap: Record<string, string> = {
@@ -218,7 +220,15 @@ export default function AttendanceDetailPage({ params }: PageProps) {
                 </Button>
               </>
             )}
-            <Button variant="outline">
+            <Button
+              variant="outline"
+              onClick={() =>
+                downloadCsv(
+                  `attendance-${attendance.employeeId}-${format(attendance.date, 'yyyy-MM-dd')}.csv`,
+                  attendanceCsvRows(attendance)
+                )
+              }
+            >
               <Download className="mr-2 h-4 w-4" />
               Export
             </Button>
