@@ -1,5 +1,6 @@
 # Weekly dependency updates against development. Minor and patch bumps arrive
-# grouped. Authentication libraries are only offered patch releases here: moving
+# grouped. Major versions are never offered: each one is planned as its own piece of
+# work. Authentication libraries are only offered patch releases here: moving
 # them further is a deliberate change. @tornotron/echno-core lives in a private
 # registry and is bumped by hand with each release.
 version: 2
@@ -15,6 +16,8 @@ updates:
         patterns: ['*']
         update-types: [minor, patch]
     ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
       - dependency-name: '@tornotron/echno-core'
       - dependency-name: '@workos-inc/*'
         update-types:
@@ -35,9 +38,15 @@ updates:
       actions-minor-patch:
         patterns: ['*']
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: docker
     directory: /
     target-branch: development
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
