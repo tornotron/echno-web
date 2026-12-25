@@ -9,11 +9,13 @@
  * - My Leave Requests (last 5)
  * - Upcoming Leave preview
  * - Quick actions for common tasks
+ * - Leave summary broken down by type, matching the balance cards
+ * - The employee's own leave calendar
  */
 
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Card,
@@ -36,13 +38,21 @@ import {
 import { BalanceCard } from '@/features/leave/components/balance-card';
 import { Skeleton } from '@/components/shadcn/skeleton';
 import { LeaveStatusBadge } from '@/features/leave/components/leave-status-badge';
-import { useEmployeeRequests } from '@tornotron/echno-core/leave/hooks';
+import {
+  useEmployeeRequests,
+  useLeavePoliciesByEmployee,
+} from '@tornotron/echno-core/leave/hooks';
+import { summariseLeaveByType } from '@/features/leave/lib/leave-summary';
+import { MyLeaveCalendar } from '@/features/leave/components/calendar/my-leave-calendar';
 import { useEmployeeBalanceSummaryWithQuota } from '@/hooks/leave/use-balances-with-quota';
 import { LeaveStatus } from '@tornotron/echno-core/leave/types';
 import { formatDayCount } from '@/features/leave/lib/leave-days';
 import { useCurrentUserEmployee } from '@tornotron/echno-core/employee/hooks';
 import { format, isFuture } from 'date-fns';
 import { routes } from '@/nav';
+
+// Stable empty list, so the calendar does not recompute on every render.
+const NO_REQUESTS = [] as const;
 
 export function EmployeeDashboard() {
   const router = useRouter();
@@ -55,6 +65,17 @@ export function EmployeeDashboard() {
     useEmployeeBalanceSummaryWithQuota(employeeId, year);
   const { data: allRequests, isLoading: requestsLoading } =
     useEmployeeRequests(employeeId);
+  const { data: policies } = useLeavePoliciesByEmployee(employeeId);
+
+  // Built from the same balances the cards show, so the summary always
+  // equals the sum of the cards.
+  const summary = useMemo(
+    () =>
+      balanceSummary
+        ? summariseLeaveByType(balanceSummary.balances, policies)
+        : undefined,
+    [balanceSummary, policies]
+  );
 
   const isLoading = balanceLoading || requestsLoading;
 
@@ -79,7 +100,7 @@ export function EmployeeDashboard() {
             </p>
             <div className="flex items-center justify-between">
               <p className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-                {formatDayCount(balanceSummary?.totalAvailable ?? 0)}
+                {formatDayCount(summary?.total.available ?? 0)}
               </p>
               <div className="flex size-8 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
                 <Calendar className="size-4 text-green-600 dark:text-green-400" />
@@ -167,7 +188,7 @@ export function EmployeeDashboard() {
               </div>
             ) : balanceSummary && balanceSummary.balances.length > 0 ? (
               <div className="grid gap-3 sm:grid-cols-2">
-                {balanceSummary.balances.slice(0, 4).map((balance) => (
+                {balanceSummary.balances.map((balance) => (
                   <BalanceCard key={balance.id} balance={balance} compact />
                 ))}
               </div>
@@ -319,7 +340,9 @@ export function EmployeeDashboard() {
                 variant="outline"
                 className="w-full justify-start"
                 onClick={() =>
-                  router.push(routes.workforce.leaves.manage.calendar)
+                  document
+                    .querySelector('#leave-calendar')
+                    ?.scrollIntoView({ behavior: 'smooth' })
                 }
               >
                 <Calendar className="mr-2 h-4 w-4" />
@@ -339,37 +362,82 @@ export function EmployeeDashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {balanceSummary ? (
-                <>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground text-sm">
-                        Available
-                      </span>
-                      <span className="text-lg font-bold text-green-600">
-                        {formatDayCount(balanceSummary.totalAvailable)} days
-                      </span>
-                    </div>
-                    <Separator />
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground text-sm">
-                        Used
-                      </span>
-                      <span className="text-lg font-semibold text-red-600">
-                        {formatDayCount(balanceSummary.totalUsed)} days
-                      </span>
-                    </div>
-                    <Separator />
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground text-sm">
-                        Pending
-                      </span>
-                      <span className="text-lg font-semibold text-yellow-600">
-                        {formatDayCount(balanceSummary.totalPending)} days
-                      </span>
-                    </div>
+              {summary ? (
+                <div className="space-y-3" data-testid="leave-summary">
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground text-sm">
+                      Total available
+                    </span>
+                    <span className="text-lg font-bold text-green-600">
+                      {formatDayCount(summary.total.available)} days
+                    </span>
                   </div>
-                </>
+                  {summary.combined.length > 0 && (
+                    <ul className="space-y-1.5 text-xs">
+                      {summary.combined.map((row) => (
+                        <li
+                          key={row.balanceId}
+                          className="flex items-center justify-between gap-2"
+                        >
+                          <span className="truncate">{row.leaveTypeName}</span>
+                          <span className="text-muted-foreground shrink-0 tabular-nums">
+                            <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                              {formatDayCount(row.available)}
+                            </span>{' '}
+                            left · {formatDayCount(row.used)} used ·{' '}
+                            {formatDayCount(row.pending)} pending
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <Separator />
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground text-sm">Used</span>
+                    <span className="text-lg font-semibold text-red-600">
+                      {formatDayCount(summary.total.used)} days
+                    </span>
+                  </div>
+                  <Separator />
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground text-sm">
+                      Pending
+                    </span>
+                    <span className="text-lg font-semibold text-yellow-600">
+                      {formatDayCount(summary.total.pending)} days
+                    </span>
+                  </div>
+                  {summary.separate.length > 0 && (
+                    <>
+                      <Separator />
+                      <div className="space-y-1.5">
+                        <p className="text-muted-foreground text-xs">
+                          Not counted in the total (applies to some employees
+                          only)
+                        </p>
+                        <ul className="space-y-1.5 text-xs">
+                          {summary.separate.map((row) => (
+                            <li
+                              key={row.balanceId}
+                              className="flex items-center justify-between gap-2"
+                            >
+                              <span className="truncate">
+                                {row.leaveTypeName}
+                              </span>
+                              <span className="text-muted-foreground shrink-0 tabular-nums">
+                                <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                                  {formatDayCount(row.available)}
+                                </span>{' '}
+                                left · {formatDayCount(row.used)} used ·{' '}
+                                {formatDayCount(row.pending)} pending
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </>
+                  )}
+                </div>
               ) : (
                 <div className="space-y-3">
                   <Skeleton className="h-5 w-full" />
@@ -422,6 +490,8 @@ export function EmployeeDashboard() {
           )}
         </div>
       </div>
+
+      <MyLeaveCalendar requests={allRequests ?? NO_REQUESTS} />
     </div>
   );
 }
