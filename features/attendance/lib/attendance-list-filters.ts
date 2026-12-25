@@ -107,6 +107,19 @@ const DECISION_VALUES: ReadonlySet<string> = new Set<ApprovalDecisionFilter>([
 ]);
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+/** True for a `YYYY-MM-DD` string naming a real calendar day. */
+function isCalendarDay(raw: string): boolean {
+  if (!ISO_DAY.test(raw)) return false;
+  const [y, m, d] = raw.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return (
+    y > 0 &&
+    date.getUTCFullYear() === y &&
+    date.getUTCMonth() === m - 1 &&
+    date.getUTCDate() === d
+  );
+}
+
 function positiveInt(raw: string | null, fallback: number): number {
   const n = Number(raw);
   return Number.isInteger(n) && n > 0 ? n : fallback;
@@ -132,7 +145,7 @@ export function attendanceFiltersFromSearchParams(
   const decision = params.get('decision') as ApprovalDecisionFilter | null;
   return {
     projectFilter: params.get('project') || 'all',
-    date: date && ISO_DAY.test(date) ? date : today,
+    date: date && isCalendarDay(date) ? date : today,
     statusFilter: params.get('status') || 'all',
     geofenceHoldFilter:
       geofence && GEOFENCE_VALUES.has(geofence) ? geofence : 'all',
@@ -145,21 +158,20 @@ export function attendanceFiltersFromSearchParams(
 }
 
 /**
- * Writes the filter bar into a query string, leaving defaults out so a fresh
- * visit keeps a clean URL.
+ * Writes the filter bar into a query string, leaving defaults out. The day
+ * is always written: left out for "today", a list opened yesterday and
+ * returned to with Back would show the next day instead.
  *
  * @param filters - The filter-bar state.
- * @param today - Today's date, `YYYY-MM-DD`; omitted from the URL when listed.
  * @returns The query string without a leading `?`.
  */
 export function attendanceFiltersToSearchParams(
-  filters: AttendanceFilterState,
-  today: string
+  filters: AttendanceFilterState
 ): string {
   const out = new URLSearchParams();
   if (filters.projectFilter !== 'all')
     out.set('project', filters.projectFilter);
-  if (filters.date !== today) out.set('date', filters.date);
+  out.set('date', filters.date);
   if (filters.statusFilter !== 'all') out.set('status', filters.statusFilter);
   if (filters.geofenceHoldFilter !== 'all')
     out.set('geofence', filters.geofenceHoldFilter);

@@ -184,19 +184,16 @@ function AttendancePage() {
   const [itemsPerPage, setItemsPerPage] = useState(initialFilters.pageSize);
 
   useEffect(() => {
-    const next = attendanceFiltersToSearchParams(
-      {
-        projectFilter,
-        date: format(selectedDate, 'yyyy-MM-dd'),
-        statusFilter,
-        geofenceHoldFilter,
-        decisionFilter,
-        search: searchQuery,
-        page: currentPage,
-        pageSize: itemsPerPage,
-      },
-      format(new Date(), 'yyyy-MM-dd')
-    );
+    const next = attendanceFiltersToSearchParams({
+      projectFilter,
+      date: format(selectedDate, 'yyyy-MM-dd'),
+      statusFilter,
+      geofenceHoldFilter,
+      decisionFilter,
+      search: searchQuery,
+      page: currentPage,
+      pageSize: itemsPerPage,
+    });
     if (next === globalThis.location.search.replace(/^\?/, '')) return;
     router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
   }, [
@@ -210,6 +207,9 @@ function AttendancePage() {
     searchQuery,
     currentPage,
     itemsPerPage,
+    // A bare link back to this page clears the query while the filters stay
+    // set; re-running here writes them back so the URL keeps matching.
+    searchParams,
   ]);
 
   const [selectedAttendance, setSelectedAttendance] = useState<number[]>([]);

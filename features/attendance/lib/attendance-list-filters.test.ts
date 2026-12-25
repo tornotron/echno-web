@@ -133,13 +133,12 @@ describe('attendance filters in the URL', () => {
     ).toEqual(filters({ date: today, projectFilter: 'all' }));
   });
 
-  test('defaults are left out of the query string', () => {
+  test('only the day is written for an untouched filter bar', () => {
     expect(
       attendanceFiltersToSearchParams(
-        filters({ date: today, projectFilter: 'all' }),
-        today
+        filters({ date: today, projectFilter: 'all' })
       )
-    ).toBe('');
+    ).toBe(`date=${today}`);
   });
 
   test('a set filter bar survives the round trip', () => {
@@ -153,7 +152,7 @@ describe('attendance filters in the URL', () => {
       page: 3,
       pageSize: 25,
     });
-    const qs = attendanceFiltersToSearchParams(state, today);
+    const qs = attendanceFiltersToSearchParams(state);
     expect(
       attendanceFiltersFromSearchParams(new URLSearchParams(qs), today)
     ).toEqual(state);
@@ -162,7 +161,7 @@ describe('attendance filters in the URL', () => {
   test('malformed values fall back to the defaults', () => {
     const parsed = attendanceFiltersFromSearchParams(
       new URLSearchParams(
-        'date=yesterday&geofence=maybe&decision=x&page=-2&size=abc'
+        'date=2026-02-30&geofence=maybe&decision=x&page=-2&size=abc'
       ),
       today
     );
