@@ -40,6 +40,7 @@ import {
   getNameForId,
   truncateText,
   applyBreadcrumbOverrides,
+  applyInspectionCategoryCrumb,
   recordFallbackResolver,
 } from '@/lib/utils/breadcrumb-utils';
 import { Vendor } from '@tornotron/echno-core/vendor/types';
@@ -68,6 +69,10 @@ interface BreadcrumbsProps {
   labour?: Labour;
   siteTransfer?: SiteTransfer;
   asset?: Asset;
+  /** Names for non-numeric record ids, keyed by the id segment. */
+  recordNames?: Record<string, string>;
+  /** Category of the open inspection, for its QA/QC or Safety step. */
+  inspectionCategory?: string;
 }
 
 function getChatRoomName(room: ChatRoom): string {
@@ -99,6 +104,8 @@ export function Breadcrumbs({
   labour,
   siteTransfer,
   asset,
+  recordNames,
+  inspectionCategory,
 }: BreadcrumbsProps) {
   const chatRoomName = chatRoom ? getChatRoomName(chatRoom) : undefined;
   const pathname = usePathname();
@@ -141,28 +148,30 @@ export function Breadcrumbs({
       const isLast = index === filteredSegments.length - 1;
       const context = pathSegments.slice(0, actualIndex);
 
-      const fullName = isIdSegment(segment)
-        ? getNameForId(
-            segment,
-            context,
-            employee,
-            leaveRequests,
-            organizations,
-            project,
-            task,
-            issue,
-            chatRoomName,
-            recordFallbackResolver(asset),
-            vendor,
-            material,
-            indent,
-            storageLocation,
-            purchaseOrder,
-            labour,
-            siteTransfer
-          )
-        : (breadcrumbNameMap[segment] ??
-          segment.charAt(0).toUpperCase() + segment.slice(1));
+      const fullName =
+        recordNames?.[segment] ||
+        (isIdSegment(segment)
+          ? getNameForId(
+              segment,
+              context,
+              employee,
+              leaveRequests,
+              organizations,
+              project,
+              task,
+              issue,
+              chatRoomName,
+              recordFallbackResolver(asset),
+              vendor,
+              material,
+              indent,
+              storageLocation,
+              purchaseOrder,
+              labour,
+              siteTransfer
+            )
+          : (breadcrumbNameMap[segment] ??
+            segment.charAt(0).toUpperCase() + segment.slice(1)));
 
       const label = truncateText(fullName);
 
@@ -182,6 +191,7 @@ export function Breadcrumbs({
     );
 
   applyBreadcrumbOverrides(breadcrumbItems, pathname, searchParams, task);
+  applyInspectionCategoryCrumb(breadcrumbItems, pathname, inspectionCategory);
 
   const ITEMS_TO_SHOW_ON_MOBILE = 2;
   const shouldCollapse = breadcrumbItems.length > ITEMS_TO_SHOW_ON_MOBILE;

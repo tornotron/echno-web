@@ -4,6 +4,9 @@ import type { Project } from '@tornotron/echno-core/project/types';
 import type { Vendor } from '@tornotron/echno-core/vendor/types';
 import {
   applyBreadcrumbOverrides,
+  applyInspectionCategoryCrumb,
+  inspectionListPath,
+  parseInspectionRecordIds,
   getNameForId,
   recordFallbackResolver,
   truncateText,
@@ -212,5 +215,87 @@ describe('applyBreadcrumbOverrides', () => {
     // isLast recalculated onto the final crumb only
     expect(items.at(-1)!.isLast).toBe(true);
     expect(tasksCrumb.isLast).toBe(false);
+  });
+});
+
+function inspectionCrumb(href: string, label: string): BreadcrumbItemData {
+  return {
+    href,
+    label,
+    fullName: label,
+    isLast: false,
+    isNonInteractive: false,
+    isTruncated: false,
+  };
+}
+
+describe('inspection-module records', () => {
+  const uuid = '3f2c1a9e-8b7d-4c6e-9f10-112233445566';
+
+  test('an open inspection is read off the path, a sub-page is not', () => {
+    expect(
+      parseInspectionRecordIds(`/users/dashboard/inspections/${uuid}/run`)
+        .inspectionId
+    ).toBe(uuid);
+    expect(
+      parseInspectionRecordIds('/users/dashboard/inspections/qa-qc')
+        .inspectionId
+    ).toBeUndefined();
+    expect(
+      parseInspectionRecordIds(`/users/dashboard/inspections/ncr/${uuid}`)
+    ).toMatchObject({ inspectionId: undefined, ncrId: uuid });
+  });
+
+  test('bills and contracts are read off the billing paths', () => {
+    expect(
+      parseInspectionRecordIds('/users/dashboard/inspections/billing/bills/7')
+        .billId
+    ).toBe('7');
+    expect(
+      parseInspectionRecordIds(
+        '/users/dashboard/inspections/billing/contracts/12'
+      ).contractId
+    ).toBe('12');
+  });
+
+  test('a QA/QC inspection gets its list step back', () => {
+    const items = [
+      inspectionCrumb('/users/dashboard/inspections', 'Inspections'),
+      inspectionCrumb(
+        `/users/dashboard/inspections/${uuid}`,
+        'Slab pour check'
+      ),
+      inspectionCrumb(`/users/dashboard/inspections/${uuid}/run`, 'Run'),
+    ];
+    applyInspectionCategoryCrumb(
+      items,
+      `/users/dashboard/inspections/${uuid}/run`,
+      'qa-qc'
+    );
+    expect(items.map((i) => i.label)).toEqual([
+      'Inspections',
+      'QA/QC',
+      'Slab pour check',
+      'Run',
+    ]);
+    expect(items[1].href).toBe('/users/dashboard/inspections/qa-qc');
+    expect(items.at(-1)?.isLast).toBe(true);
+  });
+
+  test('a category with no list adds no step', () => {
+    const items = [
+      inspectionCrumb('/users/dashboard/inspections', 'Inspections'),
+      inspectionCrumb(`/users/dashboard/inspections/${uuid}`, 'Check'),
+    ];
+    applyInspectionCategoryCrumb(
+      items,
+      `/users/dashboard/inspections/${uuid}`,
+      'compliance'
+    );
+    expect(items).toHaveLength(2);
+    expect(inspectionListPath('compliance')).toBeUndefined();
+    expect(inspectionListPath('safety')).toBe(
+      '/users/dashboard/inspections/safety'
+    );
   });
 });

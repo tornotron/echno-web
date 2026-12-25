@@ -374,3 +374,104 @@ export function applyBreadcrumbOverrides(
     }
   }
 }
+
+// ---------------------------------------------------------------------------
+// Inspection-module records
+// ---------------------------------------------------------------------------
+
+/** The inspection-module records a path names, each by its raw id. */
+export interface InspectionRecordIds {
+  inspectionId?: string;
+  ncrId?: string;
+  checklistTemplateId?: string;
+  billId?: string;
+  contractId?: string;
+}
+
+const INSPECTION_SUBROUTES = new Set([
+  'new',
+  'qa-qc',
+  'safety',
+  'ncr',
+  'observations',
+  'checklists',
+  'reports',
+  'billing',
+]);
+
+/**
+ * Reads the ids of the inspection, NCR, checklist, bill and contract records a
+ * path names, so the breadcrumbs can show their names in place of the id.
+ *
+ * @param pathname - The current URL pathname.
+ * @returns The ids found; a record the path does not name is left undefined.
+ */
+export function parseInspectionRecordIds(
+  pathname: string
+): InspectionRecordIds {
+  const pick = (re: RegExp) => pathname.match(re)?.[1];
+  const inspection = pick(/\/inspections\/([^/]+)(?:\/|$)/);
+  return {
+    inspectionId:
+      inspection && !INSPECTION_SUBROUTES.has(inspection)
+        ? inspection
+        : undefined,
+    ncrId: pick(/\/inspections\/ncr\/([^/]+)/),
+    checklistTemplateId: pick(/\/inspections\/checklists\/([^/]+)/),
+    billId: pick(/\/billing\/bills\/([^/]+)/),
+    contractId: pick(/\/billing\/contracts\/(\d+)/),
+  };
+}
+
+/** The inspection categories that have a list page, keyed by URL segment. */
+const INSPECTION_CATEGORY_LISTS: Record<string, string> = {
+  'qa-qc': 'QA/QC',
+  safety: 'Safety',
+};
+
+/**
+ * The list page an open inspection belongs to, for the sidebar to highlight.
+ *
+ * @param category - The open inspection's category, once loaded.
+ * @returns The QA/QC or Safety list path, or undefined for other categories.
+ */
+export function inspectionListPath(
+  category: string | undefined
+): string | undefined {
+  return category && INSPECTION_CATEGORY_LISTS[category]
+    ? `/users/dashboard/inspections/${category}`
+    : undefined;
+}
+
+/**
+ * Inserts the QA/QC or Safety list between "Inspections" and an open
+ * inspection, so the trail reads the way the user came in.
+ *
+ * The URL of an inspection carries no category, so the step comes from the
+ * loaded record. Categories without a list of their own add nothing.
+ *
+ * @param items - The mutable breadcrumb items.
+ * @param pathname - The current URL pathname.
+ * @param category - The open inspection's category, once loaded.
+ */
+export function applyInspectionCategoryCrumb(
+  items: BreadcrumbItemData[],
+  pathname: string,
+  category: string | undefined
+): void {
+  const label = category ? INSPECTION_CATEGORY_LISTS[category] : undefined;
+  if (!label || !parseInspectionRecordIds(pathname).inspectionId) return;
+  const index = items.findIndex((item) => /\/inspections$/.test(item.href));
+  if (index === -1) return;
+  const href = `${items[index].href}/${category}`;
+  if (items[index + 1]?.href === href) return;
+  items.splice(index + 1, 0, {
+    href,
+    label,
+    fullName: label,
+    isLast: false,
+    isNonInteractive: false,
+    isTruncated: false,
+  });
+  recalcIsLast(items);
+}

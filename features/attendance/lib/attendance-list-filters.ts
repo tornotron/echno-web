@@ -93,3 +93,80 @@ export function attendanceListParamsFrom(
     size: filters.pageSize,
   };
 }
+
+const GEOFENCE_VALUES: ReadonlySet<string> = new Set<GeofenceHoldFilter>([
+  'all',
+  'held',
+  'withinBoundary',
+]);
+const DECISION_VALUES: ReadonlySet<string> = new Set<ApprovalDecisionFilter>([
+  'all',
+  'pending',
+  'approved',
+  'rejected',
+]);
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function positiveInt(raw: string | null, fallback: number): number {
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : fallback;
+}
+
+/**
+ * Reads the filter bar back out of the page URL.
+ *
+ * The list keeps its filters in the query string so that opening a record and
+ * pressing Back returns to the same day, project, search and page. Anything
+ * missing or malformed falls back to the default the controls start with.
+ *
+ * @param params - The page's current search params.
+ * @param today - The day to list when the URL names none, `YYYY-MM-DD`.
+ * @returns The filter-bar state the URL describes.
+ */
+export function attendanceFiltersFromSearchParams(
+  params: Pick<URLSearchParams, 'get'>,
+  today: string
+): AttendanceFilterState {
+  const date = params.get('date');
+  const geofence = params.get('geofence') as GeofenceHoldFilter | null;
+  const decision = params.get('decision') as ApprovalDecisionFilter | null;
+  return {
+    projectFilter: params.get('project') || 'all',
+    date: date && ISO_DAY.test(date) ? date : today,
+    statusFilter: params.get('status') || 'all',
+    geofenceHoldFilter:
+      geofence && GEOFENCE_VALUES.has(geofence) ? geofence : 'all',
+    decisionFilter:
+      decision && DECISION_VALUES.has(decision) ? decision : 'all',
+    search: params.get('q') ?? '',
+    page: positiveInt(params.get('page'), 1),
+    pageSize: positiveInt(params.get('size'), 10),
+  };
+}
+
+/**
+ * Writes the filter bar into a query string, leaving defaults out so a fresh
+ * visit keeps a clean URL.
+ *
+ * @param filters - The filter-bar state.
+ * @param today - Today's date, `YYYY-MM-DD`; omitted from the URL when listed.
+ * @returns The query string without a leading `?`.
+ */
+export function attendanceFiltersToSearchParams(
+  filters: AttendanceFilterState,
+  today: string
+): string {
+  const out = new URLSearchParams();
+  if (filters.projectFilter !== 'all')
+    out.set('project', filters.projectFilter);
+  if (filters.date !== today) out.set('date', filters.date);
+  if (filters.statusFilter !== 'all') out.set('status', filters.statusFilter);
+  if (filters.geofenceHoldFilter !== 'all')
+    out.set('geofence', filters.geofenceHoldFilter);
+  if (filters.decisionFilter !== 'all')
+    out.set('decision', filters.decisionFilter);
+  if (filters.search) out.set('q', filters.search);
+  if (filters.page !== 1) out.set('page', String(filters.page));
+  if (filters.pageSize !== 10) out.set('size', String(filters.pageSize));
+  return out.toString();
+}
