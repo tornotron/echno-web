@@ -13,6 +13,7 @@ import { useCan } from '@/hooks/use-can';
 import { PROJECT_WRITE_ACCESS } from '@/nav/access/roles';
 import type { Project } from '@tornotron/echno-core/project/types';
 import { TaskStatus } from '@tornotron/echno-core/task/types';
+import { markFinishingTasks } from '@/lib/schedule/finishing-tasks';
 
 interface ScheduleTabProps {
   project: Project;
@@ -30,14 +31,8 @@ export function ScheduleTab({ project }: ScheduleTabProps) {
     if (task) rescheduleTask(task, startAt, endAt);
   };
 
-  const finishCount = (() => {
-    const dated = tasks.filter((t) => t.endDate);
-    if (dated.length === 0) return 0;
-    const projectEnd = new Date(
-      Math.max(...dated.map((t) => t.endDate!.getTime()))
-    );
-    return dated.filter((t) => t.endDate! >= projectEnd).length;
-  })();
+  // The same marks the chart colours by, so the banner, the card and the bars agree.
+  const { finishCount } = markFinishingTasks(tasks);
 
   return (
     <div className="space-y-4">

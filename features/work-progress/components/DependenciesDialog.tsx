@@ -147,6 +147,7 @@ export function DependenciesDialog({
               <option value="">Select an activity</option>
               {candidates.map((a) => (
                 <option key={a.id} value={String(a.id)}>
+                  {a.scheduleId ? `${a.scheduleId} · ` : ''}
                   {a.wbsCode} {a.title}
                 </option>
               ))}

@@ -34,19 +34,24 @@ export const gates: { orgRoles: string[]; modules: string[] } = {
 };
 
 export const wbs = {
-  getSchedule: mock(
-    async (_projectId: number): Promise<unknown> => ({
-      activities: [],
-      dependencies: [],
-    })
-  ),
+  getSchedule: mock(async (_projectId: number): Promise<unknown> => ({
+    activities: [],
+    dependencies: [],
+  })),
   deleteActivity: mock(async () => {}),
+  previewImport: mock(
+    async (_projectId: number, _file: unknown): Promise<unknown> => ({})
+  ),
+  importSheet: mock(
+    async (_projectId: number, _file: unknown): Promise<unknown> => ({})
+  ),
 };
 
 export const workProgress = {
-  record: mock(
-    async (_req: unknown): Promise<unknown> => ({ id: 'r1', outcome: 'DONE' })
-  ),
+  record: mock(async (_req: unknown): Promise<unknown> => ({
+    id: 'r1',
+    outcome: 'DONE',
+  })),
   list: mock(async () => ({
     content: [],
     page: 0,
@@ -129,6 +134,8 @@ export function resetMocks() {
     id: 'r1',
     outcome: 'DONE',
   }));
+  wbs.previewImport.mockReset();
+  wbs.importSheet.mockReset();
   toast.success.mockClear();
   toast.error.mockClear();
 }

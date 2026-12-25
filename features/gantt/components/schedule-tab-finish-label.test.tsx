@@ -101,6 +101,36 @@ describe('Schedule tab finish-date wording', () => {
   });
 });
 
+function done(id: number): Task {
+  return {
+    ...task(id, '2026-03-30T00:00:00Z'),
+    status: TaskStatus.completed,
+  } as Task;
+}
+
+describe('Schedule tab agrees with the chart (Abin, 15 Dec retest)', () => {
+  test('a task with an end date and no start is neither drawn nor counted', () => {
+    const undated = {
+      ...task(1, '2026-04-30T00:00:00Z'),
+      startDate: undefined,
+    } as Task;
+    const { getByText, queryByText } = render(
+      <ScheduleTab
+        project={project([undated, task(2, '2026-03-30T00:00:00Z')])}
+      />
+    );
+    expect(getByText(/1 task sets the finish date/)).toBeInTheDocument();
+    expect(queryByText(/2 tasks set/)).toBeNull();
+  });
+
+  test('a project whose tasks are all completed shows no finish banner', () => {
+    const { container } = render(
+      <ScheduleTab project={project([done(1), done(2)])} />
+    );
+    expect(container.textContent).not.toMatch(/sets? the finish date/);
+  });
+});
+
 afterAll(() => {
   mock.module('@tornotron/echno-core/access/hooks', () => realAccess);
 });

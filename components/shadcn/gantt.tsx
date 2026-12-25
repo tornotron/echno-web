@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { addDays } from 'date-fns';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import {
   GanttCreateMarkerTrigger,
@@ -27,6 +26,7 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
+import { markFinishingTasks as markFinish } from '@/lib/schedule/finishing-tasks';
 import { cn } from '@/lib/utils/index';
 import {
   Task,
@@ -62,52 +62,12 @@ const STATUS_COLORS: Record<TaskStatus, string> = {
   [TaskStatus.completed]: '#22C55E',
 };
 
-/**
- * Marks the tasks ending on the latest date, and those ending within 7 days of
- * it. Tasks have no links between them, so this cannot say which delays would
- * move the finish date, and the labels do not claim to.
- */
+/** Adds the chart id to each task, with the finish marks shared with the Schedule tab banner. */
 function markFinishingTasks(tasks: Task[]): ProjectGanttTask[] {
-  const withDates = tasks.filter((task) => task.startDate && task.endDate);
-
-  if (withDates.length === 0) {
-    const result: ProjectGanttTask[] = [];
-    for (const task of tasks) {
-      result.push({
-        ...task,
-        ganttId: String(task.id ?? `${task.projectId}-${task.title}`),
-      });
-    }
-    return result;
-  }
-
-  let latestEndMs = withDates[0]!.endDate!.getTime();
-  for (const task of withDates) {
-    const endMs = task.endDate!.getTime();
-    if (endMs > latestEndMs) {
-      latestEndMs = endMs;
-    }
-  }
-
-  const projectEnd = new Date(latestEndMs);
-  const nearFinishThreshold = addDays(projectEnd, -7);
-
-  const result: ProjectGanttTask[] = [];
-  for (const task of tasks) {
-    const setsFinish = Boolean(task.endDate && task.endDate >= projectEnd);
-    const endsNearFinish = Boolean(
-      task.endDate && !setsFinish && task.endDate >= nearFinishThreshold
-    );
-
-    result.push({
-      ...task,
-      ganttId: String(task.id ?? `${task.projectId}-${task.title}`),
-      setsFinish,
-      endsNearFinish,
-    });
-  }
-
-  return result;
+  return markFinish(tasks).tasks.map((task) => ({
+    ...task,
+    ganttId: String(task.id ?? `${task.projectId}-${task.title}`),
+  }));
 }
 
 function getTaskDisplayColor(task: ProjectGanttTask): string {

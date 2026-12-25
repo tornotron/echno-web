@@ -207,8 +207,36 @@ describe('toPayload', () => {
         amount: 250,
         status: 'pending',
         targetDate: '2026-02-01',
+        wbsElementId: null,
       },
     ]);
+  });
+
+  test('a milestone carries its schedule milestone, and none unlinks it', () => {
+    const payload = toPayload(
+      formValues({
+        milestones: [
+          {
+            name: 'Plinth',
+            percentage: 10,
+            amount: 0,
+            status: 'pending',
+            date: '',
+            wbsElementId: 88,
+          },
+          {
+            name: 'Roof',
+            percentage: 15,
+            amount: 0,
+            status: 'pending',
+            date: '',
+          },
+        ],
+      })
+    );
+    const milestones = payload.milestones as Record<string, unknown>[];
+    expect(milestones[0].wbsElementId).toBe(88);
+    expect(milestones[1].wbsElementId).toBeNull();
   });
 
   test('a saved milestone keeps its id so an edit updates it in place', () => {

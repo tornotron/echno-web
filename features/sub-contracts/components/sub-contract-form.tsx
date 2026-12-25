@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { routes } from '@/nav';
 import { commercialTermErrors } from '@/services/sub-contracts-service';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
+import { useWbsSchedule } from '@tornotron/echno-core/wbs/hooks';
 import { Button } from '@/components/shadcn/button';
 import {
   Card,
@@ -55,6 +56,8 @@ interface Milestone {
   amount: number;
   status: string;
   date: string;
+  /** The schedule milestone (a WBS element of the contract's project) this payment falls due on. */
+  wbsElementId?: number;
 }
 
 export interface SubContractFormValues {
@@ -161,6 +164,7 @@ export function SubContractForm({
       amount: m.amount,
       status: m.status,
       date: normalizeDate(m.targetDate),
+      wbsElementId: m.wbsElementId,
     })) as Milestone[],
     notes: initialData?.notes ?? '',
   });
@@ -187,10 +191,16 @@ export function SubContractForm({
     clearError(field);
   };
 
+  const linkedProjectId = Number(formData.projectId) || undefined;
+  const schedule = useWbsSchedule(linkedProjectId);
+  const scheduleMilestones = (schedule.data?.activities ?? []).filter(
+    (a) => a.isMilestone
+  );
+
   const handleMilestoneChange = (
     index: number,
     field: string,
-    value: string | number
+    value: string | number | undefined
   ) => {
     const updatedMilestones = [...formData.milestones];
     updatedMilestones[index] = { ...updatedMilestones[index], [field]: value };
@@ -458,6 +468,14 @@ export function SubContractForm({
                           ...prev,
                           projectId: e.target.value,
                           projectName: chosen?.projectName ?? '',
+                          // A schedule milestone belongs to one project; the server refuses another project's.
+                          milestones:
+                            prev.projectId === e.target.value
+                              ? prev.milestones
+                              : prev.milestones.map((m) => ({
+                                  ...m,
+                                  wbsElementId: undefined,
+                                })),
                         }));
                       }}
                     >
@@ -855,6 +873,54 @@ export function SubContractForm({
                               )
                             }
                           />
+                        </div>
+                        <div className="space-y-2 md:col-span-2">
+                          <Label htmlFor={`milestone-schedule-${index}`}>
+                            Schedule milestone
+                          </Label>
+                          <select
+                            id={`milestone-schedule-${index}`}
+                            className="border-input bg-background h-9 w-full rounded-md border px-2 text-sm shadow-xs"
+                            value={
+                              milestone.wbsElementId
+                                ? String(milestone.wbsElementId)
+                                : ''
+                            }
+                            disabled={!linkedProjectId}
+                            onChange={(e) =>
+                              handleMilestoneChange(
+                                index,
+                                'wbsElementId',
+                                e.target.value
+                                  ? Number(e.target.value)
+                                  : undefined
+                              )
+                            }
+                          >
+                            <option value="">Not linked</option>
+                            {milestone.wbsElementId &&
+                              !scheduleMilestones.some(
+                                (a) => a.id === milestone.wbsElementId
+                              ) && (
+                                <option value={String(milestone.wbsElementId)}>
+                                  Linked schedule element
+                                </option>
+                              )}
+                            {scheduleMilestones.map((a) => (
+                              <option key={a.id} value={String(a.id)}>
+                                {a.scheduleId ? `${a.scheduleId} · ` : ''}
+                                {a.wbsCode} {a.title}
+                                {a.endDate ? ` (${a.endDate})` : ''}
+                              </option>
+                            ))}
+                          </select>
+                          <p className="text-muted-foreground text-xs">
+                            {linkedProjectId
+                              ? scheduleMilestones.length > 0
+                                ? "The payment falls due when this milestone of the project's schedule is reached."
+                                : "The project's schedule has no milestones yet. Mark an activity as a milestone on the project's WBS tab to link it here."
+                              : 'Link the contract to a project to pick one of its schedule milestones.'}
+                          </p>
                         </div>
                       </div>
                     </div>

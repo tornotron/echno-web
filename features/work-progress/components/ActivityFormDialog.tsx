@@ -84,6 +84,9 @@ export function ActivityFormDialog({
       ? String(activity.responsibleEmployeeId)
       : ''
   );
+  const [scheduleId, setScheduleId] = useState(activity?.scheduleId ?? '');
+  const [workPackage, setWorkPackage] = useState(activity?.workPackage ?? '');
+  const [doneBy, setDoneBy] = useState(activity?.doneBy ?? '');
   const [subContractId, setSubContractId] = useState(
     activity?.responsibleSubContractId
       ? String(activity.responsibleSubContractId)
@@ -128,6 +131,13 @@ export function ActivityFormDialog({
       if (budget !== '') data.budgetedCost = Number(budget);
       if (employeeId) data.responsibleEmployeeId = Number(employeeId);
       if (subContractId) data.responsibleSubContractId = Number(subContractId);
+      // An empty string clears these on the server, so send them only when they changed.
+      if (scheduleId.trim() !== (activity.scheduleId ?? ''))
+        data.scheduleId = scheduleId.trim();
+      if (workPackage.trim() !== (activity.workPackage ?? ''))
+        data.workPackage = workPackage.trim();
+      if (doneBy.trim() !== (activity.doneBy ?? ''))
+        data.doneBy = doneBy.trim();
       update.mutate(
         { projectId, elementId: activity.id, data },
         { onSuccess, onError }
@@ -146,6 +156,9 @@ export function ActivityFormDialog({
       budgetedCost: numberOrUndefined(budget),
       responsibleEmployeeId: numberOrUndefined(employeeId),
       responsibleSubContractId: numberOrUndefined(subContractId),
+      scheduleId: scheduleId.trim() || undefined,
+      workPackage: workPackage.trim() || undefined,
+      doneBy: doneBy.trim() || undefined,
     };
     create.mutate({ projectId, data }, { onSuccess, onError });
   };
@@ -194,6 +207,44 @@ export function ActivityFormDialog({
               />
             </div>
           </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="act-schedule-id">Schedule ID</Label>
+              <Input
+                id="act-schedule-id"
+                value={scheduleId}
+                onChange={(e) => setScheduleId(e.target.value)}
+                placeholder="A010"
+                maxLength={50}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="act-package">Work package</Label>
+              <Input
+                id="act-package"
+                value={workPackage}
+                onChange={(e) => setWorkPackage(e.target.value)}
+                placeholder="OC or P1"
+                maxLength={50}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="act-done-by">Done by</Label>
+              <Input
+                id="act-done-by"
+                value={doneBy}
+                onChange={(e) => setDoneBy(e.target.value)}
+                placeholder="Owner"
+                maxLength={255}
+              />
+            </div>
+          </div>
+          <p className="text-muted-foreground -mt-2 text-xs">
+            The Schedule ID names this activity when linking predecessors and
+            successors. The work package says who carries the cost: OC for the
+            owner, P1 and so on for a sub-contract package.
+          </p>
 
           {!editing && (
             <div className="space-y-1.5">
