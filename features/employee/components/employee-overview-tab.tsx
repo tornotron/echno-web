@@ -26,10 +26,8 @@ import {
   Download,
   UserPlus,
   ArrowRightLeft,
-  X,
   Shield,
   Wrench,
-  Plus,
   CalendarDays,
 } from 'lucide-react';
 import { format } from 'date-fns';
@@ -48,12 +46,13 @@ interface EmployeeOverviewTabProps {
   employeeProjects: Project[] | undefined;
   projectsLoading: boolean;
   currentRoles: OrgRole[];
-  availableRoles: OrgRole[];
-  isAdmin: boolean;
-  isRoleRemovePending: boolean;
+  /**
+   * Where this person's roles are changed: the organisation's Roles &
+   * Permissions screen, opened on them. Absent when the viewer may not open
+   * that screen, and then the roles are shown read-only.
+   */
+  manageRolesHref?: string;
   onAssignManager: () => void;
-  onAssignRole: () => void;
-  onRemoveRole: (role: OrgRole) => void;
 }
 
 export function EmployeeOverviewTab({
@@ -61,12 +60,8 @@ export function EmployeeOverviewTab({
   employeeProjects,
   projectsLoading,
   currentRoles,
-  availableRoles,
-  isAdmin,
-  isRoleRemovePending,
+  manageRolesHref,
   onAssignManager,
-  onAssignRole,
-  onRemoveRole,
 }: EmployeeOverviewTabProps) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -393,10 +388,12 @@ export function EmployeeOverviewTab({
                   Organization roles &amp; permissions
                 </CardDescription>
               </div>
-              {isAdmin && availableRoles.length > 0 && (
-                <Button variant="outline" size="sm" onClick={onAssignRole}>
-                  <Plus className="mr-1.5 h-3.5 w-3.5" />
-                  Assign
+              {manageRolesHref && (
+                <Button asChild variant="outline" size="sm">
+                  <Link href={manageRolesHref}>
+                    <Shield className="mr-1.5 h-3.5 w-3.5" />
+                    Manage roles
+                  </Link>
                 </Button>
               )}
             </div>
@@ -408,21 +405,10 @@ export function EmployeeOverviewTab({
                   <Badge
                     key={role}
                     variant="outline"
-                    className="flex items-center gap-1.5 pr-1"
+                    className="flex items-center gap-1.5"
                   >
                     <Shield className="h-3 w-3" />
                     {getOrgRoleLabel(role)}
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        className="ml-0.5 rounded-full p-0.5 opacity-60 transition-opacity hover:opacity-100 disabled:pointer-events-none"
-                        disabled={isRoleRemovePending}
-                        onClick={() => onRemoveRole(role)}
-                        aria-label={`Remove ${getOrgRoleLabel(role)}`}
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    )}
                   </Badge>
                 ))}
               </div>

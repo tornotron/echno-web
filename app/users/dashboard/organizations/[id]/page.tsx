@@ -1,6 +1,6 @@
 'use client';
 
-import { notFound } from 'next/navigation';
+import { notFound, useSearchParams } from 'next/navigation';
 import { useState, use } from 'react';
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
@@ -52,7 +52,18 @@ export default function OrganizationDetailPage({
 }: OrganizationDetailPageProps) {
   const resolvedParams = use(params);
   const organizationId = Number.parseInt(resolvedParams.id);
-  const [activeTab, setActiveTab] = useState<OrganizationTab>('overview');
+  // An employee page links here as ?tab=access&person=<employeeId> to have
+  // that person's roles changed; the tab still shows only to a holder of
+  // access:read.
+  const searchParams = useSearchParams();
+  const linkedPerson = Number(searchParams.get('person'));
+  const initialPersonId =
+    Number.isInteger(linkedPerson) && linkedPerson > 0
+      ? linkedPerson
+      : undefined;
+  const [activeTab, setActiveTab] = useState<OrganizationTab>(() =>
+    searchParams.get('tab') === 'access' ? 'access' : 'overview'
+  );
   // The Roles & Permissions screen holds unsaved edits until Save; leaving
   // the tab asks first.
   const [accessDirty, setAccessDirty] = useState(false);
@@ -281,7 +292,10 @@ export default function OrganizationDetailPage({
       )}
 
       {activeTab === 'access' && canReadAccess && (
-        <AccessView onDirtyChange={setAccessDirty} />
+        <AccessView
+          onDirtyChange={setAccessDirty}
+          initialPersonId={initialPersonId}
+        />
       )}
 
       <DiscardChangesDialog

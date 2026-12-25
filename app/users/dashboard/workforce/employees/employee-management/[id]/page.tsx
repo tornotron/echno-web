@@ -1,33 +1,24 @@
 'use client';
 
 import { use, useState } from 'react';
-import {
-  AssignManagerDialog,
-  AssignRoleDialog,
-  RemoveRoleDialog,
-} from '@/features/employee/components/employee-alert-dialogs';
+import { AssignManagerDialog } from '@/features/employee/components/employee-alert-dialogs';
 import { User, Loader2, CalendarDays } from 'lucide-react';
-import { OrgRole, getOrgRoleLabel } from '@tornotron/echno-core/employee/types';
 import {
   useCurrentUserEmployee,
   useEmployees,
   useManagers,
 } from '@tornotron/echno-core/employee/hooks';
 import { useAssignManager } from '@tornotron/echno-core/employee/hooks';
-import {
-  useRoleManagement,
-  useAssignRole,
-  useUnassignRole,
-} from '@tornotron/echno-core/role-management/hooks';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useRoleManagement } from '@tornotron/echno-core/role-management/hooks';
+import { useCurrentUserAccess } from '@tornotron/echno-core/access/hooks';
+import { mayOpenScreen } from '@/features/access/lib/permissions';
+import { routes } from '@/nav';
 import { useProjectsByEmployee } from '@tornotron/echno-core/project/hooks';
 import { EmployeeLeaveSection } from '@/features/leave/components/employee-leave-section';
 import { EmployeeOverviewTab } from '@/features/employee/components/employee-overview-tab';
 import { EmployeeErrorState } from '@/features/employee/components/employee-error-state';
 import { EmployeeDetailsHeader } from '@/features/employee/components/employee-details-header';
 import { toast } from '@/lib/styles/toast-styles';
-import { assignableOrgRoles } from '@/lib/rbac/assignable-org-roles';
-import { logger } from '@/lib/logger';
 
 interface EmployeeDetailPageProps {
   params: Promise<{
@@ -45,7 +36,6 @@ export default function EmployeeDetailPage({
   const { data: managers = [], isLoading: managersLoading } = useManagers();
   const assignManagerMutation = useAssignManager();
   const { data: currentUserEmployee } = useCurrentUserEmployee();
-  const { isAdmin } = useAuthorization();
   const [activeTab, setActiveTab] = useState<'overview' | 'leave'>('overview');
   const [showAssignManagerDialog, setShowAssignManagerDialog] = useState(false);
 
@@ -53,17 +43,12 @@ export default function EmployeeDetailPage({
   const { data: employeeProjects, isLoading: projectsLoading } =
     useProjectsByEmployee(employeeId);
 
-  // Role management. The dialog offers the Keycloak organisation roles the
-  // assign endpoint accepts, less the ones this employee already holds. It is
-  // built from the held roles rather than from `availableRoles`, which is every
-  // echno-core job family the employee lacks and so cannot name a backend role
-  // core has not carried across yet.
+  // Roles are shown here read-only. They are changed on the organisation's
+  // Roles & Permissions screen, which assigns through the access API and
+  // checks that the caller may hand out each role; the link opens it on this
+  // person, for a viewer who may open that screen at all.
   const { currentRoles } = useRoleManagement(employeeId);
-  const assignableRoles = assignableOrgRoles(currentRoles);
-  const assignRole = useAssignRole();
-  const unassignRole = useUnassignRole();
-  const [showAssignRoleDialog, setShowAssignRoleDialog] = useState(false);
-  const [roleToRemove, setRoleToRemove] = useState<OrgRole | null>(null);
+  const { access } = useCurrentUserAccess();
 
   if (isLoading) {
     return (
@@ -80,6 +65,11 @@ export default function EmployeeDetailPage({
   if (!employee) {
     return <EmployeeErrorState employeeId={employeeId} variant="not-found" />;
   }
+
+  const manageRolesHref =
+    employee.organizationId && mayOpenScreen(access, employee.organizationId)
+      ? `${routes.organizations.detail(employee.organizationId).href}?tab=access&person=${employee.id}`
+      : undefined;
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -118,12 +108,8 @@ export default function EmployeeDetailPage({
           employeeProjects={employeeProjects}
           projectsLoading={projectsLoading}
           currentRoles={currentRoles}
-          availableRoles={assignableRoles}
-          isAdmin={isAdmin}
-          isRoleRemovePending={unassignRole.isPending}
+          manageRolesHref={manageRolesHref}
           onAssignManager={() => setShowAssignManagerDialog(true)}
-          onAssignRole={() => setShowAssignRoleDialog(true)}
-          onRemoveRole={(role) => setRoleToRemove(role)}
         />
       )}
 
@@ -158,67 +144,6 @@ export default function EmployeeDetailPage({
                   description: error.message,
                 });
               },
-            }
-          );
-        }}
-      />
-
-      <AssignRoleDialog
-        open={showAssignRoleDialog}
-        onOpenChange={setShowAssignRoleDialog}
-        availableRoles={assignableRoles}
-        isPending={assignRole.isPending}
-        onConfirm={(role) => {
-          if (!employee.id) return;
-          assignRole.mutate(
-            { employeeId: employee.id, orgRole: role },
-            {
-              onSuccess: () => {
-                toast.success('Role assigned successfully', {
-                  description: `${getOrgRoleLabel(role)} has been assigned.`,
-                });
-                setShowAssignRoleDialog(false);
-              },
-              // The server's message can name internal enums and their
-              // members, so it goes to the log and the user gets copy that
-              // tells them what to do instead.
-              onError: (error) => {
-                logger.error('Assign org role failed', error, {
-                  employeeId: employee.id,
-                  orgRole: role,
-                });
-                toast.error('Unable to assign role', {
-                  description:
-                    'The selected role could not be assigned. Please try again or contact your administrator.',
-                });
-              },
-            }
-          );
-        }}
-      />
-
-      <RemoveRoleDialog
-        open={roleToRemove !== null}
-        onOpenChange={(open) => {
-          if (!open) setRoleToRemove(null);
-        }}
-        roleName={roleToRemove ? getOrgRoleLabel(roleToRemove) : ''}
-        employeeName={employee.name}
-        isPending={unassignRole.isPending}
-        onConfirm={() => {
-          if (!roleToRemove || !employee.id) return;
-          unassignRole.mutate(
-            { employeeId: employee.id, orgRole: roleToRemove },
-            {
-              onSuccess: () =>
-                toast.success('Role Removed', {
-                  description: `${getOrgRoleLabel(roleToRemove)} has been removed successfully.`,
-                }),
-              onError: (error) =>
-                toast.error('Failed to remove role', {
-                  description: error.message,
-                }),
-              onSettled: () => setRoleToRemove(null),
             }
           );
         }}
