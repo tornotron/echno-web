@@ -13,22 +13,34 @@ import {
   useMandate,
   usePublicPlans,
 } from '@tornotron/echno-core/billing/hooks';
-import { exceedsAfaCap, type BillingPeriod, type Plan } from '@tornotron/echno-core/billing/types';
+import {
+  exceedsAfaCap,
+  type BillingPeriod,
+  type Plan,
+} from '@tornotron/echno-core/billing/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/shadcn/alert';
 import { Button } from '@/components/shadcn/button';
 import { toast } from '@/lib/styles/toast-styles';
 import { formatDate } from '@/lib/utils/date-utils';
 import { useCheckout, type UseCheckoutOptions } from '../hooks/use-checkout';
-import { BILLING_ADMIN_ONLY_MESSAGE, isForbiddenError } from '../lib/billing-messages';
+import {
+  BILLING_ADMIN_ONLY_MESSAGE,
+  isForbiddenError,
+} from '../lib/billing-messages';
 import { BillingEventsList } from './billing-events-list';
 import { MandateTerms } from './mandate-terms';
 import { PlanPicker } from './plan-picker';
-import { SubscriptionStatusCard, describeSubscription } from './subscription-status-card';
+import {
+  SubscriptionStatusCard,
+  describeSubscription,
+} from './subscription-status-card';
 
 /** Polls the projection while a verified checkout waits for the webhook to activate it. */
 const PENDING_POLL_MS = 5000;
 
-export function BillingSettingsView({ checkout }: { checkout?: UseCheckoutOptions } = {}) {
+export function BillingSettingsView({
+  checkout,
+}: { checkout?: UseCheckoutOptions } = {}) {
   const searchParams = useSearchParams();
   const highlightFeature = searchParams?.get('feature') ?? null;
   const queryClient = useQueryClient();
@@ -52,7 +64,8 @@ export function BillingSettingsView({ checkout }: { checkout?: UseCheckoutOption
   // an old row on another plan is skipped and the poll continues (#453).
   const pendingPlan = flow.step.kind === 'verified' ? flow.step.plan : null;
   const projected = subscription.data;
-  const projectedStatus = projected?.plan?.code === pendingPlan?.code ? projected?.status : undefined;
+  const projectedStatus =
+    projected?.plan?.code === pendingPlan?.code ? projected?.status : undefined;
   const { reset: resetFlow, activationFailed } = flow;
   useEffect(() => {
     if (!awaitingActivation || !pendingPlan || !projectedStatus) return;
@@ -67,8 +80,19 @@ export function BillingSettingsView({ checkout }: { checkout?: UseCheckoutOption
     if (projectedStatus === 'PAST_DUE') return;
     // INCOMPLETE_EXPIRED, UNPAID, CANCELED and the rest: the activation is over
     // and it did not succeed. Stop polling and say so instead of waiting forever.
-    activationFailed(projectedStatus, describeSubscription(projected ?? null).message);
-  }, [awaitingActivation, pendingPlan, projected, projectedStatus, resetFlow, activationFailed, queryClient]);
+    activationFailed(
+      projectedStatus,
+      describeSubscription(projected ?? null).message
+    );
+  }, [
+    awaitingActivation,
+    pendingPlan,
+    projected,
+    projectedStatus,
+    resetFlow,
+    activationFailed,
+    queryClient,
+  ]);
 
   const onSelect = (plan: Plan, period: BillingPeriod) => {
     const free = plan.monthlyPrice === 0 && plan.annualPrice === 0;
@@ -77,7 +101,10 @@ export function BillingSettingsView({ checkout }: { checkout?: UseCheckoutOption
         { planCode: plan.code, billingPeriod: period },
         {
           onSuccess: () => toast.success(`Switched to ${plan.name}.`),
-          onError: (error) => toast.error(error instanceof Error ? error.message : 'Could not switch plan'),
+          onError: (error) =>
+            toast.error(
+              error instanceof Error ? error.message : 'Could not switch plan'
+            ),
         }
       );
       return;
@@ -85,7 +112,11 @@ export function BillingSettingsView({ checkout }: { checkout?: UseCheckoutOption
     // A cycle above the auto-debit cap needs the per-charge approval flag on
     // the session or the backend refuses it; the mandate step still shows the
     // clause and takes the buyer's consent before any payment opens (#452).
-    void flow.start(plan, period, exceedsAfaCap(plan, period, provider.data?.afaCapPaise));
+    void flow.start(
+      plan,
+      period,
+      exceedsAfaCap(plan, period, provider.data?.afaCapPaise)
+    );
   };
 
   const step = flow.step;
@@ -111,9 +142,16 @@ export function BillingSettingsView({ checkout }: { checkout?: UseCheckoutOption
               // The backend says what happened: a subscription with no billing period
               // running yet (authorized, nothing charged) ends at once, not at period end.
               onSuccess: (result) =>
-                toast.success(result?.message || 'Cancellation scheduled for the end of the current period.'),
+                toast.success(
+                  result?.message ||
+                    'Cancellation scheduled for the end of the current period.'
+                ),
               onError: (error) =>
-                toast.error(error instanceof Error ? error.message : 'Could not cancel the subscription'),
+                toast.error(
+                  error instanceof Error
+                    ? error.message
+                    : 'Could not cancel the subscription'
+                ),
             }
           )
         }
@@ -124,9 +162,14 @@ export function BillingSettingsView({ checkout }: { checkout?: UseCheckoutOption
         <Alert data-testid="mandate-summary">
           <AlertTitle>Automatic payments</AlertTitle>
           <AlertDescription>
-            {mandate.data.method === 'UNKNOWN' ? 'Mandate' : mandate.data.method.replace('_', ' ')}{' '}
+            {mandate.data.method === 'UNKNOWN'
+              ? 'Mandate'
+              : mandate.data.method.replace('_', ' ')}{' '}
             {mandate.data.status.toLowerCase()}
-            {mandate.data.authorizedAt ? `, authorized on ${formatDate(mandate.data.authorizedAt)}` : ''}.
+            {mandate.data.authorizedAt
+              ? `, authorized on ${formatDate(mandate.data.authorizedAt)}`
+              : ''}
+            .
           </AlertDescription>
         </Alert>
       )}
@@ -135,8 +178,9 @@ export function BillingSettingsView({ checkout }: { checkout?: UseCheckoutOption
         <Alert data-testid="checkout-pending">
           <AlertTitle>Authorization pending</AlertTitle>
           <AlertDescription>
-            Your payment was received and is being confirmed with the provider. {step.plan.name} activates
-            as soon as the confirmation arrives; this page updates on its own.
+            Your payment was received and is being confirmed with the provider.{' '}
+            {step.plan.name} activates as soon as the confirmation arrives; this
+            page updates on its own.
           </AlertDescription>
         </Alert>
       )}
@@ -144,8 +188,8 @@ export function BillingSettingsView({ checkout }: { checkout?: UseCheckoutOption
         <Alert variant="destructive" data-testid="activation-failed">
           <AlertTitle>Activation did not complete</AlertTitle>
           <AlertDescription className="flex flex-wrap items-center gap-2">
-            {step.plan.name} was not activated ({step.status.toLowerCase().replaceAll('_', ' ')}).{' '}
-            {step.message}
+            {step.plan.name} was not activated (
+            {step.status.toLowerCase().replaceAll('_', ' ')}). {step.message}
             <Button size="sm" variant="outline" onClick={flow.reset}>
               Dismiss
             </Button>
@@ -155,7 +199,9 @@ export function BillingSettingsView({ checkout }: { checkout?: UseCheckoutOption
       {step.kind === 'verifying' && (
         <Alert>
           <AlertTitle>Verifying payment</AlertTitle>
-          <AlertDescription>Confirming the payment with the server.</AlertDescription>
+          <AlertDescription>
+            Confirming the payment with the server.
+          </AlertDescription>
         </Alert>
       )}
       {step.kind === 'dismissed' && (
@@ -163,7 +209,11 @@ export function BillingSettingsView({ checkout }: { checkout?: UseCheckoutOption
           <AlertTitle>Checkout closed</AlertTitle>
           <AlertDescription className="flex flex-wrap items-center gap-2">
             No payment was made.
-            <Button size="sm" variant="outline" onClick={() => flow.acceptMandate()}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => flow.acceptMandate()}
+            >
               Reopen payment
             </Button>
             <Button size="sm" variant="ghost" onClick={flow.reset}>
@@ -187,7 +237,9 @@ export function BillingSettingsView({ checkout }: { checkout?: UseCheckoutOption
       {plans.isError ? (
         <Alert variant="destructive">
           <AlertTitle>Plans unavailable</AlertTitle>
-          <AlertDescription>The plan catalog could not be loaded. Try again later.</AlertDescription>
+          <AlertDescription>
+            The plan catalog could not be loaded. Try again later.
+          </AlertDescription>
         </Alert>
       ) : (
         <PlanPicker
