@@ -17,6 +17,7 @@ import {
   useAccessUsers,
   useCurrentUserAccess,
 } from '@tornotron/echno-core/access/hooks';
+import { useProjects } from '@tornotron/echno-core/project/hooks';
 import {
   shownAreas,
   shownSections,
@@ -51,6 +52,8 @@ export function AccessView({
   const rolesQuery = useAccessRoles();
   const usersQuery = useAccessUsers();
   const { access, isLoading: accessLoading } = useCurrentUserAccess();
+  // For giving a role on one project, and naming it where one is held so.
+  const { data: projects } = useProjects();
   const catalog = catalogQuery.data;
   const roles = useMemo(() => rolesQuery.data ?? [], [rolesQuery.data]);
   const users = useMemo(() => usersQuery.data ?? [], [usersQuery.data]);
@@ -157,6 +160,7 @@ export function AccessView({
           sections={sections}
           roles={roles}
           users={users}
+          projects={projects ?? []}
           standing={standing}
           draft={draft}
           onDraftChange={setDraft}
@@ -166,6 +170,7 @@ export function AccessView({
         <UsersTab
           users={users}
           roles={roles}
+          projects={projects ?? []}
           standing={standing}
           selectedId={personId}
           onSelect={(id) =>

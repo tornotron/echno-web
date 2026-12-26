@@ -86,3 +86,14 @@ export function cellLabel(
 /** "1 person", "3 people". */
 export const peopleCount = (n: number) =>
   `${n} ${n === 1 ? 'person' : 'people'}`;
+
+/** A project as a role assignment names it. */
+export interface ProjectName {
+  id: number;
+  projectName: string;
+}
+
+export const projectLabel = (
+  projects: readonly ProjectName[],
+  projectId: number
+) => projects.find((p) => p.id === projectId)?.projectName ?? 'One project';

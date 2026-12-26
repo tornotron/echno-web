@@ -110,12 +110,23 @@ const caller = accessOf({
 });
 
 describe('what the screen shows', () => {
-  test('an area with no enforced action is left out', () => {
+  test("lists every catalog area, then the ticket's modules without one", () => {
     expect(shownAreas(catalog).map((a) => a.id)).toEqual([
-      'assets',
-      'wbs',
-      'access',
+      ...catalog.areas.map((a) => a.id),
+      'dashboard',
+      'reports',
+      'echno-bot',
     ]);
+  });
+
+  test('Echno Bot is not listed twice once the assistant has an area', () => {
+    const assistant = { ...catalog.areas[0], id: 'assistant' };
+    const ids = shownAreas({
+      ...catalog,
+      areas: [...catalog.areas, assistant],
+    }).map((a) => a.id);
+    expect(ids).toContain('assistant');
+    expect(ids).not.toContain('echno-bot');
   });
 
   test('of two scopes on one action, the wider is kept', () => {

@@ -5,6 +5,14 @@ import { Loader2, Lock, X } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/shadcn/avatar';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
+import { refusesProject } from '@/lib/access/role-rules';
 import { useSetAccessUserRoles } from '@tornotron/echno-core/access/hooks';
 import type {
   AccessRole,
@@ -13,7 +21,7 @@ import type {
 } from '@tornotron/echno-core/access/types';
 import { toast } from '@/lib/styles/toast-styles';
 import { errorMessage } from '../lib/error-message';
-import { scopeLabel } from '../lib/labels';
+import { projectLabel, scopeLabel, type ProjectName } from '../lib/labels';
 import { mayAssign, type AccessStanding } from '../lib/permissions';
 import { AddPicker } from './add-picker';
 
@@ -37,19 +45,24 @@ const sameRoles = (
 interface PersonPanelProps {
   person: AccessUser;
   roles: AccessRole[];
+  projects: ProjectName[];
   standing: AccessStanding;
   onDirtyChange: (dirty: boolean) => void;
   onClose: () => void;
 }
 
+const ORGANIZATION = 'organization';
+
 /**
  * One person beside the Users table: the roles they hold, which a caller
  * who may assign them can add or take off and then save, and any access
- * given to them directly, which this screen only shows.
+ * given to them directly, which this screen only shows. A role is added across
+ * the organization and may then be held on one project instead.
  */
 export function PersonPanel({
   person,
   roles,
+  projects,
   standing,
   onDirtyChange,
   onClose,
@@ -164,8 +177,60 @@ export function PersonPanel({
                   className="inline-flex h-7 items-center gap-1 rounded-full border bg-white pr-1 pl-2.5 text-sm text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
                 >
                   {label}
-                  {held.projectId !== undefined && (
-                    <span className="text-xs text-zinc-500">· one project</span>
+                  {role && mayChange(role) && !refusesProject(role) ? (
+                    <Select
+                      value={String(held.projectId ?? ORGANIZATION)}
+                      onValueChange={(value) =>
+                        update(
+                          draft.map((d) =>
+                            sameRole(d, held)
+                              ? {
+                                  roleId: d.roleId,
+                                  projectId:
+                                    value === ORGANIZATION
+                                      ? undefined
+                                      : Number(value),
+                                }
+                              : d
+                          )
+                        )
+                      }
+                      disabled={save.isPending}
+                    >
+                      <SelectTrigger
+                        aria-label={`Where ${label} holds`}
+                        className="h-6 max-w-44 border-0 px-1.5 text-xs text-zinc-500 shadow-none"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {[undefined, ...projects.map((p) => p.id)]
+                          .filter(
+                            (id) =>
+                              id === held.projectId ||
+                              !draft.some(
+                                (d) =>
+                                  d.roleId === held.roleId && d.projectId === id
+                              )
+                          )
+                          .map((id) => (
+                            <SelectItem
+                              key={id ?? ORGANIZATION}
+                              value={String(id ?? ORGANIZATION)}
+                            >
+                              {id === undefined
+                                ? 'Whole organization'
+                                : projectLabel(projects, id)}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    held.projectId !== undefined && (
+                      <span className="text-xs text-zinc-500">
+                        · {projectLabel(projects, held.projectId)}
+                      </span>
+                    )
                   )}
                   {mayChange(role) && (
                     <button

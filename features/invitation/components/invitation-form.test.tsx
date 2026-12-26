@@ -67,6 +67,7 @@ const ROLES = [
 ];
 
 let rolesResult: { data?: AccessRole[]; isLoading: boolean; isError: boolean };
+let inviterRows: Array<{ employeeId: number; roleIds: string[] }>;
 let activeEmployees: Array<{ id: number; status: string }>;
 const sent: CreateMemberInvitationRequest[] = [];
 const pushed: string[] = [];
@@ -81,6 +82,10 @@ mock.module('next/navigation', () => ({
 mock.module('@tornotron/echno-core/access/hooks', () => ({
   ...originals.access,
   useAccessRoles: () => rolesResult,
+  useAccessUsers: () => ({ data: inviterRows }),
+  useCurrentUserAccess: () => ({
+    access: { employeeId: 1, grants: {}, projectGrants: {} },
+  }),
 }));
 mock.module('@tornotron/echno-core/project/hooks', () => ({
   ...originals.project,
@@ -169,6 +174,7 @@ beforeEach(() => {
   rolesResult = { data: ROLES, isLoading: false, isError: false };
   // No active employee: the first-employee exemption, so no manager is needed.
   activeEmployees = [];
+  inviterRows = [];
   sent.length = 0;
   pushed.length = 0;
 });
@@ -181,6 +187,23 @@ describe('InvitationForm roles', () => {
     expect(q('[data-testid="role-site-engineer"]') !== null).toBe(true);
     expect(q('[data-testid="role-management-director"]') !== null).toBe(true);
     expect(q('[data-testid="role-employee"]') === null).toBe(true);
+  });
+
+  test('offers only the roles the inviter may assign', () => {
+    rolesResult = {
+      data: [
+        ...ROLES,
+        role('admin', 'Admin', {
+          grantableRoleIds: ['id-management-director'],
+        }),
+      ],
+      isLoading: false,
+      isError: false,
+    };
+    inviterRows = [{ employeeId: 1, roleIds: ['id-admin'] }];
+    renderForm();
+    expect(q('[data-testid="role-management-director"]') !== null).toBe(true);
+    expect(q('[data-testid="role-site-engineer"]') === null).toBe(true);
   });
 
   test('a role with an old counterpart offers no project and says why', async () => {

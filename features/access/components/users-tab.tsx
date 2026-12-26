@@ -32,6 +32,7 @@ import type {
   AccessUser,
 } from '@tornotron/echno-core/access/types';
 import { cn } from '@/lib/utils';
+import type { ProjectName } from '../lib/labels';
 import type { AccessStanding } from '../lib/permissions';
 import { ChipList } from './chip-list';
 import { initialsOf, PersonPanel } from './person-panel';
@@ -39,6 +40,7 @@ import { initialsOf, PersonPanel } from './person-panel';
 interface UsersTabProps {
   users: AccessUser[];
   roles: AccessRole[];
+  projects: ProjectName[];
   standing: AccessStanding;
   selectedId: number | null;
   onSelect: (employeeId: number | null) => void;
@@ -49,6 +51,7 @@ interface UsersTabProps {
 export function UsersTab({
   users,
   roles,
+  projects,
   standing,
   selectedId,
   onSelect,
@@ -221,6 +224,7 @@ export function UsersTab({
           key={selected.employeeId}
           person={selected}
           roles={roles}
+          projects={projects}
           standing={standing}
           onDirtyChange={onDirtyChange}
           onClose={() => onSelect(null)}

@@ -24,7 +24,7 @@ import type {
   AccessUser,
 } from '@tornotron/echno-core/access/types';
 import { areaIcon } from '../lib/module-icons';
-import { peopleCount } from '../lib/labels';
+import { peopleCount, projectLabel, type ProjectName } from '../lib/labels';
 import {
   mayAssign,
   mayChangeDetails,
@@ -48,6 +48,7 @@ interface RolePanelProps {
   sections: string[];
   standing: AccessStanding;
   users: AccessUser[];
+  projects: ProjectName[];
   /** The role's cells as the matrix shows them, unsaved edits included. */
   cells: PermissionMap;
   onEdit: (area: string, cell: AreaGrants) => void;
@@ -75,6 +76,7 @@ export function RolePanel({
   sections,
   standing,
   users,
+  projects,
   cells,
   onEdit,
   tab,
@@ -320,7 +322,7 @@ export function RolePanel({
                           <p className="truncate text-xs text-zinc-500">
                             {a.projectId === undefined
                               ? 'Across the organization'
-                              : 'On one project'}
+                              : projectLabel(projects, a.projectId)}
                             {person?.designation && ` · ${person.designation}`}
                           </p>
                         </div>
