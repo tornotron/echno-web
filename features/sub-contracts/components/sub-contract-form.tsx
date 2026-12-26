@@ -98,7 +98,7 @@ export interface SubContractFormProps {
   isEditMode: boolean;
   id?: string;
   /** When provided, called with the validated form values instead of the mock submit. */
-  onSubmit?: (values: SubContractFormValues) => void;
+  onSubmit: (values: SubContractFormValues) => void;
   /** Disables the submit button while a mutation is in flight. */
   isSubmitting?: boolean;
 }
@@ -256,18 +256,7 @@ export function SubContractForm({
       );
       return;
     }
-    if (onSubmit) {
-      onSubmit(formData);
-      return;
-    }
-    setTimeout(() => {
-      toast.success(
-        isEditMode
-          ? 'Sub-contract updated successfully'
-          : 'Sub-contract created successfully'
-      );
-      router.push(routes.thirdParty.subContracts.href);
-    }, 500);
+    onSubmit(formData);
   };
 
   const handleCancel = () => {

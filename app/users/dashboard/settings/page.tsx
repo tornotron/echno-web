@@ -13,125 +13,17 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
-import { Switch } from '@/components/shadcn/switch';
 import { Label } from '@/components/shadcn/label';
-import { Separator } from '@/components/shadcn/separator';
-import {
-  User as UserIcon,
-  Moon,
-  Sun,
-  Bell,
-  Shield,
-  Mail,
-  Smartphone,
-  Eye,
-  Lock,
-  AlertTriangle,
-} from 'lucide-react';
+import { User as UserIcon, Moon, Sun, Bell, AlertTriangle } from 'lucide-react';
 import { BillingSettingsCard } from '@/features/billing';
 import { VisionSettingsCard } from '@/features/vision';
 import { toast } from '@/lib/styles/toast-styles';
-
-interface NotificationSettings {
-  emailNotifications: boolean;
-  pushNotifications: boolean;
-  projectUpdates: boolean;
-  taskReminders: boolean;
-  leaveUpdates: boolean;
-}
-
-interface PrivacySettings {
-  profileVisibility: boolean;
-  activityStatus: boolean;
-  dataSharing: boolean;
-}
 
 export default function SettingsPage() {
   const router = useRouter();
   const { data: user, isLoading: isUserLoading } = useUser();
   const { theme, setTheme } = useTheme();
   const [mounted] = useState(globalThis.window !== undefined);
-
-  // Notification settings - initialize from localStorage
-  const [notifications, setNotifications] = useState<NotificationSettings>(
-    () => {
-      if (globalThis.window === undefined) {
-        return {
-          emailNotifications: true,
-          pushNotifications: true,
-          projectUpdates: true,
-          taskReminders: true,
-          leaveUpdates: true,
-        };
-      }
-
-      const savedNotifications = localStorage.getItem('notificationSettings');
-      if (savedNotifications) {
-        try {
-          return JSON.parse(savedNotifications);
-        } catch (error) {
-          console.error('Failed to parse notification settings:', error);
-        }
-      }
-
-      return {
-        emailNotifications: true,
-        pushNotifications: true,
-        projectUpdates: true,
-        taskReminders: true,
-        leaveUpdates: true,
-      };
-    }
-  );
-
-  // Privacy settings - initialize from localStorage
-  const [privacy, setPrivacy] = useState<PrivacySettings>(() => {
-    if (globalThis.window === undefined) {
-      return {
-        profileVisibility: true,
-        activityStatus: true,
-        dataSharing: false,
-      };
-    }
-
-    const savedPrivacy = localStorage.getItem('privacySettings');
-    if (savedPrivacy) {
-      try {
-        return JSON.parse(savedPrivacy);
-      } catch (error) {
-        console.error('Failed to parse privacy settings:', error);
-      }
-    }
-
-    return {
-      profileVisibility: true,
-      activityStatus: true,
-      dataSharing: false,
-    };
-  });
-
-  // Save notification settings to localStorage
-  const updateNotificationSetting = (
-    key: keyof NotificationSettings,
-    value: boolean
-  ) => {
-    const newSettings = { ...notifications, [key]: value };
-    setNotifications(newSettings);
-    localStorage.setItem('notificationSettings', JSON.stringify(newSettings));
-    toast.success('Settings Updated', {
-      description: 'Your notification preferences have been saved',
-    });
-  };
-
-  // Save privacy settings to localStorage
-  const updatePrivacySetting = (key: keyof PrivacySettings, value: boolean) => {
-    const newSettings = { ...privacy, [key]: value };
-    setPrivacy(newSettings);
-    localStorage.setItem('privacySettings', JSON.stringify(newSettings));
-    toast.success('Settings Updated', {
-      description: 'Your privacy preferences have been saved',
-    });
-  };
 
   const handleThemeChange = (newTheme: string) => {
     setTheme(newTheme);
@@ -245,193 +137,17 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
-      {/* Notifications Section */}
+      {/* Notification and privacy preferences have no backend yet */}
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
             <Bell className="h-5 w-5" />
-            <CardTitle>Notifications</CardTitle>
+            <CardTitle>Notifications and Privacy</CardTitle>
           </div>
           <CardDescription>
-            Configure how you want to receive notifications
+            Notification and privacy preferences are not available yet
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          {/* General Notifications */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Mail className="text-muted-foreground h-4 w-4" />
-                <div className="space-y-0.5">
-                  <Label htmlFor="email-notifications">
-                    Email Notifications
-                  </Label>
-                  <p className="text-muted-foreground text-sm">
-                    Receive notifications via email
-                  </p>
-                </div>
-              </div>
-              <Switch
-                id="email-notifications"
-                checked={notifications.emailNotifications}
-                onCheckedChange={(checked) =>
-                  updateNotificationSetting('emailNotifications', checked)
-                }
-              />
-            </div>
-
-            <Separator />
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Smartphone className="text-muted-foreground h-4 w-4" />
-                <div className="space-y-0.5">
-                  <Label htmlFor="push-notifications">Push Notifications</Label>
-                  <p className="text-muted-foreground text-sm">
-                    Receive push notifications on your device
-                  </p>
-                </div>
-              </div>
-              <Switch
-                id="push-notifications"
-                checked={notifications.pushNotifications}
-                onCheckedChange={(checked) =>
-                  updateNotificationSetting('pushNotifications', checked)
-                }
-              />
-            </div>
-          </div>
-
-          <Separator />
-
-          {/* Specific Notification Types */}
-          <div className="space-y-4">
-            <p className="text-sm font-medium">Notification Types</p>
-
-            <div className="flex items-center justify-between pl-7">
-              <div className="space-y-0.5">
-                <Label htmlFor="project-updates">Project Updates</Label>
-                <p className="text-muted-foreground text-sm">
-                  Get notified about project changes
-                </p>
-              </div>
-              <Switch
-                id="project-updates"
-                checked={notifications.projectUpdates}
-                onCheckedChange={(checked) =>
-                  updateNotificationSetting('projectUpdates', checked)
-                }
-              />
-            </div>
-
-            <div className="flex items-center justify-between pl-7">
-              <div className="space-y-0.5">
-                <Label htmlFor="task-reminders">Task Reminders</Label>
-                <p className="text-muted-foreground text-sm">
-                  Reminders for upcoming task deadlines
-                </p>
-              </div>
-              <Switch
-                id="task-reminders"
-                checked={notifications.taskReminders}
-                onCheckedChange={(checked) =>
-                  updateNotificationSetting('taskReminders', checked)
-                }
-              />
-            </div>
-
-            <div className="flex items-center justify-between pl-7">
-              <div className="space-y-0.5">
-                <Label htmlFor="leave-updates">Leave Updates</Label>
-                <p className="text-muted-foreground text-sm">
-                  Updates on leave requests and approvals
-                </p>
-              </div>
-              <Switch
-                id="leave-updates"
-                checked={notifications.leaveUpdates}
-                onCheckedChange={(checked) =>
-                  updateNotificationSetting('leaveUpdates', checked)
-                }
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Privacy & Security Section */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
-            <CardTitle>Privacy & Security</CardTitle>
-          </div>
-          <CardDescription>
-            Control your privacy and security preferences
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Eye className="text-muted-foreground h-4 w-4" />
-              <div className="space-y-0.5">
-                <Label htmlFor="profile-visibility">Profile Visibility</Label>
-                <p className="text-muted-foreground text-sm">
-                  Allow others to view your profile
-                </p>
-              </div>
-            </div>
-            <Switch
-              id="profile-visibility"
-              checked={privacy.profileVisibility}
-              onCheckedChange={(checked) =>
-                updatePrivacySetting('profileVisibility', checked)
-              }
-            />
-          </div>
-
-          <Separator />
-
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Lock className="text-muted-foreground h-4 w-4" />
-              <div className="space-y-0.5">
-                <Label htmlFor="activity-status">Activity Status</Label>
-                <p className="text-muted-foreground text-sm">
-                  Show when you&apos;re online or active
-                </p>
-              </div>
-            </div>
-            <Switch
-              id="activity-status"
-              checked={privacy.activityStatus}
-              onCheckedChange={(checked) =>
-                updatePrivacySetting('activityStatus', checked)
-              }
-            />
-          </div>
-
-          <Separator />
-
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Shield className="text-muted-foreground h-4 w-4" />
-              <div className="space-y-0.5">
-                <Label htmlFor="data-sharing">Data Sharing</Label>
-                <p className="text-muted-foreground text-sm">
-                  Share anonymous usage data to improve the app
-                </p>
-              </div>
-            </div>
-            <Switch
-              id="data-sharing"
-              checked={privacy.dataSharing}
-              onCheckedChange={(checked) =>
-                updatePrivacySetting('dataSharing', checked)
-              }
-            />
-          </div>
-        </CardContent>
       </Card>
 
       {/* Danger Zone */}
