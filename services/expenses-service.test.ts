@@ -55,6 +55,23 @@ describe('reading an expense', () => {
   test('a row with no id is refused', () => {
     expect(() => parseExpense({ amount: 1 })).toThrow('missing id');
   });
+
+  test.each([
+    [undefined],
+    [null],
+    [''],
+    [' '],
+    ['abc'],
+    [true],
+    [[]],
+    [Infinity],
+  ])('an amount of %p is refused', (amount) => {
+    expect(() => parseExpense({ id: 1, amount })).toThrow('unreadable amount');
+  });
+
+  test('a real zero is kept', () => {
+    expect(parseExpense({ id: 1, amount: '0.00' }).amount).toBe(0);
+  });
 });
 
 describe('writing an expense', () => {

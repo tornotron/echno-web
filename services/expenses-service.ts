@@ -16,9 +16,18 @@ function parseDate(val: unknown): Date {
   return new Date();
 }
 
-function num(val: unknown): number {
-  const n = Number(val);
-  return Number.isFinite(n) ? n : 0;
+/**
+ * Reads a money field the row cannot be shown without. A missing or unreadable
+ * value is refused: shown as 0 it would read as a real amount.
+ */
+function requiredNum(val: unknown, field: string): number {
+  const readable =
+    typeof val === 'number' || (typeof val === 'string' && val.trim() !== '');
+  const n = readable ? Number(val) : Number.NaN;
+  if (!Number.isFinite(n)) {
+    throw new TypeError(`Invalid Expense data: missing or unreadable ${field}`);
+  }
+  return n;
 }
 
 function maybeNum(val: unknown): number | undefined {
@@ -70,7 +79,7 @@ export function parseExpense(raw: Raw): Expense {
   if (raw?.id == null) {
     throw new Error('Invalid Expense data: missing id');
   }
-  const amount = num(raw.amount);
+  const amount = requiredNum(raw.amount, 'amount');
   const status = coerce(ExpenseStatus, raw.status, ExpenseStatus.draft);
   const paymentStatus = derivePaymentStatus(status);
   const settled = paymentStatus === 'paid' || paymentStatus === 'reimbursed';

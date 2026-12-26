@@ -171,17 +171,19 @@ export function formatDateTimeSlash(
 }
 
 /**
- * Formats a date to ISO string for input fields
+ * Formats a date for input fields, from its **local** calendar date (see
+ * {@link toLocalDateInputValue}). A `YYYY-MM-DD` string already names a calendar
+ * date and is returned unchanged.
  * Format: "2024-01-15"
  * @param date - Date to format
- * @returns ISO date string or empty string if invalid
+ * @returns Calendar date or empty string if invalid
  */
 export function formatDateForInput(date: Date | string | undefined): string {
   const d = safeDate(date);
   if (!d) return '';
-  return d.toISOString().split('T')[0];
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+  return toLocalDateInputValue(d);
 }
-
 
 /**
  * Formats a date relative to now
