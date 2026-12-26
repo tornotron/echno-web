@@ -5,13 +5,15 @@ import { projectsMetadata } from './projects.meta';
 import { thirdPartyMetadata } from './third-party.meta';
 import {
   CONSTRUCTION_INVOICES_ACCESS,
-  LABOUR_ACCESS,
+  LABOUR_CREATE_ACCESS,
+  LABOUR_EDIT_ACCESS,
+  LABOUR_READ_ACCESS,
   PROJECT_WRITE_ACCESS,
-  STOCK_ADJUSTMENT_DECIDE_ACCESS,
-  STORAGE_LOCATION_WRITE_ACCESS,
-  SUB_CONTRACT_WRITE_ACCESS,
+  SUB_CONTRACT_CREATE_ACCESS,
+  SUB_CONTRACT_EDIT_ACCESS,
+  VENDOR_CREATE_ACCESS,
+  VENDOR_EDIT_ACCESS,
   VENDOR_READ_ACCESS,
-  VENDOR_WRITE_ACCESS,
 } from '../access/roles';
 
 /**
@@ -31,24 +33,6 @@ describe('roles-matrix gates name the backend guard exactly', () => {
     ][] = [
       ['PROJECT_WRITE_ACCESS', PROJECT_WRITE_ACCESS, pair],
       ['CONSTRUCTION_INVOICES_ACCESS', CONSTRUCTION_INVOICES_ACCESS, pair],
-      [
-        'STORAGE_LOCATION_WRITE_ACCESS',
-        STORAGE_LOCATION_WRITE_ACCESS,
-        [OrgRole.SYSTEM_ADMIN],
-      ],
-      ['STOCK_ADJUSTMENT_DECIDE_ACCESS', STOCK_ADJUSTMENT_DECIDE_ACCESS, pair],
-      [
-        'VENDOR_READ_ACCESS',
-        VENDOR_READ_ACCESS,
-        [OrgRole.SYSTEM_ADMIN, OrgRole.STORE_KEEPER],
-      ],
-      ['VENDOR_WRITE_ACCESS', VENDOR_WRITE_ACCESS, [OrgRole.SYSTEM_ADMIN]],
-      [
-        'LABOUR_ACCESS',
-        LABOUR_ACCESS,
-        [OrgRole.SYSTEM_ADMIN, OrgRole.HR_ADMIN],
-      ],
-      ['SUB_CONTRACT_WRITE_ACCESS', SUB_CONTRACT_WRITE_ACCESS, pair],
     ];
     for (const [name, config, roles] of expected) {
       expect(config.allowOrgRoles, name).toEqual(roles);
@@ -116,20 +100,22 @@ describe('issues: any member reads, the project pair writes', () => {
   });
 });
 
-describe('third party mirrors its backend guards', () => {
-  test('labour is HR and the administrator throughout', () => {
-    for (const id of [
-      'third-party-labour',
-      'third-party-labour-new',
-      'third-party-labour-[id]',
-      'third-party-labour-[id]-edit',
-    ] as const) {
-      expect(thirdPartyMetadata[id].access, id).toBe(LABOUR_ACCESS);
-      expect(thirdPartyMetadata[id].hideWhenLocked, id).toBe(true);
+describe('third party carries the access-matrix permission its pages call', () => {
+  test('labour reads, creates and edits under its own permissions', () => {
+    const expected = {
+      'third-party-labour': LABOUR_READ_ACCESS,
+      'third-party-labour-new': LABOUR_CREATE_ACCESS,
+      'third-party-labour-[id]': LABOUR_READ_ACCESS,
+      'third-party-labour-[id]-edit': LABOUR_EDIT_ACCESS,
+    } as const;
+    for (const [id, access] of Object.entries(expected)) {
+      const meta = thirdPartyMetadata[id as keyof typeof expected];
+      expect(meta.access, id).toBe(access);
+      expect(meta.hideWhenLocked, id).toBe(true);
     }
   });
 
-  test('vendors are read by the store and written by the administrator', () => {
+  test('vendors read, create and edit under their own permissions', () => {
     expect(thirdPartyMetadata['third-party-vendors'].access).toBe(
       VENDOR_READ_ACCESS
     );
@@ -137,14 +123,14 @@ describe('third party mirrors its backend guards', () => {
       VENDOR_READ_ACCESS
     );
     expect(thirdPartyMetadata['third-party-vendors-new'].access).toBe(
-      VENDOR_WRITE_ACCESS
+      VENDOR_CREATE_ACCESS
     );
     expect(thirdPartyMetadata['third-party-vendors-[id]-edit'].access).toBe(
-      VENDOR_WRITE_ACCESS
+      VENDOR_EDIT_ACCESS
     );
   });
 
-  test('sub-contracts are read by any member and written by the project pair', () => {
+  test('sub-contracts are read by any member and written under construction permissions', () => {
     expect(
       thirdPartyMetadata['third-party-sub-contracts'].access
     ).toBeUndefined();
@@ -152,11 +138,11 @@ describe('third party mirrors its backend guards', () => {
       thirdPartyMetadata['third-party-sub-contracts-[id]'].access
     ).toBeUndefined();
     expect(thirdPartyMetadata['third-party-sub-contracts-new'].access).toBe(
-      SUB_CONTRACT_WRITE_ACCESS
+      SUB_CONTRACT_CREATE_ACCESS
     );
     expect(
       thirdPartyMetadata['third-party-sub-contracts-[id]-edit'].access
-    ).toBe(SUB_CONTRACT_WRITE_ACCESS);
+    ).toBe(SUB_CONTRACT_EDIT_ACCESS);
   });
 
   test('the section root stays open so the group still renders', () => {

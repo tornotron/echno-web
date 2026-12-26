@@ -62,7 +62,7 @@ import { useCan } from '@/hooks/use-can';
 import {
   FINANCE_REPORTS_ACCESS,
   LEAVE_ORG_READ_ACCESS,
-  STORES_ACCESS,
+  MATERIALS_READ_ACCESS,
 } from '@/nav/access/roles';
 import { formatDateMedium } from '@/lib/utils/date-utils';
 import {
@@ -162,7 +162,7 @@ export function HomeDashboard() {
 
   const financeAccess = useCan(FINANCE_REPORTS_ACCESS);
   const leaveAccess = useCan(LEAVE_ORG_READ_ACCESS);
-  const storesAccess = useCan(STORES_ACCESS);
+  const storesAccess = useCan(MATERIALS_READ_ACCESS);
   const finance = financeAccess.allowed;
   const leave = leaveAccess.allowed;
   const stores = storesAccess.allowed;

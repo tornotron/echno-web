@@ -17,9 +17,11 @@ import { routes } from '@/nav';
 import { useLabour } from '@tornotron/echno-core/labour/hooks';
 import { LabourStatus } from '@tornotron/echno-core/labour/types';
 import { LabourTable } from '@/features/labour';
-import { LABOUR_ACCESS } from '@/nav/access/roles';
+import { LABOUR_CREATE_ACCESS, LABOUR_READ_ACCESS } from '@/nav/access/roles';
+import { useCan } from '@/hooks/use-can';
 
 function LabourPageContent() {
+  const { allowed: canCreate } = useCan(LABOUR_CREATE_ACCESS);
   const { data: labour = [], isLoading, isError } = useLabour();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -82,12 +84,14 @@ function LabourPageContent() {
               <Download className="mr-2 h-4 w-4" />
               Export
             </Button>
-            <Button size="sm" asChild>
-              <Link href={routes.thirdParty.labour.new}>
-                <Plus className="mr-2 h-4 w-4" />
-                Add Labour
-              </Link>
-            </Button>
+            {canCreate && (
+              <Button size="sm" asChild>
+                <Link href={routes.thirdParty.labour.new}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add Labour
+                </Link>
+              </Button>
+            )}
           </>
         }
       />
@@ -201,9 +205,9 @@ function LabourPageContent() {
 export default function LabourPage() {
   return (
     <AccessGate
-      config={LABOUR_ACCESS}
+      config={LABOUR_READ_ACCESS}
       subject="view labour records"
-      allowed="system administrators and HR managers"
+      allowed="roles your organization has given this permission"
       backHref={routes.thirdParty.href}
       backLabel="Back to Third Party"
     >

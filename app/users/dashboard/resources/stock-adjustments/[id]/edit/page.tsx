@@ -27,7 +27,7 @@ import {
   type StockAdjustmentSubmitData,
 } from '@/features/stock-adjustments/components';
 import type { StockAdjustment } from '@/types/resource';
-import { STORES_ACCESS } from '@/nav/access/roles';
+import { STOCK_ADJUSTMENT_EDIT_ACCESS } from '@/nav/access/roles';
 
 function EditStockAdjustmentPageContent({
   params,
@@ -148,9 +148,9 @@ export default function EditStockAdjustmentPage(
 ) {
   return (
     <AccessGate
-      config={STORES_ACCESS}
+      config={STOCK_ADJUSTMENT_EDIT_ACCESS}
       subject="edit stock adjustments"
-      allowed="store keepers, project managers and system administrators"
+      allowed="roles your organization has given this permission"
       backHref={routes.resources.href}
       backLabel="Back to Resources"
     >

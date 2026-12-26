@@ -12,8 +12,8 @@ import { useStorageLocations } from '@tornotron/echno-core/storage-locations/hoo
 import { StorageLocationGrid } from '@/features/storage-locations/components';
 import { useCan } from '@/hooks/use-can';
 import {
-  STORAGE_LOCATION_WRITE_ACCESS,
-  STORES_ACCESS,
+  STORAGE_LOCATION_CREATE_ACCESS,
+  STORAGE_LOCATION_READ_ACCESS,
 } from '@/nav/access/roles';
 
 interface LocationFilters {
@@ -25,7 +25,7 @@ interface LocationFilters {
 function LocationsPageContent() {
   // Shaping the list of locations is the administrator's alone
   // (echno-backend #853); the stores tier reads it.
-  const { allowed: canWrite } = useCan(STORAGE_LOCATION_WRITE_ACCESS);
+  const { allowed: canWrite } = useCan(STORAGE_LOCATION_CREATE_ACCESS);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(9);
   const [filters, setFilters] = useState<LocationFilters>({
@@ -193,9 +193,9 @@ function LocationsPageContent() {
 export default function LocationsPage() {
   return (
     <AccessGate
-      config={STORES_ACCESS}
+      config={STORAGE_LOCATION_READ_ACCESS}
       subject="view storage locations"
-      allowed="store keepers, project managers and system administrators"
+      allowed="roles your organization has given this permission"
       backHref={routes.resources.href}
       backLabel="Back to Resources"
     >

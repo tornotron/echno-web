@@ -34,7 +34,11 @@ import {
   STORAGE_LOCATION_FORM_ID,
 } from '@/features/storage-locations/components/storage-location-form';
 import { DeleteStorageLocationDialog } from '@/features/storage-locations/components/storage-location-alert-dialogs';
-import { STORAGE_LOCATION_WRITE_ACCESS } from '@/nav/access/roles';
+import {
+  STORAGE_LOCATION_DELETE_ACCESS,
+  STORAGE_LOCATION_EDIT_ACCESS,
+} from '@/nav/access/roles';
+import { useCan } from '@/hooks/use-can';
 
 function EditLocationPageContent() {
   const params = useParams();
@@ -46,6 +50,8 @@ function EditLocationPageContent() {
   const deleteLocation = useDeleteStorageLocation();
 
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  // Removing a location is its own permission, narrower than editing one.
+  const { allowed: canDelete } = useCan(STORAGE_LOCATION_DELETE_ACCESS);
 
   const handleSubmit = (input: CreateStorageLocationRequest) => {
     updateLocation.mutate(
@@ -129,14 +135,16 @@ function EditLocationPageContent() {
           avatar={<MapPin className="h-6 w-6" />}
           actions={
             <>
-              <Button
-                variant="destructive"
-                disabled={isPending}
-                onClick={() => setShowDeleteDialog(true)}
-              >
-                <Trash2 className="mr-2 h-4 w-4" />
-                Delete
-              </Button>
+              {canDelete && (
+                <Button
+                  variant="destructive"
+                  disabled={isPending}
+                  onClick={() => setShowDeleteDialog(true)}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete
+                </Button>
+              )}
               <Button
                 variant="outline"
                 onClick={() => router.back()}
@@ -204,9 +212,9 @@ function EditLocationPageContent() {
 export default function EditLocationPage() {
   return (
     <AccessGate
-      config={STORAGE_LOCATION_WRITE_ACCESS}
+      config={STORAGE_LOCATION_EDIT_ACCESS}
       subject="edit storage locations"
-      allowed="system administrators"
+      allowed="roles your organization has given this permission"
       backHref={routes.resources.href}
       backLabel="Back to Resources"
     >

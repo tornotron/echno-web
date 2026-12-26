@@ -71,7 +71,6 @@ import {
   useApproveStockAdjustment,
   useDeleteStockAdjustment,
 } from '@/hooks/stock-adjustments';
-import { useAuthorization } from '@/hooks/use-authorization';
 import { stockAdjustmentApprovalGate } from '@/features/stock-adjustments/approval-gate';
 import {
   canRejectStockAdjustment,
@@ -81,8 +80,11 @@ import { RejectStockAdjustment } from '@/features/stock-adjustments/components';
 import { userStampLabel } from '@/lib/utils/user-reference';
 import { useCan } from '@/hooks/use-can';
 import {
-  STOCK_ADJUSTMENT_DECIDE_ACCESS,
-  STORES_ACCESS,
+  APPROVE_OWN_DOCUMENTS_ACCESS,
+  STOCK_ADJUSTMENT_APPROVE_ACCESS,
+  STOCK_ADJUSTMENT_DELETE_ACCESS,
+  STOCK_ADJUSTMENT_EDIT_ACCESS,
+  STOCK_ADJUSTMENT_READ_ACCESS,
 } from '@/nav/access/roles';
 
 const handleDownloadPDF = () => {
@@ -129,11 +131,14 @@ function StockAdjustmentDetailPageContent({
   const numericId = Number.parseInt(id);
   const { data: adjustment } = useStockAdjustment(numericId);
   const { data: currentUser } = useUser();
-  const { isSystemAdmin } = useAuthorization();
-  // Approving, rejecting and deleting are `system-admin` or `project-manager`
-  // exactly (echno-backend #853). The `manager` tier also holds HR and site
-  // managers, whom the backend refuses, so the org roles are named here.
-  const { allowed: canDecide } = useCan(STOCK_ADJUSTMENT_DECIDE_ACCESS);
+  // One permission per backend check on the access matrix: approving and
+  // rejecting are `inventory:approve`, deleting `inventory:delete`, editing a
+  // draft `inventory:edit`. Approving one's own document also needs the
+  // break-glass permission.
+  const { allowed: canDecide } = useCan(STOCK_ADJUSTMENT_APPROVE_ACCESS);
+  const { allowed: canDelete } = useCan(STOCK_ADJUSTMENT_DELETE_ACCESS);
+  const { allowed: canEdit } = useCan(STOCK_ADJUSTMENT_EDIT_ACCESS);
+  const { allowed: canApproveOwn } = useCan(APPROVE_OWN_DOCUMENTS_ACCESS);
   const approveAdjustment = useApproveStockAdjustment();
   const deleteAdjustment = useDeleteStockAdjustment();
   const [confirmingApproval, setConfirmingApproval] = useState(false);
@@ -195,7 +200,7 @@ function StockAdjustmentDetailPageContent({
     adjustment,
     currentUserId: currentUser?.id,
     canApprove: canDecide,
-    isSystemAdmin,
+    canApproveOwn,
   });
 
   // Only for the action row's own visibility; RejectStockAdjustment applies
@@ -246,11 +251,13 @@ function StockAdjustmentDetailPageContent({
         actions={
           amendment.allowed ? (
             <>
-              <Button variant="outline" onClick={handleEdit}>
-                <Edit className="mr-2 h-4 w-4" />
-                Edit
-              </Button>
-              {canDecide && (
+              {canEdit && (
+                <Button variant="outline" onClick={handleEdit}>
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit
+                </Button>
+              )}
+              {canDelete && (
                 <Button
                   variant="outline"
                   onClick={() => setConfirmingDelete(true)}
@@ -801,9 +808,9 @@ export default function StockAdjustmentDetailPage(
 ) {
   return (
     <AccessGate
-      config={STORES_ACCESS}
+      config={STOCK_ADJUSTMENT_READ_ACCESS}
       subject="view stock adjustments"
-      allowed="store keepers, project managers and system administrators"
+      allowed="roles your organization has given this permission"
       backHref={routes.resources.href}
       backLabel="Back to Resources"
     >

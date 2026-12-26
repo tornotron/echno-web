@@ -18,7 +18,7 @@ import {
 } from '@/components/shadcn/empty';
 import { SubContractForm } from '@/features/sub-contracts';
 import { AccessGate } from '@/components/common';
-import { SUB_CONTRACT_WRITE_ACCESS } from '@/nav/access/roles';
+import { SUB_CONTRACT_EDIT_ACCESS } from '@/nav/access/roles';
 
 function SubContractEditPageContent() {
   const params = useParams();
@@ -87,9 +87,9 @@ function SubContractEditPageContent() {
 export default function SubContractEditPage() {
   return (
     <AccessGate
-      config={SUB_CONTRACT_WRITE_ACCESS}
+      config={SUB_CONTRACT_EDIT_ACCESS}
       subject="edit sub-contracts"
-      allowed="system administrators and project managers"
+      allowed="roles your organization has given this permission"
       backHref={routes.thirdParty.href}
       backLabel="Back to Third Party"
     >

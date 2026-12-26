@@ -35,10 +35,14 @@ interface ApprovalGateInput {
    * the user side.
    */
   currentUserId?: number;
-  /** Whether the caller holds `system-admin` or a manager-tier role. */
+  /** Whether the caller holds `inventory:approve` on the access matrix. */
   canApprove: boolean;
-  /** Whether the caller holds `system-admin`, the break-glass role. */
-  isSystemAdmin: boolean;
+  /**
+   * Whether the caller holds `org-admin:approve-own-documents`, the
+   * break-glass permission the backend's `SelfApprovalPolicy` asks for (the
+   * System Admin's alone among the starting roles).
+   */
+  canApproveOwn: boolean;
 }
 
 const HIDDEN: ApprovalGate = {
@@ -65,7 +69,7 @@ export function stockAdjustmentApprovalGate({
   adjustment,
   currentUserId,
   canApprove,
-  isSystemAdmin,
+  canApproveOwn,
 }: ApprovalGateInput): ApprovalGate {
   // A decided document is frozen. A posted one has nothing left to approve; a
   // rejected one is refused for good, and `requireNotRejected` on the backend
@@ -75,8 +79,7 @@ export function stockAdjustmentApprovalGate({
     return HIDDEN;
   }
 
-  // Approval is restricted to system-admin and project-manager. Someone who
-  // cannot approve should not be shown a button that only ever 403s.
+  // Approval needs `inventory:approve`. Someone who cannot approve should not be shown a button that only ever 403s.
   if (!canApprove) {
     return HIDDEN;
   }
@@ -95,8 +98,9 @@ export function stockAdjustmentApprovalGate({
 
   // Segregation of duties: an approval is the second pair of eyes on the
   // movement it posts, so it has to come from someone other than the raiser.
-  // A system administrator is the one exception and it is recorded as such.
-  if (isRaiser && !isSystemAdmin) {
+  // A holder of the break-glass permission is the one exception and it is
+  // recorded as such.
+  if (isRaiser && !canApproveOwn) {
     return refuse(
       'You raised this adjustment. An approval has to come from someone else, ' +
         'or from a system administrator.'
@@ -114,7 +118,10 @@ export function stockAdjustmentApprovalGate({
   }
 
   if (adjustment.lineItems.length === 0) {
-    return refuse('This adjustment has no line items, so there is nothing to post.', selfApproval);
+    return refuse(
+      'This adjustment has no line items, so there is nothing to post.',
+      selfApproval
+    );
   }
 
   // Every line posts against one material's balance, so a line that names none

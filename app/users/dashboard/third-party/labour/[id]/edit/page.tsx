@@ -15,7 +15,7 @@ import {
 import Link from 'next/link';
 import { LabourEditForm } from '@/features/labour';
 import { AccessGate } from '@/components/common';
-import { LABOUR_ACCESS } from '@/nav/access/roles';
+import { LABOUR_EDIT_ACCESS } from '@/nav/access/roles';
 
 function LabourFormPageContent() {
   const params = useParams();
@@ -56,9 +56,9 @@ function LabourFormPageContent() {
 export default function LabourFormPage() {
   return (
     <AccessGate
-      config={LABOUR_ACCESS}
+      config={LABOUR_EDIT_ACCESS}
       subject="edit labour records"
-      allowed="system administrators and HR managers"
+      allowed="roles your organization has given this permission"
       backHref={routes.thirdParty.href}
       backLabel="Back to Third Party"
     >

@@ -24,7 +24,7 @@ import {
 
 interface RejectStockAdjustmentProps {
   adjustment: StockAdjustment;
-  /** Whether the viewer holds `system-admin` or a manager-tier role. */
+  /** Whether the viewer holds `inventory:approve`, which rejecting asks for too. */
   canDecide: boolean;
 }
 
@@ -151,7 +151,7 @@ export function RejectStockAdjustment({
                   ? error
                   : 'Required. It is what a rejection records that a deletion does not.'}
               </span>
-              <span className="shrink-0 tabular-nums text-zinc-500 dark:text-zinc-400">
+              <span className="shrink-0 text-zinc-500 tabular-nums dark:text-zinc-400">
                 {reason.length}/{REJECTION_REASON_MAX_LENGTH}
               </span>
             </div>

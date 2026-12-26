@@ -9,14 +9,14 @@ import { PageHeader, AccessGate } from '@/components/common';
 import { useVendorsPaginated } from '@tornotron/echno-core/vendor/hooks';
 import { VendorListView } from '@/features/vendor';
 import { useCan } from '@/hooks/use-can';
-import { VENDOR_READ_ACCESS, VENDOR_WRITE_ACCESS } from '@/nav/access/roles';
+import { VENDOR_CREATE_ACCESS, VENDOR_READ_ACCESS } from '@/nav/access/roles';
 
 const PAGE_SIZE = 10;
 
 function VendorsPageContent() {
   // The store reads the register; adding to it is the administrator's
   // (echno-backend #853).
-  const { allowed: canWrite } = useCan(VENDOR_WRITE_ACCESS);
+  const { allowed: canWrite } = useCan(VENDOR_CREATE_ACCESS);
   const [pageNo, setPageNo] = useState(0);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -84,7 +84,7 @@ export default function VendorsPage() {
     <AccessGate
       config={VENDOR_READ_ACCESS}
       subject="view vendors"
-      allowed="system administrators and store keepers"
+      allowed="roles your organization has given this permission"
       backHref={routes.thirdParty.href}
       backLabel="Back to Third Party"
     >

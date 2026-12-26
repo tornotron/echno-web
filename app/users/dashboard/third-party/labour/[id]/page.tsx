@@ -44,7 +44,11 @@ import {
   EmptyTitle,
   EmptyDescription,
 } from '@/components/shadcn/empty';
-import { LABOUR_ACCESS, LABOUR_DELETE_ACCESS } from '@/nav/access/roles';
+import {
+  LABOUR_DELETE_ACCESS,
+  LABOUR_EDIT_ACCESS,
+  LABOUR_READ_ACCESS,
+} from '@/nav/access/roles';
 import { useCan } from '@/hooks/use-can';
 import { ConfirmDialog } from '@/features/access/components/confirm-dialog';
 
@@ -97,6 +101,7 @@ function LabourDetailPageContent({ params }: PageProps) {
   const { data: labour, isLoading, isError } = useLabourById(labourId);
   const deleteLabour = useDeleteLabour();
   const { allowed: canDelete } = useCan(LABOUR_DELETE_ACCESS);
+  const { allowed: canEdit } = useCan(LABOUR_EDIT_ACCESS);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   if (isLoading) {
@@ -157,12 +162,14 @@ function LabourDetailPageContent({ params }: PageProps) {
         }
         actions={
           <>
-            <Button variant="outline" size="sm" asChild>
-              <Link href={routes.thirdParty.labour.detail(labour.id).edit}>
-                <Edit className="mr-2 h-4 w-4" />
-                Edit
-              </Link>
-            </Button>
+            {canEdit && (
+              <Button variant="outline" size="sm" asChild>
+                <Link href={routes.thirdParty.labour.detail(labour.id).edit}>
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit
+                </Link>
+              </Button>
+            )}
             {canDelete && (
               <Button
                 variant="outline"
@@ -301,9 +308,9 @@ export default function LabourDetailPage(
 ) {
   return (
     <AccessGate
-      config={LABOUR_ACCESS}
+      config={LABOUR_READ_ACCESS}
       subject="view labour records"
-      allowed="system administrators and HR managers"
+      allowed="roles your organization has given this permission"
       backHref={routes.thirdParty.href}
       backLabel="Back to Third Party"
     >

@@ -115,21 +115,6 @@ export const MANAGER_AND_ABOVE: AccessConfig = {
 } as const;
 
 /**
- * The store documents (materials, goods receipts, purchase orders, indents,
- * site transfers, material consumptions). Mirrors the backend read threshold
- * settled on echno-backend #650: `store-keeper`, `project-manager` or
- * `system-admin`. Anyone else 403s on the list endpoint, so the sidebar must
- * not offer them the link.
- */
-export const STORES_ACCESS: AccessConfig = {
-  allowOrgRoles: [
-    OrgRole.STORE_KEEPER,
-    OrgRole.PROJECT_MANAGER,
-    OrgRole.SYSTEM_ADMIN,
-  ],
-} as const;
-
-/**
  * The billing surface. The backend gates every `/billing/subscriptions/web/*`
  * and `/billing/checkout/web/*` call to `system-admin` (echno-web #456), a
  * narrower set than the `admin` tier (which also holds directors), so this
@@ -169,14 +154,6 @@ export const CONSTRUCTION_INVOICES_ACCESS: AccessConfig = {
 } as const;
 
 /**
- * Creating, editing and deleting a storage location is `system-admin` alone
- * on the backend. Reading the list is the stores tier ({@link STORES_ACCESS}).
- */
-export const STORAGE_LOCATION_WRITE_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN],
-} as const;
-
-/**
  * The asset register's writes, one per backend check (echno-backend #914):
  * registering an asset (and recording a movement) needs `assets:create`,
  * changing one `assets:edit`, removing one `assets:delete`. Any member reads
@@ -187,16 +164,192 @@ export const ASSET_CREATE_ACCESS: AccessConfig = {
   matrixPermission: 'assets:create',
 } as const;
 
+// ---------------------------------------------------------------------------
+// Stores and third-party registers, from the access matrix
+// ---------------------------------------------------------------------------
+//
+// One constant per backend check. Each endpoint below is guarded with
+// `@access.can(area, action)`, so these read the caller's access rather than
+// their org roles, and a role an organization made itself counts. With the
+// starting roles they admit the same people the old org-role gates did
+// (`access-default-roles.test.ts` pins that).
+
+/** Self-approval exemption on store documents (`SelfApprovalPolicy`). */
+export const APPROVE_OWN_DOCUMENTS_ACCESS: AccessConfig = {
+  matrixPermission: 'org-admin:approve-own-documents',
+} as const;
+
+/** The material catalogue and its stock figures. */
+export const MATERIALS_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'materials:read',
+} as const;
+
+export const MATERIALS_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'materials:create',
+} as const;
+
+export const MATERIALS_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'materials:edit',
+} as const;
+
+/** Goods received notes. */
+export const GOODS_RECEIPTS_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'goods-receipts:read',
+} as const;
+
+export const GOODS_RECEIPTS_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'goods-receipts:create',
+} as const;
+
+/** Indents. */
+export const INDENTS_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'indents:read',
+} as const;
+
+export const INDENTS_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'indents:create',
+} as const;
+
+/** Purchase orders. */
+export const PURCHASE_ORDERS_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'purchase-orders:read',
+} as const;
+
+export const PURCHASE_ORDERS_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'purchase-orders:create',
+} as const;
+
+/** Material consumption records. */
+export const MATERIAL_CONSUMPTION_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'material-consumption:read',
+} as const;
+
+export const MATERIAL_CONSUMPTION_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'material-consumption:create',
+} as const;
+
 /**
- * Removing a labour record or a sub-contract, one per backend check on the
- * access matrix (`labour:delete`, and `construction:delete` for sub-contracts).
+ * Site transfers: reading, raising one, and working one in transit
+ * (receiving, cancelling, moving its status), which the backend asks
+ * `site-transfers:edit` for.
  */
+export const SITE_TRANSFER_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'site-transfers:read',
+} as const;
+
+export const SITE_TRANSFER_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'site-transfers:create',
+} as const;
+
+export const SITE_TRANSFER_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'site-transfers:edit',
+} as const;
+
+/** Storage locations. */
+export const STORAGE_LOCATION_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'storage-locations:read',
+} as const;
+
+export const STORAGE_LOCATION_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'storage-locations:create',
+} as const;
+
+export const STORAGE_LOCATION_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'storage-locations:edit',
+} as const;
+
+export const STORAGE_LOCATION_DELETE_ACCESS: AccessConfig = {
+  matrixPermission: 'storage-locations:delete',
+} as const;
+
+/**
+ * Stock adjustments sit in the `inventory` area: reading, raising and editing
+ * a draft, approving or rejecting one (the backend also refuses the raiser,
+ * see {@link APPROVE_OWN_DOCUMENTS_ACCESS}), and deleting one.
+ */
+export const STOCK_ADJUSTMENT_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'inventory:read',
+} as const;
+
+export const STOCK_ADJUSTMENT_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'inventory:create',
+} as const;
+
+export const STOCK_ADJUSTMENT_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'inventory:edit',
+} as const;
+
+export const STOCK_ADJUSTMENT_APPROVE_ACCESS: AccessConfig = {
+  matrixPermission: 'inventory:approve',
+} as const;
+
+export const STOCK_ADJUSTMENT_DELETE_ACCESS: AccessConfig = {
+  matrixPermission: 'inventory:delete',
+} as const;
+
+/**
+ * The vendor register. Reading covers the list, detail, search and contacts;
+ * the commercial detail (summary, tax identifiers, bank accounts, payment
+ * terms) is `vendors:read-financials`. Adding, changing and removing a vendor
+ * or any of its records is `vendors:create`, `:edit` and `:delete`.
+ */
+export const VENDOR_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'vendors:read',
+} as const;
+
+export const VENDOR_FINANCIALS_ACCESS: AccessConfig = {
+  matrixPermission: 'vendors:read-financials',
+} as const;
+
+export const VENDOR_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'vendors:create',
+} as const;
+
+export const VENDOR_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'vendors:edit',
+} as const;
+
+export const VENDOR_DELETE_ACCESS: AccessConfig = {
+  matrixPermission: 'vendors:delete',
+} as const;
+
+/** The labour register, one constant per mapping of `LabourControllerWeb`. */
+export const LABOUR_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'labour:read',
+} as const;
+
+export const LABOUR_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'labour:create',
+} as const;
+
+export const LABOUR_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'labour:edit',
+} as const;
+
 export const LABOUR_DELETE_ACCESS: AccessConfig = {
   matrixPermission: 'labour:delete',
 } as const;
 
+/**
+ * Sub-contracts sit in the `construction` area. Every member reads them
+ * through the baseline; creating, changing and removing one is
+ * `construction:create`, `:edit` and `:delete`.
+ */
+export const SUB_CONTRACT_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'construction:create',
+} as const;
+
+export const SUB_CONTRACT_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'construction:edit',
+} as const;
+
 export const SUB_CONTRACT_DELETE_ACCESS: AccessConfig = {
   matrixPermission: 'construction:delete',
+} as const;
+
+/** Reading the asset register and an asset's documents. */
+export const ASSET_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'assets:read',
 } as const;
 
 /**
@@ -230,47 +383,6 @@ export const ASSET_EDIT_ACCESS: AccessConfig = {
 /** Removing an asset. See {@link ASSET_CREATE_ACCESS}. */
 export const ASSET_DELETE_ACCESS: AccessConfig = {
   matrixPermission: 'assets:delete',
-} as const;
-
-/**
- * Raising a site transfer, and recording what arrived or cancelling one in
- * transit: `system-admin` or `store-keeper`, since both ends of a transfer are
- * worked by a store. Reading one is the stores tier ({@link STORES_ACCESS}).
- */
-export const SITE_TRANSFER_WRITE_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.STORE_KEEPER],
-} as const;
-
-/**
- * Approving, rejecting or deleting a stock adjustment. Raising and editing a
- * draft, and reading the list, is the stores tier ({@link STORES_ACCESS});
- * the decision is the narrower pair, and the backend also refuses the raiser.
- */
-export const STOCK_ADJUSTMENT_DECIDE_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.PROJECT_MANAGER],
-} as const;
-
-/**
- * Reading the vendor register (list, detail, search and contacts). The store
- * reads who delivers and how to reach them; the commercial detail on a vendor
- * (summary, tax identifiers, bank accounts, payment terms) and every write is
- * {@link VENDOR_WRITE_ACCESS}.
- */
-export const VENDOR_READ_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.STORE_KEEPER],
-} as const;
-
-/** Creating, editing and deleting a vendor, and its commercial detail. */
-export const VENDOR_WRITE_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN],
-} as const;
-
-/**
- * The labour register, reads and writes alike: `system-admin` or `hr-admin`
- * on every mapping of `LabourControllerWeb`.
- */
-export const LABOUR_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.HR_ADMIN],
 } as const;
 
 /**
@@ -324,14 +436,6 @@ export const PROGRESS_RECORD_ACCESS: AccessConfig = {
 // `progress-bills` permissions on the bill's project from the access matrix
 // (features/contract-billing/lib/access.ts), because the server checks those
 // permissions per project and a role name says nothing about either.
-
-/**
- * Creating, editing and deleting a sub-contract is `system-admin` or
- * `project-manager`. Any member reads them.
- */
-export const SUB_CONTRACT_WRITE_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.PROJECT_MANAGER],
-} as const;
 
 /**
  * The finance reports (trial balance, profit and loss, balance sheet):

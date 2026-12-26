@@ -41,13 +41,13 @@ import {
 import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useCan } from '@/hooks/use-can';
 import {
-  STORAGE_LOCATION_WRITE_ACCESS,
-  STORES_ACCESS,
+  STORAGE_LOCATION_EDIT_ACCESS,
+  STORAGE_LOCATION_READ_ACCESS,
 } from '@/nav/access/roles';
 
 function ViewLocationPageContent() {
   // Editing a location is the administrator's alone (echno-backend #853).
-  const { allowed: canWrite } = useCan(STORAGE_LOCATION_WRITE_ACCESS);
+  const { allowed: canWrite } = useCan(STORAGE_LOCATION_EDIT_ACCESS);
   const params = useParams();
   const locationId = Number(params.id);
 
@@ -234,9 +234,9 @@ const getTypeColor = (type: StorageLocationType) => {
 export default function ViewLocationPage() {
   return (
     <AccessGate
-      config={STORES_ACCESS}
+      config={STORAGE_LOCATION_READ_ACCESS}
       subject="view storage locations"
-      allowed="store keepers, project managers and system administrators"
+      allowed="roles your organization has given this permission"
       backHref={routes.resources.href}
       backLabel="Back to Resources"
     >

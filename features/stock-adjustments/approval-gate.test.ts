@@ -22,7 +22,7 @@ function draft(over: Partial<StockAdjustment> = {}): StockAdjustment {
 const APPROVER = {
   currentUserId: 9,
   canApprove: true,
-  isSystemAdmin: false,
+  canApproveOwn: false,
 };
 
 describe('stockAdjustmentApprovalGate', () => {
@@ -42,7 +42,7 @@ describe('stockAdjustmentApprovalGate', () => {
       adjustment: draft(),
       currentUserId: 9,
       canApprove: false,
-      isSystemAdmin: false,
+      canApproveOwn: false,
     });
     expect(gate.visible).toBe(false);
     expect(gate.enabled).toBe(false);
@@ -89,7 +89,7 @@ describe('stockAdjustmentApprovalGate', () => {
       adjustment: draft({ submittedBy: 9 }),
       currentUserId: 9,
       canApprove: true,
-      isSystemAdmin: true,
+      canApproveOwn: true,
     });
     expect(gate.enabled).toBe(true);
     expect(gate.selfApproval).toBe(true);
@@ -150,7 +150,7 @@ describe('stockAdjustmentApprovalGate', () => {
       adjustment: draft(),
       currentUserId: undefined,
       canApprove: true,
-      isSystemAdmin: false,
+      canApproveOwn: false,
     });
     expect(gate.enabled).toBe(false);
     expect(gate.reason).toContain('Checking who raised');

@@ -20,7 +20,7 @@ import {
   StorageLocationForm,
   STORAGE_LOCATION_FORM_ID,
 } from '@/features/storage-locations/components/storage-location-form';
-import { STORAGE_LOCATION_WRITE_ACCESS } from '@/nav/access/roles';
+import { STORAGE_LOCATION_CREATE_ACCESS } from '@/nav/access/roles';
 
 function NewLocationPageContent() {
   const router = useRouter();
@@ -98,9 +98,9 @@ function NewLocationPageContent() {
 export default function NewLocationPage() {
   return (
     <AccessGate
-      config={STORAGE_LOCATION_WRITE_ACCESS}
+      config={STORAGE_LOCATION_CREATE_ACCESS}
       subject="create storage locations"
-      allowed="system administrators"
+      allowed="roles your organization has given this permission"
       backHref={routes.resources.href}
       backLabel="Back to Resources"
     >
