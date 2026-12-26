@@ -61,8 +61,8 @@ describe('an organization with no records', () => {
   // A brand-new organization must see empty widgets, never sample figures.
   test('every breakdown and list is empty', () => {
     expect(projectStatusBreakdown({})).toEqual([]);
-    expect(tasksByStatus([])).toEqual([]);
-    expect(openIssuesByPriority([])).toEqual([]);
+    expect(tasksByStatus({})).toEqual([]);
+    expect(openIssuesByPriority({})).toEqual([]);
     expect(recentProjects([])).toEqual([]);
     expect(itemsNeedingAttention([], [])).toEqual([]);
     expect(expenseBreakdown([])).toEqual([]);
@@ -71,7 +71,12 @@ describe('an organization with no records', () => {
   });
 
   test('counts are zero and the resolution rate is absent', () => {
-    expect(taskIssueMetrics([], [])).toEqual({
+    expect(
+      taskIssueMetrics(
+        { byStatus: {} },
+        { total: 0, open: 0, openByPriority: {} }
+      )
+    ).toEqual({
       completedTasks: 0,
       ongoingTasks: 0,
       openCriticalIssues: 0,
@@ -96,17 +101,19 @@ describe('figures from real records', () => {
     expect(ids).toEqual([2, 3, 1]);
   });
 
-  test('only open issues with a priority are grouped', () => {
-    const groups = openIssuesByPriority([
-      issue(1, IssueStatus.open, IssuePriority.high),
-      issue(2, IssueStatus.resolved, IssuePriority.high),
-      issue(3, IssueStatus.inProgress, IssuePriority.critical),
-      issue(4, IssueStatus.open),
-    ]);
+  test('the server breakdowns list non-zero groups, largest first', () => {
+    const groups = openIssuesByPriority({
+      low: 0,
+      high: 1,
+      critical: 3,
+    });
     expect(groups.map((g) => [g.key, g.value])).toEqual([
+      [IssuePriority.critical, 3],
       [IssuePriority.high, 1],
-      [IssuePriority.critical, 1],
     ]);
+    expect(
+      tasksByStatus({ upcoming: 0, onGoing: 2 }).map((g) => g.value)
+    ).toEqual([2]);
   });
 
   test('overdue tasks come before urgent issues', () => {
@@ -128,15 +135,10 @@ describe('figures from real records', () => {
     ]);
   });
 
-  test('resolution rate counts resolved and closed issues', () => {
+  test('task and issue metrics read the server counts', () => {
     const m = taskIssueMetrics(
-      [task(1, TaskStatus.completed), task(2, TaskStatus.onGoing)],
-      [
-        issue(1, IssueStatus.resolved),
-        issue(2, IssueStatus.closed),
-        issue(3, IssueStatus.open, IssuePriority.critical),
-        issue(4, IssueStatus.open),
-      ]
+      { byStatus: { completed: 1, onGoing: 1 } },
+      { total: 4, open: 2, openByPriority: { critical: 1 } }
     );
     expect(m).toEqual({
       completedTasks: 1,

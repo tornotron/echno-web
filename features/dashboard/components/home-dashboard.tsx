@@ -2,8 +2,9 @@
 
 /**
  * The Home dashboard. Every figure on it comes from the organization's own
- * records: the four headline counts, the project and task/issue widgets
- * (worked out from the lists the app already loads), and the finance, leave
+ * records: the headline counts and the project and task/issue figures (counted
+ * by the server; the short lists under them come from the lists the app
+ * already loads), and the finance, leave
  * and inventory sections (from their backend reports, for the roles those
  * reports admit). A widget with nothing to show renders an empty state.
  *
@@ -53,13 +54,12 @@ import {
   useProjectStats,
   useProjects,
 } from '@tornotron/echno-core/project/hooks';
-import { useTasks } from '@tornotron/echno-core/task/hooks';
+import { useTaskStats, useTasks } from '@tornotron/echno-core/task/hooks';
 import { useIssueStats, useIssues } from '@tornotron/echno-core/issue/hooks';
 import {
   ProjectStatus,
   getProjectStatusLabel,
 } from '@tornotron/echno-core/project/types';
-import { TaskStatus } from '@tornotron/echno-core/task/types';
 import { routes } from '@/nav';
 import { useCan } from '@/hooks/use-can';
 import {
@@ -160,6 +160,7 @@ export function HomeDashboard() {
   // caller can see. The lists above are capped reads, so a count of their
   // rows stopped at the cap.
   const projectStatsQuery = useProjectStats();
+  const taskStatsQuery = useTaskStats();
   const issueStatsQuery = useIssueStats();
   const projectFigures = projectStatsQuery.data;
   const employees = employeesQuery.data ?? [];
@@ -176,9 +177,9 @@ export function HomeDashboard() {
 
   const [tab, setTab] = useState<TabKey>('projects');
 
-  const activeTasks = tasks.filter(
-    (t) => t.status === TaskStatus.onGoing || t.status === TaskStatus.upcoming
-  ).length;
+  const taskFigures = taskStatsQuery.data;
+  const issueFigures = issueStatsQuery.data;
+  const activeTasks = taskFigures?.active ?? 0;
   const openIssues = issueStatsQuery.data?.open ?? 0;
   const counts = {
     active: projectFigures?.active ?? 0,
@@ -190,10 +191,15 @@ export function HomeDashboard() {
     projectFigures?.byStatus ?? {}
   );
   const latestProjects = recentProjects(projects);
-  const taskBreakdown = tasksByStatus(tasks);
-  const priorityBreakdown = openIssuesByPriority(issues);
+  const taskBreakdown = tasksByStatus(taskFigures?.byStatus ?? {});
+  const priorityBreakdown = openIssuesByPriority(
+    issueFigures?.openByPriority ?? {}
+  );
   const attention = itemsNeedingAttention(tasks, issues);
-  const metrics = taskIssueMetrics(tasks, issues);
+  const metrics =
+    taskFigures && issueFigures
+      ? taskIssueMetrics(taskFigures, issueFigures)
+      : undefined;
 
   const tabs: { key: TabKey; label: string; icon: typeof Users }[] = [
     { key: 'projects', label: 'Projects', icon: Building },
@@ -305,8 +311,8 @@ export function HomeDashboard() {
         />
         <StatCard
           title="Tasks"
-          loading={tasksQuery.isLoading}
-          failed={tasksQuery.isError}
+          loading={taskStatsQuery.isLoading}
+          failed={taskStatsQuery.isError}
           icon={ClipboardList}
           value={activeTasks}
           note="active tasks"
@@ -496,8 +502,8 @@ export function HomeDashboard() {
               description="Every task in the organization"
             >
               <QueryState
-                loading={tasksQuery.isLoading}
-                error={tasksQuery.isError}
+                loading={taskStatsQuery.isLoading}
+                error={taskStatsQuery.isError}
                 what="tasks"
               >
                 {taskBreakdown.length > 0 ? (
@@ -517,8 +523,12 @@ export function HomeDashboard() {
               description="Issues not yet resolved"
             >
               <QueryState
-                loading={issuesQuery.isLoading}
-                error={issuesQuery.isError}
+                loading={issueStatsQuery.isLoading}
+                error={
+                  issueStatsQuery.isError ||
+                  // Never drawn as "no open issues" when the counts are absent.
+                  (!!issueFigures && !issueFigures.openByPriority)
+                }
                 what="issues"
               >
                 {priorityBreakdown.length > 0 ? (
@@ -578,36 +588,36 @@ export function HomeDashboard() {
               description="Across all projects"
             >
               <QueryState
-                loading={tasksQuery.isLoading || issuesQuery.isLoading}
-                error={tasksQuery.isError || issuesQuery.isError}
+                loading={taskStatsQuery.isLoading || issueStatsQuery.isLoading}
+                error={taskStatsQuery.isError || issueStatsQuery.isError}
                 what="tasks and issues"
               >
                 <div className="grid grid-cols-2 gap-4">
                   <MetricTile
                     icon={CheckCircle2}
                     label="Tasks completed"
-                    value={metrics.completedTasks}
+                    value={metrics?.completedTasks ?? 0}
                   />
                   <MetricTile
                     icon={Activity}
                     label="Tasks ongoing"
-                    value={metrics.ongoingTasks}
+                    value={metrics?.ongoingTasks ?? 0}
                   />
                   <MetricTile
                     icon={TriangleAlert}
                     label="Open critical issues"
-                    value={metrics.openCriticalIssues}
+                    value={metrics?.openCriticalIssues ?? 0}
                   />
                   <MetricTile
                     icon={Percent}
                     label="Issues resolved"
                     value={
-                      metrics.resolutionRate === undefined
+                      metrics?.resolutionRate === undefined
                         ? '—'
-                        : `${metrics.resolutionRate}%`
+                        : `${metrics?.resolutionRate}%`
                     }
                     hint={
-                      metrics.resolutionRate === undefined
+                      metrics?.resolutionRate === undefined
                         ? 'No issues yet'
                         : undefined
                     }

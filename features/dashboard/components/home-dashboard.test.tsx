@@ -27,6 +27,8 @@ const ok = <T,>(data: T) => ({
 
 let orgRoles: string[] = [OrgRole.SYSTEM_ADMIN];
 let projectsResult: unknown = ok([]);
+const noTasks = () => ok({ total: 0, byStatus: {}, active: 0, overdue: 0 });
+let taskStatsResult: unknown = noTasks();
 const emptyPnl = {
   income: [],
   expense: [],
@@ -85,11 +87,13 @@ mock.module('@tornotron/echno-core/project/hooks', () => ({
 mock.module('@tornotron/echno-core/task/hooks', () => ({
   ...realTaskHooks,
   useTasks: () => ok([]),
+  useTaskStats: () => taskStatsResult,
 }));
 mock.module('@tornotron/echno-core/issue/hooks', () => ({
   ...realIssueHooks,
   useIssues: () => ok([]),
-  useIssueStats: () => ({ data: undefined, isLoading: false, isError: false }),
+  useIssueStats: () =>
+    ok({ total: 0, byStatus: {}, open: 0, blocked: 0, openByPriority: {} }),
 }));
 mock.module('@tornotron/echno-core/finance/hooks', () => ({
   ...realFinanceHooks,
@@ -120,6 +124,7 @@ afterEach(() => {
   cleanup();
   orgRoles = [OrgRole.SYSTEM_ADMIN];
   projectsResult = ok([]);
+  taskStatsResult = noTasks();
 });
 
 afterAll(() => {
@@ -191,6 +196,19 @@ describe('Home dashboard for a new organization', () => {
     expect(text).toContain('Could not load projects');
     expect(text).toContain('could not load');
     expect(view.queryByText('No projects yet')).toBeNull();
+  });
+
+  test('failed task figures say so instead of showing zero', () => {
+    taskStatsResult = {
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      error: new Error('500'),
+    };
+    const view = render(<HomeDashboard />);
+    const text = view.container.textContent ?? '';
+    expect(text).toContain('could not load');
+    expect(text).not.toContain('active tasks');
   });
 
   test('a count still loading shows a placeholder, never a zero', () => {
