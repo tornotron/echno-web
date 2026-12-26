@@ -5,7 +5,7 @@
  * Run `bun routes:generate` to regenerate from the filesystem.
  *
  * Source: app/users/dashboard (scanned recursively)
- * Generated: 2026-12-25
+ * Generated: 2026-12-26
  */
 
 import type { RouteNode } from '../types';
@@ -516,14 +516,6 @@ export const ROUTE_TREE: RouteNode = {
     ],
   },
   {
-    id: 'learning',
-    segment: 'learning',
-    path: '/users/dashboard/learning',
-    isDynamic: false,
-    isCatchAll: false,
-    children: [],
-  },
-  {
     id: 'organizations',
     segment: 'organizations',
     path: '/users/dashboard/organizations',
@@ -557,14 +549,6 @@ export const ROUTE_TREE: RouteNode = {
           ],
       },
     ],
-  },
-  {
-    id: 'portal',
-    segment: 'portal',
-    path: '/users/dashboard/portal',
-    isDynamic: false,
-    isCatchAll: false,
-    children: [],
   },
   {
     id: 'projects',
@@ -1050,22 +1034,6 @@ export const ROUTE_TREE: RouteNode = {
         children: [],
       },
     ],
-  },
-  {
-    id: 'site',
-    segment: 'site',
-    path: '/users/dashboard/site',
-    isDynamic: false,
-    isCatchAll: false,
-    children: [],
-  },
-  {
-    id: 'tasks',
-    segment: 'tasks',
-    path: '/users/dashboard/tasks',
-    isDynamic: false,
-    isCatchAll: false,
-    children: [],
   },
   {
     id: 'third-party',

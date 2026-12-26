@@ -229,7 +229,7 @@ export function HomeDashboard() {
           {
             label: 'Tasks',
             icon: ListTodo,
-            href: routes.tasks,
+            href: routes.projects.allTasks,
             color: 'text-indigo-600',
             bg: 'bg-indigo-50 dark:bg-indigo-500/10',
           },

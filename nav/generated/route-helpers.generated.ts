@@ -5,7 +5,7 @@
  * Run `bun routes:generate` to regenerate from the filesystem.
  *
  * Source: app/users/dashboard (scanned recursively)
- * Generated: 2026-12-25
+ * Generated: 2026-12-26
  */
 
 const BASE = '/users/dashboard';
@@ -119,8 +119,6 @@ export const routes = {
     }),
   },
 
-  learning: b('/learning'),
-
   organizations: {
     href: b('/organizations'),
     new: b('/organizations/new'),
@@ -129,8 +127,6 @@ export const routes = {
       edit: b(`/organizations/${id}/edit`),
     }),
   },
-
-  portal: b('/portal'),
 
   projects: {
     href: b('/projects'),
@@ -238,10 +234,6 @@ export const routes = {
     billing: b('/settings/billing'),
     vision: b('/settings/vision'),
   },
-
-  site: b('/site'),
-
-  tasks: b('/tasks'),
 
   thirdParty: {
     href: b('/third-party'),

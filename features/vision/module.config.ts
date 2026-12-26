@@ -19,7 +19,7 @@ export const visionModule: ModuleConfig = {
   nav: [
     {
       label: 'Computer vision',
-      section: 'system',
+      section: 'overview',
       path: '/users/dashboard/settings/vision',
       icon: 'ScanEye',
       requiredPermissions: ['vision:read'],
