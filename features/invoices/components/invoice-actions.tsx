@@ -158,12 +158,14 @@ export function InvoiceActions({ invoice, variant }: InvoiceActionsProps) {
             <Eye className="mr-2 h-4 w-4" />
             View
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href={editHref}>
-              <Pencil className="mr-2 h-4 w-4" />
-              Edit
-            </Link>
-          </DropdownMenuItem>
+          {canEdit && (
+            <DropdownMenuItem asChild>
+              <Link href={editHref}>
+                <Pencil className="mr-2 h-4 w-4" />
+                Edit
+              </Link>
+            </DropdownMenuItem>
+          )}
           {hasWorkflowAction && <DropdownMenuSeparator />}
           {canSubmit && (
             <DropdownMenuItem onClick={() => setActive('submit')}>

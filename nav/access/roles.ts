@@ -169,6 +169,10 @@ export const ISSUE_EDIT_ACCESS: AccessConfig = {
   matrixPermission: 'issues:edit',
 } as const;
 
+export const ISSUE_DELETE_ACCESS: AccessConfig = {
+  matrixPermission: 'issues:delete',
+} as const;
+
 /** Changing a task, which rescheduling it on the Gantt chart does: `tasks:edit`. */
 export const TASK_EDIT_ACCESS: AccessConfig = {
   matrixPermission: 'tasks:edit',
@@ -178,13 +182,10 @@ export const TASK_EDIT_ACCESS: AccessConfig = {
  * Adding someone to a project's team is `projects:create` on the backend and
  * removing them `projects:delete` (`POST`/`DELETE
  * /project/web/{projectId}/employees/{employeeId}`). The add dialog offers
- * the employee directory, which needs `team:read` across the organization,
- * so adding asks for both.
+ * the employee directory, so the screen also asks `EMPLOYEE_LIST_ACCESS`.
  */
 export const PROJECT_TEAM_ADD_ACCESS: AccessConfig = {
   matrixPermission: 'projects:create',
-  allMatrixPermissions: ['team:read'],
-  matrixScope: 'ALL',
 } as const;
 
 export const PROJECT_TEAM_REMOVE_ACCESS: AccessConfig = {
@@ -200,16 +201,20 @@ export const PROJECT_COMPLETE_ACCESS: AccessConfig = {
 } as const;
 
 /**
- * Writing a project's risk register (`ProjectRiskControllerWeb`): the
- * `compliance` area's create, edit and delete, which the starting roles give
- * to the same people. Any member reads it.
+ * Writing a project's risk register (`ProjectRiskControllerWeb`): adding and
+ * importing are `compliance:create`, changing a risk `compliance:edit`,
+ * deleting one `compliance:delete`. Any member reads it.
  */
-export const RISK_WRITE_ACCESS: AccessConfig = {
-  allMatrixPermissions: [
-    'compliance:create',
-    'compliance:edit',
-    'compliance:delete',
-  ],
+export const RISK_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'compliance:create',
+} as const;
+
+export const RISK_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'compliance:edit',
+} as const;
+
+export const RISK_DELETE_ACCESS: AccessConfig = {
+  matrixPermission: 'compliance:delete',
 } as const;
 
 /**
@@ -222,16 +227,21 @@ export const CONSTRUCTION_INVOICES_ACCESS: AccessConfig = {
   matrixPermission: 'finance:read',
 } as const;
 
+// Each finance write also asks finance:read: the forms load the record and
+// a saved one opens on its detail page, both of which read.
 export const FINANCE_CREATE_ACCESS: AccessConfig = {
   matrixPermission: 'finance:create',
+  allMatrixPermissions: ['finance:read'],
 } as const;
 
 export const FINANCE_EDIT_ACCESS: AccessConfig = {
   matrixPermission: 'finance:edit',
+  allMatrixPermissions: ['finance:read'],
 } as const;
 
 export const FINANCE_APPROVE_ACCESS: AccessConfig = {
   matrixPermission: 'finance:approve',
+  allMatrixPermissions: ['finance:read'],
 } as const;
 
 /**
@@ -567,11 +577,13 @@ export const PAYABLES_ACCESS: AccessConfig = {
 /** Raising a payable: `payables:create`. */
 export const PAYABLES_CREATE_ACCESS: AccessConfig = {
   matrixPermission: 'payables:create',
+  allMatrixPermissions: ['payables:read'],
 } as const;
 
 /** Recording a payment against a payable: `payables:edit`. */
 export const PAYABLES_EDIT_ACCESS: AccessConfig = {
   matrixPermission: 'payables:edit',
+  allMatrixPermissions: ['payables:read'],
 } as const;
 
 /**
@@ -603,6 +615,8 @@ export const VISION_SETTINGS_ACCESS: AccessConfig = {
 /** Starting or changing the organization's plan at checkout: `org-admin:create`. */
 export const BILLING_CHECKOUT_ACCESS: AccessConfig = {
   matrixPermission: 'org-admin:create',
+  // The upgrade path runs through the billing page, which reads.
+  allMatrixPermissions: ['org-admin:read'],
 } as const;
 
 /** Changing the organization's dataset consent: `org-admin:edit`. */

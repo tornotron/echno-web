@@ -105,6 +105,8 @@ interface EditProps {
   uploadStates?: FileUploadState[];
   onSubmit: (data: IssueFormSubmitData) => void;
   onDelete: () => void;
+  /** Whether the viewer may delete the issue (`issues:delete`); defaults to true. */
+  canDelete?: boolean;
   onCancel: () => void;
 }
 
@@ -920,15 +922,19 @@ export function IssueForm(props: IssueFormProps) {
       {/* Action Buttons */}
       {isEdit ? (
         <div className="flex justify-between">
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={(props as EditProps).onDelete}
-            disabled={busy}
-          >
-            <Trash2 className="mr-2 h-4 w-4" />
-            {isDeleting ? 'Deleting...' : 'Delete Issue'}
-          </Button>
+          {(props as EditProps).canDelete === false ? (
+            <span />
+          ) : (
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={(props as EditProps).onDelete}
+              disabled={busy}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              {isDeleting ? 'Deleting...' : 'Delete Issue'}
+            </Button>
+          )}
           <div className="flex gap-3">
             <Button
               type="button"
