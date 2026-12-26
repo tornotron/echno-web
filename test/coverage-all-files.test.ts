@@ -16,7 +16,13 @@ test('every source module loads, so coverage counts all of them', async () => {
   );
   // Sign-in modules read their environment when first loaded, so loading them
   // here would leave their own tests with an empty one.
-  const skipped = ['lib/auth/', 'app/api/', 'config/env'];
+  const skipped = [
+    'lib/auth/',
+    'app/api/auth/',
+    'app/api/v1/',
+    'app/api/session/',
+    'config/env',
+  ];
   const files = [...glob.scanSync(root)].filter(
     (file) =>
       !/\.(test|d)\.tsx?$/.test(file) &&

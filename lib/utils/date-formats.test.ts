@@ -1,4 +1,11 @@
-import { describe, expect, test } from 'bun:test';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  setSystemTime,
+  test,
+} from 'bun:test';
 
 import {
   calculateAge,
@@ -20,6 +27,14 @@ import {
 const when = new Date(2026, 2, 5, 14, 7);
 
 describe('date formats', () => {
+  // A mid-month, mid-day clock: no leap day and no midnight to cross.
+  beforeEach(() => {
+    setSystemTime(new Date(2026, 5, 15, 12, 0));
+  });
+  afterEach(() => {
+    setSystemTime();
+  });
+
   test.each([
     ['formatDate', formatDate, 'March 5, 2026'],
     ['formatDateShort', formatDateShort, 'Mar 5, 2026'],
