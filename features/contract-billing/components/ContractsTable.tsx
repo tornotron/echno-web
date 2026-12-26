@@ -35,13 +35,12 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/shadcn/tooltip';
-import { useCan } from '@/hooks/use-can';
-import { BILL_PREPARE_ACCESS } from '@/nav/access/roles';
 import { routes } from '@/nav';
 import { contractAction, newBillLabel } from '../lib/actions';
 import { formatInr, formatPercent } from '../lib/format';
 import { BillStatusChip, ModelChip } from './chips';
 import { NewBillDialog } from './NewBillDialog';
+import { useBillingPermissions } from './use-billing-permissions';
 
 const PAGE_SIZE = 20;
 
@@ -59,7 +58,7 @@ export function ContractsTable({ projectId }: { projectId: number }) {
     pageNo: page,
     pageSize: PAGE_SIZE,
   });
-  const { allowed: canPrepare } = useCan(BILL_PREPARE_ACCESS);
+  const { prepare: canPrepare } = useBillingPermissions(projectId);
 
   const rows = contracts.data?.content ?? [];
   const totalPages = contracts.data?.totalPages ?? 0;

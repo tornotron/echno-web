@@ -38,9 +38,7 @@ import { Input } from '@/components/shadcn/input';
 import { Label } from '@/components/shadcn/label';
 import { Skeleton } from '@/components/shadcn/skeleton';
 import { Textarea } from '@/components/shadcn/textarea';
-import { useCan } from '@/hooks/use-can';
 import { toast } from '@/lib/styles/toast-styles';
-import { BILLING_SIGN_ACCESS } from '@/nav/access/roles';
 import { routes } from '@/nav';
 import { formatDate, formatDateTime, formatInr } from '../lib/format';
 import {
@@ -53,6 +51,7 @@ import {
 } from '../lib/payments';
 import { PaymentStateChip, PaymentStatusChip } from './chips';
 import { PaymentAuthorizerCard } from './PaymentAuthorizerCard';
+import { useBillingPermissions } from './use-billing-permissions';
 
 function failed(title: string) {
   return (err: unknown) =>
@@ -72,13 +71,15 @@ type Dialogue =
  * be done to it next. The figures are the payable's, so a payment recorded in
  * Finance shows here too.
  *
- * The second signature is the project's payment authorizer's, which no role
- * grants, so the server says whether the reader holds it and, for each
- * requested payment, why they may not sign it.
+ * Raising a payment needs progress-bills:approve on the bill's project. The
+ * second signature belongs to the project's named payment authorizer or to a
+ * role holding progress-bills:authorize-payment on the project, so the server
+ * says whether the reader holds it and, for each requested payment, why they
+ * may not sign it.
  */
 export function BillPaymentsPanel({ bill }: { bill: Bill }) {
   const { data, isPending, isError, error } = useBillPayments(bill.id);
-  const { allowed: canRaise } = useCan(BILLING_SIGN_ACCESS);
+  const { approve: canRaise } = useBillingPermissions(bill.projectId);
   const [dialogue, setDialogue] = useState<Dialogue | null>(null);
   const sync = useSyncBillPayment();
 
