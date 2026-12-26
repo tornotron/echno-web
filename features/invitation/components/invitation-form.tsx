@@ -39,7 +39,12 @@ import {
 } from '@tornotron/echno-core/employee/hooks';
 import { useShifts } from '@tornotron/echno-core/shift-timing/hooks';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
-import { useAccessRoles } from '@tornotron/echno-core/access/hooks';
+import {
+  useAccessRoles,
+  useAccessUsers,
+  useCurrentUserAccess,
+} from '@tornotron/echno-core/access/hooks';
+import { assignableRoleIds } from '@/lib/access/role-rules';
 import { useCreateMemberInvitation } from '@tornotron/echno-core/member-invitations/hooks';
 import type { CreateMemberInvitationRequest } from '@tornotron/echno-core/member-invitations/types';
 import {
@@ -86,7 +91,12 @@ export function InvitationForm() {
     isLoading: rolesLoading,
     isError: rolesFailed,
   } = useAccessRoles();
-  const roles = invitableRoles(accessRoles ?? []);
+  const { data: users } = useAccessUsers();
+  const { access } = useCurrentUserAccess();
+  const roles = invitableRoles(
+    accessRoles ?? [],
+    assignableRoleIds(access?.employeeId, users ?? [], accessRoles ?? [])
+  );
   const { data: projects = [] } = useProjects();
   const { data: managers = [], isLoading: managersLoading } = useManagers();
   const { data: shifts = [] } = useShifts();

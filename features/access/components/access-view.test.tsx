@@ -5,7 +5,16 @@
  * with what the screen does not show kept, and a person's roles replaced
  * with the one change.
  */
-import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  spyOn,
+  test,
+} from 'bun:test';
 import {
   cleanup,
   fireEvent,
@@ -15,6 +24,7 @@ import {
 } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { accessService } from '@tornotron/echno-core/access/services';
+import * as realProjectHooks from '@tornotron/echno-core/project/hooks';
 import {
   parseAccessCatalog,
   parseAccessRole,
@@ -23,7 +33,21 @@ import {
   type AccessGrantRequest,
   type AccessUserRoleRequest,
 } from '@tornotron/echno-core/access/types';
-import { AccessView } from './access-view';
+
+// Copied now: a namespace object is live, so a mocked module reads as the mock.
+const originalProjectHooks = { ...realProjectHooks };
+mock.module('@tornotron/echno-core/project/hooks', () => ({
+  ...originalProjectHooks,
+  useProjects: () => ({ data: [{ id: 7, projectName: 'Tower A' }] }),
+}));
+afterAll(() => {
+  mock.module(
+    '@tornotron/echno-core/project/hooks',
+    () => originalProjectHooks
+  );
+});
+
+const { AccessView } = await import('./access-view');
 
 const STANDARD = ['read', 'create', 'edit', 'approve', 'delete'];
 const enforced = (...actions: string[]) =>
@@ -46,7 +70,7 @@ const catalog = parseAccessCatalog({
       section: 'Projects',
       actions: enforced('edit'),
     },
-    // Nothing on finance is enforced yet, so the screen leaves it out.
+    // Nothing on finance is enforced yet, so the screen offers no choice on it.
     { id: 'finance', label: 'Finance', section: 'Money', actions: enforced() },
     {
       id: 'access',
@@ -209,7 +233,14 @@ describe('AccessView', () => {
 
   test('shows only the areas, actions and scopes the backend enforces', async () => {
     const view = await openMatrix();
-    expect(view.queryByText('Finance')).toBeNull();
+    // Nothing on finance is enforced, so it is listed with no choice to make.
+    expect(view.getByText('Finance')).toBeTruthy();
+    expect(view.queryByRole('button', { name: /: Finance:/ })).toBeNull();
+    for (const name of ['Dashboard', 'Reports', 'Echno Bot'])
+      expect(view.getByText(name)).toBeTruthy();
+    expect(
+      view.getAllByLabelText('Asset Clerk: Reports: Not controlled here')
+    ).toHaveLength(1);
     const assets = await openCell(view, 'Asset Clerk: Assets: Read · All');
     expect(
       assets.getAllByRole('menuitemcheckbox').map((i) => i.textContent)
@@ -318,6 +349,26 @@ describe('AccessView', () => {
     fireEvent.click(panel.getByRole('button', { name: 'Save roles' }));
     await waitFor(() => expect(setUserRoles).toHaveBeenCalledTimes(1));
     expect(setUserRoles.mock.calls[0]).toEqual([3, [{ roleId: 'clerk' }]]);
+  });
+
+  test('a role can be held on one project', async () => {
+    const view = renderView(3);
+    const panel = within(
+      await view.findByRole('complementary', { name: 'Third Person access' })
+    );
+    fireEvent.click(panel.getByRole('button', { name: 'Add role' }));
+    fireEvent.click(await view.findByRole('option', { name: /Asset Clerk/ }));
+    fireEvent.keyDown(
+      panel.getByRole('combobox', { name: 'Where Asset Clerk holds' }),
+      { key: 'Enter' }
+    );
+    fireEvent.click(await view.findByRole('option', { name: 'Tower A' }));
+    fireEvent.click(panel.getByRole('button', { name: 'Save roles' }));
+    await waitFor(() => expect(setUserRoles).toHaveBeenCalledTimes(1));
+    expect(setUserRoles.mock.calls[0]).toEqual([
+      3,
+      [{ roleId: 'clerk', projectId: 7 }],
+    ]);
   });
 
   test('leaving the Roles tab with unsaved edits asks first', async () => {

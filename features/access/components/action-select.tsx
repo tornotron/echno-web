@@ -99,6 +99,17 @@ export function ActionSelect({
 
   const label = cellLabel(area.enforcedActions, shown, scope);
 
+  if (area.enforcedActions.length === 0)
+    return (
+      <span
+        aria-label={`${ariaLabel}: Not controlled here`}
+        title="This module has no permission of its own yet"
+        className="flex h-7 w-full min-w-24 items-center justify-center text-xs whitespace-nowrap text-zinc-400"
+      >
+        Not controlled here
+      </span>
+    );
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger

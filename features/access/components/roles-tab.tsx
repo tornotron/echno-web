@@ -20,6 +20,7 @@ import type {
 import { toast } from '@/lib/styles/toast-styles';
 import { cn } from '@/lib/utils';
 import { errorMessage } from '../lib/error-message';
+import type { ProjectName } from '../lib/labels';
 import {
   copyableGrants,
   samePermissions,
@@ -52,6 +53,7 @@ interface RolesTabProps {
   sections: string[];
   roles: AccessRole[];
   users: AccessUser[];
+  projects: ProjectName[];
   standing: AccessStanding;
   /** Unsaved grant edits, by role id; shared by the matrix and the panel. */
   draft: Record<string, PermissionMap>;
@@ -69,6 +71,7 @@ export function RolesTab({
   sections,
   roles,
   users,
+  projects,
   standing,
   draft,
   onDraftChange,
@@ -334,6 +337,7 @@ export function RolesTab({
             sections={sections}
             standing={standing}
             users={users}
+            projects={projects}
             cells={draft[selected.id] ?? server.get(selected.id) ?? {}}
             onEdit={(area, cell) => edit(selected, area, cell)}
             tab={panelTab}

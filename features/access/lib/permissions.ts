@@ -24,6 +24,7 @@ import {
   type AccessUser,
   type CurrentUserAccess,
 } from '@tornotron/echno-core/access/types';
+import { assignableRoleIds } from '@/lib/access/role-rules';
 
 // ---------------------------------------------------------------------------
 // Cells
@@ -161,9 +162,39 @@ export function withScope(
   );
 }
 
-/** The areas the screen shows: those with at least one enforced action. */
+/** The heading for the ticket's modules that have no area in the catalog. */
+export const OTHER_SECTION = 'Not controlled here';
+
+/**
+ * Modules the roles ticket names that have no permission area of their own:
+ * the dashboard and reports show other areas' data, and Echno Bot is a feature
+ * switch whose area (`assistant`) is listed only when the backend declares it.
+ */
+const TICKET_MODULES = [
+  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'reports', label: 'Reports' },
+  { id: 'echno-bot', label: 'Echno Bot', area: 'assistant' },
+];
+
+/**
+ * The areas the screen lists: every one in the catalog, then the ticket's
+ * modules it has none for. One with no enforced action offers no choice.
+ */
 export function shownAreas(catalog: AccessCatalog | undefined): AccessArea[] {
-  return (catalog?.areas ?? []).filter((a) => a.enforcedActions.length > 0);
+  if (!catalog) return [];
+  const ids = new Set(catalog.areas.map((a) => a.id));
+  const missing = TICKET_MODULES.filter(
+    (m) => !ids.has(m.id) && !(m.area && ids.has(m.area))
+  ).map(({ id, label }) => ({
+    id,
+    label,
+    section: OTHER_SECTION,
+    actions: [],
+    actionDetails: [],
+    enforcedActions: [],
+    scopeAware: false,
+  }));
+  return [...catalog.areas, ...missing];
 }
 
 /** The catalog's sections that hold a shown area, in the catalog's order. */
@@ -171,9 +202,8 @@ export function shownSections(
   catalog: AccessCatalog | undefined,
   areas: readonly AccessArea[]
 ): string[] {
-  return (catalog?.sections ?? []).filter((s) =>
-    areas.some((a) => a.section === s)
-  );
+  const sections = [...(catalog?.sections ?? []), OTHER_SECTION];
+  return sections.filter((s) => areas.some((a) => a.section === s));
 }
 
 export { offeredScopes } from '@tornotron/echno-core/access/types';
@@ -212,9 +242,7 @@ export function standingOf(
     roles.filter((r) => r.baseline).map((r) => r.id)
   );
   for (const id of me?.roleIds ?? []) held.add(id);
-  const assignable = new Set(
-    roles.filter((r) => held.has(r.id)).flatMap((r) => r.grantableRoleIds)
-  );
+  const assignable = assignableRoleIds(access?.employeeId, users, roles);
   return {
     access,
     canRead: holdsPermission(access, 'access', 'read'),

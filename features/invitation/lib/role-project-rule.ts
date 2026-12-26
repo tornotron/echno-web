@@ -20,19 +20,12 @@
 import { ApiError } from '@tornotron/echno-core';
 import type { AccessRole } from '@tornotron/echno-core/access/types';
 import type { MemberInvitationRole } from '@tornotron/echno-core/member-invitations/types';
+import { refusesProject } from '@/lib/access/role-rules';
 
-/** Slugs of the starting roles that have a counterpart among the old roles. */
-export const ORGANIZATION_WIDE_ROLE_SLUGS: ReadonlySet<string> = new Set([
-  'system-admin',
-  'project-manager',
-  'site-engineer',
-  'qa-qc-engineer',
-  'store-keeper',
-  'hr-admin',
-  'safety-officer',
-  'org-manager',
-  'observation-producer',
-]);
+export {
+  ORGANIZATION_WIDE_ROLE_SLUGS,
+  refusesProject,
+} from '@/lib/access/role-rules';
 
 /** Shown beside a role that cannot be given on one project. */
 export const ORGANIZATION_WIDE_NOTE =
@@ -41,17 +34,20 @@ export const ORGANIZATION_WIDE_NOTE =
 /** What the backend says when a project is sent for such a role. */
 const PROJECT_REFUSED_MARKER = 'cannot be given on one project';
 
-/** Whether a role must be given across the organization, never on one project. */
-export function refusesProject(role: Pick<AccessRole, 'slug'>): boolean {
-  return ORGANIZATION_WIDE_ROLE_SLUGS.has(role.slug);
-}
-
 /**
  * The roles an invitation can offer. The baseline role is left out: every
- * member holds it without being given it.
+ * member holds it without being given it. Of the rest, only those the
+ * inviter's roles may assign; with none known, all are offered and the server
+ * refuses what it must.
  */
-export function invitableRoles(roles: AccessRole[]): AccessRole[] {
-  return roles.filter((role) => !role.baseline);
+export function invitableRoles(
+  roles: AccessRole[],
+  assignable: ReadonlySet<string> = new Set()
+): AccessRole[] {
+  return roles.filter(
+    (role) =>
+      !role.baseline && (assignable.size === 0 || assignable.has(role.id))
+  );
 }
 
 /** One role ticked on the form, with the project chosen for it, if any. */
