@@ -1,6 +1,6 @@
 /**
  * The contract's BOQ import: shown only when the organization has document
- * import, it opens a package for the contract's project with this contract as
+ * import and the user may upload and edit the BOQ across the organization, it opens a package for the contract's project with this contract as
  * the BOQ target and goes to the package. Every module replaced here is put
  * back when the file ends, because `mock.module` is process-wide.
  */
@@ -8,6 +8,7 @@ import { afterAll, afterEach, describe, expect, mock, test } from 'bun:test';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import * as realNavigation from 'next/navigation';
 import * as realIngestHooks from '@tornotron/echno-core/document-ingestion/hooks';
+import * as realAccessHooks from '@tornotron/echno-core/access/hooks';
 import type { ContractBillingSummary } from '@tornotron/echno-core/contract-billing/types';
 import * as realModuleIds from '@/hooks/use-enabled-module-ids';
 import * as realToastStyles from '@/lib/styles/toast-styles';
@@ -15,11 +16,18 @@ import * as realToastStyles from '@/lib/styles/toast-styles';
 const originals = {
   navigation: { ...realNavigation },
   ingest: { ...realIngestHooks },
+  accessHooks: { ...realAccessHooks },
   moduleIds: { ...realModuleIds },
   toast: { ...realToastStyles },
 };
 
 let enabled: Set<string> | undefined = new Set(['document-ingestion']);
+const MAY_IMPORT = {
+  'document-ingestion:upload': ['ALL'],
+  'progress-bills:edit': ['ALL'],
+};
+let granted: Record<string, string[]> = MAY_IMPORT;
+let grantedOnProject: Record<number, Record<string, string[]>> = {};
 const pushed: string[] = [];
 const create = {
   mutateAsync: mock(async (_req: unknown) => ({ id: 'pkg-9' })),
@@ -40,6 +48,17 @@ mock.module('@tornotron/echno-core/document-ingestion/hooks', () => ({
   useCreateIngestPackage: () => create,
   useSetBoqTarget: () => setTarget,
 }));
+mock.module('@tornotron/echno-core/access/hooks', () => ({
+  ...originals.accessHooks,
+  useCurrentUserAccess: () => ({
+    access: {
+      organizationId: 1,
+      employeeId: 1,
+      grants: granted,
+      projectGrants: grantedOnProject,
+    },
+  }),
+}));
 mock.module('@/hooks/use-enabled-module-ids', () => ({
   ...originals.moduleIds,
   useEnabledModuleIds: () => ({ moduleIds: enabled }),
@@ -56,6 +75,10 @@ afterAll(() => {
     '@tornotron/echno-core/document-ingestion/hooks',
     () => originals.ingest
   );
+  mock.module(
+    '@tornotron/echno-core/access/hooks',
+    () => originals.accessHooks
+  );
   mock.module('@/hooks/use-enabled-module-ids', () => originals.moduleIds);
   mock.module('@/lib/styles/toast-styles', () => originals.toast);
 });
@@ -63,6 +86,8 @@ afterAll(() => {
 afterEach(() => {
   cleanup();
   enabled = new Set(['document-ingestion']);
+  granted = MAY_IMPORT;
+  grantedOnProject = {};
   pushed.length = 0;
   create.mutateAsync.mockClear();
   setTarget.mutateAsync.mockClear();
@@ -103,6 +128,20 @@ describe('BoqImportButton', () => {
 
   test('is not shown while the module list is unknown', () => {
     enabled = undefined;
+    const screen = render(<BoqImportButton contract={contract} />);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  test('is not shown to a user who may not upload documents', () => {
+    granted = { 'progress-bills:edit': ['ALL'] };
+    const screen = render(<BoqImportButton contract={contract} />);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  test('is not shown when the BOQ edit is held on the project only', () => {
+    // The accepted rows are written under an organization-wide check.
+    granted = { 'document-ingestion:upload': ['ALL'] };
+    grantedOnProject = { 7: { 'progress-bills:edit': ['ALL'] } };
     const screen = render(<BoqImportButton contract={contract} />);
     expect(screen.queryByRole('button')).toBeNull();
   });
