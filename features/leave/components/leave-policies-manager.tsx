@@ -66,6 +66,10 @@ import {
 } from 'lucide-react';
 import { Separator } from '@/components/shadcn/separator';
 import { ConfirmationDialog } from '@/features/leave/components/confirmation-dialog';
+import {
+  carryForwardLimitError,
+  formatCarryForwardLimit,
+} from '@/features/leave/lib/carry-forward';
 
 /**
  * Who a leave type is offered to.
@@ -111,8 +115,8 @@ export function LeavePoliciesManager({
     description: '',
     annualQuota: 12,
     accrualRatePerMonth: 1,
-    carryForwardLimit: 5,
-    carryForwardExpiryMonths: 3,
+    carryForwardLimit: 5 as number | null,
+    carryForwardExpiryMonths: 3 as number | null,
     minDaysPerRequest: 0.5,
     maxDaysPerRequest: 5,
     advanceNoticeDays: 2,
@@ -160,6 +164,10 @@ export function LeavePoliciesManager({
       {
         organizationId,
         ...formData,
+        // An omitted value is stored as null on create.
+        carryForwardLimit: formData.carryForwardLimit ?? undefined,
+        carryForwardExpiryMonths:
+          formData.carryForwardExpiryMonths ?? undefined,
       },
       {
         onSuccess: () => {
@@ -217,8 +225,8 @@ export function LeavePoliciesManager({
       description: policy.description || '',
       annualQuota: policy.annualQuota,
       accrualRatePerMonth: policy.accrualRatePerMonth,
-      carryForwardLimit: policy.carryForwardLimit,
-      carryForwardExpiryMonths: policy.carryForwardExpiryMonths || 3,
+      carryForwardLimit: policy.carryForwardLimit ?? null,
+      carryForwardExpiryMonths: policy.carryForwardExpiryMonths ?? null,
       minDaysPerRequest: policy.minDaysPerRequest,
       maxDaysPerRequest: policy.maxDaysPerRequest || 5,
       advanceNoticeDays: policy.advanceNoticeDays,
@@ -295,7 +303,11 @@ export function LeavePoliciesManager({
                   </Button>
                   <Button
                     onClick={handleCreate}
-                    disabled={createMutation.isPending}
+                    disabled={
+                      createMutation.isPending ||
+                      carryForwardLimitError(formData.carryForwardLimit) !==
+                        null
+                    }
                   >
                     {createMutation.isPending && (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -348,7 +360,7 @@ export function LeavePoliciesManager({
                           Carry Forward
                         </p>
                         <p className="font-medium">
-                          {policy.carryForwardLimit} days
+                          {formatCarryForwardLimit(policy.carryForwardLimit)}
                         </p>
                       </div>
                     </div>
@@ -419,7 +431,9 @@ export function LeavePoliciesManager({
                         </code>
                       </TableCell>
                       <TableCell>{policy.annualQuota} days</TableCell>
-                      <TableCell>{policy.carryForwardLimit} days</TableCell>
+                      <TableCell>
+                        {formatCarryForwardLimit(policy.carryForwardLimit)}
+                      </TableCell>
                       <TableCell>
                         <Badge
                           variant={policy.isActive ? 'default' : 'secondary'}
@@ -513,7 +527,13 @@ export function LeavePoliciesManager({
               >
                 Cancel
               </Button>
-              <Button onClick={handleEdit} disabled={updateMutation.isPending}>
+              <Button
+                onClick={handleEdit}
+                disabled={
+                  updateMutation.isPending ||
+                  carryForwardLimitError(formData.carryForwardLimit) !== null
+                }
+              >
                 {updateMutation.isPending && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
@@ -534,8 +554,8 @@ interface PolicyFormProps {
     description: string;
     annualQuota: number;
     accrualRatePerMonth: number;
-    carryForwardLimit: number;
-    carryForwardExpiryMonths: number;
+    carryForwardLimit: number | null;
+    carryForwardExpiryMonths: number | null;
     minDaysPerRequest: number;
     maxDaysPerRequest: number;
     advanceNoticeDays: number;
@@ -555,6 +575,8 @@ interface PolicyFormProps {
 }
 
 function PolicyForm({ formData, setFormData }: PolicyFormProps) {
+  const limitError = carryForwardLimitError(formData.carryForwardLimit);
+
   return (
     <div className="space-y-6 py-4">
       {/* Basic Information */}
@@ -686,14 +708,27 @@ function PolicyForm({ formData, setFormData }: PolicyFormProps) {
               id="carryForwardLimit"
               type="number"
               step="0.5"
-              value={formData.carryForwardLimit}
+              min={0}
+              placeholder="No limit"
+              aria-invalid={limitError !== null}
+              value={formData.carryForwardLimit ?? ''}
               onChange={(e) =>
                 setFormData({
                   ...formData,
-                  carryForwardLimit: Number.parseFloat(e.target.value),
+                  carryForwardLimit:
+                    e.target.value === ''
+                      ? null
+                      : Number.parseFloat(e.target.value),
                 })
               }
             />
+            {limitError ? (
+              <p className="text-destructive text-xs">{limitError}</p>
+            ) : (
+              <p className="text-muted-foreground text-xs">
+                Leave empty for no limit. 0 carries nothing forward.
+              </p>
+            )}
           </div>
           <div className="space-y-2">
             <Label htmlFor="carryForwardExpiryMonths">
@@ -702,14 +737,22 @@ function PolicyForm({ formData, setFormData }: PolicyFormProps) {
             <Input
               id="carryForwardExpiryMonths"
               type="number"
-              value={formData.carryForwardExpiryMonths}
+              min={0}
+              placeholder="Never expires"
+              value={formData.carryForwardExpiryMonths ?? ''}
               onChange={(e) =>
                 setFormData({
                   ...formData,
-                  carryForwardExpiryMonths: Number.parseInt(e.target.value),
+                  carryForwardExpiryMonths:
+                    e.target.value === ''
+                      ? null
+                      : Number.parseInt(e.target.value, 10),
                 })
               }
             />
+            <p className="text-muted-foreground text-xs">
+              Leave empty if carried days never expire.
+            </p>
           </div>
         </div>
       </div>
