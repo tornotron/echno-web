@@ -28,7 +28,8 @@ export interface Receipt {
   customerId?: string; // UUID of the finance customer (echno-backend#864)
 
   // Receipt Details
-  amount: number;
+  /** Absent on a row written outside the API: ReceiptDto.amount is nullable. */
+  amount?: number;
   currency: string; // e.g., "INR", "USD"
   receiptDate: string; // ISO date string
   paymentMethod: string; // e.g., "Cash", "Cheque", "Bank Transfer"
