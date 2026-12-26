@@ -16,6 +16,7 @@ import { createElement, type ComponentType, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { financeProjectBudgetService } from '@tornotron/echno-core/finance-project-budget/services';
+import { formatBudgetAmount } from '@/features/project-budget/utils/format';
 import { expensesService } from '@/services/expenses-service';
 import { receiptsService } from '@/services/receipts-service';
 
@@ -207,6 +208,16 @@ describe('budgets list', () => {
 
       await expectText(container, 'Marina Towers');
       expect(budgetSpy).toHaveBeenCalledWith(1);
+      // The name comes from the projects hook, so check the roll-up's own figures.
+      await waitFor(() => {
+        const row = [...container.querySelectorAll('tbody tr')]
+          .map((tr) => tr.textContent ?? '')
+          .find((text) => text.includes('Marina Towers'));
+        for (const amount of [900, 100, 1000, -200]) {
+          expect(row).toContain(formatBudgetAmount(amount));
+        }
+        expect(row).toMatch(/over budget/i);
+      });
     },
     RENDER_TIMEOUT_MS
   );
