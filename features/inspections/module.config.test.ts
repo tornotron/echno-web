@@ -8,7 +8,7 @@ describe('inspections role-derived permissions', () => {
     const required = inspectionsModule.nav.flatMap(
       (item) => item.requiredPermissions
     );
-    expect(required).not.toHaveLength(0);
+    expect(required).toEqual(['inspections:read']);
     for (const role of ['admin', 'manager', 'employee'] as const) {
       const held = getPermissionsForRole(role).filter((permission) =>
         permission.startsWith('inspections:')
