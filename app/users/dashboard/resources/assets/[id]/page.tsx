@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { routes } from '@/nav';
@@ -34,7 +34,6 @@ import {
   CheckCircle2,
   TrendingDown,
   FileText,
-  Download,
   Truck,
   User,
   Building2,
@@ -57,7 +56,9 @@ import {
   calculateDepreciation,
   isMaintenanceDue,
 } from '@/types/resource';
-import { useAsset } from '@/hooks/assets';
+import { useAsset, useDeleteAsset } from '@/hooks/assets';
+import { getErrorMessage } from '@tornotron/echno-core';
+import { ConfirmDialog } from '@/features/access/components/confirm-dialog';
 import { toast } from '@/lib/styles/toast-styles';
 import {
   AssetInTransitNotice,
@@ -102,12 +103,22 @@ export default function AssetDetailPage() {
       )
     : null;
 
-  const handleDelete = useCallback(() => {
-    if (confirm('Are you sure you want to delete this asset?')) {
-      toast.success('Asset deleted successfully');
+  const deleteAsset = useDeleteAsset();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+
+  const handleDelete = async () => {
+    try {
+      await deleteAsset.mutateAsync(assetId);
+      toast.success('Asset deleted');
       router.push(routes.resources.assets.href);
+    } catch (error) {
+      setConfirmingDelete(false);
+      // The server refuses an asset with recorded movements and says why.
+      toast.error('Failed to delete asset', {
+        description: getErrorMessage(error),
+      });
     }
-  }, [router]);
+  };
 
   if (!asset) {
     return (
@@ -163,7 +174,7 @@ export default function AssetDetailPage() {
                 <Button
                   variant="outline"
                   className="text-red-600 hover:text-red-700"
-                  onClick={handleDelete}
+                  onClick={() => setConfirmingDelete(true)}
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
                   Delete
@@ -172,6 +183,16 @@ export default function AssetDetailPage() {
             </>
           ) : undefined
         }
+      />
+
+      <ConfirmDialog
+        open={confirmingDelete}
+        onOpenChange={setConfirmingDelete}
+        title="Delete asset?"
+        description={`${asset.name} will be permanently deleted. This cannot be undone.`}
+        confirmLabel="Delete"
+        onConfirm={() => void handleDelete()}
+        pending={deleteAsset.isPending}
       />
 
       {/* Status Badges & Alerts */}
@@ -195,8 +216,8 @@ export default function AssetDetailPage() {
       </div>
 
       {/* Actions stay in view, above the folded record */}
-      <div className="flex flex-wrap gap-2">
-        {canTransfer && !asset.inTransitSiteTransferId && (
+      {canTransfer && !asset.inTransitSiteTransferId && (
+        <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline">
             <Link
               href={`${routes.resources.transfers.new}?assetId=${asset.id}`}
@@ -205,20 +226,8 @@ export default function AssetDetailPage() {
               Transfer to another site
             </Link>
           </Button>
-        )}
-        <Button variant="outline">
-          <Wrench className="mr-2 h-4 w-4" />
-          Schedule Maintenance
-        </Button>
-        <Button variant="outline">
-          <FileText className="mr-2 h-4 w-4" />
-          View Documents
-        </Button>
-        <Button variant="outline">
-          <Download className="mr-2 h-4 w-4" />
-          Download Report
-        </Button>
-      </div>
+        </div>
+      )}
 
       <AssetInTransitNotice asset={asset} />
 

@@ -3,6 +3,8 @@
 import { use } from 'react';
 import { useProject } from '@tornotron/echno-core/project/hooks';
 import { PageHeader } from '@/components/common/page-header';
+import { AccessGate } from '@/components/common';
+import { routes } from '@/nav';
 import { ProjectComplianceTab } from '@/features/compliance/components';
 
 interface PageProps {
@@ -20,7 +22,15 @@ export default function ProjectCompliancePage({ params }: PageProps) {
         title={`${project?.projectName ?? 'Project'} - Compliance`}
         description="AI compliance analysis for this project"
       />
-      <ProjectComplianceTab projectId={projectId} />
+      <AccessGate
+        config={{ matrixPermission: 'inspections:read' }}
+        subject="view compliance analysis"
+        allowed="people who can read inspections"
+        backHref={routes.projects.href}
+        backLabel="Back to Projects"
+      >
+        <ProjectComplianceTab projectId={projectId} />
+      </AccessGate>
     </div>
   );
 }

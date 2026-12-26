@@ -47,6 +47,9 @@ import {
 } from '@tornotron/echno-core';
 import { useRouter, useParams } from 'next/navigation';
 import { useInspectionById } from '@/hooks/inspection';
+import { useCan } from '@/hooks/use-can';
+import { INSPECTION_EDIT_ACCESS } from '@/nav/access/roles';
+import { InspectionReportButton } from '@/features/inspections/components/inspection-report-button';
 import { SpatialBreadcrumb } from '@/components/shared/spatial-breadcrumb';
 import { ShowInModelLink } from '@/components/shared/show-in-model-link';
 import {
@@ -204,6 +207,8 @@ export default function InspectionDetailsPage() {
   const { data: employees = [] } = useEmployees();
   const inspectionId = params.id as string;
   const { data: inspection, isLoading } = useInspectionById(inspectionId);
+  // Editing and running both record through inspections:edit.
+  const { allowed: canEdit } = useCan(INSPECTION_EDIT_ACCESS);
 
   if (isLoading) {
     return (
@@ -283,18 +288,25 @@ export default function InspectionDetailsPage() {
             projectId={inspection.projectId}
             inspectionId={inspection.id}
           />
-          <Button
-            variant="outline"
-            onClick={() =>
-              router.push(routes.inspections.detail(inspection.id).edit)
-            }
-          >
-            <Edit className="mr-2 h-4 w-4" />
-            Edit
-          </Button>
+          <InspectionReportButton
+            inspectionId={inspection.id}
+            fileName={inspection.inspectionNumber}
+          />
+          {canEdit && (
+            <Button
+              variant="outline"
+              onClick={() =>
+                router.push(routes.inspections.detail(inspection.id).edit)
+              }
+            >
+              <Edit className="mr-2 h-4 w-4" />
+              Edit
+            </Button>
+          )}
           {/* The run sheet is where outcomes and photos are recorded, one
               check point at a time, and where the inspection is completed. */}
-          {RECORDABLE_STATUSES.has(inspection.status) &&
+          {canEdit &&
+            RECORDABLE_STATUSES.has(inspection.status) &&
             inspection.checkItems.length > 0 && (
               <Button asChild>
                 <Link href={routes.inspections.detail(inspection.id).run}>

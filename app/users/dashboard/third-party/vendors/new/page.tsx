@@ -81,9 +81,9 @@ function VendorNewPageContent() {
       return;
     }
     createVendor(form, {
-      onSuccess: () => {
+      onSuccess: (vendor) => {
         toast.success('Vendor created successfully.');
-        router.push(routes.thirdParty.vendors.href);
+        router.push(routes.thirdParty.vendors.detail(vendor.id).href);
       },
       onError: (err) =>
         toast.error(

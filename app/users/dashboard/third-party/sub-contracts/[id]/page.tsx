@@ -70,7 +70,10 @@ import {
   EmptyDescription,
 } from '@/components/shadcn/empty';
 import { useCan } from '@/hooks/use-can';
-import { SUB_CONTRACT_WRITE_ACCESS } from '@/nav/access/roles';
+import {
+  SUB_CONTRACT_DELETE_ACCESS,
+  SUB_CONTRACT_WRITE_ACCESS,
+} from '@/nav/access/roles';
 
 const milestoneStatusIcons: Record<string, LucideIcon> = {
   completed: CheckCircle2,
@@ -87,9 +90,10 @@ const milestoneStatusColors: Record<string, string> = {
 };
 
 export default function SubContractDetailPage() {
-  // Editing and deleting a sub-contract are the project pair's
-  // (echno-backend #853).
+  // Editing is the project pair's (echno-backend #853); deleting follows
+  // construction:delete on the access matrix.
   const { allowed: canWrite } = useCan(SUB_CONTRACT_WRITE_ACCESS);
+  const { allowed: canDelete } = useCan(SUB_CONTRACT_DELETE_ACCESS);
   const params = useParams();
   const contractId = Number(params.id);
   const { data: subContract, isLoading, isError } = useSubContract(contractId);
@@ -155,27 +159,31 @@ export default function SubContractDetailPage() {
           </Badge>
         }
         actions={
-          canWrite ? (
+          canWrite || canDelete ? (
             <>
-              <Button variant="outline" size="sm" asChild>
-                <Link
-                  href={
-                    routes.thirdParty.subContracts.detail(subContract.id).edit
-                  }
+              {canWrite && (
+                <Button variant="outline" size="sm" asChild>
+                  <Link
+                    href={
+                      routes.thirdParty.subContracts.detail(subContract.id).edit
+                    }
+                  >
+                    <Edit className="mr-2 h-4 w-4" />
+                    Edit
+                  </Link>
+                </Button>
+              )}
+              {canDelete && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-red-600 hover:text-red-700"
+                  onClick={() => setConfirmingDelete(true)}
                 >
-                  <Edit className="mr-2 h-4 w-4" />
-                  Edit
-                </Link>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-red-600 hover:text-red-700"
-                onClick={() => setConfirmingDelete(true)}
-              >
-                <Trash2 className="mr-2 h-4 w-4" />
-                Delete
-              </Button>
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete
+                </Button>
+              )}
             </>
           ) : undefined
         }

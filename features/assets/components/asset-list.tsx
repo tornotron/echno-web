@@ -1,5 +1,8 @@
 'use client';
 
+import { useCan } from '@/hooks/use-can';
+import { ASSET_CREATE_ACCESS } from '@/nav/access/roles';
+
 import Link from 'next/link';
 import { Pagination } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
@@ -78,6 +81,7 @@ export function AssetList({
   maintenanceDueFilter,
   onMaintenanceDueChange,
 }: AssetListProps) {
+  const { allowed: canCreate } = useCan(ASSET_CREATE_ACCESS);
   const endIndex = Math.min(startIndex + itemsPerPage, filteredCount);
 
   return (
@@ -219,7 +223,7 @@ export function AssetList({
                   : 'Get started by registering your first asset.'}
               </EmptyDescription>
             </EmptyHeader>
-            {!hasActiveFilters && (
+            {!hasActiveFilters && canCreate && (
               <Button asChild>
                 <Link href={routes.resources.assets.new}>
                   <Cog className="mr-2 h-4 w-4" />

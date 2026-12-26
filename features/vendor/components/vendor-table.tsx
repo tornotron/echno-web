@@ -1,5 +1,8 @@
 'use client';
 
+import { useCan } from '@/hooks/use-can';
+import { VENDOR_WRITE_ACCESS } from '@/nav/access/roles';
+
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { routes } from '@/nav';
@@ -89,6 +92,7 @@ export function VendorTable({
   onTypeFilterChange,
 }: VendorTableProps) {
   const router = useRouter();
+  const { allowed: canWrite } = useCan(VENDOR_WRITE_ACCESS);
   const hasFilters =
     searchValue !== '' || statusFilter !== 'all' || typeFilter !== 'all';
 
@@ -184,7 +188,7 @@ export function VendorTable({
                   : 'Add your first vendor to get started.'}
               </EmptyDescription>
             </EmptyHeader>
-            {!hasFilters && (
+            {!hasFilters && canWrite && (
               <Button asChild>
                 <Link href={routes.thirdParty.vendors.new}>Add Vendor</Link>
               </Button>

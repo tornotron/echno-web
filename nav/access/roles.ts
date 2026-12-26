@@ -188,6 +188,31 @@ export const ASSET_CREATE_ACCESS: AccessConfig = {
 } as const;
 
 /**
+ * Removing a labour record or a sub-contract, one per backend check on the
+ * access matrix (`labour:delete`, and `construction:delete` for sub-contracts).
+ */
+export const LABOUR_DELETE_ACCESS: AccessConfig = {
+  matrixPermission: 'labour:delete',
+} as const;
+
+export const SUB_CONTRACT_DELETE_ACCESS: AccessConfig = {
+  matrixPermission: 'construction:delete',
+} as const;
+
+/**
+ * Running an inspection records results through `inspections:edit`, the same
+ * permission editing one asks for.
+ */
+export const INSPECTION_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'inspections:edit',
+} as const;
+
+/** Starting a compliance analysis for a project. */
+export const COMPLIANCE_GENERATE_ACCESS: AccessConfig = {
+  matrixPermission: 'inspections:generate-compliance',
+} as const;
+
+/**
  * Sharing a file with the client or owner of its project, or stopping
  * (`PATCH /attachment/web/attachmentId/{id}/sharing`, echno-backend #1144).
  * The backend asks `documents:edit` across the organization, which every

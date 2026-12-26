@@ -33,4 +33,21 @@ export const inspectionService = {
   async update(id: string, req: UpdateInspectionRequest): Promise<Inspection> {
     return coreInspectionService.update(id, req);
   },
+  /**
+   * Fetches the server-rendered report as a Blob. The JSON api client cannot
+   * carry a binary body, so this is a raw fetch against the `/api/v1` proxy,
+   * which attaches the session token.
+   */
+  async downloadPdf(id: string): Promise<Blob> {
+    const response = await fetch(`/api/v1/inspections/web/${id}/pdf`, {
+      method: 'GET',
+      headers: { Accept: 'application/pdf' },
+    });
+    if (!response.ok) {
+      throw new Error(
+        `Failed to download inspection report (status ${response.status})`
+      );
+    }
+    return response.blob();
+  },
 };

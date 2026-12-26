@@ -1,5 +1,8 @@
 'use client';
 
+import { useCan } from '@/hooks/use-can';
+import { COMPLIANCE_GENERATE_ACCESS } from '@/nav/access/roles';
+
 import { useMemo } from 'react';
 import Link from 'next/link';
 import {
@@ -39,6 +42,7 @@ export function ProjectComplianceTab({ projectId }: ProjectComplianceTabProps) {
     isError,
   } = useComplianceInspectionsByProject(projectId);
   const generation = useComplianceGeneration(projectId);
+  const { allowed: canGenerate } = useCan(COMPLIANCE_GENERATE_ACCESS);
 
   // Group compliances by their lifecycle phase; anything without a phase falls
   // into an "Unphased" bucket rendered after the ordered sections.
@@ -62,9 +66,7 @@ export function ProjectComplianceTab({ projectId }: ProjectComplianceTabProps) {
   // request that starts one is going, because a second click would only join the
   // run already being shown.
   const isGenerating = generation.isStarting || generation.isActive;
-  const actionLabel = hasAny
-    ? 'Regenerate compliance'
-    : 'Generate compliance';
+  const actionLabel = hasAny ? 'Regenerate compliance' : 'Generate compliance';
   const actionIcon = hasAny ? (
     <RefreshCw className="mr-2 h-4 w-4" />
   ) : (
@@ -88,19 +90,21 @@ export function ProjectComplianceTab({ projectId }: ProjectComplianceTabProps) {
             grouped by construction phase.
           </p>
         </div>
-        <Button onClick={handleGenerate} disabled={isGenerating}>
-          {isGenerating ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Analysing...
-            </>
-          ) : (
-            <>
-              {actionIcon}
-              {actionLabel}
-            </>
-          )}
-        </Button>
+        {canGenerate && (
+          <Button onClick={handleGenerate} disabled={isGenerating}>
+            {isGenerating ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Analysing...
+              </>
+            ) : (
+              <>
+                {actionIcon}
+                {actionLabel}
+              </>
+            )}
+          </Button>
+        )}
       </div>
 
       {generation.outcome && (
@@ -119,6 +123,7 @@ export function ProjectComplianceTab({ projectId }: ProjectComplianceTabProps) {
         grouped={grouped}
         isGenerating={isGenerating}
         onGenerate={handleGenerate}
+        canGenerate={canGenerate}
       />
     </div>
   );
@@ -131,6 +136,7 @@ interface ComplianceBodyProps {
   grouped: { map: Map<CompliancePhase, Inspection[]>; unphased: Inspection[] };
   isGenerating: boolean;
   onGenerate: () => void;
+  canGenerate: boolean;
 }
 
 function ComplianceBody({
@@ -140,6 +146,7 @@ function ComplianceBody({
   grouped,
   isGenerating,
   onGenerate,
+  canGenerate,
 }: ComplianceBodyProps) {
   if (isLoading) {
     return (
@@ -190,21 +197,25 @@ function ComplianceBody({
           No compliance analysis yet
         </h3>
         <p className="mb-4 text-zinc-600 dark:text-zinc-400">
-          Generate to analyse required compliances.
+          {canGenerate
+            ? 'Generate to analyse required compliances.'
+            : 'Nothing has been generated for this project yet.'}
         </p>
-        <Button onClick={onGenerate} disabled={isGenerating}>
-          {isGenerating ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Analysing...
-            </>
-          ) : (
-            <>
-              <Sparkles className="mr-2 h-4 w-4" />
-              Generate compliance
-            </>
-          )}
-        </Button>
+        {canGenerate && (
+          <Button onClick={onGenerate} disabled={isGenerating}>
+            {isGenerating ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Analysing...
+              </>
+            ) : (
+              <>
+                <Sparkles className="mr-2 h-4 w-4" />
+                Generate compliance
+              </>
+            )}
+          </Button>
+        )}
       </CardContent>
     </Card>
   );
