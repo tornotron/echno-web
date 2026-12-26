@@ -1,7 +1,7 @@
 'use client';
 
 import { useCan } from '@/hooks/use-can';
-import { VENDOR_WRITE_ACCESS } from '@/nav/access/roles';
+import { VENDOR_CREATE_ACCESS } from '@/nav/access/roles';
 
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -92,7 +92,7 @@ export function VendorTable({
   onTypeFilterChange,
 }: VendorTableProps) {
   const router = useRouter();
-  const { allowed: canWrite } = useCan(VENDOR_WRITE_ACCESS);
+  const { allowed: canWrite } = useCan(VENDOR_CREATE_ACCESS);
   const hasFilters =
     searchValue !== '' || statusFilter !== 'all' || typeFilter !== 'all';
 

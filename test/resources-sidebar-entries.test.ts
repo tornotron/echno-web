@@ -1,19 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { allNavItems, getSidebarItems } from '@/nav';
 import type { ComposedNavItem } from '@/nav';
-import { STORES_ACCESS } from '@/nav';
+import { STOCK_ADJUSTMENT_READ_ACCESS } from '@/nav/access/roles';
 
 /**
  * Stock adjustments carried `sidebarHidden: true` from the first metadata
  * commit, so the whole module (list, detail, approve, reject, edit) was
  * reachable only by typing the URL. These tests pin it visible.
  *
- * It used to be shown on the same terms as Assets, when both were readable by
- * any org member. Since echno-backend #853 its reads are the stores tier
- * (`system-admin`, `project-manager`, `store-keeper`), the same guard as the
- * goods receipts, so the entry is now pinned consistent with those instead:
- * gated on STORES_ACCESS and hidden when locked, so a labourer is not offered
- * a link that 403s.
+ * Its reads are `inventory:read` on the access matrix, so the entry is gated
+ * on that permission and hidden when locked like the goods receipts, and a
+ * labourer is not offered a link that 403s.
  */
 
 function findById(
@@ -44,7 +41,7 @@ describe('Resources sidebar entries', () => {
     expect(child === undefined).toBe(false);
   });
 
-  test('it is shown on the same terms as the goods receipts, which it is gated like', () => {
+  test('it is shown on the same terms as the goods receipts', () => {
     const receipts = allNavItems.find(
       (i) => i.id === 'resources-goods-receipts'
     );
@@ -54,8 +51,8 @@ describe('Resources sidebar entries', () => {
     expect(receipts === undefined).toBe(false);
     expect(adjustments === undefined).toBe(false);
     expect(adjustments?.sidebarHidden).toBe(receipts?.sidebarHidden ?? true);
-    expect(adjustments?.access).toBe(STORES_ACCESS);
-    expect(adjustments?.access).toEqual(receipts?.access ?? {});
+    expect(adjustments?.access).toBe(STOCK_ADJUSTMENT_READ_ACCESS);
+    expect(receipts?.hideWhenLocked).toBe(true);
     expect(adjustments?.hideWhenLocked).toBe(true);
   });
 

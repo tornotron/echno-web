@@ -3,6 +3,12 @@
 import { useState } from 'react';
 import { toast } from '@/lib/styles/toast-styles';
 import { Button } from '@/components/shadcn/button';
+import { useCan } from '@/hooks/use-can';
+import {
+  VENDOR_CREATE_ACCESS,
+  VENDOR_DELETE_ACCESS,
+  VENDOR_EDIT_ACCESS,
+} from '@/nav/access/roles';
 import { Badge } from '@/components/shadcn/badge';
 import {
   Card,
@@ -55,6 +61,11 @@ interface VendorBankingTabProps {
 }
 
 export function VendorBankingTab({ vendorId }: VendorBankingTabProps) {
+  // Adding, changing and removing a vendor's records ask the vendor's own
+  // create, edit and delete permissions on the access matrix.
+  const { allowed: canCreate } = useCan(VENDOR_CREATE_ACCESS);
+  const { allowed: canEdit } = useCan(VENDOR_EDIT_ACCESS);
+  const { allowed: canDelete } = useCan(VENDOR_DELETE_ACCESS);
   const { data: bankAccounts = [] } = useVendorBankAccounts(vendorId);
   const addBank = useAddVendorBankAccount(vendorId);
   const updateBank = useUpdateVendorBankAccount(vendorId);
@@ -123,9 +134,11 @@ export function VendorBankingTab({ vendorId }: VendorBankingTabProps) {
           <CardTitle className="flex items-center gap-2">
             <Landmark className="h-5 w-5" /> Bank Accounts
           </CardTitle>
-          <Button size="sm" onClick={openAdd}>
-            <Plus className="mr-2 h-4 w-4" /> Add Account
-          </Button>
+          {canCreate && (
+            <Button size="sm" onClick={openAdd}>
+              <Plus className="mr-2 h-4 w-4" /> Add Account
+            </Button>
+          )}
         </CardHeader>
         <CardContent>
           {bankAccounts.length === 0 ? (
@@ -178,21 +191,25 @@ export function VendorBankingTab({ vendorId }: VendorBankingTabProps) {
                     </div>
                   </div>
                   <div className="flex items-center gap-1">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => openEdit(b)}
-                    >
-                      <Edit className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="text-red-500 hover:text-red-600"
-                      onClick={() => setToDelete(b)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
+                    {canEdit && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => openEdit(b)}
+                      >
+                        <Edit className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
+                    {canDelete && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-red-500 hover:text-red-600"
+                        onClick={() => setToDelete(b)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
                   </div>
                 </div>
               ))}

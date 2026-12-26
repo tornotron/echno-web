@@ -11,33 +11,42 @@ import {
 } from 'lucide-react';
 import type { MetadataRegistry, RouteMetadata } from '../types';
 import {
-  STORES_ACCESS,
-  STORAGE_LOCATION_WRITE_ACCESS,
   ASSET_CREATE_ACCESS,
   ASSET_EDIT_ACCESS,
+  GOODS_RECEIPTS_CREATE_ACCESS,
+  GOODS_RECEIPTS_READ_ACCESS,
+  INDENTS_CREATE_ACCESS,
+  INDENTS_READ_ACCESS,
+  MATERIAL_CONSUMPTION_CREATE_ACCESS,
+  MATERIAL_CONSUMPTION_READ_ACCESS,
+  MATERIALS_CREATE_ACCESS,
+  MATERIALS_EDIT_ACCESS,
+  MATERIALS_READ_ACCESS,
+  PURCHASE_ORDERS_CREATE_ACCESS,
+  PURCHASE_ORDERS_READ_ACCESS,
+  SITE_TRANSFER_CREATE_ACCESS,
+  SITE_TRANSFER_EDIT_ACCESS,
+  SITE_TRANSFER_READ_ACCESS,
+  STOCK_ADJUSTMENT_CREATE_ACCESS,
+  STOCK_ADJUSTMENT_EDIT_ACCESS,
+  STOCK_ADJUSTMENT_READ_ACCESS,
+  STORAGE_LOCATION_CREATE_ACCESS,
+  STORAGE_LOCATION_EDIT_ACCESS,
+  STORAGE_LOCATION_READ_ACCESS,
+  type AccessConfig,
 } from '../access/roles';
 
 /**
- * The store documents share one backend read threshold (echno-backend #650:
- * store-keeper, project-manager, system-admin). Hidden rather than shown
- * locked: there is nothing to upsell to a labourer who cannot book a GRN.
- * Applied to the hidden detail/new/edit children too, so any consumer that
- * filters the full tree (not only the sidebar) sees the same answer.
+ * Each store document is its own area on the access matrix, read and written
+ * under its own permissions, so every entry carries the permission its page
+ * calls: the list and detail the area's `read`, the hidden form routes its
+ * `create` or `edit`. Hidden rather than shown locked: there is nothing to
+ * upsell to a labourer who cannot book a GRN. Applied to the hidden children
+ * too, so any consumer that filters the full tree (not only the sidebar) sees
+ * the same answer.
  */
-const stores = {
-  access: STORES_ACCESS,
-  hideWhenLocked: true,
-} satisfies RouteMetadata;
-
-/**
- * Storage locations are shaped by the administrator alone (echno-backend
- * #853: create, update and delete are `system-admin`), so the hidden form
- * routes carry the write gate while the list and detail carry `stores`.
- */
-const storageLocationWrite = {
-  access: STORAGE_LOCATION_WRITE_ACCESS,
-  hideWhenLocked: true,
-} satisfies RouteMetadata;
+const gate = (access: AccessConfig) =>
+  ({ access, hideWhenLocked: true }) satisfies RouteMetadata;
 
 /**
  * Registering and changing an asset need `assets:create` and `assets:edit` on
@@ -81,118 +90,120 @@ export const resourcesMetadata = {
   },
 
   'resources-goods-receipts': {
-    ...stores,
+    ...gate(GOODS_RECEIPTS_READ_ACCESS),
     label: 'GRN',
     icon: PackageCheck,
     order: 6,
   },
   'resources-goods-receipts-new': {
-    ...stores,
+    ...gate(GOODS_RECEIPTS_CREATE_ACCESS),
     label: 'New GRN',
     sidebarHidden: true,
   },
   'resources-goods-receipts-[id]': {
-    ...stores,
+    ...gate(GOODS_RECEIPTS_READ_ACCESS),
     label: 'GRN',
     sidebarHidden: true,
   },
 
   'resources-indents': {
-    ...stores,
+    ...gate(INDENTS_READ_ACCESS),
     label: 'Indents',
     icon: ClipboardList,
     order: 4,
   },
   'resources-indents-new': {
-    ...stores,
+    ...gate(INDENTS_CREATE_ACCESS),
     label: 'New Indent',
     sidebarHidden: true,
   },
-  'resources-indents-[id]': { ...stores, label: 'Indent', sidebarHidden: true },
+  'resources-indents-[id]': {
+    ...gate(INDENTS_READ_ACCESS),
+    label: 'Indent',
+    sidebarHidden: true,
+  },
 
   'resources-material-consumptions': {
-    ...stores,
+    ...gate(MATERIAL_CONSUMPTION_READ_ACCESS),
     label: 'Material Consumptions',
     icon: TrendingDown,
     order: 8,
   },
   'resources-material-consumptions-new': {
-    ...stores,
+    ...gate(MATERIAL_CONSUMPTION_CREATE_ACCESS),
     label: 'New Consumption',
     sidebarHidden: true,
   },
   'resources-material-consumptions-[id]': {
-    ...stores,
+    ...gate(MATERIAL_CONSUMPTION_READ_ACCESS),
     label: 'Consumption',
     sidebarHidden: true,
   },
 
   'resources-materials': {
-    ...stores,
+    ...gate(MATERIALS_READ_ACCESS),
     label: 'Materials',
     icon: Warehouse,
     order: 1,
   },
   'resources-materials-all-materials': {
-    ...stores,
+    ...gate(MATERIALS_READ_ACCESS),
     label: 'All Materials',
     sidebarHidden: true,
   },
   'resources-materials-new': {
-    ...stores,
+    ...gate(MATERIALS_CREATE_ACCESS),
     label: 'New Material',
     sidebarHidden: true,
   },
   'resources-materials-[id]': {
-    ...stores,
+    ...gate(MATERIALS_READ_ACCESS),
     label: 'Material',
     sidebarHidden: true,
   },
   'resources-materials-[id]-edit': {
-    ...stores,
+    ...gate(MATERIALS_EDIT_ACCESS),
     label: 'Edit',
     sidebarHidden: true,
   },
 
   'resources-purchase-orders': {
-    ...stores,
+    ...gate(PURCHASE_ORDERS_READ_ACCESS),
     label: 'Purchase Orders',
     icon: ShoppingCart,
     order: 5,
   },
   'resources-purchase-orders-new': {
-    ...stores,
+    ...gate(PURCHASE_ORDERS_CREATE_ACCESS),
     label: 'New Purchase Order',
     sidebarHidden: true,
   },
   'resources-purchase-orders-[id]': {
-    ...stores,
+    ...gate(PURCHASE_ORDERS_READ_ACCESS),
     label: 'Purchase Order',
     sidebarHidden: true,
   },
 
-  // A store document since echno-backend #853: reading, raising and editing
-  // an adjustment is the stores tier, the same three roles that read the
-  // catalogue and the balances a document names. Approving is narrower and is
-  // gated on the detail page (STOCK_ADJUSTMENT_DECIDE_ACCESS).
+  // Stock adjustments sit in the `inventory` area. Approving and deleting are
+  // narrower and are gated on the detail page.
   'resources-stock-adjustments': {
-    ...stores,
+    ...gate(STOCK_ADJUSTMENT_READ_ACCESS),
     label: 'Stock Adjustments',
     icon: ArrowLeftRight,
     order: 9,
   },
   'resources-stock-adjustments-new': {
-    ...stores,
+    ...gate(STOCK_ADJUSTMENT_CREATE_ACCESS),
     label: 'New Adjustment',
     sidebarHidden: true,
   },
   'resources-stock-adjustments-[id]': {
-    ...stores,
+    ...gate(STOCK_ADJUSTMENT_READ_ACCESS),
     label: 'Adjustment',
     sidebarHidden: true,
   },
   'resources-stock-adjustments-[id]-edit': {
-    ...stores,
+    ...gate(STOCK_ADJUSTMENT_EDIT_ACCESS),
     label: 'Edit',
     sidebarHidden: true,
   },
@@ -210,48 +221,46 @@ export const resourcesMetadata = {
     sidebarHidden: true,
   },
 
-  // Read by the stores tier (echno-backend #666 opened the list to the
-  // project manager and the store keeper), written by the administrator.
   'resources-storage-locations': {
-    ...stores,
+    ...gate(STORAGE_LOCATION_READ_ACCESS),
     label: 'Storage Locations',
     icon: MapPin,
     order: 3,
   },
   'resources-storage-locations-new': {
-    ...storageLocationWrite,
+    ...gate(STORAGE_LOCATION_CREATE_ACCESS),
     label: 'New Location',
     sidebarHidden: true,
   },
   'resources-storage-locations-[id]': {
-    ...stores,
+    ...gate(STORAGE_LOCATION_READ_ACCESS),
     label: 'Storage Location',
     sidebarHidden: true,
   },
   'resources-storage-locations-[id]-edit': {
-    ...storageLocationWrite,
+    ...gate(STORAGE_LOCATION_EDIT_ACCESS),
     label: 'Edit',
     sidebarHidden: true,
   },
 
   'resources-transfers': {
-    ...stores,
+    ...gate(SITE_TRANSFER_READ_ACCESS),
     label: 'Site Transfers',
     icon: ArrowLeftRight,
     order: 7,
   },
   'resources-transfers-new': {
-    ...stores,
+    ...gate(SITE_TRANSFER_CREATE_ACCESS),
     label: 'New Transfer',
     sidebarHidden: true,
   },
   'resources-transfers-[id]': {
-    ...stores,
+    ...gate(SITE_TRANSFER_READ_ACCESS),
     label: 'Transfer',
     sidebarHidden: true,
   },
   'resources-transfers-[id]-edit': {
-    ...stores,
+    ...gate(SITE_TRANSFER_EDIT_ACCESS),
     label: 'Edit',
     sidebarHidden: true,
   },

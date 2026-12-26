@@ -31,7 +31,7 @@ import {
   STOCK_ADJUSTMENT_FORM_ID,
   type StockAdjustmentSubmitData,
 } from '@/features/stock-adjustments/components';
-import { STORES_ACCESS } from '@/nav/access/roles';
+import { STOCK_ADJUSTMENT_CREATE_ACCESS } from '@/nav/access/roles';
 
 /** A positive integer from a query parameter, or 0 when it is not one. */
 function idParam(raw: string | null): number {
@@ -257,9 +257,9 @@ function CreateStockAdjustmentPageContent() {
 export default function CreateStockAdjustmentPage() {
   return (
     <AccessGate
-      config={STORES_ACCESS}
+      config={STOCK_ADJUSTMENT_CREATE_ACCESS}
       subject="raise stock adjustments"
-      allowed="store keepers, project managers and system administrators"
+      allowed="roles your organization has given this permission"
       backHref={routes.resources.href}
       backLabel="Back to Resources"
     >

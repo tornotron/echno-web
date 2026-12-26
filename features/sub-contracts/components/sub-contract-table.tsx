@@ -1,7 +1,7 @@
 'use client';
 
 import { useCan } from '@/hooks/use-can';
-import { SUB_CONTRACT_WRITE_ACCESS } from '@/nav/access/roles';
+import { SUB_CONTRACT_CREATE_ACCESS } from '@/nav/access/roles';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -86,7 +86,7 @@ export function SubContractTable({
   projectOptions,
 }: SubContractTableProps) {
   const router = useRouter();
-  const { allowed: canWrite } = useCan(SUB_CONTRACT_WRITE_ACCESS);
+  const { allowed: canWrite } = useCan(SUB_CONTRACT_CREATE_ACCESS);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const endIndex = Math.min(startIndex + itemsPerPage, filteredCount);

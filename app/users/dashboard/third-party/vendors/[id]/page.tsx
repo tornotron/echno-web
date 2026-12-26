@@ -34,7 +34,11 @@ import {
   VendorTaxTab,
 } from '@/features/vendor';
 import { useCan } from '@/hooks/use-can';
-import { VENDOR_READ_ACCESS, VENDOR_WRITE_ACCESS } from '@/nav/access/roles';
+import {
+  VENDOR_EDIT_ACCESS,
+  VENDOR_FINANCIALS_ACCESS,
+  VENDOR_READ_ACCESS,
+} from '@/nav/access/roles';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -50,12 +54,14 @@ function VendorDetailPageContent({ params }: PageProps) {
   // Fetched here only for tab badge counts — tab components re-use the same cache
   const { data: contacts = [] } = useVendorContacts(vendorId);
   // The commercial detail on a vendor (bank accounts, tax identifiers,
-  // payment terms) and every write is system-admin on the backend
-  // (echno-backend #853); a store keeper sees the register and the contacts.
-  // Passing 0 leaves the query disabled rather than fetching a 403.
-  const { allowed: canManage } = useCan(VENDOR_WRITE_ACCESS);
+  // payment terms) is `vendors:read-financials` on the access matrix, and
+  // changing the vendor `vendors:edit`; anyone who reads the register sees
+  // it and the contacts. Passing 0 leaves the query disabled rather than
+  // fetching a 403.
+  const { allowed: canReadFinancials } = useCan(VENDOR_FINANCIALS_ACCESS);
+  const { allowed: canEdit } = useCan(VENDOR_EDIT_ACCESS);
   const { data: bankAccounts = [] } = useVendorBankAccounts(
-    canManage ? vendorId : 0
+    canReadFinancials ? vendorId : 0
   );
 
   if (!isValidId) {
@@ -116,7 +122,7 @@ function VendorDetailPageContent({ params }: PageProps) {
             {vendor.type && (
               <Badge variant="outline">{getVendorTypeLabel(vendor.type)}</Badge>
             )}
-            {canManage && (
+            {canEdit && (
               <Button variant="outline" size="sm" asChild>
                 <Link href={routes.thirdParty.vendors.detail(vendor.id).edit}>
                   <Edit className="mr-2 h-4 w-4" /> Edit
@@ -138,7 +144,7 @@ function VendorDetailPageContent({ params }: PageProps) {
               </span>
             )}
           </TabsTrigger>
-          {canManage && (
+          {canReadFinancials && (
             <TabsTrigger value="banking">
               Banking
               {bankAccounts.length > 0 && (
@@ -148,7 +154,9 @@ function VendorDetailPageContent({ params }: PageProps) {
               )}
             </TabsTrigger>
           )}
-          {canManage && <TabsTrigger value="tax">Tax & Legal</TabsTrigger>}
+          {canReadFinancials && (
+            <TabsTrigger value="tax">Tax & Legal</TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="overview" className="mt-4">
@@ -159,13 +167,13 @@ function VendorDetailPageContent({ params }: PageProps) {
           <VendorContactsTab vendorId={vendorId} />
         </TabsContent>
 
-        {canManage && (
+        {canReadFinancials && (
           <TabsContent value="banking" className="mt-4">
             <VendorBankingTab vendorId={vendorId} />
           </TabsContent>
         )}
 
-        {canManage && (
+        {canReadFinancials && (
           <TabsContent value="tax" className="mt-4">
             <VendorTaxTab vendorId={vendorId} />
           </TabsContent>
@@ -182,7 +190,7 @@ export default function VendorDetailPage(
     <AccessGate
       config={VENDOR_READ_ACCESS}
       subject="view vendors"
-      allowed="system administrators and store keepers"
+      allowed="roles your organization has given this permission"
       backHref={routes.thirdParty.href}
       backLabel="Back to Third Party"
     >

@@ -61,6 +61,7 @@ import { getErrorMessage } from '@tornotron/echno-core';
 import { ConfirmDialog } from '@/features/access/components/confirm-dialog';
 import { toast } from '@/lib/styles/toast-styles';
 import {
+  AssetDocumentsDialog,
   AssetInTransitNotice,
   AssetMovementHistory,
 } from '@/features/assets/components';
@@ -68,7 +69,8 @@ import { useCan } from '@/hooks/use-can';
 import {
   ASSET_DELETE_ACCESS,
   ASSET_EDIT_ACCESS,
-  SITE_TRANSFER_WRITE_ACCESS,
+  ASSET_READ_ACCESS,
+  SITE_TRANSFER_CREATE_ACCESS,
 } from '@/nav/access/roles';
 
 // The original getStatusColor function was not used.
@@ -87,9 +89,12 @@ export default function AssetDetailPage() {
   // access matrix (echno-backend #914); any member reads it.
   const { allowed: canEdit } = useCan(ASSET_EDIT_ACCESS);
   const { allowed: canDelete } = useCan(ASSET_DELETE_ACCESS);
-  // Moving an asset to another site is a site transfer, which the stores pair
-  // raises (system-admin, store-keeper).
-  const { allowed: canTransfer } = useCan(SITE_TRANSFER_WRITE_ACCESS);
+  // Moving an asset to another site is raising a site transfer,
+  // site-transfers:create.
+  const { allowed: canTransfer } = useCan(SITE_TRANSFER_CREATE_ACCESS);
+  // The asset's documents are read under assets:read.
+  const { allowed: canReadDocuments } = useCan(ASSET_READ_ACCESS);
+  const [showingDocuments, setShowingDocuments] = useState(false);
   const params = useParams();
   const router = useRouter();
   const assetId = Number.parseInt(params.id as string);
@@ -216,17 +221,35 @@ export default function AssetDetailPage() {
       </div>
 
       {/* Actions stay in view, above the folded record */}
-      {canTransfer && !asset.inTransitSiteTransferId && (
+      {((canTransfer && !asset.inTransitSiteTransferId) ||
+        canReadDocuments) && (
         <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline">
-            <Link
-              href={`${routes.resources.transfers.new}?assetId=${asset.id}`}
-            >
-              <TrendingUp className="mr-2 h-4 w-4" />
-              Transfer to another site
-            </Link>
-          </Button>
+          {canTransfer && !asset.inTransitSiteTransferId && (
+            <Button asChild variant="outline">
+              <Link
+                href={`${routes.resources.transfers.new}?assetId=${asset.id}`}
+              >
+                <TrendingUp className="mr-2 h-4 w-4" />
+                Transfer to another site
+              </Link>
+            </Button>
+          )}
+          {canReadDocuments && (
+            <Button variant="outline" onClick={() => setShowingDocuments(true)}>
+              <FileText className="mr-2 h-4 w-4" />
+              View Documents
+            </Button>
+          )}
         </div>
+      )}
+
+      {canReadDocuments && (
+        <AssetDocumentsDialog
+          assetId={asset.id}
+          assetName={asset.name}
+          open={showingDocuments}
+          onOpenChange={setShowingDocuments}
+        />
       )}
 
       <AssetInTransitNotice asset={asset} />

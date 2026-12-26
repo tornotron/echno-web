@@ -34,6 +34,8 @@ import { HardHat, Loader2, Search } from 'lucide-react';
 import { routes } from '@/nav';
 import type { Labour } from '@tornotron/echno-core/labour/types';
 import { LabourRow } from './labour-row';
+import { useCan } from '@/hooks/use-can';
+import { LABOUR_CREATE_ACCESS } from '@/nav/access/roles';
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100];
 
@@ -83,6 +85,7 @@ export function LabourTable({
   projectOptions,
 }: LabourTableProps) {
   const router = useRouter();
+  const { allowed: canCreate } = useCan(LABOUR_CREATE_ACCESS);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const endIndex = Math.min(startIndex + itemsPerPage, filteredCount);
@@ -261,7 +264,7 @@ export function LabourTable({
                       : 'Add your first labour record to get started.'}
                   </EmptyDescription>
                 </EmptyHeader>
-                {!hasActiveFilters && (
+                {!hasActiveFilters && canCreate && (
                   <Button asChild>
                     <Link href={routes.thirdParty.labour.new}>Add Labour</Link>
                   </Button>

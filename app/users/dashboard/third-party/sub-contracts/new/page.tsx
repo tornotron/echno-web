@@ -8,7 +8,7 @@ import { SubContractForm } from '@/features/sub-contracts';
 import type { SubContractFormValues } from '@/features/sub-contracts/components/sub-contract-form';
 import { useCreateSubContract } from '@/hooks/sub-contracts';
 import { AccessGate } from '@/components/common';
-import { SUB_CONTRACT_WRITE_ACCESS } from '@/nav/access/roles';
+import { SUB_CONTRACT_CREATE_ACCESS } from '@/nav/access/roles';
 
 function SubContractNewPageContent() {
   const router = useRouter();
@@ -38,9 +38,9 @@ function SubContractNewPageContent() {
 export default function SubContractNewPage() {
   return (
     <AccessGate
-      config={SUB_CONTRACT_WRITE_ACCESS}
+      config={SUB_CONTRACT_CREATE_ACCESS}
       subject="create sub-contracts"
-      allowed="system administrators and project managers"
+      allowed="roles your organization has given this permission"
       backHref={routes.thirdParty.href}
       backLabel="Back to Third Party"
     >

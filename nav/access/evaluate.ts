@@ -136,7 +136,7 @@ function splitMatrixPermission(permission: string): [string, string] {
 /**
  * Whether a signed-in member holding `orgRoles` (and, for a
  * `matrixPermission` gate, `access`) passes a gate such as
- * {@link STORES_ACCESS}, `PROJECT_WRITE_ACCESS` or `ASSET_CREATE_ACCESS`.
+ * `PROJECT_WRITE_ACCESS` or `ASSET_CREATE_ACCESS`.
  * This is `canAccess` for the case a page or a button has: the caller is authenticated, the
  * config names org roles, and the coarse tier is not in play.
  *

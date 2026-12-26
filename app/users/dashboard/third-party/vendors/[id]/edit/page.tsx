@@ -15,7 +15,7 @@ import {
   EmptyDescription,
 } from '@/components/shadcn/empty';
 import { AccessGate } from '@/components/common';
-import { VENDOR_WRITE_ACCESS } from '@/nav/access/roles';
+import { VENDOR_EDIT_ACCESS } from '@/nav/access/roles';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -62,9 +62,9 @@ export default function VendorEditPage(
 ) {
   return (
     <AccessGate
-      config={VENDOR_WRITE_ACCESS}
+      config={VENDOR_EDIT_ACCESS}
       subject="edit vendors"
-      allowed="system administrators"
+      allowed="roles your organization has given this permission"
       backHref={routes.thirdParty.href}
       backLabel="Back to Third Party"
     >

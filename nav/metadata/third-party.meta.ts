@@ -1,34 +1,26 @@
 import { Handshake, HardHat, ClipboardList, Package } from 'lucide-react';
 import type { MetadataRegistry, RouteMetadata } from '../types';
 import {
-  LABOUR_ACCESS,
-  SUB_CONTRACT_WRITE_ACCESS,
+  LABOUR_CREATE_ACCESS,
+  LABOUR_EDIT_ACCESS,
+  LABOUR_READ_ACCESS,
+  SUB_CONTRACT_CREATE_ACCESS,
+  SUB_CONTRACT_EDIT_ACCESS,
+  VENDOR_CREATE_ACCESS,
+  VENDOR_EDIT_ACCESS,
   VENDOR_READ_ACCESS,
-  VENDOR_WRITE_ACCESS,
+  type AccessConfig,
 } from '../access/roles';
 
 /**
- * The third-party registers mirror their backend guards (echno-backend #853).
- * Labour is HR's register throughout; vendors are read by the store and
- * written by the administrator; sub-contracts are read by any member and
- * written by the project pair. Hidden when locked: nothing to upsell.
+ * The third-party registers carry the access-matrix permission their pages
+ * call: `labour`, `vendors` and `construction` (sub-contracts), `read` on the
+ * list and detail, `create` or `edit` on the forms. Sub-contracts are read by
+ * every member, so their list and detail stay open. Hidden when locked:
+ * nothing to upsell.
  */
-const labour = {
-  access: LABOUR_ACCESS,
-  hideWhenLocked: true,
-} satisfies RouteMetadata;
-const vendorRead = {
-  access: VENDOR_READ_ACCESS,
-  hideWhenLocked: true,
-} satisfies RouteMetadata;
-const vendorWrite = {
-  access: VENDOR_WRITE_ACCESS,
-  hideWhenLocked: true,
-} satisfies RouteMetadata;
-const subContractWrite = {
-  access: SUB_CONTRACT_WRITE_ACCESS,
-  hideWhenLocked: true,
-} satisfies RouteMetadata;
+const gate = (access: AccessConfig) =>
+  ({ access, hideWhenLocked: true }) satisfies RouteMetadata;
 
 export const thirdPartyMetadata = {
   'third-party': {
@@ -40,23 +32,23 @@ export const thirdPartyMetadata = {
   },
 
   'third-party-labour': {
-    ...labour,
+    ...gate(LABOUR_READ_ACCESS),
     label: 'Labour',
     icon: HardHat,
     order: 1,
   },
   'third-party-labour-new': {
-    ...labour,
+    ...gate(LABOUR_CREATE_ACCESS),
     label: 'New Labour',
     sidebarHidden: true,
   },
   'third-party-labour-[id]': {
-    ...labour,
+    ...gate(LABOUR_READ_ACCESS),
     label: 'Labour',
     sidebarHidden: true,
   },
   'third-party-labour-[id]-edit': {
-    ...labour,
+    ...gate(LABOUR_EDIT_ACCESS),
     label: 'Edit',
     sidebarHidden: true,
   },
@@ -67,7 +59,7 @@ export const thirdPartyMetadata = {
     order: 2,
   },
   'third-party-sub-contracts-new': {
-    ...subContractWrite,
+    ...gate(SUB_CONTRACT_CREATE_ACCESS),
     label: 'New Sub-Contract',
     sidebarHidden: true,
   },
@@ -76,29 +68,29 @@ export const thirdPartyMetadata = {
     sidebarHidden: true,
   },
   'third-party-sub-contracts-[id]-edit': {
-    ...subContractWrite,
+    ...gate(SUB_CONTRACT_EDIT_ACCESS),
     label: 'Edit',
     sidebarHidden: true,
   },
 
   'third-party-vendors': {
-    ...vendorRead,
+    ...gate(VENDOR_READ_ACCESS),
     label: 'Vendors',
     icon: Package,
     order: 3,
   },
   'third-party-vendors-new': {
-    ...vendorWrite,
+    ...gate(VENDOR_CREATE_ACCESS),
     label: 'New Vendor',
     sidebarHidden: true,
   },
   'third-party-vendors-[id]': {
-    ...vendorRead,
+    ...gate(VENDOR_READ_ACCESS),
     label: 'Vendor',
     sidebarHidden: true,
   },
   'third-party-vendors-[id]-edit': {
-    ...vendorWrite,
+    ...gate(VENDOR_EDIT_ACCESS),
     label: 'Edit',
     sidebarHidden: true,
   },

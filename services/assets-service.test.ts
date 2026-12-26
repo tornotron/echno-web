@@ -3,6 +3,7 @@ import type { AssetFormData } from '@/features/assets/components/asset-form';
 import {
   formToPayload,
   parseAsset,
+  parseAssetDocument,
   parseAssetMovement,
 } from './assets-service';
 
@@ -158,5 +159,32 @@ describe('asset prices', () => {
     expect(asset.purchasePrice).toBeUndefined();
     expect(asset.currentValue).toBeUndefined();
     expect(() => parseAsset({ id: 3, purchasePrice: 'n/a' })).toThrow();
+  });
+});
+
+describe('parseAssetDocument', () => {
+  test('reads the file, its link and its expiry', () => {
+    const doc = parseAssetDocument({
+      id: 41,
+      fileName: 'warranty.pdf',
+      url: 'https://files.test/warranty.pdf',
+      fileSize: 2048,
+      contentType: 'application/pdf',
+      documentType: 'WARRANTY',
+      expiresOn: '2027-01-31',
+      expired: false,
+      createdAt: '2026-12-01T10:00:00Z',
+    });
+    expect(doc.id).toBe(41);
+    expect(doc.file).toBe('https://files.test/warranty.pdf');
+    expect(doc.documentType).toBe('WARRANTY');
+    expect(doc.expiresOn).toBe('2027-01-31');
+    expect(doc.expired).toBe(false);
+  });
+
+  test('a document with no expiry has none, and is not expired', () => {
+    const doc = parseAssetDocument({ id: 42, fileName: 'invoice.pdf' });
+    expect(doc.expiresOn).toBeUndefined();
+    expect(doc.expired).toBe(false);
   });
 });

@@ -2,7 +2,7 @@
 
 import { LabourEditForm } from '@/features/labour';
 import { AccessGate } from '@/components/common';
-import { LABOUR_ACCESS } from '@/nav/access/roles';
+import { LABOUR_CREATE_ACCESS } from '@/nav/access/roles';
 import { routes } from '@/nav';
 
 function NewLabourPageContent() {
@@ -12,9 +12,9 @@ function NewLabourPageContent() {
 export default function NewLabourPage() {
   return (
     <AccessGate
-      config={LABOUR_ACCESS}
+      config={LABOUR_CREATE_ACCESS}
       subject="add labour records"
-      allowed="system administrators and HR managers"
+      allowed="roles your organization has given this permission"
       backHref={routes.thirdParty.href}
       backLabel="Back to Third Party"
     >

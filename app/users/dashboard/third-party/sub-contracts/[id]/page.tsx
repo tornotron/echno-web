@@ -72,7 +72,7 @@ import {
 import { useCan } from '@/hooks/use-can';
 import {
   SUB_CONTRACT_DELETE_ACCESS,
-  SUB_CONTRACT_WRITE_ACCESS,
+  SUB_CONTRACT_EDIT_ACCESS,
 } from '@/nav/access/roles';
 
 const milestoneStatusIcons: Record<string, LucideIcon> = {
@@ -92,7 +92,7 @@ const milestoneStatusColors: Record<string, string> = {
 export default function SubContractDetailPage() {
   // Editing is the project pair's (echno-backend #853); deleting follows
   // construction:delete on the access matrix.
-  const { allowed: canWrite } = useCan(SUB_CONTRACT_WRITE_ACCESS);
+  const { allowed: canWrite } = useCan(SUB_CONTRACT_EDIT_ACCESS);
   const { allowed: canDelete } = useCan(SUB_CONTRACT_DELETE_ACCESS);
   const params = useParams();
   const contractId = Number(params.id);

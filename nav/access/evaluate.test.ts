@@ -10,15 +10,30 @@ import {
 import {
   ADMIN_ONLY,
   CONSTRUCTION_INVOICES_ACCESS,
-  LABOUR_ACCESS,
   OPEN_ACCESS,
   PROJECT_WRITE_ACCESS,
-  STORAGE_LOCATION_WRITE_ACCESS,
-  STORES_ACCESS,
-  VENDOR_READ_ACCESS,
   type AccessConfig,
 } from './roles';
 import { OrgRole } from '@tornotron/echno-core/employee/types';
+
+// Org-role gates of the shapes the stores and third-party registers had
+// before they moved to the access matrix, kept to exercise `allowOrgRoles`.
+const STORES_ACCESS: AccessConfig = {
+  allowOrgRoles: [
+    OrgRole.STORE_KEEPER,
+    OrgRole.PROJECT_MANAGER,
+    OrgRole.SYSTEM_ADMIN,
+  ],
+};
+const LABOUR_ACCESS: AccessConfig = {
+  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.HR_ADMIN],
+};
+const STORAGE_LOCATION_WRITE_ACCESS: AccessConfig = {
+  allowOrgRoles: [OrgRole.SYSTEM_ADMIN],
+};
+const VENDOR_READ_ACCESS: AccessConfig = {
+  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.STORE_KEEPER],
+};
 import {
   parseCurrentUserAccess,
   type CurrentUserAccess,

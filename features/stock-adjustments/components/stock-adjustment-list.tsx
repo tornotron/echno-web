@@ -23,6 +23,8 @@ import { Plus, Search, Settings } from 'lucide-react';
 import { routes } from '@/nav';
 import type { StockAdjustment } from '@/types/resource';
 import { StockAdjustmentListItem } from './stock-adjustment-list-item';
+import { useCan } from '@/hooks/use-can';
+import { STOCK_ADJUSTMENT_CREATE_ACCESS } from '@/nav/access/roles';
 
 interface StockAdjustmentListProps {
   paginated: StockAdjustment[];
@@ -66,6 +68,7 @@ export function StockAdjustmentList({
   onClearFilters,
 }: StockAdjustmentListProps) {
   const endIndex = Math.min(startIndex + itemsPerPage, filteredCount);
+  const { allowed: canCreate } = useCan(STOCK_ADJUSTMENT_CREATE_ACCESS);
 
   return (
     <Card>
@@ -185,12 +188,14 @@ export function StockAdjustmentList({
                 Clear Filters
               </Button>
             ) : (
-              <Button asChild>
-                <Link href={routes.resources.stockAdjustments.new}>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Create Adjustment
-                </Link>
-              </Button>
+              canCreate && (
+                <Button asChild>
+                  <Link href={routes.resources.stockAdjustments.new}>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Create Adjustment
+                  </Link>
+                </Button>
+              )
             )}
           </Empty>
         </CardContent>

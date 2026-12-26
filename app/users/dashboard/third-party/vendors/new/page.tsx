@@ -32,7 +32,7 @@ import {
   VendorStatus,
   VendorType,
 } from '@tornotron/echno-core/vendor/types';
-import { VENDOR_WRITE_ACCESS } from '@/nav/access/roles';
+import { VENDOR_CREATE_ACCESS } from '@/nav/access/roles';
 
 const VENDOR_FORM_ID = 'vendor-form';
 
@@ -306,9 +306,9 @@ function VendorNewPageContent() {
 export default function VendorNewPage() {
   return (
     <AccessGate
-      config={VENDOR_WRITE_ACCESS}
+      config={VENDOR_CREATE_ACCESS}
       subject="create vendors"
-      allowed="system administrators"
+      allowed="roles your organization has given this permission"
       backHref={routes.thirdParty.href}
       backLabel="Back to Third Party"
     >

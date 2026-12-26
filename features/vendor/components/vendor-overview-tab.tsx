@@ -71,7 +71,11 @@ import {
 } from '@/components/shared/detail-summary';
 import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useCan } from '@/hooks/use-can';
-import { VENDOR_WRITE_ACCESS } from '@/nav/access/roles';
+import {
+  VENDOR_DELETE_ACCESS,
+  VENDOR_EDIT_ACCESS,
+  VENDOR_FINANCIALS_ACCESS,
+} from '@/nav/access/roles';
 
 interface VendorOverviewTabProps {
   vendorId: number;
@@ -82,12 +86,15 @@ export function VendorOverviewTab({
   vendorId,
   vendor,
 }: VendorOverviewTabProps) {
-  // Payment terms are commercial detail, system-admin on the backend
-  // (echno-backend #853). Passing 0 leaves the query disabled for anyone
-  // else, and the card below is withheld with it.
-  const { allowed: canManage } = useCan(VENDOR_WRITE_ACCESS);
+  // Payment terms are commercial detail: reading them is
+  // `vendors:read-financials`, setting them `vendors:edit` and removing them
+  // `vendors:delete`. Passing 0 leaves the query disabled for anyone without
+  // the read, and the card below is withheld with it.
+  const { allowed: canReadFinancials } = useCan(VENDOR_FINANCIALS_ACCESS);
+  const { allowed: canEdit } = useCan(VENDOR_EDIT_ACCESS);
+  const { allowed: canDelete } = useCan(VENDOR_DELETE_ACCESS);
   const { data: paymentTerms } = useVendorPaymentTerms(
-    canManage ? vendorId : 0
+    canReadFinancials ? vendorId : 0
   );
   const setPaymentTermsMutation = useSetVendorPaymentTerms(vendorId);
   const removePaymentTermsMutation = useDeleteVendorPaymentTerms(vendorId);
@@ -226,23 +233,25 @@ export function VendorOverviewTab({
         </StatTileGrid>
 
         {/* Payment Terms */}
-        {canManage && (
+        {canReadFinancials && (
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
                 <Receipt className="h-4 w-4" /> Payment Terms
               </CardTitle>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => openSetPaymentTerms(paymentTerms ?? undefined)}
-              >
-                {paymentTerms ? (
-                  <Edit className="h-3.5 w-3.5" />
-                ) : (
-                  <Plus className="h-3.5 w-3.5" />
-                )}
-              </Button>
+              {canEdit && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => openSetPaymentTerms(paymentTerms ?? undefined)}
+                >
+                  {paymentTerms ? (
+                    <Edit className="h-3.5 w-3.5" />
+                  ) : (
+                    <Plus className="h-3.5 w-3.5" />
+                  )}
+                </Button>
+              )}
             </CardHeader>
             <CardContent className="space-y-3">
               {paymentTerms ? (
@@ -275,24 +284,28 @@ export function VendorOverviewTab({
                       }
                     />
                   )}
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="w-full text-red-500 hover:text-red-600"
-                    onClick={() => setDeletePt(true)}
-                  >
-                    <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Remove
-                  </Button>
+                  {canDelete && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="w-full text-red-500 hover:text-red-600"
+                      onClick={() => setDeletePt(true)}
+                    >
+                      <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Remove
+                    </Button>
+                  )}
                 </>
               ) : (
                 <p className="text-sm text-zinc-400">
                   No payment terms set.{' '}
-                  <button
-                    className="text-blue-500 hover:underline"
-                    onClick={() => openSetPaymentTerms()}
-                  >
-                    Set now
-                  </button>
+                  {canEdit && (
+                    <button
+                      className="text-blue-500 hover:underline"
+                      onClick={() => openSetPaymentTerms()}
+                    >
+                      Set now
+                    </button>
+                  )}
                 </p>
               )}
             </CardContent>

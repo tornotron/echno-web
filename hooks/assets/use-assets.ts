@@ -30,6 +30,17 @@ export const useAssetMovements = (id: number) =>
   });
 
 /**
+ * Fetches the documents filed against an asset. Stays disabled until `enabled`
+ * is true, so the list is only asked for once the reader opens it.
+ */
+export const useAssetDocuments = (id: number, enabled = true) =>
+  useQuery({
+    queryKey: assetKeys.documents(id),
+    queryFn: () => assetsService.getDocuments(id),
+    enabled: !!id && enabled,
+  });
+
+/**
  * Creates an asset and invalidates the asset list on success so the new row
  * appears without a manual refetch.
  */

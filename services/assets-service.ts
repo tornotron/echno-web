@@ -10,6 +10,10 @@ import type {
   AssetType,
 } from '@/types/resource';
 import type { AssetFormData } from '@/features/assets/components/asset-form';
+import {
+  parseAttachment,
+  type Attachment,
+} from '@tornotron/echno-core/attachment/types';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -122,6 +126,27 @@ export function parseAssetMovement(raw: Raw): AssetMovement {
 
 const BASE = '/assets/web';
 
+/**
+ * A file filed against an asset (purchase invoice, warranty, insurance,
+ * registration, certificate, service record), with the expiry the backend
+ * records for it when one was given.
+ */
+export interface AssetDocument extends Attachment {
+  /** `YYYY-MM-DD`, when the document lapses. */
+  expiresOn?: string;
+  /** Whether that day has already passed. */
+  expired: boolean;
+}
+
+/** Reads one row of `GET /assets/web/{id}/documents`. */
+export function parseAssetDocument(raw: Raw): AssetDocument {
+  return {
+    ...parseAttachment(raw),
+    expiresOn: typeof raw?.expiresOn === 'string' ? raw.expiresOn : undefined,
+    expired: raw?.expired === true,
+  };
+}
+
 const text = (v: string): string | undefined =>
   v.trim() === '' ? undefined : v;
 const number = (v: string): number | undefined =>
@@ -222,6 +247,18 @@ export const assetsService = {
     } catch (error) {
       logger.error('Failed to parse asset movements:', error);
       throw new ApiError('Failed to process the asset history.', 422);
+    }
+  },
+
+  /** The documents filed against an asset. Read under `assets:read`. */
+  async getDocuments(id: number): Promise<AssetDocument[]> {
+    const data = await api.get<Raw>(`${BASE}/${id}/documents`);
+    const rows: Raw[] = Array.isArray(data) ? data : [];
+    try {
+      return rows.map((row) => parseAssetDocument(row));
+    } catch (error) {
+      logger.error('Failed to parse asset documents:', error);
+      throw new ApiError("Failed to process the asset's documents.", 422);
     }
   },
 

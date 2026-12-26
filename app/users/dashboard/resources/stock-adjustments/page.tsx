@@ -26,9 +26,15 @@ import {
 import { useStockAdjustments } from '@/hooks/stock-adjustments';
 import { StockAdjustmentList } from '@/features/stock-adjustments/components';
 import { resolveStampName } from '@/lib/utils/user-reference';
-import { STORES_ACCESS } from '@/nav/access/roles';
+import {
+  STOCK_ADJUSTMENT_CREATE_ACCESS,
+  STOCK_ADJUSTMENT_READ_ACCESS,
+} from '@/nav/access/roles';
+import { useCan } from '@/hooks/use-can';
 
 function StockAdjustmentsPageContent() {
+  // Reading the list and raising one are separate permissions.
+  const { allowed: canCreate } = useCan(STOCK_ADJUSTMENT_CREATE_ACCESS);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [searchQuery, setSearchQuery] = useState('');
@@ -169,12 +175,14 @@ function StockAdjustmentsPageContent() {
         title="Stock Adjustments"
         description="Manage stock corrections and adjustments"
         actions={
-          <Button asChild className="w-full sm:w-auto">
-            <Link href={routes.resources.stockAdjustments.new}>
-              <Plus className="mr-2 h-4 w-4" />
-              New Adjustment
-            </Link>
-          </Button>
+          canCreate ? (
+            <Button asChild className="w-full sm:w-auto">
+              <Link href={routes.resources.stockAdjustments.new}>
+                <Plus className="mr-2 h-4 w-4" />
+                New Adjustment
+              </Link>
+            </Button>
+          ) : undefined
         }
       />
 
@@ -283,9 +291,9 @@ function StockAdjustmentsPageContent() {
 export default function StockAdjustmentsPage() {
   return (
     <AccessGate
-      config={STORES_ACCESS}
+      config={STOCK_ADJUSTMENT_READ_ACCESS}
       subject="view stock adjustments"
-      allowed="store keepers, project managers and system administrators"
+      allowed="roles your organization has given this permission"
       backHref={routes.resources.href}
       backLabel="Back to Resources"
     >
