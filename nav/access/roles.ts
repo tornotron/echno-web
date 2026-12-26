@@ -42,7 +42,6 @@ export type Permission =
   | 'settings:view'
   | 'settings:manage'
   | 'inspections:read'
-  | 'inspections:manage'
   | 'bim:view'
   | 'bim:manage'
   | 'toolbox-talks:read'
@@ -808,7 +807,6 @@ export const BIM_APPROVE_ACCESS: AccessConfig = {
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   admin: [
     'inspections:read',
-    'inspections:manage',
     'bim:view',
     'bim:manage',
     'toolbox-talks:read',
@@ -817,7 +815,6 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   ],
   manager: [
     'inspections:read',
-    'inspections:manage',
     'bim:view',
     'bim:manage',
     'toolbox-talks:read',
