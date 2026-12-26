@@ -32,5 +32,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
         run: bun install --frozen-lockfile
 
-      - name: Unit tests
-        run: bun test
+      - name: Unit tests with coverage
+        run: bun test --coverage --coverage-reporter=lcov
+
+      - name: Coverage floor
+        run: bun scripts/coverage-floor.ts
