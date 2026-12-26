@@ -11,6 +11,7 @@ import {
   TaskStatus,
   getTaskStatusLabel,
   type Task,
+  type TaskStats,
 } from '@tornotron/echno-core/task/types';
 import {
   IssuePriority,
@@ -18,6 +19,7 @@ import {
   getIssuePriorityLabel,
   type Issue,
 } from '@tornotron/echno-core/issue/types';
+import type { IssueStats } from '@tornotron/echno-core/issue/services';
 import {
   LeaveStatus,
   type LeaveRequest,
@@ -40,31 +42,9 @@ const OPEN_ISSUE_STATUSES = new Set<IssueStatus>([
   IssueStatus.reOpened,
 ]);
 
-const RESOLVED_ISSUE_STATUSES = new Set<IssueStatus>([
-  IssueStatus.resolved,
-  IssueStatus.closed,
-]);
-
 /** Whether an issue still needs work (anything short of resolved or closed). */
 export function isOpenIssue(issue: Pick<Issue, 'status'>): boolean {
   return OPEN_ISSUE_STATUSES.has(issue.status);
-}
-
-/** Counts items by a key, keeps only non-zero groups, largest first. */
-function countBy<T, K extends string>(
-  items: readonly T[],
-  keyOf: (item: T) => K | undefined,
-  labelOf: (key: K) => string
-): BreakdownItem[] {
-  const counts = new Map<K, number>();
-  for (const item of items) {
-    const key = keyOf(item);
-    if (key === undefined) continue;
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  return [...counts.entries()]
-    .map(([key, value]) => ({ key, label: labelOf(key), value }))
-    .toSorted((a, b) => b.value - a.value);
 }
 
 /**
@@ -84,19 +64,35 @@ export function projectStatusBreakdown(
     .toSorted((a, b) => b.value - a.value);
 }
 
-export function tasksByStatus(tasks: readonly Task[]): BreakdownItem[] {
-  return countBy(tasks, (t) => t.status, getTaskStatusLabel);
+/**
+ * Non-zero counts of a server breakdown (a status or priority to its count),
+ * largest first.
+ */
+function breakdownOf<K extends string>(
+  counts: Readonly<Record<string, number>>,
+  labelOf: (key: K) => string
+): BreakdownItem[] {
+  return Object.entries(counts)
+    .filter(([, value]) => value > 0)
+    .map(([key, value]) => ({ key, label: labelOf(key as K), value }))
+    .toSorted((a, b) => b.value - a.value);
 }
 
-/** Open issues grouped by priority. An issue with no priority is left out. */
-export function openIssuesByPriority(
-  issues: readonly Issue[]
+/** The task status breakdown from the server's counts (`TaskStats.byStatus`). */
+export function tasksByStatus(
+  byStatus: Readonly<Record<string, number>>
 ): BreakdownItem[] {
-  return countBy(
-    issues.filter((i) => isOpenIssue(i)),
-    (i) => i.priority,
-    getIssuePriorityLabel
-  );
+  return breakdownOf(byStatus, getTaskStatusLabel);
+}
+
+/**
+ * Open issues by priority from the server's counts
+ * (`IssueStats.openByPriority`). An issue with no priority is left out.
+ */
+export function openIssuesByPriority(
+  openByPriority: Readonly<Record<string, number>>
+): BreakdownItem[] {
+  return breakdownOf(openByPriority, getIssuePriorityLabel);
 }
 
 function time(date: Date | undefined): number {
@@ -127,23 +123,17 @@ export interface TaskIssueMetrics {
 }
 
 export function taskIssueMetrics(
-  tasks: readonly Task[],
-  issues: readonly Issue[]
+  tasks: Pick<TaskStats, 'byStatus'>,
+  issues: Pick<IssueStats, 'total' | 'open' | 'openByPriority'>
 ): TaskIssueMetrics {
-  const resolved = issues.filter((i) =>
-    RESOLVED_ISSUE_STATUSES.has(i.status)
-  ).length;
   return {
-    completedTasks: tasks.filter((t) => t.status === TaskStatus.completed)
-      .length,
-    ongoingTasks: tasks.filter((t) => t.status === TaskStatus.onGoing).length,
-    openCriticalIssues: issues.filter(
-      (i) => isOpenIssue(i) && i.priority === IssuePriority.critical
-    ).length,
+    completedTasks: tasks.byStatus[TaskStatus.completed] ?? 0,
+    ongoingTasks: tasks.byStatus[TaskStatus.onGoing] ?? 0,
+    openCriticalIssues: issues.openByPriority?.[IssuePriority.critical] ?? 0,
     resolutionRate:
-      issues.length === 0
+      issues.total === 0
         ? undefined
-        : Math.round((resolved / issues.length) * 100),
+        : Math.round(((issues.total - issues.open) / issues.total) * 100),
   };
 }
 
