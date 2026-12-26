@@ -41,7 +41,8 @@ describe('billing timestamps', () => {
   });
 
   afterAll(() => {
-    process.env.TZ = originalTimeZone;
+    if (originalTimeZone === undefined) delete process.env.TZ;
+    else process.env.TZ = originalTimeZone;
   });
 
   test('a server timestamp is UTC and shows in the browser zone', () => {
