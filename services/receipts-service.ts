@@ -6,6 +6,7 @@ import {
   ReceiptStatus,
   type Receipt,
 } from '@/types/finance/receipt';
+import { readAllPages } from '@tornotron/echno-core';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -171,7 +172,9 @@ const BASE = '/receipts/web';
 /** Backend-backed receipts (`/api/v1/receipts/web`). */
 export const receiptsService = {
   async getAll(): Promise<Receipt[]> {
-    const data = await api.get<Raw>(BASE);
+    const data: Raw = await readAllPages((pageNo, pageSize) =>
+      api.get<Raw>(`${BASE}/paginated`, { pageNo, pageSize })
+    );
     const rows: Raw[] = Array.isArray(data) ? data : (data?.content ?? []);
     return rows.map((row) => safeParse(row));
   },
