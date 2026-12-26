@@ -1,7 +1,7 @@
 /** What the screen calls each action and scope. */
 
 const ACTION_LABELS: Record<string, string> = {
-  read: 'Read',
+  read: 'View',
   create: 'Create',
   edit: 'Edit',
   approve: 'Approve',
@@ -18,7 +18,7 @@ const ACTION_DESCRIPTIONS: Record<string, string> = {
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** "Read", or a named action such as `certify` as "Certify". */
+/** "View", or a named action such as `certify` as "Certify". */
 export const actionLabel = (action: string) =>
   ACTION_LABELS[action] ?? capitalize(action.replaceAll('-', ' '));
 
@@ -48,9 +48,9 @@ export const scopeDescription = (scope: string) =>
 /** The common combinations, offered under the action checkboxes. */
 export const PRESETS: { label: string; actions: string[] }[] = [
   { label: 'No Access', actions: [] },
-  { label: 'Read', actions: ['read'] },
-  { label: 'Read + Create', actions: ['read', 'create'] },
-  { label: 'Read + Approve', actions: ['read', 'approve'] },
+  { label: 'View', actions: ['read'] },
+  { label: 'View + Create', actions: ['read', 'create'] },
+  { label: 'View + Approve', actions: ['read', 'approve'] },
   { label: 'Edit', actions: ['read', 'create', 'edit'] },
   { label: 'Edit + Approve', actions: ['read', 'create', 'edit', 'approve'] },
   { label: 'Full', actions: ['read', 'create', 'edit', 'approve', 'delete'] },
@@ -59,7 +59,7 @@ export const PRESETS: { label: string; actions: string[] }[] = [
 const sameActions = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((x) => b.includes(x));
 
-/** "Full", "Edit", "Read + Delete", "R · E · A": the actions part of a cell's text. */
+/** "Full", "Edit", "View + Delete", "V · E · A": the actions part of a cell's text. */
 export function actionsLabel(
   shown: readonly string[],
   actions: readonly string[]

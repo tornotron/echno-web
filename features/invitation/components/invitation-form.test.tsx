@@ -1,6 +1,7 @@
 /**
- * The invitation form. Pinned: a role with an old counterpart offers no
- * project and says why, while one without offers a project picker; what the
+ * The invitation form. Pinned: it offers exactly the roles the backend lists
+ * as assignable for the inviter, and nothing on a failed read; a role the
+ * backend marks organization wide offers no project and says why, while one without offers a project picker; what the
  * form sends; the email and reporting-manager rules; and the note when the
  * role list does not answer. Every module replaced here is put back when the
  * file ends, because `mock.module` is process-wide.
@@ -21,22 +22,20 @@ import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import * as realNavigation from 'next/navigation';
-import * as realAccessHooks from '@tornotron/echno-core/access/hooks';
 import * as realProjectHooks from '@tornotron/echno-core/project/hooks';
 import * as realEmployeeHooks from '@tornotron/echno-core/employee/hooks';
 import * as realShiftHooks from '@tornotron/echno-core/shift-timing/hooks';
 import * as realInvitationHooks from '@tornotron/echno-core/member-invitations/hooks';
 import * as realToastStyles from '@/lib/styles/toast-styles';
-import type { AccessRole } from '@tornotron/echno-core/access/types';
 import type {
   CreateMemberInvitationRequest,
   MemberInvitation,
+  MemberInvitationAssignableRole,
 } from '@tornotron/echno-core/member-invitations/types';
 
 // Copied now: a namespace object is live, so a mocked module reads as the mock.
 const originals = {
   navigation: { ...realNavigation },
-  access: { ...realAccessHooks },
   project: { ...realProjectHooks },
   employee: { ...realEmployeeHooks },
   shift: { ...realShiftHooks },
@@ -47,27 +46,25 @@ const originals = {
 const role = (
   slug: string,
   name: string,
-  extra: Partial<AccessRole> = {}
-): AccessRole => ({
+  organizationWideOnly: boolean
+): MemberInvitationAssignableRole => ({
   id: `id-${slug}`,
   slug,
   name,
-  system: false,
-  baseline: false,
-  grants: [],
-  memberIds: [],
-  grantableRoleIds: [],
-  ...extra,
+  organizationWideOnly,
 });
 
+// What the backend lists for the inviter: only the roles they may give.
 const ROLES = [
-  role('employee', 'Employee', { baseline: true, system: true }),
-  role('site-engineer', 'Site Engineer'),
-  role('management-director', 'Management Director'),
+  role('management-director', 'Management Director', false),
+  role('site-engineer', 'Site Engineer', true),
 ];
 
-let rolesResult: { data?: AccessRole[]; isLoading: boolean; isError: boolean };
-let inviterRows: Array<{ employeeId: number; roleIds: string[] }>;
+let rolesResult: {
+  data?: MemberInvitationAssignableRole[];
+  isLoading: boolean;
+  isError: boolean;
+};
 let activeEmployees: Array<{ id: number; status: string }>;
 const sent: CreateMemberInvitationRequest[] = [];
 const pushed: string[] = [];
@@ -77,14 +74,6 @@ mock.module('next/navigation', () => ({
   useRouter: () => ({
     push: (href: string) => pushed.push(href),
     replace: () => {},
-  }),
-}));
-mock.module('@tornotron/echno-core/access/hooks', () => ({
-  ...originals.access,
-  useAccessRoles: () => rolesResult,
-  useAccessUsers: () => ({ data: inviterRows }),
-  useCurrentUserAccess: () => ({
-    access: { employeeId: 1, grants: {}, projectGrants: {} },
   }),
 }));
 mock.module('@tornotron/echno-core/project/hooks', () => ({
@@ -105,6 +94,7 @@ mock.module('@tornotron/echno-core/shift-timing/hooks', () => ({
 }));
 mock.module('@tornotron/echno-core/member-invitations/hooks', () => ({
   ...originals.invitation,
+  useMemberInvitationAssignableRoles: () => rolesResult,
   useCreateMemberInvitation: () => ({
     isPending: false,
     mutate: (
@@ -126,14 +116,13 @@ mock.module('@/lib/styles/toast-styles', () => ({
   toast: { success: () => {}, error: () => {} },
 }));
 
-const { InvitationForm, ROLES_UNAVAILABLE_NOTE } =
+const { InvitationForm, NO_ASSIGNABLE_ROLES_NOTE, ROLES_UNAVAILABLE_NOTE } =
   await import('./invitation-form');
 const { ORGANIZATION_WIDE_NOTE } = await import('../lib/role-project-rule');
 const { routes } = await import('@/nav');
 
 afterAll(() => {
   mock.module('next/navigation', () => originals.navigation);
-  mock.module('@tornotron/echno-core/access/hooks', () => originals.access);
   mock.module('@tornotron/echno-core/project/hooks', () => originals.project);
   mock.module('@tornotron/echno-core/employee/hooks', () => originals.employee);
   mock.module(
@@ -174,7 +163,6 @@ beforeEach(() => {
   rolesResult = { data: ROLES, isLoading: false, isError: false };
   // No active employee: the first-employee exemption, so no manager is needed.
   activeEmployees = [];
-  inviterRows = [];
   sent.length = 0;
   pushed.length = 0;
 });
@@ -182,28 +170,29 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('InvitationForm roles', () => {
-  test("offers the organization's roles, without the baseline one", () => {
+  test('offers exactly the roles the backend lists for the inviter', () => {
     renderForm();
     expect(q('[data-testid="role-site-engineer"]') !== null).toBe(true);
     expect(q('[data-testid="role-management-director"]') !== null).toBe(true);
-    expect(q('[data-testid="role-employee"]') === null).toBe(true);
+    expect(
+      document.querySelectorAll('[data-testid^="role-"][class]').length
+    ).toBe(2);
   });
 
-  test('offers only the roles the inviter may assign', () => {
+  test('a role is organization wide because the backend says so, not by its slug', async () => {
     rolesResult = {
-      data: [
-        ...ROLES,
-        role('admin', 'Admin', {
-          grantableRoleIds: ['id-management-director'],
-        }),
-      ],
+      data: [role('my-custom-role', 'My Custom Role', true)],
       isLoading: false,
       isError: false,
     };
-    inviterRows = [{ employeeId: 1, roleIds: ['id-admin'] }];
     renderForm();
-    expect(q('[data-testid="role-management-director"]') !== null).toBe(true);
-    expect(q('[data-testid="role-site-engineer"]') === null).toBe(true);
+    await tick('my-custom-role');
+    expect(q('[data-testid="role-project-my-custom-role"]') === null).toBe(
+      true
+    );
+    expect(q('[data-testid="role-org-wide-my-custom-role"]') !== null).toBe(
+      true
+    );
   });
 
   test('a role with an old counterpart offers no project and says why', async () => {
@@ -236,12 +225,30 @@ describe('InvitationForm roles', () => {
     );
   });
 
-  test('when the role list does not answer, says what an invitation then gives', () => {
-    rolesResult = { data: undefined, isLoading: false, isError: true };
+  test('when the role list does not answer, offers no role and says what an invitation then gives', () => {
+    rolesResult = { data: ROLES, isLoading: false, isError: true };
     renderForm();
     expect(q('[data-testid="roles-unavailable"]')?.textContent).toBe(
       ROLES_UNAVAILABLE_NOTE
     );
+    expect(q('[data-testid="role-site-engineer"]') === null).toBe(true);
+    expect(q('[data-testid="role-management-director"]') === null).toBe(true);
+  });
+
+  test('when the inviter may give no role, says so and offers none', () => {
+    rolesResult = { data: [], isLoading: false, isError: false };
+    renderForm();
+    expect(q('[data-testid="roles-none-assignable"]')?.textContent).toBe(
+      NO_ASSIGNABLE_ROLES_NOTE
+    );
+    expect(q('[data-testid="roles-unavailable"]') === null).toBe(true);
+  });
+
+  test('while the roles load, offers none', () => {
+    rolesResult = { data: undefined, isLoading: true, isError: false };
+    renderForm();
+    expect(q('[data-testid="role-site-engineer"]') === null).toBe(true);
+    expect(q('[data-testid="roles-none-assignable"]') === null).toBe(true);
   });
 });
 

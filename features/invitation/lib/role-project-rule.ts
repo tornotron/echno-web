@@ -9,23 +9,22 @@
  * project on such a role (echno-backend `MatrixRoleAssignments`, design note
  * 2.7), and the form does not offer one, saying why.
  *
- * The role list (`AccessRole`) does not say which roles have a counterpart, so
- * the set is kept here by slug. A slug never changes on rename, and only the
- * starting role templates carry a counterpart, so the set is fixed until the
- * old roles go. It mirrors the `legacy_org_role` column of the backend's
- * `db/data/access/role-templates.csv`. Once the role list carries the field,
- * this set goes and `refusesProject` reads it.
+ * The roles come from `GET /invitations/web/assignable-roles`, which lists
+ * only what the inviter may give, by the rule the backend checks the
+ * invitation with, and says of each role whether it is organization wide.
  */
 
 import { ApiError } from '@tornotron/echno-core';
-import type { AccessRole } from '@tornotron/echno-core/access/types';
-import type { MemberInvitationRole } from '@tornotron/echno-core/member-invitations/types';
-import { refusesProject } from '@/lib/access/role-rules';
+import type {
+  MemberInvitationAssignableRole,
+  MemberInvitationRole,
+} from '@tornotron/echno-core/member-invitations/types';
 
-export {
-  ORGANIZATION_WIDE_ROLE_SLUGS,
-  refusesProject,
-} from '@/lib/access/role-rules';
+/** What the rules here read of a role. */
+export type InvitableRole = Pick<
+  MemberInvitationAssignableRole,
+  'id' | 'organizationWideOnly'
+>;
 
 /** Shown beside a role that cannot be given on one project. */
 export const ORGANIZATION_WIDE_NOTE =
@@ -34,20 +33,9 @@ export const ORGANIZATION_WIDE_NOTE =
 /** What the backend says when a project is sent for such a role. */
 const PROJECT_REFUSED_MARKER = 'cannot be given on one project';
 
-/**
- * The roles an invitation can offer. The baseline role is left out: every
- * member holds it without being given it. Of the rest, only those the
- * inviter's roles may assign; with none known, all are offered and the server
- * refuses what it must.
- */
-export function invitableRoles(
-  roles: AccessRole[],
-  assignable: ReadonlySet<string> = new Set()
-): AccessRole[] {
-  return roles.filter(
-    (role) =>
-      !role.baseline && (assignable.size === 0 || assignable.has(role.id))
-  );
+/** Whether a role must be given across the organization, never on one project. */
+export function refusesProject(role: InvitableRole): boolean {
+  return role.organizationWideOnly;
 }
 
 /** One role ticked on the form, with the project chosen for it, if any. */
@@ -64,7 +52,7 @@ export interface RoleSelection {
  */
 export function toInvitationRoles(
   selections: RoleSelection[],
-  roles: AccessRole[]
+  roles: readonly InvitableRole[]
 ): MemberInvitationRole[] {
   const byId = new Map(roles.map((role) => [role.id, role]));
   const result: MemberInvitationRole[] = [];

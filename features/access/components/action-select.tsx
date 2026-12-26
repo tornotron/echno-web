@@ -66,7 +66,7 @@ interface ActionSelectProps {
  * combination below them, and pick the scope they cover. Only the actions
  * the backend enforces are listed, and only the scopes it filters by. The
  * menu stays open after a choice so the scope can be set next. Any action
- * brings Read with it, and clearing Read clears the rest.
+ * brings View with it, and clearing View clears the rest.
  */
 export function ActionSelect({
   area,

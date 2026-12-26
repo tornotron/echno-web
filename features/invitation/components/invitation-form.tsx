@@ -40,12 +40,9 @@ import {
 import { useShifts } from '@tornotron/echno-core/shift-timing/hooks';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
 import {
-  useAccessRoles,
-  useAccessUsers,
-  useCurrentUserAccess,
-} from '@tornotron/echno-core/access/hooks';
-import { assignableRoleIds } from '@/lib/access/role-rules';
-import { useCreateMemberInvitation } from '@tornotron/echno-core/member-invitations/hooks';
+  useCreateMemberInvitation,
+  useMemberInvitationAssignableRoles,
+} from '@tornotron/echno-core/member-invitations/hooks';
 import type { CreateMemberInvitationRequest } from '@tornotron/echno-core/member-invitations/types';
 import {
   FIRST_EMPLOYEE_NOTE,
@@ -55,7 +52,6 @@ import {
 } from '../lib/reporting-manager-rule';
 import {
   ORGANIZATION_WIDE_NOTE,
-  invitableRoles,
   isProjectRefusal,
   refusesProject,
   toInvitationRoles,
@@ -75,7 +71,10 @@ const INVITABLE_DEPARTMENTS = Object.values(Department).filter(
 );
 
 export const ROLES_UNAVAILABLE_NOTE =
-  "The organization's roles could not be loaded. The invitation can still be sent, and the person then holds only what every employee holds until an administrator gives them a role.";
+  'The roles you may give could not be loaded. The invitation can still be sent, and the person then holds only what every employee holds until an administrator gives them a role.';
+
+export const NO_ASSIGNABLE_ROLES_NOTE =
+  'Your roles may not give any role in an invitation. The invitation can still be sent, and the person then holds only what every employee holds until an administrator gives them a role.';
 
 /**
  * Invites a person by email. The identity provider sends the link; the
@@ -86,17 +85,16 @@ export const ROLES_UNAVAILABLE_NOTE =
 export function InvitationForm() {
   const router = useRouter();
   const create = useCreateMemberInvitation();
+  // Only the roles the inviter may give, read by the rule the backend checks
+  // the invitation with. It needs the invite permission alone, so an HR Admin
+  // without access to the Roles & Permissions screen gets them too. A failed
+  // read offers nothing, never the organization's whole list.
   const {
-    data: accessRoles,
+    data: assignableRoles,
     isLoading: rolesLoading,
     isError: rolesFailed,
-  } = useAccessRoles();
-  const { data: users } = useAccessUsers();
-  const { access } = useCurrentUserAccess();
-  const roles = invitableRoles(
-    accessRoles ?? [],
-    assignableRoleIds(access?.employeeId, users ?? [], accessRoles ?? [])
-  );
+  } = useMemberInvitationAssignableRoles();
+  const roles = rolesFailed ? [] : (assignableRoles ?? []);
   const { data: projects = [] } = useProjects();
   const { data: managers = [], isLoading: managersLoading } = useManagers();
   const { data: shifts = [] } = useShifts();
@@ -271,12 +269,20 @@ export function InvitationForm() {
                   Loading roles...
                 </p>
               )}
-              {!rolesLoading && (rolesFailed || roles.length === 0) && (
+              {!rolesLoading && rolesFailed && (
                 <p
                   className="text-muted-foreground text-sm"
                   data-testid="roles-unavailable"
                 >
                   {ROLES_UNAVAILABLE_NOTE}
+                </p>
+              )}
+              {!rolesLoading && !rolesFailed && roles.length === 0 && (
+                <p
+                  className="text-muted-foreground text-sm"
+                  data-testid="roles-none-assignable"
+                >
+                  {NO_ASSIGNABLE_ROLES_NOTE}
                 </p>
               )}
               {roles.map((role) => {
