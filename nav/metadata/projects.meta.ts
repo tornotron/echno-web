@@ -50,6 +50,14 @@ export const projectsMetadata = {
     access: { permissions: ['bim:view'] },
   },
 
+  'projects-all-projects-[id]-compliance': {
+    label: 'Compliance',
+    breadcrumb: 'Compliance',
+    sidebarHidden: true,
+    moduleId: 'inspections',
+    access: { matrixPermission: 'inspections:read' },
+  },
+
   // ── project tasks ─────────────────────────────────────────────────────────
   'projects-all-projects-[id]-tasks': {
     label: 'Tasks',

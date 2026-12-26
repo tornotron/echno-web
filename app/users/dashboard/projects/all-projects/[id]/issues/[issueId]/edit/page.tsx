@@ -1,6 +1,7 @@
 'use client';
 
-import { use } from 'react';
+import { use, useState } from 'react';
+import { ConfirmDialog } from '@/features/access/components/confirm-dialog';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/shadcn/button';
@@ -53,6 +54,8 @@ function EditIssuePageContent({ params }: PageProps) {
 
   const isSubmitting = updateMutation.isPending || directUpload.isUploading;
   const isDeleting = deleteMutation.isPending;
+
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   async function handleSubmit(data: IssueFormSubmitData) {
     if (!issue) return;
@@ -107,13 +110,6 @@ function EditIssuePageContent({ params }: PageProps) {
   }
 
   async function handleDelete() {
-    if (
-      !confirm(
-        'Are you sure you want to delete this issue? This action cannot be undone.'
-      )
-    ) {
-      return;
-    }
     if (!issue) return;
     try {
       await deleteMutation.mutateAsync(issue.id);
@@ -122,6 +118,7 @@ function EditIssuePageContent({ params }: PageProps) {
       });
       router.push(routes.projects.allProjects.detail(projectId).issues.href);
     } catch (error) {
+      setConfirmingDelete(false);
       const title = getErrorTitle(error, 'Failed to Delete Issue');
       const description = getErrorMessage(error);
       toast.error(title, { description });
@@ -172,6 +169,15 @@ function EditIssuePageContent({ params }: PageProps) {
             : 'Update issue information'
         }
       />
+      <ConfirmDialog
+        open={confirmingDelete}
+        onOpenChange={setConfirmingDelete}
+        title="Delete issue?"
+        description={`${issue.title} will be permanently deleted. This cannot be undone.`}
+        confirmLabel="Delete"
+        onConfirm={() => void handleDelete()}
+        pending={deleteMutation.isPending}
+      />
       <IssueForm
         mode="edit"
         projectId={projectId}
@@ -181,7 +187,7 @@ function EditIssuePageContent({ params }: PageProps) {
         isDeleting={isDeleting}
         uploadStates={directUpload.states}
         onSubmit={handleSubmit}
-        onDelete={handleDelete}
+        onDelete={() => setConfirmingDelete(true)}
         onCancel={() => router.back()}
       />
     </div>

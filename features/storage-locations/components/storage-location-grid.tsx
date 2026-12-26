@@ -1,5 +1,8 @@
 'use client';
 
+import { useCan } from '@/hooks/use-can';
+import { STORAGE_LOCATION_WRITE_ACCESS } from '@/nav/access/roles';
+
 import Link from 'next/link';
 import { Pagination } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
@@ -64,6 +67,7 @@ export function StorageLocationGrid({
   onStatusChange,
   isLoading,
 }: StorageLocationGridProps) {
+  const { allowed: canWrite } = useCan(STORAGE_LOCATION_WRITE_ACCESS);
   const endIndex = Math.min(startIndex + itemsPerPage, filteredCount);
 
   const renderBody = () => {
@@ -114,12 +118,14 @@ export function StorageLocationGrid({
                 : 'Get started by adding your first storage location.'}
             </EmptyDescription>
           </EmptyHeader>
-          <Button asChild>
-            <Link href={routes.resources.storageLocations.new}>
-              <Plus className="mr-2 h-4 w-4" />
-              Add Location
-            </Link>
-          </Button>
+          {canWrite && (
+            <Button asChild>
+              <Link href={routes.resources.storageLocations.new}>
+                <Plus className="mr-2 h-4 w-4" />
+                Add Location
+              </Link>
+            </Button>
+          )}
         </Empty>
       </CardContent>
     );

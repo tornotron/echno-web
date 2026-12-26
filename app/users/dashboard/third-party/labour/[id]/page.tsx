@@ -1,5 +1,5 @@
 'use client';
-import { use } from 'react';
+import { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
@@ -44,7 +44,9 @@ import {
   EmptyTitle,
   EmptyDescription,
 } from '@/components/shadcn/empty';
-import { LABOUR_ACCESS } from '@/nav/access/roles';
+import { LABOUR_ACCESS, LABOUR_DELETE_ACCESS } from '@/nav/access/roles';
+import { useCan } from '@/hooks/use-can';
+import { ConfirmDialog } from '@/features/access/components/confirm-dialog';
 
 const typeLabels: Record<EmploymentType, string> = {
   [EmploymentType.DAILY_WAGE]: 'Daily Wage',
@@ -94,6 +96,8 @@ function LabourDetailPageContent({ params }: PageProps) {
   const labourId = Number.parseInt(id);
   const { data: labour, isLoading, isError } = useLabourById(labourId);
   const deleteLabour = useDeleteLabour();
+  const { allowed: canDelete } = useCan(LABOUR_DELETE_ACCESS);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   if (isLoading) {
     return (
@@ -131,6 +135,7 @@ function LabourDetailPageContent({ params }: PageProps) {
         router.push(routes.thirdParty.labour.href);
       },
       onError: (error) => {
+        setConfirmingDelete(false);
         toast.error(getErrorTitle(error, 'Failed to Delete Labour'), {
           description: getErrorMessage(error),
         });
@@ -158,22 +163,29 @@ function LabourDetailPageContent({ params }: PageProps) {
                 Edit
               </Link>
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="text-red-600 hover:text-red-700"
-              onClick={handleDelete}
-              disabled={deleteLabour.isPending}
-            >
-              {deleteLabour.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
+            {canDelete && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-red-600 hover:text-red-700"
+                onClick={() => setConfirmingDelete(true)}
+              >
                 <Trash2 className="mr-2 h-4 w-4" />
-              )}
-              Delete
-            </Button>
+                Delete
+              </Button>
+            )}
           </>
         }
+      />
+
+      <ConfirmDialog
+        open={confirmingDelete}
+        onOpenChange={setConfirmingDelete}
+        title="Delete labour record?"
+        description={`${labour.fullName ?? 'This labour record'} will be permanently deleted. This cannot be undone.`}
+        confirmLabel="Delete"
+        onConfirm={handleDelete}
+        pending={deleteLabour.isPending}
       />
 
       <DetailSummary

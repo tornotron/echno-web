@@ -1,5 +1,8 @@
 'use client';
 
+import { useCan } from '@/hooks/use-can';
+import { SUB_CONTRACT_WRITE_ACCESS } from '@/nav/access/roles';
+
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -83,6 +86,7 @@ export function SubContractTable({
   projectOptions,
 }: SubContractTableProps) {
   const router = useRouter();
+  const { allowed: canWrite } = useCan(SUB_CONTRACT_WRITE_ACCESS);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const endIndex = Math.min(startIndex + itemsPerPage, filteredCount);
@@ -265,7 +269,7 @@ export function SubContractTable({
                       : 'Add your first sub-contract to get started.'}
                   </EmptyDescription>
                 </EmptyHeader>
-                {!hasActiveFilters && (
+                {!hasActiveFilters && canWrite && (
                   <Button asChild>
                     <Link href={routes.thirdParty.subContracts.new}>
                       New Contract

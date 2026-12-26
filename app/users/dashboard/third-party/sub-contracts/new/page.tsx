@@ -16,9 +16,9 @@ function SubContractNewPageContent() {
 
   async function handleSubmit(values: SubContractFormValues) {
     try {
-      await createSubContract.mutateAsync(values);
+      const created = await createSubContract.mutateAsync(values);
       toast.success('Sub-contract created successfully');
-      router.push(routes.thirdParty.subContracts.href);
+      router.push(routes.thirdParty.subContracts.detail(created.id).href);
     } catch (error) {
       toast.error('Failed to create sub-contract', {
         description: getErrorMessage(error),

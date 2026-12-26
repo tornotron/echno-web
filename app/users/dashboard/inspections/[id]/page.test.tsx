@@ -49,6 +49,12 @@ mock.module('@tornotron/echno-core/project/hooks', () => ({
   }),
 }));
 
+let mayEdit = true;
+
+mock.module('@/hooks/use-can', () => ({
+  useCan: () => ({ allowed: mayEdit, isLoading: false }),
+}));
+
 const { default: InspectionDetailsPage } = await import('./page');
 
 function item(
@@ -123,6 +129,24 @@ function renderPage() {
 afterEach(cleanup);
 
 describe('inspection detail page', () => {
+  test('offers the run sheet and Edit only with inspections:edit', () => {
+    inspection = {
+      ...makeInspection(),
+      status: InspectionStatus.IN_PROGRESS,
+    };
+    const run = 'a[href$="/inspections/insp-1/run"]';
+
+    expect(renderPage().container.querySelector(run) !== null).toBe(true);
+    cleanup();
+
+    mayEdit = false;
+    const { container } = renderPage();
+    expect(container.querySelector(run)).toBeNull();
+    // The report is a read, so it stays.
+    expect(container.textContent).toContain('Download report');
+    mayEdit = true;
+  });
+
   test('puts the result first and the reference data in a closed strip', () => {
     inspection = makeInspection();
     const { container, getByTestId } = renderPage();
