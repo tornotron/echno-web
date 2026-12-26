@@ -8,6 +8,23 @@
 /** A CSV grid: the first row is conventionally the header. */
 export type CsvRows = readonly (readonly string[])[];
 
+/** A leading character that makes a spreadsheet evaluate the cell. */
+const FORMULA_START = /^[=+\-@\t\r]/;
+
+/** A plain signed or unsigned number, which a spreadsheet reads as a value. */
+const PLAIN_NUMBER = /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
+
+/**
+ * Stops a cell from running as a formula (CSV injection) by prefixing it with a
+ * single quote, as OWASP advises. Numbers such as `-1500.00` are left alone so
+ * they stay numeric in the sheet.
+ */
+function neutralise(cell: string): string {
+  return FORMULA_START.test(cell) && !PLAIN_NUMBER.test(cell)
+    ? `'${cell}`
+    : cell;
+}
+
 /**
  * Quotes every cell unconditionally.
  *
@@ -17,7 +34,9 @@ export type CsvRows = readonly (readonly string[])[];
 function toCsv(rows: CsvRows): string {
   return rows
     .map((row) =>
-      row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(',')
+      row
+        .map((cell) => `"${neutralise(String(cell)).replaceAll('"', '""')}"`)
+        .join(',')
     )
     .join('\n');
 }
