@@ -63,6 +63,12 @@ const ACROSS_ORGANIZATION = 'organization';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// The backend refuses a department shorter than three characters, which rules
+// out `it`.
+const INVITABLE_DEPARTMENTS = Object.values(Department).filter(
+  (department) => department.length >= 3
+);
+
 export const ROLES_UNAVAILABLE_NOTE =
   "The organization's roles could not be loaded. The invitation can still be sent, and the person then holds only what every employee holds until an administrator gives them a role.";
 
@@ -391,7 +397,7 @@ export function InvitationForm() {
                       <SelectValue placeholder="Select department" />
                     </SelectTrigger>
                     <SelectContent>
-                      {Object.values(Department).map((dept) => (
+                      {INVITABLE_DEPARTMENTS.map((dept) => (
                         <SelectItem key={dept} value={dept}>
                           {getDepartmentLabel(dept)}
                         </SelectItem>
