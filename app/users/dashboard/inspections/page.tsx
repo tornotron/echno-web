@@ -23,15 +23,10 @@ import {
   InspectionType,
   InspectionResult,
 } from '@/types/inspection';
-import {
-  STATS_READ_SIZE,
-  useInspectionPage,
-  useInspectionStatsRows,
-} from '@/hooks/inspection';
+import { useInspectionPage, useInspectionStats } from '@/hooks/inspection';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
 import { InspectionStats } from '@/features/inspections/components/inspection-stats';
 import { InspectionTable } from '@/features/inspections/components/inspection-table';
-import { inspectionListStats } from '@/features/inspections/lib/inspection-list-stats';
 import { routes } from '@/nav';
 import { AccessGate } from '@/components/common/access-gate';
 import {
@@ -91,16 +86,10 @@ function InspectionsPageContent() {
   });
   const inspections = pageData?.content ?? [];
 
-  const statsQuery = useInspectionStatsRows();
-  const stats = useMemo(
-    () =>
-      inspectionListStats(
-        statsQuery.data?.content ?? [],
-        statsQuery.data?.totalElements ?? 0
-      ),
-    [statsQuery.data]
-  );
-  const sampleNote = stats.sampled ? `Latest ${STATS_READ_SIZE}` : undefined;
+  // Counted on the server over every inspection the caller can see, so the
+  // figures do not stop at the rows a page holds.
+  const statsQuery = useInspectionStats();
+  const figures = statsQuery.data;
 
   const hasActiveFilters = Object.keys(listParams).length > 0;
 
@@ -136,7 +125,7 @@ function InspectionsPageContent() {
         stats={[
           {
             label: 'Total Inspections',
-            count: stats.total,
+            count: figures?.total ?? 0,
             icon: ClipboardCheck,
             description: 'All time',
             iconBg: 'bg-blue-50 dark:bg-blue-950/30',
@@ -144,27 +133,24 @@ function InspectionsPageContent() {
           },
           {
             label: 'Scheduled',
-            count: stats.scheduled,
+            count: figures?.byStatus[InspectionStatus.SCHEDULED] ?? 0,
             icon: Calendar,
-            description: sampleNote,
             valueClass: 'text-blue-600 dark:text-blue-400',
             iconBg: 'bg-blue-50 dark:bg-blue-950/30',
             iconClass: 'text-blue-600 dark:text-blue-400',
           },
           {
             label: 'In Progress',
-            count: stats.inProgress,
+            count: figures?.byStatus[InspectionStatus.IN_PROGRESS] ?? 0,
             icon: Clock,
-            description: sampleNote,
             valueClass: 'text-amber-600 dark:text-amber-400',
             iconBg: 'bg-amber-50 dark:bg-amber-950/30',
             iconClass: 'text-amber-600 dark:text-amber-400',
           },
           {
             label: 'Defects Found',
-            count: stats.defects,
+            count: figures?.defectsFound ?? 0,
             icon: AlertTriangle,
-            description: sampleNote,
             valueClass: 'text-red-600 dark:text-red-400',
             iconBg: 'bg-red-50 dark:bg-red-950/30',
             iconClass: 'text-red-600 dark:text-red-400',

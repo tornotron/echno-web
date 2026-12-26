@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   ProjectStatus,
+  getProjectStatusLabel,
   type Project,
 } from '@tornotron/echno-core/project/types';
 import { TaskStatus, type Task } from '@tornotron/echno-core/task/types';
@@ -21,8 +22,7 @@ import {
   leaveDaysByType,
   openIssuesByPriority,
   percentChange,
-  projectCounts,
-  projectsByStatus,
+  projectStatusBreakdown,
   recentLeaveRequests,
   recentProjects,
   reportRanges,
@@ -60,7 +60,7 @@ const issue = (id: number, status: IssueStatus, priority?: IssuePriority) =>
 describe('an organization with no records', () => {
   // A brand-new organization must see empty widgets, never sample figures.
   test('every breakdown and list is empty', () => {
-    expect(projectsByStatus([])).toEqual([]);
+    expect(projectStatusBreakdown({})).toEqual([]);
     expect(tasksByStatus([])).toEqual([]);
     expect(openIssuesByPriority([])).toEqual([]);
     expect(recentProjects([])).toEqual([]);
@@ -71,12 +71,6 @@ describe('an organization with no records', () => {
   });
 
   test('counts are zero and the resolution rate is absent', () => {
-    expect(projectCounts([])).toEqual({
-      active: 0,
-      upcoming: 0,
-      onHold: 0,
-      completed: 0,
-    });
     expect(taskIssueMetrics([], [])).toEqual({
       completedTasks: 0,
       ongoingTasks: 0,
@@ -93,25 +87,6 @@ describe('an organization with no records', () => {
 });
 
 describe('figures from real records', () => {
-  test('projects are counted by status and stage', () => {
-    const projects = [
-      project(1, ProjectStatus.open),
-      project(2, ProjectStatus.open),
-      project(3, ProjectStatus.upcoming),
-      project(4, ProjectStatus.completed),
-    ];
-    expect(projectsByStatus(projects)[0]).toMatchObject({
-      key: ProjectStatus.open,
-      value: 2,
-    });
-    expect(projectCounts(projects)).toEqual({
-      active: 2,
-      upcoming: 1,
-      onHold: 0,
-      completed: 1,
-    });
-  });
-
   test('recent projects are newest first', () => {
     const ids = recentProjects([
       project(1, ProjectStatus.open, '2026-01-01'),
@@ -230,5 +205,29 @@ describe('report windows and money', () => {
     expect(formatRupeesShort(620_000)).toBe('₹6.2L');
     expect(formatRupeesShort(15_000_000)).toBe('₹1.5Cr');
     expect(formatRupeesShort(620_000)).not.toContain('$');
+  });
+});
+
+describe('projectStatusBreakdown', () => {
+  test('keeps the non-zero statuses of the server counts, largest first', () => {
+    expect(
+      projectStatusBreakdown({ open: 2, onHold: 0, completed: 5, approved: 1 })
+    ).toEqual([
+      {
+        key: 'completed',
+        label: getProjectStatusLabel(ProjectStatus.completed),
+        value: 5,
+      },
+      {
+        key: 'open',
+        label: getProjectStatusLabel(ProjectStatus.open),
+        value: 2,
+      },
+      {
+        key: 'approved',
+        label: getProjectStatusLabel(ProjectStatus.approved),
+        value: 1,
+      },
+    ]);
   });
 });

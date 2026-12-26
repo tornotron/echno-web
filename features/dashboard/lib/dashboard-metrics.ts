@@ -4,7 +4,6 @@
  * input, so a new organization sees an empty state and never a sample figure.
  */
 import {
-  ProjectStatus,
   getProjectStatusLabel,
   type Project,
 } from '@tornotron/echno-core/project/types';
@@ -68,10 +67,21 @@ function countBy<T, K extends string>(
     .toSorted((a, b) => b.value - a.value);
 }
 
-export function projectsByStatus(
-  projects: readonly Project[]
+/**
+ * The project status breakdown from the server's per-status counts
+ * (`ProjectStats.byStatus`): non-zero statuses only, largest first.
+ */
+export function projectStatusBreakdown(
+  byStatus: Readonly<Record<string, number>>
 ): BreakdownItem[] {
-  return countBy(projects, (p) => p.status, getProjectStatusLabel);
+  return Object.entries(byStatus)
+    .filter(([, value]) => value > 0)
+    .map(([key, value]) => ({
+      key,
+      label: getProjectStatusLabel(key as Project['status']),
+      value,
+    }))
+    .toSorted((a, b) => b.value - a.value);
 }
 
 export function tasksByStatus(tasks: readonly Task[]): BreakdownItem[] {
@@ -87,24 +97,6 @@ export function openIssuesByPriority(
     (i) => i.priority,
     getIssuePriorityLabel
   );
-}
-
-export interface ProjectCounts {
-  active: number;
-  upcoming: number;
-  onHold: number;
-  completed: number;
-}
-
-export function projectCounts(projects: readonly Project[]): ProjectCounts {
-  const count = (...statuses: ProjectStatus[]) =>
-    projects.filter((p) => statuses.includes(p.status)).length;
-  return {
-    active: count(ProjectStatus.open, ProjectStatus.approved),
-    upcoming: count(ProjectStatus.upcoming),
-    onHold: count(ProjectStatus.onHold),
-    completed: count(ProjectStatus.completed, ProjectStatus.closed),
-  };
 }
 
 function time(date: Date | undefined): number {

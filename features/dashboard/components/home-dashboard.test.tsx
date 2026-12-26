@@ -64,6 +64,23 @@ mock.module('@tornotron/echno-core/access/hooks', () => ({
 mock.module('@tornotron/echno-core/project/hooks', () => ({
   ...realProjectHooks,
   useProjects: () => projectsResult,
+  // The figures share the list's state, so a failing or loading list is also
+  // a failing or loading count.
+  useProjectStats: () => {
+    const { data, ...state } = projectsResult as { data?: unknown[] };
+    return {
+      ...state,
+      data: data && {
+        total: data.length,
+        byStatus: {},
+        active: 0,
+        completed: 0,
+        cities: 0,
+        workforce: 0,
+        averageProgress: null,
+      },
+    };
+  },
 }));
 mock.module('@tornotron/echno-core/task/hooks', () => ({
   ...realTaskHooks,
@@ -72,6 +89,7 @@ mock.module('@tornotron/echno-core/task/hooks', () => ({
 mock.module('@tornotron/echno-core/issue/hooks', () => ({
   ...realIssueHooks,
   useIssues: () => ok([]),
+  useIssueStats: () => ({ data: undefined, isLoading: false, isError: false }),
 }));
 mock.module('@tornotron/echno-core/finance/hooks', () => ({
   ...realFinanceHooks,

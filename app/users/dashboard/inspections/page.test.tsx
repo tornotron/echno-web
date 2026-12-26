@@ -37,6 +37,7 @@ const listCalls: Array<Record<string, unknown>> = [];
 mock.module('@/hooks/inspection', () => ({
   ...realInspectionHooks,
   useInspectionStatsRows: () => ({ data: undefined, isLoading: false }),
+  useInspectionStats: () => ({ data: undefined, isLoading: false }),
   useInspectionPage: (params: Record<string, unknown>) => {
     listCalls.push(params);
     return { data: undefined, isLoading: false };
