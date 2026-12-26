@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { FileInput, Loader2 } from 'lucide-react';
 import { getErrorMessage } from '@tornotron/echno-core';
 import {
@@ -15,6 +16,8 @@ import { projectTargetFieldLabel } from '../lib/labels';
 import { IngestionGate } from './IngestionGate';
 import { ProvenanceList } from './ProvenanceList';
 import { ProjectItp } from './QualityReview';
+
+const PAGE_SIZE = 20;
 
 /**
  * The project's Documents tab: its document packages, an "Import from
@@ -44,9 +47,11 @@ function ProjectDocuments({
   projectName?: string;
 }) {
   const router = useRouter();
-  const packages = useIngestPackages({ projectId });
+  const [page, setPage] = useState(0);
+  const packages = useIngestPackages({ projectId, page, size: PAGE_SIZE });
   const create = useCreateIngestPackage();
   const own = packages.data?.content ?? [];
+  const totalPages = packages.data?.totalPages ?? 0;
 
   const start = () => {
     create
@@ -118,6 +123,29 @@ function ProjectDocuments({
               </li>
             ))}
           </ul>
+        )}
+        {totalPages > 1 && (
+          <div className="flex items-center gap-2 text-sm">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page === 0}
+              onClick={() => setPage(page - 1)}
+            >
+              Previous
+            </Button>
+            <span>
+              Page {page + 1} of {totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page + 1 >= totalPages}
+              onClick={() => setPage(page + 1)}
+            >
+              Next
+            </Button>
+          </div>
         )}
       </div>
       <div className="flex flex-col gap-2">

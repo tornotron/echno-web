@@ -22,18 +22,18 @@ import {
   EmptyTitle,
   EmptyDescription,
 } from '@/components/shadcn/empty';
-import { useIndentSummaries } from '@tornotron/echno-core/indents/hooks';
+import { useAllIndentSummaries } from '@tornotron/echno-core/indents/hooks';
 import { IndentTable } from '@/features/indents/components';
 import { IndentStatus } from '@tornotron/echno-core/indents/types';
 import { AccessGate } from '@/components/common/access-gate';
 import { INDENTS_READ_ACCESS } from '@/nav/access/roles';
 
 function IndentsPageContent() {
-  // The list filters and pages on the client, so one summary page is
-  // asked for. The summary carries the line counts and none of the lines,
-  // so the page no longer reads a material for every line of every indent.
-  const { data: page, isLoading, isError } = useIndentSummaries(0, 200);
-  const indents = useMemo(() => page?.content ?? [], [page]);
+  // The list searches, filters and counts in the browser and the summary
+  // endpoint takes no such parameters, so every page of it is read. The
+  // summary carries the line counts and none of the lines.
+  const { data, isLoading, isError } = useAllIndentSummaries();
+  const indents = useMemo(() => data ?? [], [data]);
 
   const { chip, matches: matchesEmployeeFilter } = useEmployeeFilterFromParams({
     rows: indents,
