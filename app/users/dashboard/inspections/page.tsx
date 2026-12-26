@@ -122,6 +122,7 @@ function InspectionsPageContent() {
 
       <InspectionStats
         isLoading={statsQuery.isLoading}
+        isError={statsQuery.isError}
         stats={[
           {
             label: 'Total Inspections',

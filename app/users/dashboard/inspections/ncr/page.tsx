@@ -194,7 +194,11 @@ function NcrPageContent() {
   // the rows a page holds. The stats endpoint breaks down by status, so it
   // takes every filter except the status and the open-only switch; "In View"
   // is the list's own total, which does honour them.
-  const { data: figures, isLoading: statsLoading } = useNcrStats({
+  const {
+    data: figures,
+    isLoading: statsLoading,
+    isError: statsFailed,
+  } = useNcrStats({
     projectId: params.projectId,
     inspectionId: params.inspectionId,
     type: params.type,
@@ -224,9 +228,11 @@ function NcrPageContent() {
 
       <InspectionStats
         isLoading={statsLoading || isLoading}
+        isError={statsFailed}
         stats={[
           {
             label: 'In View',
+            separateRead: true,
             count: stats.total,
             icon: ShieldAlert,
             iconBg: 'bg-blue-50 dark:bg-blue-950/30',
