@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { format } from 'date-fns';
 import { ArrowRight, Calendar, History, Loader2 } from 'lucide-react';
 import {
@@ -14,6 +13,8 @@ import { Badge } from '@/components/shadcn/badge';
 import { routes } from '@/nav';
 import { useAssetMovements } from '@/hooks/assets';
 import { assetMovementTypeLabels, type AssetMovement } from '@/types/resource';
+import { GatedLink } from '@/components/common/can';
+import { SITE_TRANSFER_READ_ACCESS } from '@/nav/access/roles';
 
 /** Where an entry says the asset was, as one line: project, then store. */
 function place(project?: string, location?: string): string {
@@ -26,12 +27,13 @@ function Reference({ movement }: { movement: AssetMovement }) {
   if (!movement.referenceNumber) return null;
   if (movement.siteTransferId) {
     return (
-      <Link
+      <GatedLink
+        config={SITE_TRANSFER_READ_ACCESS}
         href={routes.resources.transfers.detail(movement.siteTransferId).href}
         className="font-medium text-blue-600 hover:underline dark:text-blue-400"
       >
         {movement.referenceNumber}
-      </Link>
+      </GatedLink>
     );
   }
   return <span>{movement.referenceNumber}</span>;

@@ -31,6 +31,11 @@ import {
   stockAdjustmentStatusLabels,
   type StockAdjustment,
 } from '@/types/resource';
+import { Can, GatedLink } from '@/components/common/can';
+import {
+  STOCK_ADJUSTMENT_CREATE_ACCESS,
+  STOCK_ADJUSTMENT_READ_ACCESS,
+} from '@/nav/access/roles';
 
 interface SiteTransferItemsCardProps {
   transfer: SiteTransfer;
@@ -299,12 +304,14 @@ export function SiteTransferItemsCard({
                   difference has not been written off, and it stays open until a
                   stock adjustment naming this transfer closes it.
                 </p>
-                <Link
-                  href={`${routes.resources.stockAdjustments.new}?fromTransfer=${transfer.id}`}
-                  className="mt-2 inline-block font-medium underline underline-offset-4"
-                >
-                  Raise the stock adjustment that closes this
-                </Link>
+                <Can config={STOCK_ADJUSTMENT_CREATE_ACCESS}>
+                  <Link
+                    href={`${routes.resources.stockAdjustments.new}?fromTransfer=${transfer.id}`}
+                    className="mt-2 inline-block font-medium underline underline-offset-4"
+                  >
+                    Raise the stock adjustment that closes this
+                  </Link>
+                </Can>
               </>
             ) : (
               <>
@@ -316,7 +323,8 @@ export function SiteTransferItemsCard({
                 <ul className="mt-2 space-y-1">
                   {closingAdjustments.map((adjustment) => (
                     <li key={adjustment.id}>
-                      <Link
+                      <GatedLink
+                        config={STOCK_ADJUSTMENT_READ_ACCESS}
                         href={
                           routes.resources.stockAdjustments.detail(
                             adjustment.id
@@ -325,7 +333,7 @@ export function SiteTransferItemsCard({
                         className="font-medium underline underline-offset-4"
                       >
                         {adjustment.adjustmentNumber}
-                      </Link>{' '}
+                      </GatedLink>{' '}
                       <span className="text-muted-foreground">
                         {stockAdjustmentStatusLabels[adjustment.status] ??
                           adjustment.status}

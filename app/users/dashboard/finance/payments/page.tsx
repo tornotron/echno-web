@@ -17,7 +17,11 @@ import { routes } from '@/nav';
 import { ConstructionPaymentVoucherStatus } from '@/types/finance/payment';
 import { PaymentsTable } from '@/features/payments';
 import { AccessGate } from '@/components/common/access-gate';
-import { FINANCE_LEDGER_ACCESS } from '@/nav/access/roles';
+import {
+  FINANCE_LEDGER_ACCESS,
+  FINANCE_CREATE_ACCESS,
+} from '@/nav/access/roles';
+import { Can } from '@/components/common/can';
 
 function PaymentsPageContent() {
   const { data: vendors = [] } = useVendors();
@@ -102,9 +106,11 @@ function PaymentsPageContent() {
         title="Payments"
         description="Track and manage all financial payments"
         actions={
-          <Button asChild>
-            <Link href={routes.finance.payments.new}>New Payment</Link>
-          </Button>
+          <Can config={FINANCE_CREATE_ACCESS}>
+            <Button asChild>
+              <Link href={routes.finance.payments.new}>New Payment</Link>
+            </Button>
+          </Can>
         }
       />
 

@@ -8,6 +8,8 @@ import {
 import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { routes } from '@/nav';
 import type { Organization } from '@tornotron/echno-core/organization/types';
+import { useCan } from '@/hooks/use-can';
+import { EMPLOYEE_LIST_ACCESS } from '@/nav/access/roles';
 
 interface OrganizationOverviewTabProps {
   organization: Organization;
@@ -20,6 +22,7 @@ export function OrganizationOverviewTab({
   orgEmployeesCount,
   orgProjectsCount,
 }: OrganizationOverviewTabProps) {
+  const { allowed: canList } = useCan(EMPLOYEE_LIST_ACCESS);
   return (
     <div className="space-y-4 sm:space-y-6">
       <DetailSummary
@@ -58,7 +61,7 @@ export function OrganizationOverviewTab({
           icon={Users}
           value={orgEmployeesCount}
           href={
-            organization.id == null
+            organization.id == null || !canList
               ? undefined
               : `${routes.workforce.employees.href}?organizationId=${organization.id}`
           }

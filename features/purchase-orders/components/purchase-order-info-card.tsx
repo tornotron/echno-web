@@ -43,6 +43,8 @@ import {
   purchaseOrderStatusBadgeColors,
 } from '@tornotron/echno-core/purchase-orders/types';
 import type { PurchaseOrder } from '@tornotron/echno-core/purchase-orders/types';
+import { GatedLink } from '@/components/common/can';
+import { INDENTS_READ_ACCESS } from '@/nav/access/roles';
 
 interface POInfoCardProps {
   po: PurchaseOrder;
@@ -305,12 +307,13 @@ export function POInfoCard({ po }: POInfoCardProps) {
               {po.indentId && (
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Linked Indent</span>
-                  <Link
+                  <GatedLink
+                    config={INDENTS_READ_ACCESS}
                     href={routes.resources.indents.detail(po.indentId).href}
                     className="font-medium text-blue-600 hover:underline"
                   >
                     {po.indentNumber}
-                  </Link>
+                  </GatedLink>
                 </div>
               )}
             </>

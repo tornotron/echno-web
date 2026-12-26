@@ -12,7 +12,6 @@ import {
 } from '@/components/shadcn/card';
 import { Textarea } from '@/components/shadcn/textarea';
 import { Loader2, MessageSquare, Send } from 'lucide-react';
-import Link from 'next/link';
 import { routes } from '@/nav';
 import { format, formatDistanceToNow } from 'date-fns';
 import type { Issue } from '@tornotron/echno-core/issue/types';
@@ -21,6 +20,8 @@ import { useCreateIssueComment } from '@tornotron/echno-core/issue/hooks';
 import { useCurrentUserEmployee } from '@tornotron/echno-core/employee/hooks';
 import { EmployeeAvatar } from '@/components/shared/employee-avatar';
 import { toast } from '@/lib/styles/toast-styles';
+import { GatedLink } from '@/components/common/can';
+import { EMPLOYEE_LIST_ACCESS } from '@/nav/access/roles';
 
 interface IssueCommentsTabProps {
   issue: Issue;
@@ -114,7 +115,8 @@ export function IssueCommentsTab({ issue }: IssueCommentsTabProps) {
                       <div className="flex items-center justify-between rounded-t-lg border-b border-zinc-200 bg-zinc-100 px-4 py-2 dark:border-zinc-800 dark:bg-zinc-800/60">
                         <div className="flex items-center gap-2">
                           {comment.author ? (
-                            <Link
+                            <GatedLink
+                              config={EMPLOYEE_LIST_ACCESS}
                               href={
                                 routes.workforce.employees.employeeManagement.detail(
                                   comment.author.id
@@ -123,7 +125,7 @@ export function IssueCommentsTab({ issue }: IssueCommentsTabProps) {
                               className="text-sm font-semibold text-zinc-900 hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400"
                             >
                               {comment.author.name}
-                            </Link>
+                            </GatedLink>
                           ) : (
                             <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                               Unknown

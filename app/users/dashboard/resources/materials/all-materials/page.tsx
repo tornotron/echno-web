@@ -24,7 +24,11 @@ import {
   unavailableCaption,
 } from '@/features/materials/lib/stock-summary-captions';
 import { AccessGate } from '@/components/common/access-gate';
-import { MATERIALS_READ_ACCESS } from '@/nav/access/roles';
+import {
+  MATERIALS_READ_ACCESS,
+  MATERIALS_CREATE_ACCESS,
+} from '@/nav/access/roles';
+import { Can } from '@/components/common/can';
 
 const UNIT_FILTER_OPTIONS = [
   { value: 'all', label: 'All Units' },
@@ -103,12 +107,14 @@ function AllMaterialsPageContent() {
         title="All Materials"
         description="Browse and manage all materials in your inventory"
         actions={
-          <Button asChild className="w-full sm:w-auto">
-            <Link href={routes.resources.materials.new}>
-              <Plus className="mr-2 h-4 w-4" />
-              Add Material
-            </Link>
-          </Button>
+          <Can config={MATERIALS_CREATE_ACCESS}>
+            <Button asChild className="w-full sm:w-auto">
+              <Link href={routes.resources.materials.new}>
+                <Plus className="mr-2 h-4 w-4" />
+                Add Material
+              </Link>
+            </Button>
+          </Can>
         }
       />
 

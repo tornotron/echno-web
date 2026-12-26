@@ -50,7 +50,11 @@ import {
 } from '@/features/document-reversals/components';
 import { ReversibleDocumentType } from '@tornotron/echno-core/document-reversals/types';
 import { AccessGate } from '@/components/common/access-gate';
-import { PURCHASE_ORDERS_READ_ACCESS } from '@/nav/access/roles';
+import {
+  PURCHASE_ORDERS_READ_ACCESS,
+  GOODS_RECEIPTS_CREATE_ACCESS,
+} from '@/nav/access/roles';
+import { Can } from '@/components/common/can';
 
 function PurchaseOrderDetailPageContent({
   params,
@@ -127,26 +131,28 @@ function PurchaseOrderDetailPageContent({
               documentLabel={`purchase order ${po.poNumber}`}
               movesStock={false}
             />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm">
-                  Actions <ChevronDown className="ml-1.5 h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  className="gap-2"
-                  onClick={() =>
-                    router.push(
-                      `${routes.resources.goodsReceipts.new}?fromPO=${id}`
-                    )
-                  }
-                >
-                  <ClipboardList className="h-4 w-4" />
-                  Create GRN
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <Can config={GOODS_RECEIPTS_CREATE_ACCESS}>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    Actions <ChevronDown className="ml-1.5 h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    className="gap-2"
+                    onClick={() =>
+                      router.push(
+                        `${routes.resources.goodsReceipts.new}?fromPO=${id}`
+                      )
+                    }
+                  >
+                    <ClipboardList className="h-4 w-4" />
+                    Create GRN
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </Can>
           </>
         }
       />

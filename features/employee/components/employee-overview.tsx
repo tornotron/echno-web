@@ -3,7 +3,11 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { routes } from '@/nav';
-import { EMAIL_CHANGE_ACCESS } from '@/nav/access/roles';
+import {
+  EMAIL_CHANGE_ACCESS,
+  INVITATION_ACCESS,
+  EMPLOYEE_LIST_ACCESS,
+} from '@/nav/access/roles';
 import { useCan } from '@/hooks/use-can';
 import { Users, Mail, MailCheck, ChevronRight } from 'lucide-react';
 import { Label, Pie, PieChart } from 'recharts';
@@ -103,9 +107,14 @@ const ACTIVE_CHART_CONFIG: ChartConfig = Object.fromEntries(
 
 export function EmployeeOverview({ employees }: EmployeeOverviewProps) {
   const { allowed: canReviewEmailChanges } = useCan(EMAIL_CHANGE_ACCESS);
-  const quickActions = canReviewEmailChanges
-    ? [QUICK_ACTIONS[0], EMAIL_CHANGE_ACTION, ...QUICK_ACTIONS.slice(1)]
-    : QUICK_ACTIONS;
+  const { allowed: canInvite } = useCan(INVITATION_ACCESS);
+  const { allowed: canList } = useCan(EMPLOYEE_LIST_ACCESS);
+  const [invitations, directory] = QUICK_ACTIONS;
+  const quickActions = [
+    ...(canInvite ? [invitations] : []),
+    ...(canReviewEmailChanges ? [EMAIL_CHANGE_ACTION] : []),
+    ...(canList ? [directory] : []),
+  ];
   const total = employees.length;
   const activeCount = useMemo(
     () => employees.filter((e) => e.status === EmployeeStatus.active).length,

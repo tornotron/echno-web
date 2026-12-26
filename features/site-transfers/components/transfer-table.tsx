@@ -35,6 +35,8 @@ import {
   type SiteTransfer,
 } from '@tornotron/echno-core/site-transfers/types';
 import { TransferRow } from './transfer-row';
+import { Can } from '@/components/common/can';
+import { SITE_TRANSFER_CREATE_ACCESS } from '@/nav/access/roles';
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100];
 
@@ -200,9 +202,13 @@ export function TransferTable({
               </EmptyDescription>
             </EmptyHeader>
             {!hasActiveFilters && (
-              <Button asChild>
-                <Link href={routes.resources.transfers.new}>New Transfer</Link>
-              </Button>
+              <Can config={SITE_TRANSFER_CREATE_ACCESS}>
+                <Button asChild>
+                  <Link href={routes.resources.transfers.new}>
+                    New Transfer
+                  </Link>
+                </Button>
+              </Can>
             )}
           </Empty>
         </CardContent>

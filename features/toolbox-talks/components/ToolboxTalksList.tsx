@@ -30,6 +30,8 @@ import {
   type ToolboxTalkFilterState,
 } from './ToolboxTalksFilters';
 import { ToolboxTalkLocation } from './ToolboxTalkLocation';
+import { Can } from '@/components/common/can';
+import { TOOLBOX_TALK_CREATE_ACCESS } from '@/nav/access/roles';
 
 const PAGE_SIZE = 20;
 
@@ -83,12 +85,14 @@ export function ToolboxTalksList() {
             setPage(0);
           }}
         />
-        <Button size="sm" asChild>
-          <Link href={routes.toolboxTalks.new}>
-            <Plus className="size-4" />
-            New talk
-          </Link>
-        </Button>
+        <Can config={TOOLBOX_TALK_CREATE_ACCESS}>
+          <Button size="sm" asChild>
+            <Link href={routes.toolboxTalks.new}>
+              <Plus className="size-4" />
+              New talk
+            </Link>
+          </Button>
+        </Can>
       </div>
       {isLoading && (
         <div className="text-muted-foreground flex items-center gap-2 text-sm">

@@ -21,6 +21,8 @@ import {
 import { Project } from '@tornotron/echno-core/project/types';
 import { Vendor } from '@tornotron/echno-core/vendor/types';
 import { InvoiceActions } from './invoice-actions';
+import { Can } from '@/components/common/can';
+import { FINANCE_CREATE_ACCESS } from '@/nav/access/roles';
 
 const statusOptions = [
   { value: 'all', label: 'All Statuses' },
@@ -274,9 +276,11 @@ export function InvoicesFeature({
       emptyTitle="No invoices found"
       emptyDescription="Add your first invoice to get started."
       emptyAction={
-        <Button asChild>
-          <Link href={routes.finance.invoices.new}>New Invoice</Link>
-        </Button>
+        <Can config={FINANCE_CREATE_ACCESS}>
+          <Button asChild>
+            <Link href={routes.finance.invoices.new}>New Invoice</Link>
+          </Button>
+        </Can>
       }
     />
   );

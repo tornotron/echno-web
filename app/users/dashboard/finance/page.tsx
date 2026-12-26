@@ -8,6 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/shadcn/card';
+import { Can } from '@/components/common/can';
+import { OPEN_ACCESS } from '@/nav/access/roles';
 
 // Finance landing hub. The module cards are derived from the composed
 // navigation tree so the labels, icons and ordering always match the sidebar
@@ -28,28 +30,29 @@ export default function FinancePage() {
         {financeModules.map((module) => {
           const Icon = module.icon;
           return (
-            <Link
-              key={module.id}
-              href={module.path}
-              className="group rounded-lg focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:outline-none"
-            >
-              <Card className="h-full gap-0 p-5 transition-colors group-hover:border-zinc-300 dark:group-hover:border-zinc-700">
-                <CardHeader className="gap-2 p-0">
-                  <div className="flex items-center justify-between">
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                      {Icon && (
-                        <Icon className="size-4 text-zinc-600 dark:text-zinc-400" />
-                      )}
+            <Can key={module.id} config={module.access ?? OPEN_ACCESS}>
+              <Link
+                href={module.path}
+                className="group rounded-lg focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:outline-none"
+              >
+                <Card className="h-full gap-0 p-5 transition-colors group-hover:border-zinc-300 dark:group-hover:border-zinc-700">
+                  <CardHeader className="gap-2 p-0">
+                    <div className="flex items-center justify-between">
+                      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
+                        {Icon && (
+                          <Icon className="size-4 text-zinc-600 dark:text-zinc-400" />
+                        )}
+                      </div>
+                      <ArrowRight className="size-4 text-zinc-300 transition-colors group-hover:text-zinc-500 dark:text-zinc-600 dark:group-hover:text-zinc-400" />
                     </div>
-                    <ArrowRight className="size-4 text-zinc-300 transition-colors group-hover:text-zinc-500 dark:text-zinc-600 dark:group-hover:text-zinc-400" />
-                  </div>
-                  <CardTitle className="text-base">{module.label}</CardTitle>
-                  {module.description && (
-                    <CardDescription>{module.description}</CardDescription>
-                  )}
-                </CardHeader>
-              </Card>
-            </Link>
+                    <CardTitle className="text-base">{module.label}</CardTitle>
+                    {module.description && (
+                      <CardDescription>{module.description}</CardDescription>
+                    )}
+                  </CardHeader>
+                </Card>
+              </Link>
+            </Can>
           );
         })}
       </div>

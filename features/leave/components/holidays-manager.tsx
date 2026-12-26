@@ -55,6 +55,12 @@ import {
   useUpdateWorkingWeek,
 } from '@/hooks/leave/use-holiday-mutations';
 import { ConfirmationDialog } from '@/features/leave/components/confirmation-dialog';
+import { useCan } from '@/hooks/use-can';
+import {
+  HOLIDAY_CREATE_ACCESS,
+  HOLIDAY_EDIT_ACCESS,
+  HOLIDAY_DELETE_ACCESS,
+} from '@/nav/access/roles';
 
 const MONTHS = [
   'January',
@@ -106,6 +112,9 @@ export function HolidaysManager() {
   const [year, setYear] = useState(() => new Date().getFullYear());
   const { data: holidays, isLoading } = useHolidaysForYear(year);
   const { data: workingWeek } = useWorkingWeek();
+  const { allowed: canCreate } = useCan(HOLIDAY_CREATE_ACCESS);
+  const { allowed: canEdit } = useCan(HOLIDAY_EDIT_ACCESS);
+  const { allowed: canDelete } = useCan(HOLIDAY_DELETE_ACCESS);
 
   const createMutation = useCreateHoliday();
   const updateMutation = useUpdateHoliday();
@@ -199,7 +208,9 @@ export function HolidaysManager() {
                   <Checkbox
                     id={`working-day-${day}`}
                     checked={checked}
-                    disabled={!workingWeek || workingWeekMutation.isPending}
+                    disabled={
+                      !canEdit || !workingWeek || workingWeekMutation.isPending
+                    }
                     onCheckedChange={(value) => toggleDay(day, value === true)}
                   />
                   {DAY_LABELS[day]}
@@ -242,10 +253,12 @@ export function HolidaysManager() {
               >
                 <ChevronRight className="h-4 w-4" />
               </Button>
-              <Button onClick={openCreate}>
-                <Plus className="mr-2 h-4 w-4" />
-                Add Holiday
-              </Button>
+              {canCreate && (
+                <Button onClick={openCreate}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add Holiday
+                </Button>
+              )}
             </div>
           </div>
         </CardHeader>
@@ -302,22 +315,26 @@ export function HolidaysManager() {
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              aria-label={`Edit ${holiday.name}`}
-                              onClick={() => openEdit(holiday)}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              aria-label={`Remove ${holiday.name}`}
-                              onClick={() => setDeleting(holiday)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
+                            {canEdit && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Edit ${holiday.name}`}
+                                onClick={() => openEdit(holiday)}
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Button>
+                            )}
+                            {canDelete && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Remove ${holiday.name}`}
+                                onClick={() => setDeleting(holiday)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            )}
                           </div>
                         </TableCell>
                       </TableRow>

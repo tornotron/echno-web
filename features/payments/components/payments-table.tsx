@@ -32,6 +32,8 @@ import {
   matchesAmountSearch,
   PayeeDatasets,
 } from '@/lib/utils/payment-utils';
+import { Can } from '@/components/common/can';
+import { FINANCE_CREATE_ACCESS } from '@/nav/access/roles';
 
 const statusOptions = [
   { value: 'all', label: 'All Statuses' },
@@ -351,9 +353,11 @@ export function PaymentsTable({
       emptyTitle="No payments found"
       emptyDescription="Add your first payment to get started."
       emptyAction={
-        <Button asChild>
-          <Link href={routes.finance.payments.new}>New Payment</Link>
-        </Button>
+        <Can config={FINANCE_CREATE_ACCESS}>
+          <Button asChild>
+            <Link href={routes.finance.payments.new}>New Payment</Link>
+          </Button>
+        </Can>
       }
     />
   );

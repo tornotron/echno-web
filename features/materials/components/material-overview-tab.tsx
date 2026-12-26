@@ -22,6 +22,12 @@ import {
 } from 'lucide-react';
 import { useMaterialStock } from '@tornotron/echno-core/inventory-transactions/hooks';
 import type { Material } from '@tornotron/echno-core/materials/types';
+import { Can } from '@/components/common/can';
+import {
+  MATERIALS_EDIT_ACCESS,
+  MATERIAL_CONSUMPTION_CREATE_ACCESS,
+  PURCHASE_ORDERS_CREATE_ACCESS,
+} from '@/nav/access/roles';
 
 interface MaterialOverviewTabProps {
   material: Material;
@@ -73,24 +79,30 @@ export function MaterialOverviewTab({ material }: MaterialOverviewTabProps) {
       </StatTileGrid>
 
       <div className="flex flex-wrap gap-2">
-        <Button variant="outline" asChild>
-          <Link href={routes.resources.materials.detail(material.id).edit}>
-            <Edit className="mr-2 h-4 w-4" />
-            Edit Material
-          </Link>
-        </Button>
-        <Button variant="outline" asChild>
-          <Link href={routes.resources.materialConsumptions.new}>
-            <ShoppingCart className="mr-2 h-4 w-4" />
-            Record Consumption
-          </Link>
-        </Button>
-        <Button variant="outline" asChild>
-          <Link href={routes.resources.purchaseOrders.new}>
-            <Package className="mr-2 h-4 w-4" />
-            Create Purchase Order
-          </Link>
-        </Button>
+        <Can config={MATERIALS_EDIT_ACCESS}>
+          <Button variant="outline" asChild>
+            <Link href={routes.resources.materials.detail(material.id).edit}>
+              <Edit className="mr-2 h-4 w-4" />
+              Edit Material
+            </Link>
+          </Button>
+        </Can>
+        <Can config={MATERIAL_CONSUMPTION_CREATE_ACCESS}>
+          <Button variant="outline" asChild>
+            <Link href={routes.resources.materialConsumptions.new}>
+              <ShoppingCart className="mr-2 h-4 w-4" />
+              Record Consumption
+            </Link>
+          </Button>
+        </Can>
+        <Can config={PURCHASE_ORDERS_CREATE_ACCESS}>
+          <Button variant="outline" asChild>
+            <Link href={routes.resources.purchaseOrders.new}>
+              <Package className="mr-2 h-4 w-4" />
+              Create Purchase Order
+            </Link>
+          </Button>
+        </Can>
       </div>
 
       <Card>

@@ -53,7 +53,12 @@ import {
   IndentRemarksCard,
 } from '@/features/indents/components';
 import { AccessGate } from '@/components/common/access-gate';
-import { INDENTS_READ_ACCESS } from '@/nav/access/roles';
+import {
+  INDENTS_READ_ACCESS,
+  PURCHASE_ORDERS_CREATE_ACCESS,
+  SITE_TRANSFER_CREATE_ACCESS,
+} from '@/nav/access/roles';
+import { useCan } from '@/hooks/use-can';
 
 function IndentDetailPageContent({
   params,
@@ -63,6 +68,8 @@ function IndentDetailPageContent({
   const { id: rawId } = use(params);
   const id = Number(rawId);
   const router = useRouter();
+  const { allowed: canRaiseOrder } = useCan(PURCHASE_ORDERS_CREATE_ACCESS);
+  const { allowed: canRaiseTransfer } = useCan(SITE_TRANSFER_CREATE_ACCESS);
 
   const { data: indent, isLoading, isError } = useIndent(id);
   const { mutate: deleteIndent, isPending: isDeleting } = useDeleteIndent();
@@ -161,37 +168,43 @@ function IndentDetailPageContent({
         }
         actions={
           <>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm">
-                  Actions <ChevronDown className="ml-1.5 h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  className="gap-2"
-                  onClick={() =>
-                    router.push(
-                      `${routes.resources.purchaseOrders.new}?fromIndent=${id}`
-                    )
-                  }
-                >
-                  <ShoppingCart className="h-4 w-4" />
-                  Create Purchase Order
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="gap-2"
-                  onClick={() =>
-                    router.push(
-                      `${routes.resources.transfers.new}?fromIndent=${id}`
-                    )
-                  }
-                >
-                  <ArrowRightLeft className="h-4 w-4" />
-                  Initiate Site Transfer
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {(canRaiseOrder || canRaiseTransfer) && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    Actions <ChevronDown className="ml-1.5 h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {canRaiseOrder && (
+                    <DropdownMenuItem
+                      className="gap-2"
+                      onClick={() =>
+                        router.push(
+                          `${routes.resources.purchaseOrders.new}?fromIndent=${id}`
+                        )
+                      }
+                    >
+                      <ShoppingCart className="h-4 w-4" />
+                      Create Purchase Order
+                    </DropdownMenuItem>
+                  )}
+                  {canRaiseTransfer && (
+                    <DropdownMenuItem
+                      className="gap-2"
+                      onClick={() =>
+                        router.push(
+                          `${routes.resources.transfers.new}?fromIndent=${id}`
+                        )
+                      }
+                    >
+                      <ArrowRightLeft className="h-4 w-4" />
+                      Initiate Site Transfer
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             <Button
               variant="destructive"
               size="sm"

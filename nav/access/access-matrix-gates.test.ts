@@ -6,6 +6,11 @@ import { inspectionsMetadata } from '@/nav/metadata/inspections.meta';
 import { can, usesMatrix } from './evaluate';
 import {
   ATTENDANCE_CONFIG_ACCESS,
+  CHECKLIST_CREATE_ACCESS,
+  HOLIDAY_CREATE_ACCESS,
+  HOLIDAY_DELETE_ACCESS,
+  HOLIDAY_EDIT_ACCESS,
+  HOLIDAY_MANAGE_ACCESS,
   BILLING_ACCESS,
   BILLING_CHECKOUT_ACCESS,
   BILLING_PAY_ACCESS,
@@ -95,6 +100,17 @@ const REPLACED: [string, AccessConfig, OrgRole[]][] = [
   ['LEAVE_POLICIES_MAINTAIN_ACCESS', LEAVE_POLICIES_MAINTAIN_ACCESS, [SA, HR]],
   ['LEAVE_POLICY_CREATE_ACCESS', LEAVE_POLICY_CREATE_ACCESS, [SA]],
   ['ATTENDANCE_CONFIG_ACCESS', ATTENDANCE_CONFIG_ACCESS, [SA, HR]],
+  // The holiday page was on the admin tier; HR Admin holds `working-time`
+  // writes on the backend and now reaches it.
+  ['HOLIDAY_CREATE_ACCESS', HOLIDAY_CREATE_ACCESS, [SA, HR]],
+  ['HOLIDAY_EDIT_ACCESS', HOLIDAY_EDIT_ACCESS, [SA, HR]],
+  ['HOLIDAY_DELETE_ACCESS', HOLIDAY_DELETE_ACCESS, [SA, HR]],
+  ['HOLIDAY_MANAGE_ACCESS', HOLIDAY_MANAGE_ACCESS, [SA, HR]],
+  [
+    'CHECKLIST_CREATE_ACCESS',
+    CHECKLIST_CREATE_ACCESS,
+    [SA, OrgRole.QA_ENGINEER],
+  ],
 ];
 
 const ALL_ORG_ROLES = Object.values(OrgRole) as OrgRole[];

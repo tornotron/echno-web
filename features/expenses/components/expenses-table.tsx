@@ -16,6 +16,8 @@ import {
   expenseStatusLabels,
   expenseCategoryLabels,
 } from '@/types/finance/expense';
+import { Can } from '@/components/common/can';
+import { EXPENSE_CREATE_ACCESS } from '@/nav/access/roles';
 
 const getStatusColor = (status: ExpenseStatus) => {
   switch (status) {
@@ -184,7 +186,10 @@ const columns: DataTableColumn<Expense>[] = [
 
 const statusOptions = [
   { value: 'all', label: 'All Status' },
-  { value: ExpenseStatus.draft, label: expenseStatusLabels[ExpenseStatus.draft] },
+  {
+    value: ExpenseStatus.draft,
+    label: expenseStatusLabels[ExpenseStatus.draft],
+  },
   {
     value: ExpenseStatus.pending,
     label: expenseStatusLabels[ExpenseStatus.pending],
@@ -285,9 +290,11 @@ export function ExpensesTable({
       emptyTitle="No expenses found"
       emptyDescription="Add your first expense to get started."
       emptyAction={
-        <Button asChild>
-          <Link href={routes.finance.expenses.new}>New Expense</Link>
-        </Button>
+        <Can config={EXPENSE_CREATE_ACCESS}>
+          <Button asChild>
+            <Link href={routes.finance.expenses.new}>New Expense</Link>
+          </Button>
+        </Can>
       }
     />
   );

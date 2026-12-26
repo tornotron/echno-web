@@ -65,7 +65,11 @@ import { InvoiceActions } from '@/features/invoices/components/invoice-actions';
 import { invoicesService } from '@/services/invoices-service';
 import { toast } from '@/lib/styles/toast-styles';
 import { userStampLabel } from '@/lib/utils/user-reference';
-import { CONSTRUCTION_INVOICES_ACCESS } from '@/nav/access/roles';
+import {
+  CONSTRUCTION_INVOICES_ACCESS,
+  FINANCE_EDIT_ACCESS,
+} from '@/nav/access/roles';
+import { Can } from '@/components/common/can';
 
 interface InvoiceDetailPageProps {
   params: Promise<{
@@ -209,12 +213,14 @@ function InvoiceDetailPageContent({ params }: InvoiceDetailPageProps) {
               )}
               {isDownloadingPdf ? 'Preparing…' : 'Download PDF'}
             </Button>
-            <Button asChild>
-              <Link href={routes.finance.invoices.detail(invoice.id).edit}>
-                <Edit className="mr-2 h-4 w-4" />
-                Edit
-              </Link>
-            </Button>
+            <Can config={FINANCE_EDIT_ACCESS}>
+              <Button asChild>
+                <Link href={routes.finance.invoices.detail(invoice.id).edit}>
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit
+                </Link>
+              </Button>
+            </Can>
           </>
         }
       />

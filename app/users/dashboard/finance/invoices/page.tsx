@@ -14,7 +14,11 @@ import { routes } from '@/nav';
 import { ConstructionInvoiceStatus } from '@/types/finance/invoice';
 import { InvoicesFeature } from '@/features/invoices';
 import { resolveStampName } from '@/lib/utils/user-reference';
-import { CONSTRUCTION_INVOICES_ACCESS } from '@/nav/access/roles';
+import {
+  CONSTRUCTION_INVOICES_ACCESS,
+  FINANCE_CREATE_ACCESS,
+} from '@/nav/access/roles';
+import { Can } from '@/components/common/can';
 
 function InvoicesPageContent() {
   const { data: invoices = [], isLoading, isError } = useInvoices();
@@ -65,9 +69,11 @@ function InvoicesPageContent() {
         title="Invoices"
         description="Manage invoices, track payments, and monitor outstanding balances"
         actions={
-          <Button asChild>
-            <Link href={routes.finance.invoices.new}>New Invoice</Link>
-          </Button>
+          <Can config={FINANCE_CREATE_ACCESS}>
+            <Button asChild>
+              <Link href={routes.finance.invoices.new}>New Invoice</Link>
+            </Button>
+          </Can>
         }
       />
 

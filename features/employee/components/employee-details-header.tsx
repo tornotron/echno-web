@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import { routes } from '@/nav';
 import { Button } from '@/components/shadcn/button';
@@ -6,6 +8,12 @@ import { Edit, Building } from 'lucide-react';
 import { EmployeeAvatar } from '@/components/shared/employee-avatar';
 import { getDepartmentLabel } from '@tornotron/echno-core/employee/types';
 import type { Employee } from '@tornotron/echno-core/employee/types';
+import { useCurrentUserEmployee } from '@tornotron/echno-core/employee/hooks';
+import { Can } from '@/components/common/can';
+import {
+  EMPLOYEE_EDIT_OWN_ACCESS,
+  EMPLOYEE_EDIT_ACCESS,
+} from '@/nav/access/roles';
 
 interface EmployeeDetailsHeaderProps {
   employee: Employee;
@@ -48,6 +56,8 @@ const getStatusLabel = (status: string) => {
 export function EmployeeDetailsHeader({
   employee,
 }: EmployeeDetailsHeaderProps) {
+  const { data: me } = useCurrentUserEmployee();
+
   return (
     <div className="mb-6 rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -73,17 +83,25 @@ export function EmployeeDetailsHeader({
             )}
           </div>
         </div>
-        <Link
-          href={
-            routes.workforce.employees.employeeManagement.detail(employee.id)
-              .edit
+        <Can
+          config={
+            me?.id === employee.id
+              ? EMPLOYEE_EDIT_OWN_ACCESS
+              : EMPLOYEE_EDIT_ACCESS
           }
         >
-          <Button>
-            <Edit className="mr-2 h-4 w-4" />
-            Edit Employee
-          </Button>
-        </Link>
+          <Link
+            href={
+              routes.workforce.employees.employeeManagement.detail(employee.id)
+                .edit
+            }
+          >
+            <Button>
+              <Edit className="mr-2 h-4 w-4" />
+              Edit Employee
+            </Button>
+          </Link>
+        </Can>
       </div>
     </div>
   );

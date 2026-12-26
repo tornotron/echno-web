@@ -15,6 +15,9 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 import { cleanup, render } from '@testing-library/react';
 import type { Asset, AssetMovement } from '@/types/resource';
+import { grantPageAccess } from '@/test/grant-page-access';
+
+grantPageAccess();
 
 let movementsResult: {
   data?: { movements: AssetMovement[]; total: number };

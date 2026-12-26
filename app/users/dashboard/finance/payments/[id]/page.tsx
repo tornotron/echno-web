@@ -59,7 +59,12 @@ import {
   getPaymentTypeColor,
 } from '@/types/finance/payment';
 import { AccessGate } from '@/components/common/access-gate';
-import { FINANCE_LEDGER_ACCESS } from '@/nav/access/roles';
+import {
+  FINANCE_LEDGER_ACCESS,
+  FINANCE_EDIT_ACCESS,
+  CONSTRUCTION_INVOICES_ACCESS,
+} from '@/nav/access/roles';
+import { Can, GatedLink } from '@/components/common/can';
 
 interface PaymentDetailPageProps {
   params: Promise<{
@@ -142,12 +147,14 @@ function PaymentDetailPageContent({ params }: PaymentDetailPageProps) {
               own kind of confusing.
             */}
             {canEditPayment(payment) && (
-              <Button asChild>
-                <Link href={routes.finance.payments.detail(payment.id).edit}>
-                  <Edit className="mr-2 h-4 w-4" />
-                  Edit
-                </Link>
-              </Button>
+              <Can config={FINANCE_EDIT_ACCESS}>
+                <Button asChild>
+                  <Link href={routes.finance.payments.detail(payment.id).edit}>
+                    <Edit className="mr-2 h-4 w-4" />
+                    Edit
+                  </Link>
+                </Button>
+              </Can>
             )}
           </>
         }
@@ -237,7 +244,8 @@ function PaymentDetailPageContent({ params }: PaymentDetailPageProps) {
           </CardHeader>
           <CardContent className="space-y-3">
             {payment.invoiceId && (
-              <Link
+              <GatedLink
+                config={CONSTRUCTION_INVOICES_ACCESS}
                 href={routes.finance.invoices.detail(payment.invoiceId).href}
                 className="block"
               >
@@ -252,7 +260,7 @@ function PaymentDetailPageContent({ params }: PaymentDetailPageProps) {
                     </div>
                   </div>
                 </div>
-              </Link>
+              </GatedLink>
             )}
             {payment.projectId && (
               <Link

@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import {
@@ -74,7 +73,12 @@ import {
 import { filterTemplates } from '@/features/inspections/lib/template-filters';
 import { toast } from '@/lib/styles/toast-styles';
 import { AccessGate } from '@/components/common/access-gate';
-import { CHECKLIST_READ_ACCESS } from '@/nav/access/roles';
+import {
+  CHECKLIST_READ_ACCESS,
+  CHECKLIST_EDIT_ACCESS,
+  CHECKLIST_CREATE_ACCESS,
+} from '@/nav/access/roles';
+import { Can, GatedLink } from '@/components/common/can';
 
 /** Opens a checklist in the builder. Template ids are UUIDs. */
 const builderHref = (id: string) =>
@@ -128,8 +132,12 @@ function ChecklistsTab() {
         description="One reusable checklist per trade, used by the inspections on site"
         actions={
           <div className="flex items-center gap-2">
-            <StarterTemplatesDialog existing={templates} />
-            <CreateChecklistDialog existing={templates} />
+            <Can config={CHECKLIST_CREATE_ACCESS}>
+              <StarterTemplatesDialog existing={templates} />
+            </Can>
+            <Can config={CHECKLIST_CREATE_ACCESS}>
+              <CreateChecklistDialog existing={templates} />
+            </Can>
           </div>
         }
       />
@@ -262,41 +270,44 @@ function TemplateCard({ template }: { template: ChecklistTemplate }) {
     <Card className="gap-3 p-5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1">
-          <Link
+          <GatedLink
+            config={CHECKLIST_EDIT_ACCESS}
             href={builderHref(template.id)}
             className="block truncate font-medium hover:underline"
           >
             {template.name}
-          </Link>
+          </GatedLink>
           <p className="text-muted-foreground line-clamp-2 text-xs">
             {template.description || 'No description'}
           </p>
         </div>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="size-8 shrink-0">
-              <MoreHorizontal className="size-4" />
-              <span className="sr-only">Checklist actions</span>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              disabled={updateTemplate.isPending}
-              onSelect={toggleActive}
-            >
-              <Power className="size-4" />
-              {template.active ? 'Deactivate' : 'Activate'}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              disabled={updateTemplate.isPending}
-              onSelect={() => setEditingApplicability(true)}
-            >
-              <Target className="size-4" />
-              Applicability
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Can config={CHECKLIST_EDIT_ACCESS}>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="size-8 shrink-0">
+                <MoreHorizontal className="size-4" />
+                <span className="sr-only">Checklist actions</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                disabled={updateTemplate.isPending}
+                onSelect={toggleActive}
+              >
+                <Power className="size-4" />
+                {template.active ? 'Deactivate' : 'Activate'}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={updateTemplate.isPending}
+                onSelect={() => setEditingApplicability(true)}
+              >
+                <Target className="size-4" />
+                Applicability
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </Can>
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">

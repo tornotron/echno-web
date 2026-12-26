@@ -36,6 +36,12 @@ import {
 } from '@tornotron/echno-core/materials/types';
 import { useConsumptionsByTask } from '@tornotron/echno-core/material-consumption/hooks';
 import type { Task } from '@tornotron/echno-core/task/types';
+import { Can, GatedLink } from '@/components/common/can';
+import {
+  MATERIAL_CONSUMPTION_READ_ACCESS,
+  MATERIAL_CONSUMPTION_CREATE_ACCESS,
+} from '@/nav/access/roles';
+import { useCan } from '@/hooks/use-can';
 
 const consumptionTypeBadgeColors: Record<ConsumptionType, string> = {
   [ConsumptionType.usedFromStock]:
@@ -50,6 +56,7 @@ interface TaskConsumptionsTabProps {
 
 export function TaskConsumptionsTab({ task }: TaskConsumptionsTabProps) {
   const router = useRouter();
+  const { allowed: canOpen } = useCan(MATERIAL_CONSUMPTION_READ_ACCESS);
   const { data: consumptions = [], isLoading } = useConsumptionsByTask(
     task.id ?? 0
   );
@@ -70,12 +77,14 @@ export function TaskConsumptionsTab({ task }: TaskConsumptionsTabProps) {
             </CardTitle>
             <CardDescription>Materials consumed for this task</CardDescription>
           </div>
-          <Link href={recordHref}>
-            <Button size="sm">
-              <Plus className="mr-2 h-4 w-4" />
-              Record Consumption
-            </Button>
-          </Link>
+          <Can config={MATERIAL_CONSUMPTION_CREATE_ACCESS}>
+            <Link href={recordHref}>
+              <Button size="sm">
+                <Plus className="mr-2 h-4 w-4" />
+                Record Consumption
+              </Button>
+            </Link>
+          </Can>
         </div>
       </CardHeader>
       <CardContent>
@@ -98,12 +107,17 @@ export function TaskConsumptionsTab({ task }: TaskConsumptionsTabProps) {
               {consumptions.map((c) => (
                 <TableRow
                   key={c.id}
-                  className="cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
-                  onClick={() =>
-                    router.push(
-                      routes.resources.materialConsumptions.detail(c.id).href
-                    )
+                  className={
+                    canOpen
+                      ? 'cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/50'
+                      : undefined
                   }
+                  onClick={() => {
+                    if (canOpen)
+                      router.push(
+                        routes.resources.materialConsumptions.detail(c.id).href
+                      );
+                  }}
                 >
                   <TableCell className="text-muted-foreground text-sm">
                     {format(new Date(c.consumptionDate), 'MMM dd, yyyy')}
@@ -132,7 +146,8 @@ export function TaskConsumptionsTab({ task }: TaskConsumptionsTabProps) {
                       than one page of it.
                     */}
                     {c.createdBy?.id ? (
-                      <Link
+                      <GatedLink
+                        config={MATERIAL_CONSUMPTION_READ_ACCESS}
                         href={employeeFilterHref(
                           routes.resources.materialConsumptions.href,
                           c.createdBy.id,
@@ -141,7 +156,7 @@ export function TaskConsumptionsTab({ task }: TaskConsumptionsTabProps) {
                         className="hover:text-foreground hover:underline"
                       >
                         {c.createdBy.name}
-                      </Link>
+                      </GatedLink>
                     ) : (
                       c.createdBy.name
                     )}
@@ -161,12 +176,14 @@ export function TaskConsumptionsTab({ task }: TaskConsumptionsTabProps) {
                 Track material usage for this task
               </EmptyDescription>
             </EmptyHeader>
-            <Button size="sm" variant="outline" asChild>
-              <Link href={recordHref}>
-                <Plus className="mr-2 h-4 w-4" />
-                Record First Consumption
-              </Link>
-            </Button>
+            <Can config={MATERIAL_CONSUMPTION_CREATE_ACCESS}>
+              <Button size="sm" variant="outline" asChild>
+                <Link href={recordHref}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Record First Consumption
+                </Link>
+              </Button>
+            </Can>
           </Empty>
         )}
       </CardContent>

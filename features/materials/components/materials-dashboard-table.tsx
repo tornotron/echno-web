@@ -42,6 +42,8 @@ import type {
   MaterialStatus,
 } from '@tornotron/echno-core/materials/types';
 import { useOrganizationLowStock } from '@/features/materials/hooks/use-organization-low-stock';
+import { Can } from '@/components/common/can';
+import { MATERIALS_EDIT_ACCESS } from '@/nav/access/roles';
 
 const ITEMS_PER_PAGE_OPTIONS = ['5', '10', '20', '50'];
 
@@ -157,9 +159,13 @@ function StatusBadge({ status }: { status: MaterialStatus }) {
  * answer arrives, and `MaterialDto` carries no `status` field, so there is
  * nothing on the row to prefer over either.
  */
-function deriveStatus(m: Material, lowMaterialIds?: ReadonlySet<number>): MaterialStatus {
+function deriveStatus(
+  m: Material,
+  lowMaterialIds?: ReadonlySet<number>
+): MaterialStatus {
   if (m.currentStock === 0) return 'OUT_OF_STOCK';
-  if (lowMaterialIds) return lowMaterialIds.has(m.id) ? 'LOW_STOCK' : 'IN_STOCK';
+  if (lowMaterialIds)
+    return lowMaterialIds.has(m.id) ? 'LOW_STOCK' : 'IN_STOCK';
   if (
     m.currentStock !== undefined &&
     m.reorderLevel !== undefined &&
@@ -468,15 +474,17 @@ export function MaterialsDashboardTable({
                         >
                           View
                         </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() =>
-                            router.push(
-                              routes.resources.materials.detail(m.id).edit
-                            )
-                          }
-                        >
-                          Edit
-                        </DropdownMenuItem>
+                        <Can config={MATERIALS_EDIT_ACCESS}>
+                          <DropdownMenuItem
+                            onClick={() =>
+                              router.push(
+                                routes.resources.materials.detail(m.id).edit
+                              )
+                            }
+                          >
+                            Edit
+                          </DropdownMenuItem>
+                        </Can>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

@@ -1,10 +1,12 @@
 'use client';
 
 import { useCan } from '@/hooks/use-can';
-import { COMPLIANCE_GENERATE_ACCESS } from '@/nav/access/roles';
+import {
+  COMPLIANCE_GENERATE_ACCESS,
+  INSPECTION_READ_ACCESS,
+} from '@/nav/access/roles';
 
 import { useMemo } from 'react';
-import Link from 'next/link';
 import {
   Card,
   CardContent,
@@ -30,6 +32,7 @@ import {
 } from '@/hooks/inspection';
 import { routes } from '@/nav';
 import { ComplianceGenerationPanel } from './compliance-generation-panel';
+import { GatedLink } from '@/components/common/can';
 
 interface ProjectComplianceTabProps {
   projectId: number;
@@ -239,7 +242,8 @@ function PhaseSection({
       <CardContent>
         <div className="space-y-3">
           {items.map((item) => (
-            <Link
+            <GatedLink
+              config={INSPECTION_READ_ACCESS}
               key={item.id}
               href={routes.inspections.detail(item.id).href}
               className="flex flex-col gap-2 rounded-lg border p-4 transition-colors hover:bg-zinc-50 sm:flex-row sm:items-center sm:justify-between dark:hover:bg-zinc-900"
@@ -264,7 +268,7 @@ function PhaseSection({
                   {inspectionStatusLabels[item.status]}
                 </Badge>
               </div>
-            </Link>
+            </GatedLink>
           ))}
         </div>
       </CardContent>

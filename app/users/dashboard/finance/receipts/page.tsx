@@ -12,6 +12,8 @@ import Link from 'next/link';
 import { routes } from '@/nav';
 import { ReceiptStatus } from '@/types/finance/receipt';
 import { ReceiptsTable } from '@/features/receipts';
+import { Can } from '@/components/common/can';
+import { EXPENSE_CREATE_ACCESS } from '@/nav/access/roles';
 
 export default function ReceiptsPage() {
   const { data: receipts = [], isLoading, isError } = useReceipts();
@@ -48,9 +50,11 @@ export default function ReceiptsPage() {
         title="Receipts"
         description="Track and manage all financial receipts"
         actions={
-          <Button asChild>
-            <Link href={routes.finance.receipts.new}>New Receipt</Link>
-          </Button>
+          <Can config={EXPENSE_CREATE_ACCESS}>
+            <Button asChild>
+              <Link href={routes.finance.receipts.new}>New Receipt</Link>
+            </Button>
+          </Can>
         }
       />
 

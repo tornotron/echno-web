@@ -47,6 +47,8 @@ import { CurrentProjectsCard } from './current-projects-card';
 import Link from 'next/link';
 import { employeeFilterHref } from '@/hooks/use-employee-filter';
 import { routes } from '@/nav';
+import { GatedLink } from '@/components/common/can';
+import { EMPLOYEE_LIST_ACCESS } from '@/nav/access/roles';
 
 interface EmployeeOverviewTabProps {
   employee: Employee;
@@ -224,7 +226,8 @@ export function EmployeeOverviewTab({
                     {employee.managerId == null ? (
                       employee.managerName
                     ) : (
-                      <Link
+                      <GatedLink
+                        config={EMPLOYEE_LIST_ACCESS}
                         href={employeeFilterHref(
                           routes.workforce.employees.employeeManagement.href,
                           employee.managerId,
@@ -233,7 +236,7 @@ export function EmployeeOverviewTab({
                         className="hover:underline"
                       >
                         {employee.managerName}
-                      </Link>
+                      </GatedLink>
                     )}
                   </p>
                 </div>

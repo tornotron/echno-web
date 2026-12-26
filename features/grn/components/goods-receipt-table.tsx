@@ -31,6 +31,8 @@ import { Receipt, Search } from 'lucide-react';
 import { routes } from '@/nav';
 import type { GoodsReceivedNote } from '@tornotron/echno-core/grn/types';
 import { GoodsReceiptRow } from './goods-receipt-row';
+import { Can } from '@/components/common/can';
+import { GOODS_RECEIPTS_CREATE_ACCESS } from '@/nav/access/roles';
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100];
 
@@ -174,11 +176,13 @@ export function GoodsReceiptTable({
               </EmptyDescription>
             </EmptyHeader>
             {!hasActiveFilters && (
-              <Button asChild>
-                <Link href={routes.resources.goodsReceipts.new}>
-                  Record GRN
-                </Link>
-              </Button>
+              <Can config={GOODS_RECEIPTS_CREATE_ACCESS}>
+                <Button asChild>
+                  <Link href={routes.resources.goodsReceipts.new}>
+                    Record GRN
+                  </Link>
+                </Button>
+              </Can>
             )}
           </Empty>
         </CardContent>

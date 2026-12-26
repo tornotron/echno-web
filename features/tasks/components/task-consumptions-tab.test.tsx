@@ -32,6 +32,9 @@ mock.module('next/navigation', () => ({
 }));
 
 import * as realConsumptionHooks from '@tornotron/echno-core/material-consumption/hooks';
+import { grantPageAccess } from '@/test/grant-page-access';
+
+grantPageAccess();
 
 mock.module('@tornotron/echno-core/material-consumption/hooks', () => ({
   ...realConsumptionHooks,

@@ -48,6 +48,8 @@ import type { ProjectSummary } from '@tornotron/echno-core/project/types';
 import { routes } from '@/nav';
 import { usePrefetchProject } from '@tornotron/echno-core/project/hooks';
 import { wholePercent } from '../lib/progress-format';
+import { Can } from '@/components/common/can';
+import { PROJECT_CREATE_ACCESS } from '@/nav/access/roles';
 
 interface ProjectFilters {
   search: string;
@@ -321,12 +323,14 @@ export function ProjectsGridTable({ projects }: ProjectsGridTableProps) {
               </EmptyDescription>
             </EmptyHeader>
             {!filters.search && filters.status === 'all' && (
-              <Button asChild>
-                <Link href={routes.projects.allProjects.new}>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Create Project
-                </Link>
-              </Button>
+              <Can config={PROJECT_CREATE_ACCESS}>
+                <Button asChild>
+                  <Link href={routes.projects.allProjects.new}>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Create Project
+                  </Link>
+                </Button>
+              </Can>
             )}
           </Empty>
         )}

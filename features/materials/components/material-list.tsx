@@ -23,6 +23,8 @@ import { Loader2, Package, Plus, Search } from 'lucide-react';
 import { routes } from '@/nav';
 import type { Material } from '@tornotron/echno-core/materials/types';
 import { MaterialListItem } from './material-list-item';
+import { Can } from '@/components/common/can';
+import { MATERIALS_CREATE_ACCESS } from '@/nav/access/roles';
 
 interface UnitOption {
   value: string;
@@ -129,12 +131,14 @@ export function MaterialList({
             </EmptyDescription>
           </EmptyHeader>
           {!hasActiveFilters && (
-            <Button asChild>
-              <Link href={routes.resources.materials.new}>
-                <Plus className="mr-2 h-4 w-4" />
-                Add Material
-              </Link>
-            </Button>
+            <Can config={MATERIALS_CREATE_ACCESS}>
+              <Button asChild>
+                <Link href={routes.resources.materials.new}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add Material
+                </Link>
+              </Button>
+            </Can>
           )}
         </Empty>
       </CardContent>

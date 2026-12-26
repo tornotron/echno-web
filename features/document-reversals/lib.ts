@@ -3,6 +3,12 @@
  */
 import { routes } from '@/nav';
 import {
+  GOODS_RECEIPTS_READ_ACCESS,
+  PURCHASE_ORDERS_READ_ACCESS,
+  SITE_TRANSFER_READ_ACCESS,
+  type AccessConfig,
+} from '@/nav/access/roles';
+import {
   ReversibleDocumentType,
   reversibleDocumentTypeLabels,
   type DocumentReversal,
@@ -30,4 +36,21 @@ export function documentLabel(
   reversal: Pick<DocumentReversal, 'documentType' | 'documentNumber'>
 ): string {
   return `${reversibleDocumentTypeLabels[reversal.documentType]} ${reversal.documentNumber}`;
+}
+
+/** The gate of the page {@link documentHref} opens. */
+export function documentAccess(
+  reversal: Pick<DocumentReversal, 'documentType'>
+): AccessConfig {
+  switch (reversal.documentType) {
+    case ReversibleDocumentType.siteTransfer: {
+      return SITE_TRANSFER_READ_ACCESS;
+    }
+    case ReversibleDocumentType.purchaseOrder: {
+      return PURCHASE_ORDERS_READ_ACCESS;
+    }
+    case ReversibleDocumentType.goodsReceivedNote: {
+      return GOODS_RECEIPTS_READ_ACCESS;
+    }
+  }
 }

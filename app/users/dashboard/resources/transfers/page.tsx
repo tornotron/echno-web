@@ -23,7 +23,11 @@ import {
   totalInTransit,
 } from '@/lib/inventory/site-transfer-legs';
 import { AccessGate } from '@/components/common/access-gate';
-import { SITE_TRANSFER_READ_ACCESS } from '@/nav/access/roles';
+import {
+  SITE_TRANSFER_READ_ACCESS,
+  SITE_TRANSFER_CREATE_ACCESS,
+} from '@/nav/access/roles';
+import { Can } from '@/components/common/can';
 
 function SiteTransfersPageContent() {
   const { data: transfers = [], isLoading } = useSiteTransfers();
@@ -124,12 +128,14 @@ function SiteTransfersPageContent() {
         title="Site Transfers"
         description="Material transfers between sites and projects"
         actions={
-          <Button asChild>
-            <Link href={routes.resources.transfers.new}>
-              <Plus className="mr-2 h-4 w-4" />
-              New Transfer
-            </Link>
-          </Button>
+          <Can config={SITE_TRANSFER_CREATE_ACCESS}>
+            <Button asChild>
+              <Link href={routes.resources.transfers.new}>
+                <Plus className="mr-2 h-4 w-4" />
+                New Transfer
+              </Link>
+            </Button>
+          </Can>
         }
       />
 

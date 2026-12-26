@@ -27,7 +27,12 @@ import { useCan } from '@/hooks/use-can';
 import { REVERSAL_DECIDE_ACCESS } from '@/nav/access/roles';
 import { DecideReversalDialog } from '@/features/document-reversals/components';
 import { useReversalDecision } from '@/features/document-reversals/hooks';
-import { documentHref, documentLabel } from '@/features/document-reversals/lib';
+import {
+  documentAccess,
+  documentHref,
+  documentLabel,
+} from '@/features/document-reversals/lib';
+import { GatedLink } from '@/components/common/can';
 
 export default function ReversalDetailPage({
   params,
@@ -85,12 +90,13 @@ export default function ReversalDetailPage({
             >
               {documentReversalStatusLabels[reversal.status]}
             </Badge>
-            <Link
+            <GatedLink
+              config={documentAccess(reversal)}
               href={documentHref(reversal)}
               className="text-sm underline-offset-2 hover:underline"
             >
               {documentLabel(reversal)}
-            </Link>
+            </GatedLink>
             {reversal.requestedAt && (
               <span className="text-muted-foreground text-sm">
                 Requested{' '}

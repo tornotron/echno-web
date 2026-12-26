@@ -14,6 +14,7 @@ import {
   MANAGER_AND_ABOVE,
   INVITATION_ACCESS,
 } from '../access/roles';
+import { HOLIDAY_MANAGE_ACCESS } from '@/nav/access/roles';
 
 export const workforceMetadata = {
   workforce: {
@@ -120,5 +121,6 @@ export const workforceMetadata = {
     label: 'Holidays',
     icon: CalendarDays,
     order: 5,
+    access: HOLIDAY_MANAGE_ACCESS,
   },
 } satisfies MetadataRegistry;
