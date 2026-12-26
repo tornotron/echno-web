@@ -18,14 +18,19 @@ import { leaveKeys } from '@tornotron/echno-core/leave/hooks/keys';
 const savedServices = { ...realServices };
 const savedToast = { ...realToast };
 const nothing = async () => {};
-const balance = { employeeId: 12, leavePolicyId: 3 };
+// What adjustBalance resolves to: the posted transaction, which names no policy.
+const transaction = {
+  id: 5031,
+  leaveBalanceId: 88,
+  transactionType: 'ADJUSTMENT',
+};
 mock.module('@tornotron/echno-core/leave/services', () => ({
   leaveService: {
     approveRequest: nothing,
     rejectRequest: nothing,
     delegateApproval: nothing,
     cancelRequest: nothing,
-    adjustBalance: async () => balance,
+    adjustBalance: async () => transaction,
     recalculateBalances: nothing,
   },
 }));

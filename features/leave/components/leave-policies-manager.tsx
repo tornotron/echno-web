@@ -128,7 +128,17 @@ type PolicyFormData = typeof EMPTY_FORM;
 const numberOrNull = (value: string) =>
   value === '' ? null : Number.parseFloat(value);
 
-/** The fields that differ from the opened form; an emptied one is sent as null. */
+/** The text fields the backend may store empty; clearing one sends null. */
+const NULLABLE_TEXT = new Set<string>([
+  'description',
+  'supportingDocumentNote',
+]);
+
+/**
+ * The fields that differ from the opened form. An emptied text field is sent
+ * as null only where the column allows it; the name is required, and Save is
+ * withheld while it is blank.
+ */
 function changedFields(
   opened: PolicyFormData,
   form: PolicyFormData
@@ -136,7 +146,10 @@ function changedFields(
   return Object.fromEntries(
     Object.entries(form)
       .filter(([key, value]) => value !== opened[key as keyof PolicyFormData])
-      .map(([key, value]) => [key, value === '' ? null : value])
+      .map(([key, value]) => [
+        key,
+        value === '' && NULLABLE_TEXT.has(key) ? null : value,
+      ])
   );
 }
 
@@ -318,6 +331,8 @@ export function LeavePoliciesManager({
                     onClick={handleCreate}
                     disabled={
                       createMutation.isPending ||
+                      formData.leaveTypeName.trim() === '' ||
+                      formData.leaveTypeCode.trim() === '' ||
                       formData.annualQuota === null ||
                       carryForwardLimitError(formData.carryForwardLimit) !==
                         null
@@ -549,6 +564,7 @@ export function LeavePoliciesManager({
                 onClick={handleEdit}
                 disabled={
                   updateMutation.isPending ||
+                  formData.leaveTypeName.trim() === '' ||
                   formData.annualQuota === null ||
                   carryForwardLimitError(formData.carryForwardLimit) !== null
                 }

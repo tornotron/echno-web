@@ -23,7 +23,10 @@ export default function ProjectCompliancePage({ params }: PageProps) {
         description="AI compliance analysis for this project"
       />
       <AccessGate
-        config={{ matrixPermission: 'inspections:read' }}
+        config={{
+          matrixPermission: 'inspections:read',
+          matrixProjectId: projectId,
+        }}
         subject="view compliance analysis"
         allowed="people who can read inspections"
         backHref={routes.projects.href}

@@ -168,6 +168,11 @@ export const ingest = {
     personnel: [],
     evidence: [],
   })),
+  getCompanyEvidenceDownloadUrl: mock(
+    async (_evidenceId: string): Promise<unknown> => ({
+      url: 'https://files.example/evidence',
+    })
+  ),
   raiseContractTermRisk: mock(
     async (_termId: string, _req?: unknown): Promise<unknown> => ({})
   ),

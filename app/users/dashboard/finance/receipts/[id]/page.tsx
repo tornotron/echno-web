@@ -347,7 +347,9 @@ export default function ReceiptDetailPage({ params }: ReceiptDetailPageProps) {
           tone="green"
           value={
             <span className="text-lg sm:text-2xl">
-              ₹{receipt.amount.toLocaleString('en-IN')}
+              {receipt.amount === undefined
+                ? 'Not recorded'
+                : `₹${receipt.amount.toLocaleString('en-IN')}`}
             </span>
           }
         />

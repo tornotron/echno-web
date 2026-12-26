@@ -289,20 +289,15 @@ export const useAdjustBalance = () => {
   return useMutation({
     mutationFn: (dto: AdjustLeaveBalanceRequest) =>
       leaveService.adjustBalance(dto),
-    onSuccess: (data) => {
-      // POST /leave-balances/web/adjust → LeaveTransactionDto per spec; the
-      // service parses as LeaveBalance (returns the updated balance for the
-      // adjusted policy). Patch the policy-specific balance directly; invalidate
-      // the rollups (summary + transactions list) since server recomputes them.
-      queryClient.setQueryData(
-        leaveKeys.employeePolicyBalance(data.employeeId, data.leavePolicyId),
-        data
-      );
+    // POST /leave-balances/web/adjust returns the posted LeaveTransaction,
+    // which names no policy: refresh the employee's balances, summaries and
+    // ledger from the request.
+    onSuccess: (_transaction, { employeeId }) => {
       queryClient.invalidateQueries({
-        queryKey: [...leaveKeys.balances(), 'employee', data.employeeId],
+        queryKey: [...leaveKeys.balances(), 'employee', employeeId],
       });
       queryClient.invalidateQueries({
-        queryKey: leaveKeys.transactions(data.employeeId),
+        queryKey: leaveKeys.transactions(employeeId),
       });
       toast.success('Balance Adjusted', {
         description: 'The leave balance has been adjusted successfully.',

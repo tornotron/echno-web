@@ -465,15 +465,21 @@ function EvidenceFiles({
     }
   };
 
+  // The tab is opened inside the click, before the link is fetched: a tab
+  // opened after an await has lost the user gesture and is blocked as a popup.
   const open = async (evidenceId: string) => {
     setOpenError(null);
+    const tab = globalThis.open('', '_blank');
+    if (tab) tab.opener = null;
     try {
       const link =
         await documentIngestionService.getCompanyEvidenceDownloadUrl(
           evidenceId
         );
-      window.open(link.url, '_blank', 'noopener,noreferrer');
+      if (tab) tab.location.href = link.url;
+      else globalThis.open(link.url, '_blank', 'noopener,noreferrer');
     } catch (error) {
+      tab?.close();
       setOpenError(error);
     }
   };

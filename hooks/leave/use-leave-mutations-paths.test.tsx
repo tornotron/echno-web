@@ -251,24 +251,56 @@ describe('leave balances', () => {
     expect(success.mock.calls[0]![0]).toBe('Balances Recalculated');
   });
 
-  test('an adjustment stores the new balance', async () => {
-    const balance = { employeeId: 2, leavePolicyId: 1, available: 4 };
-    service.adjustBalance!.mockResolvedValue(balance);
+  test('an adjustment refetches the balances and ledger of the employee it adjusted', async () => {
+    // The backend answers with a LeaveTransactionDto, which names no policy.
+    service.adjustBalance!.mockResolvedValue({
+      id: 5031,
+      leaveBalanceId: 88,
+      leaveTypeName: 'Casual Leave',
+      transactionType: 'ADJUSTMENT',
+      days: 1,
+      balanceBefore: 3,
+      balanceAfter: 4,
+      reason: 'Carry-over correction',
+      transactionDate: new Date('2026-12-26'),
+      createdById: 1,
+    });
     const client = seeded();
 
-    await mutate(hooks.useAdjustBalance, { days: 1 }, client);
+    await mutate(
+      hooks.useAdjustBalance,
+      {
+        employeeId: 2,
+        leavePolicyId: 1,
+        days: 1,
+        reason: 'Carry-over correction',
+        adjustedById: 1,
+      },
+      client
+    );
 
-    expect(data(client, keys.policyBalance!)).toEqual(balance);
+    expect(invalidated(client)).toEqual(
+      labels('balances', 'summary', 'policyBalance', 'transactions')
+    );
     expect(success.mock.calls[0]![0]).toBe('Balance Adjusted');
   });
 
   test.each([
     ['a recalculation', hooks.useRecalculateBalances, 'recalculateBalances', 2],
-    ['an adjustment', hooks.useAdjustBalance, 'adjustBalance', {}],
+    [
+      'an adjustment',
+      hooks.useAdjustBalance,
+      'adjustBalance',
+      { employeeId: 2 },
+    ],
   ])(
     '%s refetches balances cached for a year',
     async (_name, hook, method, variables) => {
-      service[method]!.mockResolvedValue({ employeeId: 2, leavePolicyId: 1 });
+      service[method]!.mockResolvedValue({
+        id: 5031,
+        leaveBalanceId: 88,
+        transactionType: 'ADJUSTMENT',
+      });
       const yearly = {
         balances: leaveKeys.employeeBalances(2, 2026),
         summary: leaveKeys.employeeBalanceSummary(2, 2026),
