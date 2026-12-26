@@ -10,7 +10,7 @@
  */
 import { readFileSync } from 'node:fs';
 
-const FLOOR = { lines: 40, functions: 59 };
+const FLOOR = { lines: 40.8, functions: 59.5 };
 const SOURCES =
   /^SF:(app|components|config|features|hooks|lib|nav|services|types)[/]/m;
 
