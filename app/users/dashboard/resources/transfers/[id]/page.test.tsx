@@ -25,6 +25,7 @@
  * node: an assertion that fails while printing one hangs the reporter.
  */
 import { afterAll, afterEach, describe, expect, mock, test } from 'bun:test';
+import { grantPageAccess } from '@/test/grant-page-access';
 import { createElement, Suspense } from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { ApiError } from '@/lib/api/api-client';
@@ -123,6 +124,8 @@ mock.module('@/lib/styles/toast-styles', () => ({
     warning: () => {},
   },
 }));
+
+grantPageAccess();
 
 const { default: TransferDetailPage } = await import('./page');
 

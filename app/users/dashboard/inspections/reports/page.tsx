@@ -72,6 +72,9 @@ import {
   matchesFilters,
   type InspectionFilterState,
 } from '@/features/inspections/components';
+import { AccessGate } from '@/components/common/access-gate';
+import { INSPECTION_READ_ACCESS } from '@/nav/access/roles';
+import { routes } from '@/nav';
 
 const CHART_CONFIG = {
   count: { label: 'Inspections' },
@@ -109,7 +112,7 @@ function monthKey(inspection: Inspection): string | undefined {
     : undefined;
 }
 
-export default function InspectionReportsPage() {
+function InspectionReportsPageContent() {
   const { data: inspections = [], isLoading } = useInspections();
   const { data: ncrs = [] } = useNcrs();
   const { data: projects = [] } = useProjects();
@@ -562,5 +565,19 @@ function ComplianceBar({ label, value }: { label: string; value: number }) {
       </div>
       <Progress value={value} />
     </div>
+  );
+}
+
+export default function InspectionReportsPage() {
+  return (
+    <AccessGate
+      config={INSPECTION_READ_ACCESS}
+      subject="view inspection reports"
+      allowed="roles your organization has given this permission"
+      backHref={routes.href}
+      backLabel="Back to Home"
+    >
+      <InspectionReportsPageContent />
+    </AccessGate>
   );
 }

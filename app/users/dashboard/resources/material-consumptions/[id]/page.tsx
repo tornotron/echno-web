@@ -42,6 +42,8 @@ import {
   DetailSummary,
 } from '@/components/shared/detail-summary';
 import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
+import { AccessGate } from '@/components/common/access-gate';
+import { MATERIAL_CONSUMPTION_READ_ACCESS } from '@/nav/access/roles';
 
 const consumptionTypeBadgeColors: Record<ConsumptionType, string> = {
   [ConsumptionType.usedFromStock]:
@@ -50,7 +52,7 @@ const consumptionTypeBadgeColors: Record<ConsumptionType, string> = {
     'bg-purple-100 text-purple-700 dark:bg-purple-900/20 dark:text-purple-400',
 };
 
-export default function MaterialConsumptionDetailPage({
+function MaterialConsumptionDetailPageContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -198,5 +200,21 @@ export default function MaterialConsumptionDetailPage({
         </Button>
       </div>
     </div>
+  );
+}
+
+export default function MaterialConsumptionDetailPage(
+  props: React.ComponentProps<typeof MaterialConsumptionDetailPageContent>
+) {
+  return (
+    <AccessGate
+      config={MATERIAL_CONSUMPTION_READ_ACCESS}
+      subject="view material consumption"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <MaterialConsumptionDetailPageContent {...props} />
+    </AccessGate>
   );
 }

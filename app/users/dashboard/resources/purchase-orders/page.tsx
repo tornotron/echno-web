@@ -18,17 +18,18 @@ import {
 import { usePurchaseOrders } from '@tornotron/echno-core/purchase-orders/hooks';
 import { PurchaseOrderTable } from '@/features/purchase-orders/components';
 import { PurchaseOrderStatus } from '@tornotron/echno-core/purchase-orders/types';
+import { AccessGate } from '@/components/common/access-gate';
+import { PURCHASE_ORDERS_READ_ACCESS } from '@/nav/access/roles';
 
-export default function PurchaseOrdersPage() {
+function PurchaseOrdersPageContent() {
   const { data: orders = [], isLoading } = usePurchaseOrders();
 
-  const { chip, matches: matchesEmployeeFilter } =
-    useEmployeeFilterFromParams({
-      rows: orders,
-      roles: {
+  const { chip, matches: matchesEmployeeFilter } = useEmployeeFilterFromParams({
+    rows: orders,
+    roles: {
       creator: (p) => p.createdBy?.id,
-      },
-    });
+    },
+  });
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -53,13 +54,7 @@ export default function PurchaseOrdersPage() {
         matchesSearch && matchesStatus && matchesProject && matchesEmployee
       );
     });
-  }, [
-    orders,
-    searchQuery,
-    statusFilter,
-    projectFilter,
-    matchesEmployeeFilter,
-  ]);
+  }, [orders, searchQuery, statusFilter, projectFilter, matchesEmployeeFilter]);
 
   const projectOptions = useMemo(() => {
     const names = new Set<string>();
@@ -207,5 +202,19 @@ export default function PurchaseOrdersPage() {
         projectOptions={projectOptions}
       />
     </div>
+  );
+}
+
+export default function PurchaseOrdersPage() {
+  return (
+    <AccessGate
+      config={PURCHASE_ORDERS_READ_ACCESS}
+      subject="view purchase orders"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <PurchaseOrdersPageContent />
+    </AccessGate>
   );
 }

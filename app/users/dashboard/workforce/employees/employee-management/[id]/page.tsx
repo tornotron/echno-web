@@ -18,6 +18,8 @@ import { EmployeeOverviewTab } from '@/features/employee/components/employee-ove
 import { EmployeeErrorState } from '@/features/employee/components/employee-error-state';
 import { EmployeeDetailsHeader } from '@/features/employee/components/employee-details-header';
 import { toast } from '@/lib/styles/toast-styles';
+import { AccessGate } from '@/components/common/access-gate';
+import { EMPLOYEE_LIST_ACCESS } from '@/nav/access/roles';
 
 interface EmployeeDetailPageProps {
   params: Promise<{
@@ -25,9 +27,7 @@ interface EmployeeDetailPageProps {
   }>;
 }
 
-export default function EmployeeDetailPage({
-  params,
-}: EmployeeDetailPageProps) {
+function EmployeeDetailPageContent({ params }: EmployeeDetailPageProps) {
   const resolvedParams = use(params);
   const employeeId = Number.parseInt(resolvedParams.id);
   const { data: employees, isLoading, error } = useEmployees();
@@ -148,5 +148,21 @@ export default function EmployeeDetailPage({
         }}
       />
     </div>
+  );
+}
+
+export default function EmployeeDetailPage(
+  props: React.ComponentProps<typeof EmployeeDetailPageContent>
+) {
+  return (
+    <AccessGate
+      config={EMPLOYEE_LIST_ACCESS}
+      subject="view employee records"
+      allowed="roles your organization has given this permission"
+      backHref={routes.href}
+      backLabel="Back to Home"
+    >
+      <EmployeeDetailPageContent {...props} />
+    </AccessGate>
   );
 }

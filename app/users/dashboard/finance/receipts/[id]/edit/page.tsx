@@ -53,12 +53,14 @@ import { PageHeader } from '@/components/common';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { toast } from '@/lib/styles/toast-styles';
+import { AccessGate } from '@/components/common/access-gate';
+import { EXPENSE_EDIT_ACCESS } from '@/nav/access/roles';
 
 interface EditReceiptPageProps {
   params: Promise<{ id: string }>;
 }
 
-export default function EditReceiptPage({ params }: EditReceiptPageProps) {
+function EditReceiptPageContent({ params }: EditReceiptPageProps) {
   const resolvedParams = use(params);
   const id = Number.parseInt(resolvedParams.id);
   const { data: receipt, isLoading, isError } = useReceiptById(id);
@@ -507,5 +509,21 @@ function ReceiptEditForm({ initialData, receiptId }: ReceiptEditFormProps) {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function EditReceiptPage(
+  props: React.ComponentProps<typeof EditReceiptPageContent>
+) {
+  return (
+    <AccessGate
+      config={EXPENSE_EDIT_ACCESS}
+      subject="edit receipts"
+      allowed="roles your organization has given this permission"
+      backHref={routes.finance.href}
+      backLabel="Back to Finance"
+    >
+      <EditReceiptPageContent {...props} />
+    </AccessGate>
   );
 }

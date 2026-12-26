@@ -18,17 +18,18 @@ import {
 import { ConsumptionTable } from '@/features/material-consumptions/components';
 import { ConsumptionType } from '@tornotron/echno-core/materials/types';
 import { useAllMaterialConsumptions } from '@tornotron/echno-core/material-consumption/hooks';
+import { AccessGate } from '@/components/common/access-gate';
+import { MATERIAL_CONSUMPTION_READ_ACCESS } from '@/nav/access/roles';
 
-export default function MaterialConsumptionsPage() {
+function MaterialConsumptionsPageContent() {
   const { data: consumptions = [], isLoading } = useAllMaterialConsumptions();
 
-  const { chip, matches: matchesEmployeeFilter } =
-    useEmployeeFilterFromParams({
-      rows: consumptions,
-      roles: {
+  const { chip, matches: matchesEmployeeFilter } = useEmployeeFilterFromParams({
+    rows: consumptions,
+    roles: {
       creator: (row) => row.createdBy?.id,
-      },
-    });
+    },
+  });
 
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<ConsumptionType | 'all'>('all');
@@ -209,5 +210,19 @@ export default function MaterialConsumptionsPage() {
         projectOptions={projectOptions}
       />
     </div>
+  );
+}
+
+export default function MaterialConsumptionsPage() {
+  return (
+    <AccessGate
+      config={MATERIAL_CONSUMPTION_READ_ACCESS}
+      subject="view material consumption"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <MaterialConsumptionsPageContent />
+    </AccessGate>
   );
 }

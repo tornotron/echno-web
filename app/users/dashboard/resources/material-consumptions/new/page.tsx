@@ -14,8 +14,10 @@ import {
   MATERIAL_CONSUMPTION_FORM_ID,
   type MaterialConsumptionSubmitData,
 } from '@/features/material-consumptions/components';
+import { AccessGate } from '@/components/common/access-gate';
+import { MATERIAL_CONSUMPTION_CREATE_ACCESS } from '@/nav/access/roles';
 
-export default function NewConsumptionPage() {
+function NewConsumptionPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const fromTaskId = Number(searchParams.get('taskId')) || 0;
@@ -129,5 +131,19 @@ export default function NewConsumptionPage() {
         onSubmit={handleSubmit}
       />
     </div>
+  );
+}
+
+export default function NewConsumptionPage() {
+  return (
+    <AccessGate
+      config={MATERIAL_CONSUMPTION_CREATE_ACCESS}
+      subject="record material consumption"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <NewConsumptionPageContent />
+    </AccessGate>
   );
 }

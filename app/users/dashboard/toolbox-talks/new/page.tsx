@@ -4,8 +4,10 @@ import { useRouter } from 'next/navigation';
 import { PageHeader } from '@/components/common/page-header';
 import { ToolboxTalksForm } from '@/features/toolbox-talks';
 import { routes } from '@/nav';
+import { AccessGate } from '@/components/common/access-gate';
+import { TOOLBOX_TALK_CREATE_ACCESS } from '@/nav/access/roles';
 
-export default function NewToolboxTalkPage() {
+function NewToolboxTalkPageContent() {
   const router = useRouter();
   return (
     <div className="flex flex-col gap-6">
@@ -22,5 +24,19 @@ export default function NewToolboxTalkPage() {
         />
       </div>
     </div>
+  );
+}
+
+export default function NewToolboxTalkPage() {
+  return (
+    <AccessGate
+      config={TOOLBOX_TALK_CREATE_ACCESS}
+      subject="create toolbox talks"
+      allowed="roles your organization has given this permission"
+      backHref={routes.toolboxTalks.href}
+      backLabel="Back to Toolbox Talks"
+    >
+      <NewToolboxTalkPageContent />
+    </AccessGate>
   );
 }

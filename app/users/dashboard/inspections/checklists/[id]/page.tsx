@@ -20,8 +20,10 @@ import {
 import { toast } from '@/lib/styles/toast-styles';
 import { ChecklistBuilder } from '@/features/inspections/components/builder/checklist-builder';
 import { useBuilderStore } from '@/features/inspections/builder/use-builder-store';
+import { AccessGate } from '@/components/common/access-gate';
+import { CHECKLIST_EDIT_ACCESS } from '@/nav/access/roles';
 
-export default function ChecklistBuilderPage({
+function ChecklistBuilderPageContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -169,5 +171,21 @@ function BuilderOverlay({ children }: { children: React.ReactNode }) {
     <div className="bg-background fixed inset-0 z-50 flex flex-col">
       {children}
     </div>
+  );
+}
+
+export default function ChecklistBuilderPage(
+  props: React.ComponentProps<typeof ChecklistBuilderPageContent>
+) {
+  return (
+    <AccessGate
+      config={CHECKLIST_EDIT_ACCESS}
+      subject="edit checklists"
+      allowed="roles your organization has given this permission"
+      backHref={routes.inspections.checklists.href}
+      backLabel="Back to Checklists"
+    >
+      <ChecklistBuilderPageContent {...props} />
+    </AccessGate>
   );
 }

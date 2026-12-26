@@ -52,8 +52,10 @@ import {
   IndentInfoCard,
   IndentRemarksCard,
 } from '@/features/indents/components';
+import { AccessGate } from '@/components/common/access-gate';
+import { INDENTS_READ_ACCESS } from '@/nav/access/roles';
 
-export default function IndentDetailPage({
+function IndentDetailPageContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -299,5 +301,21 @@ export default function IndentDetailPage({
         <IndentRemarksCard indent={indent} />
       </div>
     </div>
+  );
+}
+
+export default function IndentDetailPage(
+  props: React.ComponentProps<typeof IndentDetailPageContent>
+) {
+  return (
+    <AccessGate
+      config={INDENTS_READ_ACCESS}
+      subject="view indents"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <IndentDetailPageContent {...props} />
+    </AccessGate>
   );
 }

@@ -8,34 +8,19 @@ import {
   LayoutDashboard,
   ShieldAlert,
 } from 'lucide-react';
-import type { AccessConfig } from '../access/roles';
+import {
+  CHECKLIST_READ_ACCESS,
+  INSPECTION_EDIT_ACCESS,
+  INSPECTION_READ_ACCESS,
+  NCR_READ_ACCESS,
+  OBSERVATION_READ_ACCESS,
+  CHECKLIST_EDIT_ACCESS,
+  INSPECTION_CREATE_ACCESS,
+} from '../access/roles';
 import type { MetadataRegistry } from '../types';
 
-/**
- * The permissions the backend's list endpoints ask for. Each row carries its
- * own, and the group carries none: Billing sits under the same group and any
- * member may read it.
- *
- * The inspection and NCR lists are guarded with `@access.canOnAnyProject`, so
- * a role on one project is enough. The observation list is a plain
- * `@access.can` on an area told apart by project, which counts only a grant
- * on every record of the organization.
- */
-const INSPECTIONS_READ: AccessConfig = {
-  matrixPermission: 'inspections:read',
-  matrixAnyProject: true,
-};
-const NCRS_READ: AccessConfig = {
-  matrixPermission: 'ncrs:read',
-  matrixAnyProject: true,
-};
-const OBSERVATIONS_READ: AccessConfig = {
-  matrixPermission: 'inspections:read',
-  matrixScope: 'ALL',
-};
-const CHECKLISTS_READ: AccessConfig = {
-  matrixPermission: 'inspection-checklists:read',
-};
+// Each row carries the permission its page reads, and the group carries none:
+// Billing sits under the same group and any member may read it.
 
 export const inspectionsMetadata = {
   // ── module root ───────────────────────────────────────────────────────────
@@ -55,42 +40,42 @@ export const inspectionsMetadata = {
     icon: ClipboardCheck,
     breadcrumb: 'QA/QC',
     order: 2,
-    access: INSPECTIONS_READ,
+    access: INSPECTION_READ_ACCESS,
   },
   'inspections-safety': {
     label: 'Safety',
     icon: HardHat,
     breadcrumb: 'Safety',
     order: 3,
-    access: INSPECTIONS_READ,
+    access: INSPECTION_READ_ACCESS,
   },
   'inspections-ncr': {
     label: 'NCR / Defects',
     icon: ShieldAlert,
     breadcrumb: 'NCR / Defects',
     order: 4,
-    access: NCRS_READ,
+    access: NCR_READ_ACCESS,
   },
   'inspections-observations': {
     label: 'Observations',
     icon: Eye,
     breadcrumb: 'Observations',
     order: 5,
-    access: OBSERVATIONS_READ,
+    access: OBSERVATION_READ_ACCESS,
   },
   'inspections-checklists': {
     label: 'Checklist Builder',
     icon: ClipboardList,
     breadcrumb: 'Checklists',
     order: 6,
-    access: CHECKLISTS_READ,
+    access: CHECKLIST_READ_ACCESS,
   },
   'inspections-reports': {
     label: 'Reports',
     icon: BarChart3,
     breadcrumb: 'Reports',
     order: 7,
-    access: INSPECTIONS_READ,
+    access: INSPECTION_READ_ACCESS,
   },
 
   // ── contract billing (Work Progress module) ──────────────────────────────
@@ -132,28 +117,44 @@ export const inspectionsMetadata = {
   'inspections-billing-bills-[id]': { label: 'Bill', sidebarHidden: true },
 
   // ── inspection detail / create / edit ─────────────────────────────────────
-  'inspections-new': { label: 'New Inspection', sidebarHidden: true },
+  'inspections-new': {
+    access: INSPECTION_CREATE_ACCESS,
+    hideWhenLocked: true,
+    label: 'New Inspection',
+    sidebarHidden: true,
+  },
   'inspections-[id]': {
+    access: INSPECTION_READ_ACCESS,
+    hideWhenLocked: true,
     label: 'Inspection',
     breadcrumb: 'Inspection',
     sidebarHidden: true,
   },
-  'inspections-[id]-edit': { label: 'Edit', sidebarHidden: true },
+  'inspections-[id]-edit': {
+    access: INSPECTION_EDIT_ACCESS,
+    hideWhenLocked: true,
+    label: 'Edit',
+    sidebarHidden: true,
+  },
   'inspections-[id]-run': {
     label: 'Run Inspection',
     breadcrumb: 'Run',
     sidebarHidden: true,
-    access: { matrixPermission: 'inspections:edit', matrixScope: 'ALL' },
+    access: INSPECTION_EDIT_ACCESS,
   },
 
   // ── nested detail routes (breadcrumbs only) ───────────────────────────────
   'inspections-checklists-[id]': {
+    access: CHECKLIST_EDIT_ACCESS,
+    hideWhenLocked: true,
     label: 'Builder',
     icon: LayoutDashboard,
     breadcrumb: 'Builder',
     sidebarHidden: true,
   },
   'inspections-ncr-[id]': {
+    access: NCR_READ_ACCESS,
+    hideWhenLocked: true,
     label: 'NCR',
     breadcrumb: 'NCR',
     sidebarHidden: true,

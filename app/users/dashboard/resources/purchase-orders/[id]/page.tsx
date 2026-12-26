@@ -49,8 +49,10 @@ import {
   ReversedBadge,
 } from '@/features/document-reversals/components';
 import { ReversibleDocumentType } from '@tornotron/echno-core/document-reversals/types';
+import { AccessGate } from '@/components/common/access-gate';
+import { PURCHASE_ORDERS_READ_ACCESS } from '@/nav/access/roles';
 
-export default function PurchaseOrderDetailPage({
+function PurchaseOrderDetailPageContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -236,5 +238,21 @@ export default function PurchaseOrderDetailPage({
         status to &quot;Partially Received&quot; or &quot;Fully Received&quot;.
       </div>
     </div>
+  );
+}
+
+export default function PurchaseOrderDetailPage(
+  props: React.ComponentProps<typeof PurchaseOrderDetailPageContent>
+) {
+  return (
+    <AccessGate
+      config={PURCHASE_ORDERS_READ_ACCESS}
+      subject="view purchase orders"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <PurchaseOrderDetailPageContent {...props} />
+    </AccessGate>
   );
 }

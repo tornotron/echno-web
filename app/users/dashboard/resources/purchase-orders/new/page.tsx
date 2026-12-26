@@ -26,8 +26,10 @@ import {
   type PurchaseOrderFormState,
   type PurchaseOrderSubmitData,
 } from '@/features/purchase-orders/components';
+import { AccessGate } from '@/components/common/access-gate';
+import { PURCHASE_ORDERS_CREATE_ACCESS } from '@/nav/access/roles';
 
-export default function NewPurchaseOrderPage() {
+function NewPurchaseOrderPageContent() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
@@ -93,18 +95,16 @@ export default function NewPurchaseOrderPage() {
           : undefined,
         remarks: data.form.remarks.trim() || undefined,
         totalAmount: data.totalAmount || undefined,
-        items: data.items.map(
-          (item): InlinePurchaseOrderItemInput => ({
-            materialId: item.materialId,
-            indentItemId: item.indentItemId,
-            orderedQuantity: item.orderedQuantity,
-            unitPrice: item.unitPrice || undefined,
-            totalPrice: item.unitPrice
-              ? item.orderedQuantity * item.unitPrice
-              : undefined,
-            remarks: item.remarks.trim() || undefined,
-          })
-        ),
+        items: data.items.map((item): InlinePurchaseOrderItemInput => ({
+          materialId: item.materialId,
+          indentItemId: item.indentItemId,
+          orderedQuantity: item.orderedQuantity,
+          unitPrice: item.unitPrice || undefined,
+          totalPrice: item.unitPrice
+            ? item.orderedQuantity * item.unitPrice
+            : undefined,
+          remarks: item.remarks.trim() || undefined,
+        })),
       });
       // The record exists now, so the local draft describes work already done.
       // Left behind it would be offered on the next visit to this form.
@@ -181,5 +181,19 @@ export default function NewPurchaseOrderPage() {
         onSubmit={handleSubmit}
       />
     </div>
+  );
+}
+
+export default function NewPurchaseOrderPage() {
+  return (
+    <AccessGate
+      config={PURCHASE_ORDERS_CREATE_ACCESS}
+      subject="raise purchase orders"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <NewPurchaseOrderPageContent />
+    </AccessGate>
   );
 }

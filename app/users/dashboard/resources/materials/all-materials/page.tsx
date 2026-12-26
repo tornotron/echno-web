@@ -23,6 +23,8 @@ import {
   stockValueCaption,
   unavailableCaption,
 } from '@/features/materials/lib/stock-summary-captions';
+import { AccessGate } from '@/components/common/access-gate';
+import { MATERIALS_READ_ACCESS } from '@/nav/access/roles';
 
 const UNIT_FILTER_OPTIONS = [
   { value: 'all', label: 'All Units' },
@@ -31,7 +33,7 @@ const UNIT_FILTER_OPTIONS = [
   ),
 ];
 
-export default function AllMaterialsPage() {
+function AllMaterialsPageContent() {
   const { data: materials = [], isLoading, isError } = useMaterials();
 
   // Three of the four tiles are the server's totals, summed in the
@@ -216,5 +218,19 @@ export default function AllMaterialsPage() {
         isError={isError}
       />
     </div>
+  );
+}
+
+export default function AllMaterialsPage() {
+  return (
+    <AccessGate
+      config={MATERIALS_READ_ACCESS}
+      subject="view materials"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <AllMaterialsPageContent />
+    </AccessGate>
   );
 }

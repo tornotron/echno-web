@@ -49,8 +49,10 @@ import {
   MaterialStockByLocationTab,
   MaterialMovementTimelineTab,
 } from '@/features/materials/components';
+import { AccessGate } from '@/components/common/access-gate';
+import { MATERIALS_READ_ACCESS } from '@/nav/access/roles';
 
-export default function MaterialDetailPage({
+function MaterialDetailPageContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -281,5 +283,21 @@ export default function MaterialDetailPage({
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+export default function MaterialDetailPage(
+  props: React.ComponentProps<typeof MaterialDetailPageContent>
+) {
+  return (
+    <AccessGate
+      config={MATERIALS_READ_ACCESS}
+      subject="view materials"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <MaterialDetailPageContent {...props} />
+    </AccessGate>
   );
 }

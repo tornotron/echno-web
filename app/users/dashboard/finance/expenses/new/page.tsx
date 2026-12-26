@@ -34,6 +34,8 @@ import {
   ExpenseCategory,
   Expense,
 } from '@/types/finance/expense';
+import { AccessGate } from '@/components/common/access-gate';
+import { EXPENSE_CREATE_ACCESS } from '@/nav/access/roles';
 
 const expenseTypeOptions = Object.entries(ExpenseType).map(([key]) => ({
   value: key,
@@ -52,7 +54,7 @@ const getDateString = (date: Date) => {
   return `${year}-${month}-${day}`;
 };
 
-export default function NewExpensePage() {
+function NewExpensePageContent() {
   const router = useRouter();
   const createExpense = useCreateExpense();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -406,5 +408,19 @@ export default function NewExpensePage() {
         </div>
       </form>
     </div>
+  );
+}
+
+export default function NewExpensePage() {
+  return (
+    <AccessGate
+      config={EXPENSE_CREATE_ACCESS}
+      subject="record expenses"
+      allowed="roles your organization has given this permission"
+      backHref={routes.finance.href}
+      backLabel="Back to Finance"
+    >
+      <NewExpensePageContent />
+    </AccessGate>
   );
 }

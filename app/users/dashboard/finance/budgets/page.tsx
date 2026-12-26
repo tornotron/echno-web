@@ -23,6 +23,8 @@ import { financeKeys } from '@tornotron/echno-core/finance/hooks';
 import { financeProjectBudgetService } from '@tornotron/echno-core/finance-project-budget/services';
 import type { ProjectCostControl } from '@tornotron/echno-core/finance/types';
 import { formatBudgetAmount } from '@/features/project-budget/utils/format';
+import { AccessGate } from '@/components/common/access-gate';
+import { FINANCE_LEDGER_ACCESS } from '@/nav/access/roles';
 
 interface ProjectBudgetRow {
   projectId: number;
@@ -35,7 +37,7 @@ interface ProjectBudgetRow {
   isError: boolean;
 }
 
-export default function BudgetsPage() {
+function BudgetsPageContent() {
   const {
     data: projects = [],
     isLoading: projectsLoading,
@@ -55,7 +57,8 @@ export default function BudgetsPage() {
   });
 
   const costControlLoading = costControlQueries.some((q) => q.isLoading);
-  const isLoading = projectsLoading || (projects.length > 0 && costControlLoading);
+  const isLoading =
+    projectsLoading || (projects.length > 0 && costControlLoading);
 
   // costControlQueries is a fresh array each render, so the memo below depends on
   // the projects and on this snapshot of when each query last settled instead.
@@ -224,9 +227,8 @@ export default function BudgetsPage() {
                         <div className="flex items-center gap-2">
                           <Link
                             href={
-                              routes.projects.allProjects.detail(
-                                row.projectId
-                              ).href
+                              routes.projects.allProjects.detail(row.projectId)
+                                .href
                             }
                             className="hover:text-primary hover:underline"
                           >
@@ -259,8 +261,8 @@ export default function BudgetsPage() {
                       <TableCell
                         className={
                           row.overBudget
-                            ? 'text-right font-semibold tabular-nums text-red-600 dark:text-red-400'
-                            : 'text-right tabular-nums text-emerald-600 dark:text-emerald-400'
+                            ? 'text-right font-semibold text-red-600 tabular-nums dark:text-red-400'
+                            : 'text-right text-emerald-600 tabular-nums dark:text-emerald-400'
                         }
                       >
                         {formatBudgetAmount(row.remaining)}
@@ -291,5 +293,19 @@ export default function BudgetsPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function BudgetsPage() {
+  return (
+    <AccessGate
+      config={FINANCE_LEDGER_ACCESS}
+      subject="view budgets"
+      allowed="roles your organization has given this permission"
+      backHref={routes.finance.href}
+      backLabel="Back to Finance"
+    >
+      <BudgetsPageContent />
+    </AccessGate>
   );
 }

@@ -68,12 +68,14 @@ import { PageHeader } from '@/components/common';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { toast } from '@/lib/styles/toast-styles';
+import { AccessGate } from '@/components/common/access-gate';
+import { FINANCE_EDIT_ACCESS } from '@/nav/access/roles';
 
 interface EditPaymentPageProps {
   params: Promise<{ id: string }>;
 }
 
-export default function EditPaymentPage({ params }: EditPaymentPageProps) {
+function EditPaymentPageContent({ params }: EditPaymentPageProps) {
   const resolvedParams = use(params);
   const id = resolvedParams.id;
   const { data: payment, isLoading, isError } = usePaymentById(id);
@@ -850,5 +852,21 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function EditPaymentPage(
+  props: React.ComponentProps<typeof EditPaymentPageContent>
+) {
+  return (
+    <AccessGate
+      config={FINANCE_EDIT_ACCESS}
+      subject="edit payments"
+      allowed="roles your organization has given this permission"
+      backHref={routes.finance.href}
+      backLabel="Back to Finance"
+    >
+      <EditPaymentPageContent {...props} />
+    </AccessGate>
   );
 }

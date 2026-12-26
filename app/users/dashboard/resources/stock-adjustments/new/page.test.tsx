@@ -24,6 +24,7 @@
  * node: an assertion that fails while printing one hangs the reporter.
  */
 import { afterAll, afterEach, describe, expect, mock, test } from 'bun:test';
+import { grantPageAccess } from '@/test/grant-page-access';
 import * as realAccessHooks from '@tornotron/echno-core/access/hooks';
 import { createElement } from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
@@ -159,6 +160,8 @@ mock.module('@tornotron/echno-core/access/hooks', () => ({
     error: null,
   }),
 }));
+
+grantPageAccess();
 
 const { default: CreateStockAdjustmentPage } = await import('./page');
 

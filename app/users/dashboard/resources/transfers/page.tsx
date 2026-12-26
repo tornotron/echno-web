@@ -22,17 +22,18 @@ import {
   inTransitMeaning,
   totalInTransit,
 } from '@/lib/inventory/site-transfer-legs';
+import { AccessGate } from '@/components/common/access-gate';
+import { SITE_TRANSFER_READ_ACCESS } from '@/nav/access/roles';
 
-export default function SiteTransfersPage() {
+function SiteTransfersPageContent() {
   const { data: transfers = [], isLoading } = useSiteTransfers();
 
-  const { chip, matches: matchesEmployeeFilter } =
-    useEmployeeFilterFromParams({
-      rows: transfers,
-      roles: {
+  const { chip, matches: matchesEmployeeFilter } = useEmployeeFilterFromParams({
+    rows: transfers,
+    roles: {
       sender: (row) => row.sendingPerson?.id,
-      },
-    });
+    },
+  });
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<SiteTransferStatus | 'all'>(
@@ -230,5 +231,19 @@ export default function SiteTransfersPage() {
         projectOptions={projectOptions}
       />
     </div>
+  );
+}
+
+export default function SiteTransfersPage() {
+  return (
+    <AccessGate
+      config={SITE_TRANSFER_READ_ACCESS}
+      subject="view site transfers"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <SiteTransfersPageContent />
+    </AccessGate>
   );
 }

@@ -58,6 +58,8 @@ import {
   getPaymentStatusColor,
   getPaymentTypeColor,
 } from '@/types/finance/payment';
+import { AccessGate } from '@/components/common/access-gate';
+import { FINANCE_LEDGER_ACCESS } from '@/nav/access/roles';
 
 interface PaymentDetailPageProps {
   params: Promise<{
@@ -65,7 +67,7 @@ interface PaymentDetailPageProps {
   }>;
 }
 
-export default function PaymentDetailPage({ params }: PaymentDetailPageProps) {
+function PaymentDetailPageContent({ params }: PaymentDetailPageProps) {
   const resolvedParams = use(params);
   const id = resolvedParams.id;
   const { data: payment, isLoading, isError } = usePaymentById(id);
@@ -332,5 +334,21 @@ export default function PaymentDetailPage({ params }: PaymentDetailPageProps) {
         <PaymentAttribution payment={payment} />
       </div>
     </div>
+  );
+}
+
+export default function PaymentDetailPage(
+  props: React.ComponentProps<typeof PaymentDetailPageContent>
+) {
+  return (
+    <AccessGate
+      config={FINANCE_LEDGER_ACCESS}
+      subject="view payments"
+      allowed="roles your organization has given this permission"
+      backHref={routes.finance.href}
+      backLabel="Back to Finance"
+    >
+      <PaymentDetailPageContent {...props} />
+    </AccessGate>
   );
 }

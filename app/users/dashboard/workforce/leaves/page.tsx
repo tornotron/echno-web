@@ -12,8 +12,10 @@ import { LeaveCharts } from '@/features/leave/components/leave-charts';
 import { Button } from '@/components/shadcn/button';
 import { LayoutDashboard } from 'lucide-react';
 import { routes } from '@/nav';
+import { AccessGate } from '@/components/common/access-gate';
+import { LEAVE_ORG_READ_ACCESS } from '@/nav/access/roles';
 
-export default function LeaveOverviewPage() {
+function LeaveOverviewPageContent() {
   const router = useRouter();
   const { data: employee, isLoading: employeeLoading } =
     useCurrentUserEmployee();
@@ -47,5 +49,19 @@ export default function LeaveOverviewPage() {
         <LeaveCharts requests={orgRequests ?? []} />
       </div>
     </OrgGuard>
+  );
+}
+
+export default function LeaveOverviewPage() {
+  return (
+    <AccessGate
+      config={LEAVE_ORG_READ_ACCESS}
+      subject="view leave across the organization"
+      allowed="roles your organization has given this permission"
+      backHref={routes.href}
+      backLabel="Back to Home"
+    >
+      <LeaveOverviewPageContent />
+    </AccessGate>
   );
 }

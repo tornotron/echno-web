@@ -41,6 +41,8 @@ import {
   ExpenseCategory,
   Expense,
 } from '@/types/finance/expense';
+import { AccessGate } from '@/components/common/access-gate';
+import { EXPENSE_EDIT_ACCESS } from '@/nav/access/roles';
 
 const expenseTypeOptions = Object.entries(ExpenseType).map(([key]) => ({
   value: key,
@@ -68,7 +70,7 @@ interface EditExpensePageProps {
   params: Promise<{ id: string }>;
 }
 
-export default function EditExpensePage({ params }: EditExpensePageProps) {
+function EditExpensePageContent({ params }: EditExpensePageProps) {
   const resolvedParams = use(params);
   const id = Number.parseInt(resolvedParams.id);
   const { data: expense, isLoading, isError } = useExpenseById(id);
@@ -534,5 +536,21 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
         </div>
       </form>
     </div>
+  );
+}
+
+export default function EditExpensePage(
+  props: React.ComponentProps<typeof EditExpensePageContent>
+) {
+  return (
+    <AccessGate
+      config={EXPENSE_EDIT_ACCESS}
+      subject="edit expenses"
+      allowed="roles your organization has given this permission"
+      backHref={routes.finance.href}
+      backLabel="Back to Finance"
+    >
+      <EditExpensePageContent {...props} />
+    </AccessGate>
   );
 }

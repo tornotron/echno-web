@@ -33,6 +33,8 @@ import { InspectionStats } from '@/features/inspections/components/inspection-st
 import { InspectionTable } from '@/features/inspections/components/inspection-table';
 import { inspectionListStats } from '@/features/inspections/lib/inspection-list-stats';
 import { routes } from '@/nav';
+import { AccessGate } from '@/components/common/access-gate';
+import { INSPECTION_READ_ACCESS } from '@/nav/access/roles';
 
 /** Rows per page, as on the QA/QC, Safety and NCR lists. */
 const PAGE_SIZE = 10;
@@ -45,7 +47,7 @@ const PAGE_SIZE = 10;
  * browser, so its totals stopped at 20 and its search missed everything past
  * them.
  */
-export default function InspectionsPage() {
+function InspectionsPageContent() {
   const { data: projects = [] } = useProjects();
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
@@ -282,5 +284,19 @@ export default function InspectionsPage() {
         />
       )}
     </div>
+  );
+}
+
+export default function InspectionsPage() {
+  return (
+    <AccessGate
+      config={INSPECTION_READ_ACCESS}
+      subject="view inspections"
+      allowed="roles your organization has given this permission"
+      backHref={routes.href}
+      backLabel="Back to Home"
+    >
+      <InspectionsPageContent />
+    </AccessGate>
   );
 }

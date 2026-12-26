@@ -19,8 +19,10 @@ import {
 import type { CreateTaskRequest } from '@tornotron/echno-core/task/types';
 import { useDirectAttachmentUpload } from '@/hooks/use-direct-attachment-upload';
 import { AttachmentEntityType } from '@/lib/attachments/entity-types';
+import { AccessGate } from '@/components/common/access-gate';
+import { TASK_CREATE_ACCESS } from '@/nav/access/roles';
 
-export default function NewTaskPage() {
+function NewTaskPageContent() {
   const router = useRouter();
   const params = useParams();
   const projectId = Number.parseInt(params.id as string);
@@ -127,5 +129,19 @@ export default function NewTaskPage() {
         onSubmit={handleSubmit}
       />
     </div>
+  );
+}
+
+export default function NewTaskPage() {
+  return (
+    <AccessGate
+      config={TASK_CREATE_ACCESS}
+      subject="create tasks"
+      allowed="roles your organization has given this permission"
+      backHref={routes.projects.href}
+      backLabel="Back to Projects"
+    >
+      <NewTaskPageContent />
+    </AccessGate>
   );
 }
