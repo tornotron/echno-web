@@ -62,6 +62,15 @@ mock.module('@tornotron/echno-core/project/hooks', () => ({
       : projectHooks.useProjects(),
 }));
 
+import * as realUseCan from '@/hooks/use-can';
+const useCanModule = { ...realUseCan };
+
+mock.module('@/hooks/use-can', () => ({
+  ...useCanModule,
+  useCan: (config: Parameters<typeof useCanModule.useCan>[0]) =>
+    active ? { allowed: true, isLoading: false } : useCanModule.useCan(config),
+}));
+
 const { default: ExpensesPage } =
   await import('@/app/users/dashboard/finance/expenses/page');
 const { default: ReceiptsPage } =
