@@ -40,6 +40,8 @@ import {
   receiptStatusLabels,
 } from '@/types/finance/receipt';
 import { ReceiptRow } from './receipt-row';
+import { Can } from '@/components/common/can';
+import { EXPENSE_CREATE_ACCESS } from '@/nav/access/roles';
 
 export interface ReceiptsTableProps {
   receipts: Receipt[];
@@ -292,9 +294,13 @@ export function ReceiptsTable({
                   </EmptyDescription>
                 </EmptyHeader>
                 {!hasActiveFilters && (
-                  <Button asChild>
-                    <Link href={routes.finance.receipts.new}>New Receipt</Link>
-                  </Button>
+                  <Can config={EXPENSE_CREATE_ACCESS}>
+                    <Button asChild>
+                      <Link href={routes.finance.receipts.new}>
+                        New Receipt
+                      </Link>
+                    </Button>
+                  </Can>
                 )}
               </Empty>
             </CardContent>

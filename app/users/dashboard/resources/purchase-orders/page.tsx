@@ -19,7 +19,11 @@ import { usePurchaseOrders } from '@tornotron/echno-core/purchase-orders/hooks';
 import { PurchaseOrderTable } from '@/features/purchase-orders/components';
 import { PurchaseOrderStatus } from '@tornotron/echno-core/purchase-orders/types';
 import { AccessGate } from '@/components/common/access-gate';
-import { PURCHASE_ORDERS_READ_ACCESS } from '@/nav/access/roles';
+import {
+  PURCHASE_ORDERS_READ_ACCESS,
+  PURCHASE_ORDERS_CREATE_ACCESS,
+} from '@/nav/access/roles';
+import { Can } from '@/components/common/can';
 
 function PurchaseOrdersPageContent() {
   const { data: orders = [], isLoading } = usePurchaseOrders();
@@ -97,12 +101,14 @@ function PurchaseOrdersPageContent() {
         title="Purchase Orders"
         description="Manage vendor purchase orders"
         actions={
-          <Button asChild>
-            <Link href={routes.resources.purchaseOrders.new}>
-              <Plus className="mr-2 h-4 w-4" />
-              Create PO
-            </Link>
-          </Button>
+          <Can config={PURCHASE_ORDERS_CREATE_ACCESS}>
+            <Button asChild>
+              <Link href={routes.resources.purchaseOrders.new}>
+                <Plus className="mr-2 h-4 w-4" />
+                Create PO
+              </Link>
+            </Button>
+          </Can>
         }
       />
 

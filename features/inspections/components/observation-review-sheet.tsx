@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useReducer, useState } from 'react';
-import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { ArrowRight, ExternalLink } from 'lucide-react';
@@ -79,6 +78,8 @@ import {
   draftsReducer,
   leavesNoRegion,
 } from '../lib/region-edits';
+import { GatedLink } from '@/components/common/can';
+import { NCR_READ_ACCESS, INSPECTION_READ_ACCESS } from '@/nav/access/roles';
 
 /** What the backend says when a second decision lands on the same row. */
 export const ALREADY_DECIDED_MESSAGE =
@@ -815,10 +816,18 @@ function ReviewSheetBody({
                       size="sm"
                       className="h-auto p-0"
                     >
-                      <Link href={href} data-testid="outcome-link">
+                      <GatedLink
+                        config={
+                          observation.outcomeKind === ObservationOutcomeKind.NCR
+                            ? NCR_READ_ACCESS
+                            : INSPECTION_READ_ACCESS
+                        }
+                        href={href}
+                        data-testid="outcome-link"
+                      >
                         Open
                         <ExternalLink className="ml-1 h-3 w-3" />
-                      </Link>
+                      </GatedLink>
                     </Button>
                   )}
                 </div>

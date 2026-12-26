@@ -14,6 +14,8 @@ import { FolderKanban, Loader2, Plus } from 'lucide-react';
 import { useProjectSummaries } from '@tornotron/echno-core/project/hooks';
 import { ProjectsGridTable } from '@/features/projects/components';
 import { routes } from '@/nav';
+import { Can } from '@/components/common/can';
+import { PROJECT_CREATE_ACCESS } from '@/nav/access/roles';
 
 /**
  * The grid filters and pages on the client over everything the tenant has,
@@ -63,12 +65,14 @@ export default function ProjectsManagePage() {
         title="All Projects"
         description="Manage and monitor all construction projects"
         actions={
-          <Button asChild>
-            <Link href={routes.projects.allProjects.new}>
-              <Plus className="mr-2 h-4 w-4" />
-              Add Project
-            </Link>
-          </Button>
+          <Can config={PROJECT_CREATE_ACCESS}>
+            <Button asChild>
+              <Link href={routes.projects.allProjects.new}>
+                <Plus className="mr-2 h-4 w-4" />
+                Add Project
+              </Link>
+            </Button>
+          </Can>
         }
       />
       <ProjectsGridTable projects={projects} />

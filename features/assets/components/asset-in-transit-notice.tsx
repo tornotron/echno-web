@@ -1,9 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { Truck } from 'lucide-react';
 import { routes } from '@/nav';
 import type { Asset } from '@/types/resource';
+import { GatedLink } from '@/components/common/can';
+import { SITE_TRANSFER_READ_ACCESS } from '@/nav/access/roles';
 
 /**
  * Says that an asset is on its way to another site, and on which transfer.
@@ -25,7 +26,8 @@ export function AssetInTransitNotice({ asset }: { asset: Asset }) {
       <Truck className="mt-0.5 h-4 w-4 flex-shrink-0" />
       <span>
         In transit on site transfer{' '}
-        <Link
+        <GatedLink
+          config={SITE_TRANSFER_READ_ACCESS}
           href={
             routes.resources.transfers.detail(asset.inTransitSiteTransferId)
               .href
@@ -34,7 +36,7 @@ export function AssetInTransitNotice({ asset }: { asset: Asset }) {
         >
           {asset.inTransitSiteTransferNumber ??
             `#${asset.inTransitSiteTransferId}`}
-        </Link>
+        </GatedLink>
         . It shows at the sending site until the receiving site records it
         arriving, and it cannot be moved any other way until then.
       </span>

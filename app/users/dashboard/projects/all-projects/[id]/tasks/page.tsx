@@ -20,6 +20,8 @@ import Link from 'next/link';
 import { TaskStatus } from '@tornotron/echno-core/task/types';
 import { TaskTable, TaskStatsCard } from '@/features/tasks/components';
 import { routes } from '@/nav';
+import { Can } from '@/components/common/can';
+import { TASK_CREATE_ACCESS } from '@/nav/access/roles';
 
 export default function ProjectTasksPage() {
   const params = useParams();
@@ -54,7 +56,8 @@ export default function ProjectTasksPage() {
     roles: {
       // A task carries several assignees, so no single id answers this.
       assignee: {
-        matches: (task, id) => task.assignees?.some((a) => a.id === id) ?? false,
+        matches: (task, id) =>
+          task.assignees?.some((a) => a.id === id) ?? false,
       },
     },
   });
@@ -174,17 +177,16 @@ export default function ProjectTasksPage() {
         title={`Tasks — ${project.projectName}`}
         description="Manage and track tasks for this project"
         actions={
-          <Button asChild>
-            <Link
-              href={
-                routes.projects.allProjects.detail(projectId).tasks
-                  .new
-              }
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              New Task
-            </Link>
-          </Button>
+          <Can config={TASK_CREATE_ACCESS}>
+            <Button asChild>
+              <Link
+                href={routes.projects.allProjects.detail(projectId).tasks.new}
+              >
+                <Plus className="mr-2 h-4 w-4" />
+                New Task
+              </Link>
+            </Button>
+          </Can>
         }
       />
 

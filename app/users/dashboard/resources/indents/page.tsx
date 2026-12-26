@@ -26,7 +26,8 @@ import { useAllIndentSummaries } from '@tornotron/echno-core/indents/hooks';
 import { IndentTable } from '@/features/indents/components';
 import { IndentStatus } from '@tornotron/echno-core/indents/types';
 import { AccessGate } from '@/components/common/access-gate';
-import { INDENTS_READ_ACCESS } from '@/nav/access/roles';
+import { INDENTS_READ_ACCESS, INDENTS_CREATE_ACCESS } from '@/nav/access/roles';
+import { Can } from '@/components/common/can';
 
 function IndentsPageContent() {
   // The list searches, filters and counts in the browser and the summary
@@ -125,12 +126,14 @@ function IndentsPageContent() {
         title="Indents"
         description="Manage material indent requests"
         actions={
-          <Button asChild>
-            <Link href={routes.resources.indents.new}>
-              <Plus className="mr-2 h-4 w-4" />
-              New Indent
-            </Link>
-          </Button>
+          <Can config={INDENTS_CREATE_ACCESS}>
+            <Button asChild>
+              <Link href={routes.resources.indents.new}>
+                <Plus className="mr-2 h-4 w-4" />
+                New Indent
+              </Link>
+            </Button>
+          </Can>
         }
       />
 

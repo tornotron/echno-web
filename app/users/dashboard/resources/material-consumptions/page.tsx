@@ -19,7 +19,11 @@ import { ConsumptionTable } from '@/features/material-consumptions/components';
 import { ConsumptionType } from '@tornotron/echno-core/materials/types';
 import { useAllMaterialConsumptions } from '@tornotron/echno-core/material-consumption/hooks';
 import { AccessGate } from '@/components/common/access-gate';
-import { MATERIAL_CONSUMPTION_READ_ACCESS } from '@/nav/access/roles';
+import {
+  MATERIAL_CONSUMPTION_READ_ACCESS,
+  MATERIAL_CONSUMPTION_CREATE_ACCESS,
+} from '@/nav/access/roles';
+import { Can } from '@/components/common/can';
 
 function MaterialConsumptionsPageContent() {
   const { data: consumptions = [], isLoading } = useAllMaterialConsumptions();
@@ -101,12 +105,14 @@ function MaterialConsumptionsPageContent() {
         title="Material Consumptions"
         description="Track material usage across projects and tasks"
         actions={
-          <Button asChild>
-            <Link href={routes.resources.materialConsumptions.new}>
-              <Plus className="mr-2 h-4 w-4" />
-              Record Consumption
-            </Link>
-          </Button>
+          <Can config={MATERIAL_CONSUMPTION_CREATE_ACCESS}>
+            <Button asChild>
+              <Link href={routes.resources.materialConsumptions.new}>
+                <Plus className="mr-2 h-4 w-4" />
+                Record Consumption
+              </Link>
+            </Button>
+          </Can>
         }
       />
 

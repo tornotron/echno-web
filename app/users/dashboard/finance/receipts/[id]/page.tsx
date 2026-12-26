@@ -67,6 +67,12 @@ import {
   receiptTypeLabels,
   receiptStatusLabels,
 } from '@/types/finance/receipt';
+import { Can, GatedLink } from '@/components/common/can';
+import {
+  EXPENSE_EDIT_ACCESS,
+  CONSTRUCTION_INVOICES_ACCESS,
+  FINANCE_LEDGER_ACCESS,
+} from '@/nav/access/roles';
 
 interface ReceiptDetailPageProps {
   params: Promise<{
@@ -211,12 +217,14 @@ export default function ReceiptDetailPage({ params }: ReceiptDetailPageProps) {
               <Download className="mr-2 h-4 w-4" />
               Download PDF
             </Button>
-            <Button asChild>
-              <Link href={routes.finance.receipts.detail(receipt.id).edit}>
-                <Edit className="mr-2 h-4 w-4" />
-                Edit
-              </Link>
-            </Button>
+            <Can config={EXPENSE_EDIT_ACCESS}>
+              <Button asChild>
+                <Link href={routes.finance.receipts.detail(receipt.id).edit}>
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit
+                </Link>
+              </Button>
+            </Can>
             <Button
               variant="outline"
               className="text-red-600 hover:text-red-700"
@@ -410,7 +418,8 @@ export default function ReceiptDetailPage({ params }: ReceiptDetailPageProps) {
           </CardHeader>
           <CardContent className="space-y-3">
             {receipt.invoiceId && (
-              <Link
+              <GatedLink
+                config={CONSTRUCTION_INVOICES_ACCESS}
                 href={routes.finance.invoices.detail(receipt.invoiceId).href}
                 className="block"
               >
@@ -425,10 +434,11 @@ export default function ReceiptDetailPage({ params }: ReceiptDetailPageProps) {
                     </div>
                   </div>
                 </div>
-              </Link>
+              </GatedLink>
             )}
             {receipt.paymentId && (
-              <Link
+              <GatedLink
+                config={FINANCE_LEDGER_ACCESS}
                 href={routes.finance.payments.detail(receipt.paymentId).href}
                 className="block"
               >
@@ -443,7 +453,7 @@ export default function ReceiptDetailPage({ params }: ReceiptDetailPageProps) {
                     </div>
                   </div>
                 </div>
-              </Link>
+              </GatedLink>
             )}
             {receipt.projectId && (
               <Link

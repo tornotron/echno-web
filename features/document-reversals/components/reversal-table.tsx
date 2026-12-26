@@ -31,8 +31,9 @@ import {
   EmptyTitle,
 } from '@/components/shadcn/empty';
 import { routes } from '@/nav';
-import { documentHref, documentLabel } from '../lib';
+import { documentAccess, documentHref, documentLabel } from '../lib';
 import type { ReversalDecision } from './decide-reversal-dialog';
+import { GatedLink } from '@/components/common/can';
 
 interface ReversalTableProps {
   reversals: DocumentReversal[];
@@ -89,12 +90,13 @@ export function ReversalTable({
             <TableRow key={reversal.id}>
               <TableCell>
                 <div className="flex flex-col gap-0.5">
-                  <Link
+                  <GatedLink
+                    config={documentAccess(reversal)}
                     href={documentHref(reversal)}
                     className="font-medium underline-offset-2 hover:underline"
                   >
                     {documentLabel(reversal)}
-                  </Link>
+                  </GatedLink>
                   <Link
                     href={routes.resources.reversals.detail(reversal.id).href}
                     className="text-muted-foreground text-xs underline-offset-2 hover:underline"

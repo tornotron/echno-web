@@ -85,6 +85,8 @@ import {
   DetailSummary,
 } from '@/components/shared/detail-summary';
 import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
+import { GatedLink } from '@/components/common/can';
+import { INSPECTION_READ_ACCESS } from '@/nav/access/roles';
 
 export function NcrDetail({ ncrId }: { ncrId: string }) {
   const { data: ncr, isLoading } = useNcrById(ncrId);
@@ -268,7 +270,8 @@ export function NcrDetail({ ncrId }: { ncrId: string }) {
 
         {/* ── Source inspection ───────────────────────────────────────────── */}
         <Card variant="panel" className="p-3">
-          <Link
+          <GatedLink
+            config={INSPECTION_READ_ACCESS}
             href={routes.inspections.detail(ncr.inspectionId).href}
             className="group flex items-start gap-3"
           >
@@ -293,7 +296,7 @@ export function NcrDetail({ ncrId }: { ncrId: string }) {
               )}
             </div>
             <ArrowRight className="text-muted-foreground mt-1 size-4 shrink-0" />
-          </Link>
+          </GatedLink>
           {(defect?.spatialNodeId || inspection?.spatialNodeId) && (
             <div className="mt-2 flex flex-wrap items-center gap-3 pl-12">
               <SpatialBreadcrumb

@@ -37,6 +37,8 @@ import { routes } from '@/nav';
 import { toolboxTalkStatusLabels } from '../lib/labels';
 import { ToolboxTalkLocation } from './ToolboxTalkLocation';
 import { ToolboxTalkPhotos } from './ToolboxTalkPhotos';
+import { Can } from '@/components/common/can';
+import { TOOLBOX_TALK_EDIT_ACCESS } from '@/nav/access/roles';
 
 const SELECT_CLASS =
   'border-input bg-background h-9 rounded-md border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
@@ -130,12 +132,14 @@ export function ToolboxTalkDetail({ talkId }: ToolboxTalkDetailProps) {
         </div>
         <div className="flex flex-wrap gap-2">
           {draft && (
-            <Button variant="outline" size="sm" asChild>
-              <Link href={routes.toolboxTalks.detail(talk.id).edit}>
-                <Pencil className="size-4" />
-                Edit
-              </Link>
-            </Button>
+            <Can config={TOOLBOX_TALK_EDIT_ACCESS}>
+              <Button variant="outline" size="sm" asChild>
+                <Link href={routes.toolboxTalks.detail(talk.id).edit}>
+                  <Pencil className="size-4" />
+                  Edit
+                </Link>
+              </Button>
+            </Can>
           )}
           <Button
             variant="outline"

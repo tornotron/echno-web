@@ -35,6 +35,8 @@ import {
   type IndentSummary,
 } from '@tornotron/echno-core/indents/types';
 import { IndentRow } from './indent-row';
+import { Can } from '@/components/common/can';
+import { INDENTS_CREATE_ACCESS } from '@/nav/access/roles';
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100];
 
@@ -201,9 +203,11 @@ export function IndentTable({
               </EmptyDescription>
             </EmptyHeader>
             {!hasActiveFilters && (
-              <Button asChild>
-                <Link href={routes.resources.indents.new}>New Indent</Link>
-              </Button>
+              <Can config={INDENTS_CREATE_ACCESS}>
+                <Button asChild>
+                  <Link href={routes.resources.indents.new}>New Indent</Link>
+                </Button>
+              </Can>
             )}
           </Empty>
         </CardContent>

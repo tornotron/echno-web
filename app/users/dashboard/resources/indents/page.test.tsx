@@ -4,6 +4,9 @@ import { cleanup, render } from '@testing-library/react';
 import * as realIndentHooks from '@tornotron/echno-core/indents/hooks';
 import * as realNavigation from 'next/navigation';
 import * as realAccessGate from '@/components/common/access-gate';
+import { grantPageAccess } from '@/test/grant-page-access';
+
+grantPageAccess();
 
 /**
  * The indent list searches, filters and counts in the browser, so it has to

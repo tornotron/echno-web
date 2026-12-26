@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
+import { grantPageAccess } from '@/test/grant-page-access';
 import { createElement } from 'react';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import * as realEmployeeHooks from '@tornotron/echno-core/employee/hooks';
@@ -43,6 +44,8 @@ let currentAttempts: Reinspection[] = [];
 
 const scheduleForNcr = mutation();
 const recordOutcome = mutation();
+
+grantPageAccess();
 
 mock.module('@tornotron/echno-core/employee/hooks', () => ({
   ...realEmployeeHooks,

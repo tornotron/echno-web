@@ -33,7 +33,11 @@ import {
 } from '@/features/site-transfers/components';
 import { assetKeys, useAsset } from '@/hooks/assets';
 import { AccessGate } from '@/components/common/access-gate';
-import { SITE_TRANSFER_CREATE_ACCESS } from '@/nav/access/roles';
+import {
+  SITE_TRANSFER_CREATE_ACCESS,
+  INDENTS_READ_ACCESS,
+} from '@/nav/access/roles';
+import { GatedLink } from '@/components/common/can';
 
 function NewSiteTransferPageContent() {
   const router = useRouter();
@@ -222,12 +226,13 @@ function NewSiteTransferPageContent() {
             </Badge>
             — verify quantities against current stock before submitting.
           </span>
-          <Link
+          <GatedLink
+            config={INDENTS_READ_ACCESS}
             href={routes.resources.indents.detail(sourceIndent.id).href}
             className="ml-auto flex-shrink-0 font-medium underline-offset-2 hover:underline"
           >
             View indent
-          </Link>
+          </GatedLink>
         </div>
       )}
 

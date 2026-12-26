@@ -26,6 +26,9 @@ import { cleanup, render } from '@testing-library/react';
 import { ConsumptionType } from '@tornotron/echno-core/materials/types';
 import type { MaterialConsumption } from '@tornotron/echno-core/materials/types';
 import { RecentStockMovements } from './recent-stock-movements';
+import { grantPageAccess } from '@/test/grant-page-access';
+
+grantPageAccess();
 
 afterEach(cleanup);
 

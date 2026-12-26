@@ -50,7 +50,11 @@ import {
   MaterialMovementTimelineTab,
 } from '@/features/materials/components';
 import { AccessGate } from '@/components/common/access-gate';
-import { MATERIALS_READ_ACCESS } from '@/nav/access/roles';
+import {
+  MATERIALS_READ_ACCESS,
+  MATERIALS_EDIT_ACCESS,
+} from '@/nav/access/roles';
+import { Can } from '@/components/common/can';
 
 function MaterialDetailPageContent({
   params,
@@ -175,12 +179,14 @@ function MaterialDetailPageContent({
         }
         actions={
           <>
-            <Button variant="outline" size="sm" asChild>
-              <Link href={routes.resources.materials.detail(id).edit}>
-                <Edit className="mr-2 h-4 w-4" />
-                Edit Material
-              </Link>
-            </Button>
+            <Can config={MATERIALS_EDIT_ACCESS}>
+              <Button variant="outline" size="sm" asChild>
+                <Link href={routes.resources.materials.detail(id).edit}>
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit Material
+                </Link>
+              </Button>
+            </Can>
             <Button
               variant="destructive"
               size="sm"

@@ -55,6 +55,8 @@ import {
   expenseStatusLabels,
   expenseCategoryLabels,
 } from '@/types/finance/expense';
+import { Can } from '@/components/common/can';
+import { EXPENSE_EDIT_ACCESS } from '@/nav/access/roles';
 
 const getStatusColor = (status: ExpenseStatus) => {
   switch (status) {
@@ -195,12 +197,14 @@ export default function ExpenseDetailPage({ params }: ExpenseDetailPageProps) {
               <Download className="mr-2 h-4 w-4" />
               Download PDF
             </Button>
-            <Button asChild>
-              <Link href={routes.finance.expenses.detail(expense.id).edit}>
-                <Edit className="mr-2 h-4 w-4" />
-                Edit
-              </Link>
-            </Button>
+            <Can config={EXPENSE_EDIT_ACCESS}>
+              <Button asChild>
+                <Link href={routes.finance.expenses.detail(expense.id).edit}>
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit
+                </Link>
+              </Button>
+            </Can>
             <Button
               variant="outline"
               className="text-red-600 hover:text-red-700"

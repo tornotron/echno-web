@@ -35,6 +35,8 @@ import {
   type PurchaseOrder,
 } from '@tornotron/echno-core/purchase-orders/types';
 import { PurchaseOrderRow } from './purchase-order-row';
+import { Can } from '@/components/common/can';
+import { PURCHASE_ORDERS_CREATE_ACCESS } from '@/nav/access/roles';
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100];
 
@@ -202,11 +204,13 @@ export function PurchaseOrderTable({
               </EmptyDescription>
             </EmptyHeader>
             {!hasActiveFilters && (
-              <Button asChild>
-                <Link href={routes.resources.purchaseOrders.new}>
-                  Create PO
-                </Link>
-              </Button>
+              <Can config={PURCHASE_ORDERS_CREATE_ACCESS}>
+                <Button asChild>
+                  <Link href={routes.resources.purchaseOrders.new}>
+                    Create PO
+                  </Link>
+                </Button>
+              </Can>
             )}
           </Empty>
         </CardContent>

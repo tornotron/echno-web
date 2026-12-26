@@ -38,6 +38,8 @@ import { TaskStatus } from '@tornotron/echno-core/task/types';
 import { EmployeeAvatar } from '@/components/shared/employee-avatar';
 import { routes } from '@/nav';
 import { usePrefetchTask } from '@tornotron/echno-core/task/hooks';
+import { Can } from '@/components/common/can';
+import { TASK_CREATE_ACCESS } from '@/nav/access/roles';
 
 // ---------------------------------------------------------------------------
 // Status helpers
@@ -407,16 +409,18 @@ export function TaskTable({
                 </EmptyDescription>
               </EmptyHeader>
               {!hasActiveFilters && (
-                <Button asChild>
-                  <Link
-                    href={
-                      routes.projects.allProjects.detail(projectId).tasks.new
-                    }
-                  >
-                    <Plus className="mr-2 h-4 w-4" />
-                    New Task
-                  </Link>
-                </Button>
+                <Can config={TASK_CREATE_ACCESS}>
+                  <Button asChild>
+                    <Link
+                      href={
+                        routes.projects.allProjects.detail(projectId).tasks.new
+                      }
+                    >
+                      <Plus className="mr-2 h-4 w-4" />
+                      New Task
+                    </Link>
+                  </Button>
+                </Can>
               )}
             </Empty>
           </CardContent>
@@ -574,14 +578,18 @@ export function TaskTable({
               </EmptyDescription>
             </EmptyHeader>
             {!hasActiveFilters && (
-              <Button asChild>
-                <Link
-                  href={routes.projects.allProjects.detail(projectId).tasks.new}
-                >
-                  <Plus className="mr-2 h-4 w-4" />
-                  New Task
-                </Link>
-              </Button>
+              <Can config={TASK_CREATE_ACCESS}>
+                <Button asChild>
+                  <Link
+                    href={
+                      routes.projects.allProjects.detail(projectId).tasks.new
+                    }
+                  >
+                    <Plus className="mr-2 h-4 w-4" />
+                    New Task
+                  </Link>
+                </Button>
+              </Can>
             )}
           </Empty>
         )}

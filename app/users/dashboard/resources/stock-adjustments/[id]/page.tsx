@@ -85,7 +85,10 @@ import {
   STOCK_ADJUSTMENT_DELETE_ACCESS,
   STOCK_ADJUSTMENT_EDIT_ACCESS,
   STOCK_ADJUSTMENT_READ_ACCESS,
+  STOCK_ADJUSTMENT_CREATE_ACCESS,
+  SITE_TRANSFER_READ_ACCESS,
 } from '@/nav/access/roles';
+import { Can, GatedLink } from '@/components/common/can';
 
 const handleDownloadPDF = () => {
   toast.success('Downloading stock adjustment report...');
@@ -271,12 +274,14 @@ function StockAdjustmentDetailPageContent({
             </>
           ) : (
             amendment.rejected && (
-              <Button variant="outline" asChild>
-                <Link href={duplicateHref}>
-                  <CopyPlus className="mr-2 h-4 w-4" />
-                  Raise a fresh adjustment
-                </Link>
-              </Button>
+              <Can config={STOCK_ADJUSTMENT_CREATE_ACCESS}>
+                <Button variant="outline" asChild>
+                  <Link href={duplicateHref}>
+                    <CopyPlus className="mr-2 h-4 w-4" />
+                    Raise a fresh adjustment
+                  </Link>
+                </Button>
+              </Can>
             )
           )
         }
@@ -787,14 +792,15 @@ function StockAdjustmentDetailPageContent({
             <Separator />
 
             <div>
-              <Link
+              <GatedLink
+                config={SITE_TRANSFER_READ_ACCESS}
                 href={routes.resources.transfers.detail(sourceTransferId).href}
               >
                 <Button className="w-full" variant="outline">
                   <ExternalLink className="mr-2 h-4 w-4" />
                   Open the site transfer
                 </Button>
-              </Link>
+              </GatedLink>
             </div>
           </CardContent>
         </Card>

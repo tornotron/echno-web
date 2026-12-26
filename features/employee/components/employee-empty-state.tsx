@@ -10,6 +10,8 @@ import {
 } from '@/components/shadcn/empty';
 import { Button } from '@/components/shadcn/button';
 import { PageHeader } from '@/components/common';
+import { Can } from '@/components/common/can';
+import { INVITATION_ACCESS } from '@/nav/access/roles';
 
 export function EmployeeEmptyState() {
   return (
@@ -28,12 +30,14 @@ export function EmployeeEmptyState() {
             Get started by inviting your first employee.
           </EmptyDescription>
         </EmptyHeader>
-        <Button asChild>
-          <Link href={routes.workforce.employees.invitations.new}>
-            <UserPlus className="mr-2 h-4 w-4" />
-            Create Invitation
-          </Link>
-        </Button>
+        <Can config={INVITATION_ACCESS}>
+          <Button asChild>
+            <Link href={routes.workforce.employees.invitations.new}>
+              <UserPlus className="mr-2 h-4 w-4" />
+              Create Invitation
+            </Link>
+          </Button>
+        </Can>
       </Empty>
     </div>
   );

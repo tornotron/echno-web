@@ -51,6 +51,11 @@ import {
   WidgetError,
   WidgetLoading,
 } from './dashboard-widgets';
+import { Can } from '@/components/common/can';
+import {
+  LEAVE_ORG_READ_ACCESS,
+  MATERIALS_READ_ACCESS,
+} from '@/nav/access/roles';
 
 /** Income this month from the profit and loss report, against last month. */
 export function IncomeStatCard() {
@@ -227,11 +232,13 @@ export function LeaveSection() {
         title="Recent Leave Requests"
         description="Latest requests across the organization"
         action={
-          <Button variant="ghost" size="sm" asChild>
-            <Link href={routes.workforce.leaves.href}>
-              View all <ArrowRight className="ml-1 h-4 w-4" />
-            </Link>
-          </Button>
+          <Can config={LEAVE_ORG_READ_ACCESS}>
+            <Button variant="ghost" size="sm" asChild>
+              <Link href={routes.workforce.leaves.href}>
+                View all <ArrowRight className="ml-1 h-4 w-4" />
+              </Link>
+            </Button>
+          </Can>
         }
       >
         {body(
@@ -350,11 +357,13 @@ export function InventorySection() {
       title="Inventory"
       description="Stock on hand across the organization"
       action={
-        <Button variant="ghost" size="sm" asChild>
-          <Link href={routes.resources.materials.href}>
-            Materials <ArrowRight className="ml-1 h-4 w-4" />
-          </Link>
-        </Button>
+        <Can config={MATERIALS_READ_ACCESS}>
+          <Button variant="ghost" size="sm" asChild>
+            <Link href={routes.resources.materials.href}>
+              Materials <ArrowRight className="ml-1 h-4 w-4" />
+            </Link>
+          </Button>
+        </Can>
       }
     >
       {content}

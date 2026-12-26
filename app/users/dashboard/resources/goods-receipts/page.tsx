@@ -18,7 +18,11 @@ import {
 import { useGRNs } from '@tornotron/echno-core/grn/hooks';
 import { GoodsReceiptTable } from '@/features/grn/components';
 import { AccessGate } from '@/components/common/access-gate';
-import { GOODS_RECEIPTS_READ_ACCESS } from '@/nav/access/roles';
+import {
+  GOODS_RECEIPTS_READ_ACCESS,
+  GOODS_RECEIPTS_CREATE_ACCESS,
+} from '@/nav/access/roles';
+import { Can } from '@/components/common/can';
 
 function GoodsReceiptsPageContent() {
   const { data: grns = [], isLoading } = useGRNs();
@@ -88,12 +92,14 @@ function GoodsReceiptsPageContent() {
         title="Goods Receipts"
         description="Manage goods received notes"
         actions={
-          <Button asChild>
-            <Link href={routes.resources.goodsReceipts.new}>
-              <Plus className="mr-2 h-4 w-4" />
-              Record GRN
-            </Link>
-          </Button>
+          <Can config={GOODS_RECEIPTS_CREATE_ACCESS}>
+            <Button asChild>
+              <Link href={routes.resources.goodsReceipts.new}>
+                <Plus className="mr-2 h-4 w-4" />
+                Record GRN
+              </Link>
+            </Button>
+          </Can>
         }
       />
 

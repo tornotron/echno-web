@@ -35,6 +35,8 @@ import {
   type MaterialConsumption,
 } from '@tornotron/echno-core/materials/types';
 import { ConsumptionRow } from './consumption-row';
+import { Can } from '@/components/common/can';
+import { MATERIAL_CONSUMPTION_CREATE_ACCESS } from '@/nav/access/roles';
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100];
 
@@ -195,11 +197,13 @@ export function ConsumptionTable({
               </EmptyDescription>
             </EmptyHeader>
             {!hasActiveFilters && (
-              <Button asChild>
-                <Link href={routes.resources.materialConsumptions.new}>
-                  Record Consumption
-                </Link>
-              </Button>
+              <Can config={MATERIAL_CONSUMPTION_CREATE_ACCESS}>
+                <Button asChild>
+                  <Link href={routes.resources.materialConsumptions.new}>
+                    Record Consumption
+                  </Link>
+                </Button>
+              </Can>
             )}
           </Empty>
         </CardContent>

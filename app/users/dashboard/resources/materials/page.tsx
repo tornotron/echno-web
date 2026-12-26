@@ -16,7 +16,11 @@ import {
   RecentStockMovements,
 } from '@/features/materials/components';
 import { AccessGate } from '@/components/common/access-gate';
-import { MATERIALS_READ_ACCESS } from '@/nav/access/roles';
+import {
+  MATERIALS_READ_ACCESS,
+  MATERIALS_CREATE_ACCESS,
+} from '@/nav/access/roles';
+import { Can } from '@/components/common/can';
 
 function MaterialsPageContent() {
   const { data: materials = [], isLoading, isError } = useMaterials();
@@ -46,12 +50,14 @@ function MaterialsPageContent() {
         title="Materials"
         description="Manage and track all materials in your inventory"
         actions={
-          <Button asChild>
-            <Link href={routes.resources.materials.new}>
-              <Plus className="mr-2 h-4 w-4" />
-              Add Material
-            </Link>
-          </Button>
+          <Can config={MATERIALS_CREATE_ACCESS}>
+            <Button asChild>
+              <Link href={routes.resources.materials.new}>
+                <Plus className="mr-2 h-4 w-4" />
+                Add Material
+              </Link>
+            </Button>
+          </Can>
         }
       />
 

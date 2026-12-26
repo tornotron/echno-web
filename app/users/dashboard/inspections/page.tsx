@@ -34,7 +34,11 @@ import { InspectionTable } from '@/features/inspections/components/inspection-ta
 import { inspectionListStats } from '@/features/inspections/lib/inspection-list-stats';
 import { routes } from '@/nav';
 import { AccessGate } from '@/components/common/access-gate';
-import { INSPECTION_READ_ACCESS } from '@/nav/access/roles';
+import {
+  INSPECTION_READ_ACCESS,
+  INSPECTION_CREATE_ACCESS,
+} from '@/nav/access/roles';
+import { Can } from '@/components/common/can';
 
 /** Rows per page, as on the QA/QC, Safety and NCR lists. */
 const PAGE_SIZE = 10;
@@ -116,12 +120,14 @@ function InspectionsPageContent() {
         title="Work Inspection Reports"
         description="Track and manage construction site inspections"
         actions={
-          <Button asChild className="w-full sm:w-auto">
-            <Link href={routes.inspections.new}>
-              <Plus className="mr-2 h-4 w-4" />
-              New Inspection
-            </Link>
-          </Button>
+          <Can config={INSPECTION_CREATE_ACCESS}>
+            <Button asChild className="w-full sm:w-auto">
+              <Link href={routes.inspections.new}>
+                <Plus className="mr-2 h-4 w-4" />
+                New Inspection
+              </Link>
+            </Button>
+          </Can>
         }
       />
 

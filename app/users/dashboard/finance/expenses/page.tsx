@@ -10,6 +10,8 @@ import Link from 'next/link';
 import { routes } from '@/nav';
 import { ExpenseStatus } from '@/types/finance/expense';
 import { ExpensesTable } from '@/features/expenses';
+import { Can } from '@/components/common/can';
+import { EXPENSE_CREATE_ACCESS } from '@/nav/access/roles';
 
 export default function ExpensesPage() {
   const { data: expenses = [], isLoading, isError } = useExpenses();
@@ -42,9 +44,11 @@ export default function ExpensesPage() {
         title="Expenses"
         description="Track expenses, manage approvals, and monitor reimbursements"
         actions={
-          <Button asChild>
-            <Link href={routes.finance.expenses.new}>New Expense</Link>
-          </Button>
+          <Can config={EXPENSE_CREATE_ACCESS}>
+            <Button asChild>
+              <Link href={routes.finance.expenses.new}>New Expense</Link>
+            </Button>
+          </Can>
         }
       />
 

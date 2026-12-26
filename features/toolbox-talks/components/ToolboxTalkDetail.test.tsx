@@ -16,6 +16,9 @@ import {
   settled,
   state,
 } from '../test/core-mocks';
+import { grantPageAccess } from '@/test/grant-page-access';
+
+grantPageAccess();
 
 installCoreMocks();
 

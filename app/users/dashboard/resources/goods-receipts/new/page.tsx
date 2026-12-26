@@ -25,7 +25,11 @@ import {
   type GoodsReceiptSubmitData,
 } from '@/features/grn/components';
 import { AccessGate } from '@/components/common/access-gate';
-import { GOODS_RECEIPTS_CREATE_ACCESS } from '@/nav/access/roles';
+import {
+  GOODS_RECEIPTS_CREATE_ACCESS,
+  PURCHASE_ORDERS_READ_ACCESS,
+} from '@/nav/access/roles';
+import { GatedLink } from '@/components/common/can';
 
 function NewGRNPageContent() {
   const queryClient = useQueryClient();
@@ -160,12 +164,13 @@ function NewGRNPageContent() {
             </Badge>
             — adjust received quantities to match what was actually delivered.
           </span>
-          <Link
+          <GatedLink
+            config={PURCHASE_ORDERS_READ_ACCESS}
             href={routes.resources.purchaseOrders.detail(sourcePO.id).href}
             className="ml-auto flex-shrink-0 font-medium underline-offset-2 hover:underline"
           >
             View PO
-          </Link>
+          </GatedLink>
         </div>
       )}
 

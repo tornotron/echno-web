@@ -35,6 +35,8 @@ import {
 import { useStorageLocationStock } from '@tornotron/echno-core/inventory-transactions/hooks';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
 import type { LocationMaterialStock } from '@tornotron/echno-core/inventory-transactions/types';
+import { useCan } from '@/hooks/use-can';
+import { MATERIALS_READ_ACCESS } from '@/nav/access/roles';
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
 
@@ -61,6 +63,7 @@ export function StorageLocationStockTab({
   storageLocationId,
 }: StorageLocationStockTabProps) {
   const router = useRouter();
+  const { allowed: canOpenMaterial } = useCan(MATERIALS_READ_ACCESS);
   const { data: locationStock, isLoading } =
     useStorageLocationStock(storageLocationId);
   const { data: projects = [] } = useProjects();
@@ -299,25 +302,23 @@ export function StorageLocationStockTab({
                   {paginatedMaterials.map((m) => (
                     <TableRow
                       key={m.materialId}
-                      role="button"
-                      tabIndex={0}
-                      className="cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
-                      onClick={() =>
-                        router.push(
-                          routes.resources.materials.detail(m.materialId).href
-                        )
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === ' ') {
+                      {...(canOpenMaterial && {
+                        role: 'button',
+                        tabIndex: 0,
+                        className:
+                          'cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/50',
+                        onClick: () =>
+                          router.push(
+                            routes.resources.materials.detail(m.materialId).href
+                          ),
+                        onKeyDown: (e: React.KeyboardEvent) => {
+                          if (e.key !== ' ' && e.key !== 'Enter') return;
                           e.preventDefault();
                           router.push(
                             routes.resources.materials.detail(m.materialId).href
                           );
-                        } else if (e.key === 'Enter')
-                          router.push(
-                            routes.resources.materials.detail(m.materialId).href
-                          );
-                      }}
+                        },
+                      })}
                     >
                       <TableCell
                         className="pl-5"

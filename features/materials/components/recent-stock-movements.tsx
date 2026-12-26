@@ -1,10 +1,11 @@
-import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
 import { Badge } from '@/components/shadcn/badge';
 import { routes } from '@/nav';
 import { employeeFilterHref } from '@/hooks/use-employee-filter';
 import type { MaterialConsumption } from '@tornotron/echno-core/materials/types';
+import { GatedLink } from '@/components/common/can';
+import { MATERIAL_CONSUMPTION_READ_ACCESS } from '@/nav/access/roles';
 
 interface RecentStockMovementsProps {
   consumptions: MaterialConsumption[];
@@ -27,13 +28,14 @@ export function RecentStockMovements({
         <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           Recent Stock Movements
         </p>
-        <Link
+        <GatedLink
+          config={MATERIAL_CONSUMPTION_READ_ACCESS}
           href={routes.resources.materialConsumptions.href}
           className="flex items-center gap-0.5 text-xs text-blue-600 hover:underline dark:text-blue-400"
         >
           View all movements
           <ArrowUpRight className="h-3 w-3" />
-        </Link>
+        </GatedLink>
       </CardHeader>
       <CardContent className="p-0">
         {recent.length === 0 ? (
@@ -79,7 +81,8 @@ export function RecentStockMovements({
                   is the answer and not one page of it.
                 */}
                 {c.createdBy?.id ? (
-                  <Link
+                  <GatedLink
+                    config={MATERIAL_CONSUMPTION_READ_ACCESS}
                     href={employeeFilterHref(
                       routes.resources.materialConsumptions.href,
                       c.createdBy.id,
@@ -88,7 +91,7 @@ export function RecentStockMovements({
                     className="max-w-[96px] truncate text-xs text-zinc-500 hover:underline dark:text-zinc-400"
                   >
                     {c.createdBy.name}
-                  </Link>
+                  </GatedLink>
                 ) : (
                   <span className="max-w-[96px] truncate text-xs text-zinc-500 dark:text-zinc-400">
                     {c.createdBy.name}

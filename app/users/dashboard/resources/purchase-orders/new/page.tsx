@@ -27,7 +27,11 @@ import {
   type PurchaseOrderSubmitData,
 } from '@/features/purchase-orders/components';
 import { AccessGate } from '@/components/common/access-gate';
-import { PURCHASE_ORDERS_CREATE_ACCESS } from '@/nav/access/roles';
+import {
+  PURCHASE_ORDERS_CREATE_ACCESS,
+  INDENTS_READ_ACCESS,
+} from '@/nav/access/roles';
+import { GatedLink } from '@/components/common/can';
 
 function NewPurchaseOrderPageContent() {
   const router = useRouter();
@@ -166,12 +170,13 @@ function NewPurchaseOrderPageContent() {
             </Badge>
             — review quantities against current stock before creating.
           </span>
-          <Link
+          <GatedLink
+            config={INDENTS_READ_ACCESS}
             href={routes.resources.indents.detail(sourceIndent.id).href}
             className="ml-auto flex-shrink-0 font-medium underline-offset-2 hover:underline"
           >
             View indent
-          </Link>
+          </GatedLink>
         </div>
       )}
 

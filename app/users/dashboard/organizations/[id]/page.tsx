@@ -38,6 +38,8 @@ import {
   mayOpenScreen,
 } from '@/features/access';
 import { useCurrentUserAccess } from '@tornotron/echno-core/access/hooks';
+import { Can } from '@/components/common/can';
+import { ORG_PROFILE_EDIT_ACCESS } from '@/nav/access/roles';
 
 type OrganizationTab = 'overview' | 'settings' | 'hierarchy' | 'access';
 
@@ -226,12 +228,14 @@ export default function OrganizationDetailPage({
                 Set as Default
               </Button>
             )}
-            <Link href={routes.organizations.detail(organization.id).edit}>
-              <Button>
-                <Edit className="mr-2 h-4 w-4" />
-                Edit Organization
-              </Button>
-            </Link>
+            <Can config={ORG_PROFILE_EDIT_ACCESS}>
+              <Link href={routes.organizations.detail(organization.id).edit}>
+                <Button>
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit Organization
+                </Button>
+              </Link>
+            </Can>
           </div>
         </div>
       </div>

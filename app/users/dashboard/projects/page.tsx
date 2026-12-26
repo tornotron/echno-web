@@ -16,6 +16,8 @@ import {
   EmptyDescription,
 } from '@/components/shadcn/empty';
 import { routes } from '@/nav';
+import { Can } from '@/components/common/can';
+import { PROJECT_CREATE_ACCESS } from '@/nav/access/roles';
 
 export default function ProjectsOverviewPage() {
   const { data: user, isLoading: isUserLoading } = useUser();
@@ -46,12 +48,14 @@ export default function ProjectsOverviewPage() {
                 team members.
               </EmptyDescription>
             </EmptyHeader>
-            <Button asChild>
-              <Link href={routes.projects.allProjects.new}>
-                <Plus className="mr-2 h-4 w-4" />
-                Create Project
-              </Link>
-            </Button>
+            <Can config={PROJECT_CREATE_ACCESS}>
+              <Button asChild>
+                <Link href={routes.projects.allProjects.new}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Create Project
+                </Link>
+              </Button>
+            </Can>
           </Empty>
         </div>
       ) : (

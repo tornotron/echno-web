@@ -124,7 +124,11 @@ import {
   ISSUE_CREATE_ACCESS,
   PROJECT_TEAM_ADD_ACCESS,
   PROJECT_TEAM_REMOVE_ACCESS,
+  INSPECTION_CREATE_ACCESS,
+  PROJECT_EDIT_ACCESS,
+  TASK_CREATE_ACCESS,
 } from '@/nav/access/roles';
+import { Can } from '@/components/common/can';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -347,12 +351,14 @@ export default function ProjectDashboardPage() {
           </Badge>
         }
         actions={
-          <Button variant="outline" size="sm" asChild>
-            <Link href={routes.projects.allProjects.detail(project.id).edit}>
-              <Edit className="mr-2 h-4 w-4" />
-              Edit Project
-            </Link>
-          </Button>
+          <Can config={PROJECT_EDIT_ACCESS}>
+            <Button variant="outline" size="sm" asChild>
+              <Link href={routes.projects.allProjects.detail(project.id).edit}>
+                <Edit className="mr-2 h-4 w-4" />
+                Edit Project
+              </Link>
+            </Button>
+          </Can>
         }
       />
 
@@ -897,30 +903,35 @@ export default function ProjectDashboardPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start"
-                    asChild
-                  >
-                    <Link
-                      href={
-                        routes.projects.allProjects.detail(project.id).tasks.new
-                      }
+                  <Can config={TASK_CREATE_ACCESS}>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start"
+                      asChild
                     >
-                      <ListTodo className="mr-2 h-4 w-4" />
-                      Create Task
-                    </Link>
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start"
-                    asChild
-                  >
-                    <Link href={routes.inspections.new}>
-                      <ClipboardCheck className="mr-2 h-4 w-4" />
-                      Schedule Inspection
-                    </Link>
-                  </Button>
+                      <Link
+                        href={
+                          routes.projects.allProjects.detail(project.id).tasks
+                            .new
+                        }
+                      >
+                        <ListTodo className="mr-2 h-4 w-4" />
+                        Create Task
+                      </Link>
+                    </Button>
+                  </Can>
+                  <Can config={INSPECTION_CREATE_ACCESS}>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start"
+                      asChild
+                    >
+                      <Link href={routes.inspections.new}>
+                        <ClipboardCheck className="mr-2 h-4 w-4" />
+                        Schedule Inspection
+                      </Link>
+                    </Button>
+                  </Can>
                   {canWriteIssues && (
                     <Button
                       variant="outline"

@@ -39,6 +39,8 @@ import { EmployeeAvatar } from '@/components/shared/employee-avatar';
 import { routes } from '@/nav';
 import { usePrefetchTask } from '@tornotron/echno-core/task/hooks';
 import { TaskStatsCard } from './task-stats-card';
+import { Can } from '@/components/common/can';
+import { TASK_CREATE_ACCESS } from '@/nav/access/roles';
 
 interface TasksListProps {
   tasks: Task[];
@@ -254,18 +256,19 @@ export function TasksList({ tasks, projects }: TasksListProps) {
 
           {/* New Task — only visible when a project is selected */}
           {selectedProjectId && (
-            <Button asChild size="sm">
-              <Link
-                href={
-                  routes.projects.allProjects.detail(
-                    selectedProjectId
-                  ).tasks.new
-                }
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                New Task
-              </Link>
-            </Button>
+            <Can config={TASK_CREATE_ACCESS}>
+              <Button asChild size="sm">
+                <Link
+                  href={
+                    routes.projects.allProjects.detail(selectedProjectId).tasks
+                      .new
+                  }
+                >
+                  <Plus className="mr-2 h-4 w-4" />
+                  New Task
+                </Link>
+              </Button>
+            </Can>
           )}
         </CardHeader>
 

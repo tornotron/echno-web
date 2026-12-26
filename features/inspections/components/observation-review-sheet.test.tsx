@@ -12,6 +12,9 @@ import {
   ObservationSource,
 } from '@tornotron/echno-core/inspection/types';
 import type { Observation } from '@tornotron/echno-core/inspection/types';
+import { grantPageAccess } from '@/test/grant-page-access';
+
+grantPageAccess();
 
 /**
  * The observation queue and review drawer (#436). What is pinned: the queue
@@ -70,9 +73,7 @@ mock.module('@/hooks/inspection', () => ({
     if (id !== undefined) rowEvidenceCalls.push(id);
     return { data: id ? evidence : undefined, isLoading: false };
   },
-  useObservationPageEvidence: (
-    observations: readonly { id: string }[]
-  ) => {
+  useObservationPageEvidence: (observations: readonly { id: string }[]) => {
     pageEvidenceCalls.push(observations.map((o) => o.id));
     return new Map(
       observations.map((o) => [

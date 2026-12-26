@@ -40,6 +40,8 @@ import {
   DeleteAttachmentDialog,
 } from '@/features/tasks/components';
 import { routes } from '@/nav';
+import { Can } from '@/components/common/can';
+import { TASK_EDIT_ACCESS } from '@/nav/access/roles';
 
 // ---------------------------------------------------------------------------
 // Status colour helper
@@ -134,18 +136,20 @@ export default function TaskDetailPage({ params }: PageProps) {
           ) : undefined
         }
         actions={
-          <Button variant="outline" size="sm" asChild>
-            <Link
-              href={
-                routes.projects.allProjects
-                  .detail(projectId)
-                  .tasks.detail(task.id).edit
-              }
-            >
-              <Edit className="mr-2 h-4 w-4" />
-              Edit Task
-            </Link>
-          </Button>
+          <Can config={TASK_EDIT_ACCESS}>
+            <Button variant="outline" size="sm" asChild>
+              <Link
+                href={
+                  routes.projects.allProjects
+                    .detail(projectId)
+                    .tasks.detail(task.id).edit
+                }
+              >
+                <Edit className="mr-2 h-4 w-4" />
+                Edit Task
+              </Link>
+            </Button>
+          </Can>
         }
       />
 

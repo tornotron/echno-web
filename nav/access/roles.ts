@@ -508,6 +508,19 @@ export const CHECKLIST_EDIT_ACCESS: AccessConfig = {
   allMatrixPermissions: ['inspection-checklists:read'],
 } as const;
 
+/**
+ * Creating a checklist, by hand or from a starter:
+ * `inspection-checklists:create`. A new one opens in the builder, so the
+ * reader must be able to edit it too.
+ */
+export const CHECKLIST_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'inspection-checklists:create',
+  allMatrixPermissions: [
+    'inspection-checklists:edit',
+    'inspection-checklists:read',
+  ],
+} as const;
+
 /** `POST` and `PATCH /project/web`: `projects:create` and `projects:edit`. */
 export const PROJECT_CREATE_ACCESS: AccessConfig = {
   matrixPermission: 'projects:create',
@@ -824,3 +837,30 @@ export function getPermissionsForRole(role?: Role): Permission[] {
   if (!role) return [];
   return ROLE_PERMISSIONS[role];
 }
+
+/**
+ * The holiday calendar and working week (`HolidayControllerWeb`): declaring a
+ * holiday is `working-time:create`, changing one or the working week
+ * `working-time:edit`, removing one `working-time:delete`. Every member reads
+ * them.
+ */
+export const HOLIDAY_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'working-time:create',
+} as const;
+
+export const HOLIDAY_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'working-time:edit',
+} as const;
+
+export const HOLIDAY_DELETE_ACCESS: AccessConfig = {
+  matrixPermission: 'working-time:delete',
+} as const;
+
+/** The holiday calendar page, for a reader who may change any of it. */
+export const HOLIDAY_MANAGE_ACCESS: AccessConfig = {
+  anyMatrixPermission: [
+    'working-time:create',
+    'working-time:edit',
+    'working-time:delete',
+  ],
+} as const;
