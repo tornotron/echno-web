@@ -34,8 +34,12 @@ import {
 } from '@/components/shadcn/select';
 import { cn } from '@/lib/utils/index';
 import { ProjectStatus } from '@tornotron/echno-core/project/types';
-import { TaskStatus } from '@tornotron/echno-core/task/types';
-import type { Project } from '@tornotron/echno-core/project/types';
+import { useProjectActivity } from '@tornotron/echno-core/project/hooks';
+import type {
+  Project,
+  ProjectActivity,
+  ProjectStats,
+} from '@tornotron/echno-core/project/types';
 import { formatPercent, wholePercent } from '../lib/progress-format';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -84,17 +88,6 @@ const HEALTH_CONFIG: ChartConfig = {
 
 // ─── Period helpers ───────────────────────────────────────────────────────────
 
-function getAvailableYears(projects: Project[]): number[] {
-  const years = new Set<number>();
-  const now = new Date().getFullYear();
-  for (const p of projects) {
-    const d = p.startDate ?? p.createdAt;
-    if (d) years.add(d.getFullYear());
-  }
-  years.add(now);
-  return [...years].toSorted((a, b) => b - a);
-}
-
 function getAvailableMonths(year: number): { value: number; label: string }[] {
   const now = new Date();
   const maxMonth = year === now.getFullYear() ? now.getMonth() : 11;
@@ -106,49 +99,23 @@ function getAvailableMonths(year: number): { value: number; label: string }[] {
 
 // ─── Data builders ────────────────────────────────────────────────────────────
 
-function buildActivityTimeline(
-  projects: Project[],
-  period: Period,
-  year: number,
-  month: number
-) {
+/**
+ * The server's buckets labelled for the axis. A year shows only the months
+ * that have ended.
+ */
+function activityTimeline(activity: ProjectActivity | undefined) {
+  if (!activity) return [];
   const now = new Date();
-  type Bucket = { key: string; start: Date; end: Date };
-  let buckets: Bucket[] = [];
-
-  if (period === 'month') {
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const weekRanges = [
-      { start: 1, end: 7 },
-      { start: 8, end: 14 },
-      { start: 15, end: 21 },
-      { start: 22, end: 28 },
-    ];
-    if (daysInMonth > 28) weekRanges.push({ start: 29, end: daysInMonth });
-    buckets = weekRanges.map(({ start, end }, i) => ({
-      key: `Wk ${i + 1}`,
-      start: new Date(year, month, start, 0, 0, 0, 0),
-      end: new Date(year, month, end, 23, 59, 59, 999),
-    }));
-  } else {
-    buckets = MONTHS.map((label, mi) => ({
-      key: label,
-      start: new Date(year, mi, 1, 0, 0, 0, 0),
-      end: new Date(year, mi + 1, 0, 23, 59, 59, 999),
-    })).filter(({ end }) => end <= now);
-  }
-
-  return buckets.map(({ key, start, end }) => ({
-    month: key,
-    started: projects.filter((p) => {
-      const d = p.startDate ?? p.createdAt;
-      if (!d) return false;
-      return d >= start && d <= end;
-    }).length,
-    completed: projects.filter((p) => {
-      if (!p.endDate || p.status !== ProjectStatus.completed) return false;
-      return p.endDate >= start && p.endDate <= end;
-    }).length,
+  const buckets =
+    activity.month === null
+      ? activity.buckets.filter(
+          (b) => new Date(activity.year, b.number, 0, 23, 59, 59, 999) <= now
+        )
+      : activity.buckets;
+  return buckets.map((b) => ({
+    month: activity.month === null ? MONTHS[b.number - 1] : `Wk ${b.number}`,
+    started: b.started,
+    completed: b.completed,
   }));
 }
 
@@ -169,51 +136,20 @@ function buildRadialData(projects: Project[]) {
     }));
 }
 
-function buildHealthRadar(projects: Project[]) {
-  if (projects.length === 0) return [];
-  const now = new Date();
-
-  const avgProgress = wholePercent(
-    projects.reduce((s, p) => s + p.progress, 0) / projects.length
-  );
-
-  const withTasks = projects.filter((p) => p.tasks.length > 0);
-  let completionSum = 0;
-  for (const p of withTasks) {
-    const done = p.tasks.filter(
-      (t) => t.status === TaskStatus.completed
-    ).length;
-    completionSum += (done / p.tasks.length) * 100;
-  }
-  const taskCompletion =
-    withTasks.length > 0 ? Math.round(completionSum / withTasks.length) : 0;
-
-  const activePct = Math.round(
-    (projects.filter((p) => p.status === ProjectStatus.open).length /
-      projects.length) *
-      100
-  );
-
-  const withEnd = projects.filter((p) => p.endDate);
-  const onTrackPct =
-    withEnd.length > 0
-      ? Math.round(
-          (withEnd.filter((p) => p.endDate! > now).length / withEnd.length) *
-            100
-        )
-      : 0;
-
-  const staffedPct = Math.round(
-    (projects.filter((p) => p.members.length > 0).length / projects.length) *
-      100
-  );
+function buildHealthRadar(stats: ProjectStats | undefined) {
+  if (!stats || stats.total === 0) return [];
+  const share = (part: number | undefined, whole: number | undefined) =>
+    whole ? Math.round(((part ?? 0) / whole) * 100) : 0;
 
   return [
-    { metric: 'Progress', value: avgProgress },
-    { metric: 'Tasks Done', value: taskCompletion },
-    { metric: 'Active', value: activePct },
-    { metric: 'On Track', value: onTrackPct },
-    { metric: 'Staffed', value: staffedPct },
+    { metric: 'Progress', value: wholePercent(stats.averageProgress ?? 0) },
+    { metric: 'Tasks Done', value: Math.round(stats.taskCompletion ?? 0) },
+    {
+      metric: 'Active',
+      value: share(stats.byStatus[ProjectStatus.open], stats.total),
+    },
+    { metric: 'On Track', value: share(stats.endingLater, stats.withEndDate) },
+    { metric: 'Staffed', value: share(stats.teams, stats.total) },
   ];
 }
 
@@ -232,22 +168,41 @@ function buildTreeMapData(projects: Project[]) {
 
 interface ProjectChartsProps {
   projects: Project[];
+  /** The server's figures; undefined while they load or when they failed. */
+  stats?: ProjectStats;
+  statsFailed?: boolean;
 }
 
-export function ProjectCharts({ projects = [] }: ProjectChartsProps) {
+/** What a chart drawn from a server read says when it has no data to draw. */
+function figuresNote(failed: boolean) {
+  return (
+    <p role="status" className="text-muted-foreground text-xs">
+      {failed ? 'Could not load' : 'No data'}
+    </p>
+  );
+}
+
+export function ProjectCharts({
+  projects = [],
+  stats,
+  statsFailed = false,
+}: ProjectChartsProps) {
   const [period, setPeriod] = useState<Period>('year');
   const [year, setYear] = useState<number>(() => new Date().getFullYear());
   const [month, setMonth] = useState<number>(() => new Date().getMonth());
 
-  const availableYears = useMemo(() => getAvailableYears(projects), [projects]);
+  const activity = useProjectActivity(
+    period === 'month' ? { year, month: month + 1 } : { year }
+  );
+  const availableYears = activity.data?.years ?? [year];
   const availableMonths = useMemo(() => getAvailableMonths(year), [year]);
 
   const activityData = useMemo(
-    () => buildActivityTimeline(projects, period, year, month),
-    [projects, period, year, month]
+    () => activityTimeline(activity.data),
+    [activity.data]
   );
   const radialData = useMemo(() => buildRadialData(projects), [projects]);
-  const healthData = useMemo(() => buildHealthRadar(projects), [projects]);
+  const healthData = useMemo(() => buildHealthRadar(stats), [stats]);
   const treeMapData = useMemo(() => buildTreeMapData(projects), [projects]);
 
   const radialConfig = useMemo<ChartConfig>(
@@ -336,6 +291,8 @@ export function ProjectCharts({ projects = [] }: ProjectChartsProps) {
           config={ACTIVITY_CONFIG}
           headerAction={activityHeaderAction}
           className="lg:col-span-2"
+          isEmpty={!activity.data}
+          emptyContent={figuresNote(activity.isError)}
         >
           <AreaChart data={activityData} margin={{ left: -8, right: 8 }}>
             <defs>
@@ -463,6 +420,7 @@ export function ProjectCharts({ projects = [] }: ProjectChartsProps) {
           description="Key performance indicators across all projects"
           config={HEALTH_CONFIG}
           isEmpty={healthData.length === 0}
+          emptyContent={figuresNote(statsFailed)}
         >
           <RadarChart
             data={healthData}

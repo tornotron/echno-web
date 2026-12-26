@@ -21,12 +21,18 @@ import {
   getProjectStatusColor,
   getProjectStatusLabel,
 } from '@tornotron/echno-core/project/types';
-import type { Project } from '@tornotron/echno-core/project/types';
+import type {
+  Project,
+  ProjectStats,
+} from '@tornotron/echno-core/project/types';
 import { cn } from '@/lib/utils/index';
 import { routes } from '@/nav';
 
 interface ProjectOverviewProps {
   projects: Project[];
+  /** The server's figures; undefined while they load or when they failed. */
+  stats?: ProjectStats;
+  statsFailed?: boolean;
 }
 
 const STATUS_COLORS: Record<ProjectStatus, string> = {
@@ -97,13 +103,13 @@ function deadlineBadge(endDate: Date): { label: string; className: string } {
   };
 }
 
-export function ProjectOverview({ projects }: ProjectOverviewProps) {
-  const total = projects.length;
-
-  const openCount = useMemo(
-    () => projects.filter((p) => p.status === ProjectStatus.open).length,
-    [projects]
-  );
+export function ProjectOverview({
+  projects,
+  stats,
+  statsFailed = false,
+}: ProjectOverviewProps) {
+  const total = stats?.total ?? 0;
+  const openCount = stats?.byStatus[ProjectStatus.open] ?? 0;
 
   const pct = total > 0 ? Math.round((openCount / total) * 100) : 0;
 
@@ -112,11 +118,11 @@ export function ProjectOverview({ projects }: ProjectOverviewProps) {
       Object.values(ProjectStatus)
         .map((status) => ({
           key: status,
-          value: projects.filter((p) => p.status === status).length,
+          value: stats?.byStatus[status] ?? 0,
           fill: `var(--color-${status})`,
         }))
         .filter((item) => item.value > 0),
-    [projects]
+    [stats]
   );
 
   const upcomingDeadlines = useMemo(() => {
@@ -183,10 +189,7 @@ export function ProjectOverview({ projects }: ProjectOverviewProps) {
                 return (
                   <Link
                     key={project.id}
-                    href={
-                      routes.projects.allProjects.detail(project.id)
-                        .href
-                    }
+                    href={routes.projects.allProjects.detail(project.id).href}
                     className="flex items-center gap-2.5 transition-opacity hover:opacity-80"
                   >
                     <div
@@ -214,58 +217,67 @@ export function ProjectOverview({ projects }: ProjectOverviewProps) {
         </div>
 
         {/* Donut chart — status distribution */}
-        <div className="flex items-center justify-center gap-4 py-6 sm:py-0 sm:pl-8">
-          <ChartContainer
-            config={STATUS_CHART_CONFIG}
-            className="h-[120px] w-[120px] shrink-0"
-          >
-            <PieChart>
-              <ChartTooltip
-                cursor={false}
-                content={<ChartTooltipContent hideLabel nameKey="key" />}
-              />
-              <Pie
-                data={statusChartData}
-                dataKey="value"
-                nameKey="key"
-                innerRadius={34}
-                outerRadius={46}
-                strokeWidth={5}
-              >
-                <Label
-                  content={({ viewBox }) => {
-                    if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
-                      return (
-                        <text
-                          x={viewBox.cx}
-                          y={viewBox.cy}
-                          textAnchor="middle"
-                          dominantBaseline="middle"
-                        >
-                          <tspan
+        {stats ? (
+          <div className="flex items-center justify-center gap-4 py-6 sm:py-0 sm:pl-8">
+            <ChartContainer
+              config={STATUS_CHART_CONFIG}
+              className="h-[120px] w-[120px] shrink-0"
+            >
+              <PieChart>
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent hideLabel nameKey="key" />}
+                />
+                <Pie
+                  data={statusChartData}
+                  dataKey="value"
+                  nameKey="key"
+                  innerRadius={34}
+                  outerRadius={46}
+                  strokeWidth={5}
+                >
+                  <Label
+                    content={({ viewBox }) => {
+                      if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+                        return (
+                          <text
                             x={viewBox.cx}
                             y={viewBox.cy}
-                            className="fill-foreground text-[13px] font-bold"
+                            textAnchor="middle"
+                            dominantBaseline="middle"
                           >
-                            {pct}%
-                          </tspan>
-                        </text>
-                      );
-                    }
-                  }}
-                />
-              </Pie>
-            </PieChart>
-          </ChartContainer>
-          <div>
-            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-              {openCount} of {total}
-            </p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Projects Active
-            </p>
+                            <tspan
+                              x={viewBox.cx}
+                              y={viewBox.cy}
+                              className="fill-foreground text-[13px] font-bold"
+                            >
+                              {pct}%
+                            </tspan>
+                          </text>
+                        );
+                      }
+                    }}
+                  />
+                </Pie>
+              </PieChart>
+            </ChartContainer>
+            <div>
+              <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                {openCount} of {total}
+              </p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                Projects Active
+              </p>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div
+            role="status"
+            className="flex items-center justify-center py-6 text-sm text-zinc-500 sm:py-0 sm:pl-8 dark:text-zinc-400"
+          >
+            {statsFailed ? 'Project figures could not load' : 'Loading figures'}
+          </div>
+        )}
       </div>
     </Card>
   );
