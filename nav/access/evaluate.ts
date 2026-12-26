@@ -197,7 +197,8 @@ export type ResolvedNavItem = Omit<ComposedNavItem, 'children'> & {
  * Items marked `hideWhenLocked` are still dropped outright when locked, as are
  * the locked children of an accessible parent — a parent the user *can* open
  * should not advertise sub-pages they cannot reach. Children of a locked parent
- * are kept so the disabled group still reads as a coherent module.
+ * are kept so the disabled group still reads as a coherent module. A group
+ * marked `lockWhenChildless` is locked too when none of its rows is left.
  *
  * A module-gated item (see `moduleId`) is not merely locked when its module
  * is absent from the enabled set: it is dropped outright, subtree and all,
@@ -211,8 +212,10 @@ export function resolveSidebarAccess(
   return items
     .filter((item) => isModuleVisible(item.moduleId, ctx))
     .map((item) => {
-      const locked = !canAccess(item.access, ctx);
       const children = resolveSidebarAccess(item.children, ctx);
+      const locked =
+        !canAccess(item.access, ctx) ||
+        (item.lockWhenChildless === true && children.every((c) => c.locked));
 
       return {
         ...item,

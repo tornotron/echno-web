@@ -8,7 +8,21 @@ import {
   LayoutDashboard,
   ShieldAlert,
 } from 'lucide-react';
+import type { AccessConfig } from '../access/roles';
 import type { MetadataRegistry } from '../types';
+
+/**
+ * The permissions the backend's list endpoints ask for (`@access.can`). Each
+ * row carries its own, and the group carries none: Billing sits under the same
+ * group and any member may read it.
+ */
+const INSPECTIONS_READ: AccessConfig = {
+  matrixPermission: 'inspections:read',
+};
+const NCRS_READ: AccessConfig = { matrixPermission: 'ncrs:read' };
+const CHECKLISTS_READ: AccessConfig = {
+  matrixPermission: 'inspection-checklists:read',
+};
 
 export const inspectionsMetadata = {
   // ── module root ───────────────────────────────────────────────────────────
@@ -19,7 +33,7 @@ export const inspectionsMetadata = {
     order: 4,
     breadcrumb: 'Inspections',
     moduleId: 'inspections',
-    access: { permissions: ['inspections:read'] },
+    lockWhenChildless: true,
   },
 
   // ── module sections ───────────────────────────────────────────────────────
@@ -28,36 +42,42 @@ export const inspectionsMetadata = {
     icon: ClipboardCheck,
     breadcrumb: 'QA/QC',
     order: 2,
+    access: INSPECTIONS_READ,
   },
   'inspections-safety': {
     label: 'Safety',
     icon: HardHat,
     breadcrumb: 'Safety',
     order: 3,
+    access: INSPECTIONS_READ,
   },
   'inspections-ncr': {
     label: 'NCR / Defects',
     icon: ShieldAlert,
     breadcrumb: 'NCR / Defects',
     order: 4,
+    access: NCRS_READ,
   },
   'inspections-observations': {
     label: 'Observations',
     icon: Eye,
     breadcrumb: 'Observations',
     order: 5,
+    access: INSPECTIONS_READ,
   },
   'inspections-checklists': {
     label: 'Checklist Builder',
     icon: ClipboardList,
     breadcrumb: 'Checklists',
     order: 6,
+    access: CHECKLISTS_READ,
   },
   'inspections-reports': {
     label: 'Reports',
     icon: BarChart3,
     breadcrumb: 'Reports',
     order: 7,
+    access: INSPECTIONS_READ,
   },
 
   // ── contract billing (Work Progress module) ──────────────────────────────

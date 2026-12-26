@@ -64,6 +64,12 @@ export interface RouteMetadata {
   nonInteractive?: boolean;
   /** Hide completely (vs. show locked) when user lacks access. */
   hideWhenLocked?: boolean;
+  /**
+   * Lock this group when the reader may open none of its rows. For a group
+   * whose rows are gated differently, so no single gate on the group itself
+   * would be right.
+   */
+  lockWhenChildless?: boolean;
   /** Access control config for this route. */
   access?: AccessConfig;
   /**
@@ -102,6 +108,8 @@ export interface ComposedNavItem {
   breadcrumbHidden: boolean;
   nonInteractive: boolean;
   hideWhenLocked: boolean;
+  /** See {@link RouteMetadata.lockWhenChildless}. */
+  lockWhenChildless?: boolean;
   access: AccessConfig;
   moduleId?: ModuleId;
 
