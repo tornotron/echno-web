@@ -13,6 +13,8 @@ export interface InspectionStatItem {
   valueClass?: string;
   iconBg?: string;
   iconClass?: string;
+  /** Read apart from the other figures, so their failure leaves it shown. */
+  separateRead?: boolean;
 }
 
 /**
@@ -51,13 +53,23 @@ function layoutFor(count: number) {
 }
 
 export function InspectionStats({
-  stats,
+  stats: given,
   isLoading = false,
+  isError = false,
 }: {
   stats: InspectionStatItem[];
   isLoading?: boolean;
+  /** The figures could not be read: each tile says so, never a zero. */
+  isError?: boolean;
 }) {
-  const layout = layoutFor(stats.length);
+  const layout = layoutFor(given.length);
+  const stats = isError
+    ? given.map((stat) =>
+        stat.separateRead
+          ? stat
+          : { ...stat, count: '—', description: 'could not load' }
+      )
+    : given;
 
   if (isLoading) {
     return (

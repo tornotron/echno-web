@@ -118,6 +118,7 @@ export function TypedInspectionView({
 
       <InspectionStats
         isLoading={statsQuery.isLoading}
+        isError={statsQuery.isError}
         stats={[
           {
             label: 'Total',
