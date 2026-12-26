@@ -8,6 +8,7 @@
  * needed at this stage.
  */
 
+import { formatDateForInput, parseUTCDate } from '@/lib/utils/date-utils';
 import { useMemo, useState } from 'react';
 import {
   Bar,
@@ -316,7 +317,7 @@ export default function InspectionReportsPage() {
         responsibleName(ncr.siteEngineerId) ??
           (ncr.siteEngineerId ? `#${ncr.siteEngineerId}` : ''),
         ncr.inspectionId,
-        ncr.createdAt?.slice(0, 10) ?? '',
+        formatDateForInput(parseUTCDate(ncr.createdAt) ?? undefined),
       ]),
     ]);
   };

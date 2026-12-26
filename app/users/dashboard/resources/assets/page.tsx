@@ -103,7 +103,10 @@ export default function AssetsPage() {
   const paginated = filteredAssets.slice(startIndex, startIndex + itemsPerPage);
 
   const totalAssets = assets.length;
-  const totalValue = assets.reduce((sum, asset) => sum + asset.currentValue, 0);
+  const totalValue = assets.reduce(
+    (sum, asset) => sum + (asset.currentValue ?? 0),
+    0
+  );
   const inUseAssets = assets.filter(
     (asset) => asset.status === 'in-use'
   ).length;

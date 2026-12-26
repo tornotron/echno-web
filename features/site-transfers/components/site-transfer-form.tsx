@@ -1,5 +1,6 @@
 'use client';
 
+import { todayForDateInput } from '@/lib/utils/date-utils';
 import { useState, useMemo, useCallback } from 'react';
 import {
   Card,
@@ -165,7 +166,7 @@ export function SiteTransferForm({
   const { data: storageLocations } = useStorageLocations();
 
   const [form, setForm] = useState<SiteTransferFormState>(() => ({
-    issueDate: new Date().toISOString().slice(0, 10),
+    issueDate: todayForDateInput(),
     sendingProjectId: initialSending?.projectId ?? 0,
     sendingStorageLocationId: initialSending?.storageLocationId ?? 0,
     receivingProjectId: 0,

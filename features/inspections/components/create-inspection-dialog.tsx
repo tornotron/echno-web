@@ -1,5 +1,6 @@
 'use client';
 
+import { todayForDateInput } from '@/lib/utils/date-utils';
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
@@ -34,8 +35,6 @@ interface CreateInspectionDialogProps {
   type?: InspectionType;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
-
 export function CreateInspectionDialog({
   type: pinnedType,
 }: CreateInspectionDialogProps) {
@@ -51,7 +50,7 @@ export function CreateInspectionDialog({
     pinnedType ?? InspectionType.QUALITY
   );
   const [location, setLocation] = useState('');
-  const [scheduledDate, setScheduledDate] = useState(today);
+  const [scheduledDate, setScheduledDate] = useState(todayForDateInput);
 
   const type = pinnedType ?? chosenType;
 
@@ -70,7 +69,7 @@ export function CreateInspectionDialog({
     setInspectorId('');
     setChosenType(pinnedType ?? InspectionType.QUALITY);
     setLocation('');
-    setScheduledDate(today());
+    setScheduledDate(todayForDateInput());
   };
 
   const handleSubmit = () => {

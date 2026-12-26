@@ -26,8 +26,8 @@ export interface Asset {
   /** Number of that transfer, for display. */
   inTransitSiteTransferNumber?: string;
   purchaseDate: Date;
-  purchasePrice: number;
-  currentValue: number;
+  purchasePrice?: number;
+  currentValue?: number;
   depreciationRate: number;
   vendorId?: number; // Foreign key to Vendor
   manufacturer?: string;
@@ -60,10 +60,7 @@ export interface Asset {
 
 /** Kind of entry in an asset's movement ledger. */
 export type AssetMovementType =
-  | 'REGISTRATION'
-  | 'TRANSFER'
-  | 'ASSIGNMENT'
-  | 'CORRECTION';
+  'REGISTRATION' | 'TRANSFER' | 'ASSIGNMENT' | 'CORRECTION';
 
 export const assetMovementTypeLabels: Record<AssetMovementType, string> = {
   REGISTRATION: 'Registered',

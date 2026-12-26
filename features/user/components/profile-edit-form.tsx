@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDateForInput } from '@/lib/utils/date-utils';
 import { useState, useRef } from 'react';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
 import { UpdateUserRequest, User } from '@tornotron/echno-core/user/types';
@@ -74,9 +75,7 @@ export function ProfileEditForm({
       (user.phone && user.phone !== 'Not Specified' ? user.phone : '') || '',
     address: user.address || '',
     gender: user.gender || '',
-    dateOfBirth: user.dateOfBirth
-      ? new Date(user.dateOfBirth).toISOString().split('T')[0]
-      : '',
+    dateOfBirth: formatDateForInput(user.dateOfBirth),
     qualification: user.qualification || '',
     bloodGroup: user.bloodGroup || '',
     emergencyContact:

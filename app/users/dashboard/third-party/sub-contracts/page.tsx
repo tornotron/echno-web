@@ -64,8 +64,8 @@ export default function SubContractsPage() {
   const stats = {
     total: contracts.length,
     active: contracts.filter((c) => c.status === 'active').length,
-    totalValue: contracts.reduce((sum, c) => sum + c.contractValue, 0),
-    totalOutstanding: contracts.reduce((sum, c) => sum + c.totalDue, 0),
+    totalValue: contracts.reduce((sum, c) => sum + (c.contractValue ?? 0), 0),
+    totalOutstanding: contracts.reduce((sum, c) => sum + (c.totalDue ?? 0), 0),
   };
 
   return (

@@ -74,7 +74,13 @@ const endedTrial = parseSubscription({
   organizationId: 31,
   status: 'EXPIRED',
   provider: 'NONE',
-  plan: { id: 3, code: 'PRO', name: 'Professional Plan' },
+  plan: {
+    id: 3,
+    code: 'PRO',
+    name: 'Professional Plan',
+    monthlyPrice: 9999,
+    annualPrice: 99_990,
+  },
   trialEnd: '2026-11-02T10:00:00Z',
 });
 const freeRow = parseSubscription({
@@ -82,7 +88,13 @@ const freeRow = parseSubscription({
   organizationId: 31,
   status: 'ACTIVE',
   provider: 'NONE',
-  plan: { id: 1, code: 'FREE', name: 'Free Plan' },
+  plan: {
+    id: 1,
+    code: 'FREE',
+    name: 'Free Plan',
+    monthlyPrice: 0,
+    annualPrice: 0,
+  },
 });
 
 function renderNotice() {
@@ -155,7 +167,13 @@ describe('TrialEndedNotice', () => {
       id: 9,
       status: 'ACTIVE',
       provider: 'RAZORPAY',
-      plan: { id: 3, code: 'PRO', name: 'Professional Plan' },
+      plan: {
+        id: 3,
+        code: 'PRO',
+        name: 'Professional Plan',
+        monthlyPrice: 9999,
+        annualPrice: 99_990,
+      },
     });
     expect(renderNotice().container.textContent).toBe('');
     expect(getSubscriptionHistory).not.toHaveBeenCalled();

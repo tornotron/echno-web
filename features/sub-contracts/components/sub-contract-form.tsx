@@ -26,7 +26,7 @@ import {
   SelectValue,
 } from '@/components/shadcn/select';
 import { toast } from '@/lib/styles/toast-styles';
-import { todayForDateInput } from '@/lib/utils/date-utils';
+import { formatDateForInput, todayForDateInput } from '@/lib/utils/date-utils';
 import {
   User,
   FileText,
@@ -53,7 +53,7 @@ interface Milestone {
   name: string;
   description?: string;
   percentage: number;
-  amount: number;
+  amount?: number;
   status: string;
   date: string;
   /** The schedule milestone (a WBS element of the contract's project) this payment falls due on. */
@@ -73,13 +73,13 @@ export interface SubContractFormValues {
   /** The project the contract belongs to; billing needs it. Empty when not linked. */
   projectId: string;
   projectName: string;
-  contractValue: number;
+  contractValue?: number;
   /** Retention percent of each bill, as a typed string; empty when none. */
   retentionPercentage: string;
   /** Mobilization advance in rupees, as a typed string; empty when none. */
   mobilizationAdvance: string;
-  totalPaid: number;
-  totalDue: number;
+  totalPaid?: number;
+  totalDue?: number;
   startDate: string;
   endDate: string;
   completionPercentage: number;
@@ -107,7 +107,13 @@ export const SUB_CONTRACT_FORM_ID = 'sub-contract-form';
 
 function normalizeDate(date?: Date | string, fallbackToday = false): string {
   if (!date) return fallbackToday ? todayForDateInput() : '';
-  return date instanceof Date ? date.toISOString().split('T')[0] : String(date);
+  return date instanceof Date ? formatDateForInput(date) : String(date);
+}
+
+/** The amount typed into a field, or undefined while it is blank. */
+function typedAmount(value: string): number | undefined {
+  const n = Number.parseFloat(value);
+  return Number.isNaN(n) ? undefined : n;
 }
 
 // ---------------------------------------------------------------------------
@@ -136,7 +142,7 @@ export function SubContractForm({
     scope: initialData?.scope ?? '',
     projectId: initialData?.projectId ?? '',
     projectName: initialData?.projectName ?? '',
-    contractValue: initialData?.contractValue ?? 0,
+    contractValue: initialData ? initialData.contractValue : 0,
     retentionPercentage:
       initialData?.retentionPercentage === undefined
         ? ''
@@ -145,8 +151,8 @@ export function SubContractForm({
       initialData?.mobilizationAdvance === undefined
         ? ''
         : String(initialData.mobilizationAdvance),
-    totalPaid: initialData?.totalPaid ?? 0,
-    totalDue: initialData?.totalDue ?? 0,
+    totalPaid: initialData ? initialData.totalPaid : 0,
+    totalDue: initialData ? initialData.totalDue : 0,
     startDate: normalizeDate(initialData?.startDate, true),
     endDate: normalizeDate(initialData?.endDate),
     completionPercentage: initialData?.completionPercentage ?? 0,
@@ -180,11 +186,17 @@ export function SubContractForm({
     });
   }
 
-  const handleInputChange = (field: string, value: string | number) => {
+  const handleInputChange = (
+    field: string,
+    value: string | number | undefined
+  ) => {
     setFormData((prev) => {
       const updated = { ...prev, [field]: value };
       if (field === 'contractValue' || field === 'totalPaid') {
-        updated.totalDue = updated.contractValue - updated.totalPaid;
+        updated.totalDue =
+          updated.contractValue === undefined || updated.totalPaid === undefined
+            ? undefined
+            : updated.contractValue - updated.totalPaid;
       }
       return updated;
     });
@@ -618,11 +630,11 @@ export function SubContractForm({
                     <Input
                       id="contractValue"
                       type="number"
-                      value={formData.contractValue}
+                      value={formData.contractValue ?? ''}
                       onChange={(e) =>
                         handleInputChange(
                           'contractValue',
-                          Number.parseFloat(e.target.value) || 0
+                          typedAmount(e.target.value)
                         )
                       }
                       placeholder="2500000"
@@ -675,11 +687,11 @@ export function SubContractForm({
                     <Input
                       id="totalPaid"
                       type="number"
-                      value={formData.totalPaid}
+                      value={formData.totalPaid ?? ''}
                       onChange={(e) =>
                         handleInputChange(
                           'totalPaid',
-                          Number.parseFloat(e.target.value) || 0
+                          typedAmount(e.target.value)
                         )
                       }
                       placeholder="0"
@@ -690,7 +702,7 @@ export function SubContractForm({
                     <Input
                       id="totalDue"
                       type="number"
-                      value={formData.totalDue}
+                      value={formData.totalDue ?? ''}
                       disabled
                       placeholder="Auto-calculated"
                     />
@@ -823,12 +835,12 @@ export function SubContractForm({
                           <Input
                             id={`milestone-amount-${index}`}
                             type="number"
-                            value={milestone.amount}
+                            value={milestone.amount ?? ''}
                             onChange={(e) =>
                               handleMilestoneChange(
                                 index,
                                 'amount',
-                                Number.parseFloat(e.target.value) || 0
+                                typedAmount(e.target.value)
                               )
                             }
                           />

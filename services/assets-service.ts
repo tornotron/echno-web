@@ -1,4 +1,5 @@
 import { ApiError, api } from '@/lib/api/api-client';
+import { optionalAmount } from '@/lib/utils/money-utils';
 import { logger } from '@/lib/logger';
 import type {
   Asset,
@@ -67,8 +68,8 @@ export function parseAsset(raw: Raw): Asset {
     inTransitSiteTransferId: raw.inTransitSiteTransferId ?? undefined,
     inTransitSiteTransferNumber: raw.inTransitSiteTransferNumber ?? undefined,
     purchaseDate: parseDate(raw.purchaseDate),
-    purchasePrice: raw.purchasePrice ?? 0,
-    currentValue: raw.currentValue ?? 0,
+    purchasePrice: optionalAmount(raw.purchasePrice, 'purchase price'),
+    currentValue: optionalAmount(raw.currentValue, 'current value'),
     depreciationRate: raw.depreciationRate ?? 0,
     vendorId: raw.vendorId ?? undefined,
     manufacturer: raw.manufacturer ?? undefined,

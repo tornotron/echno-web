@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDateForInput } from '@/lib/utils/date-utils';
 import { useState } from 'react';
 import {
   Card,
@@ -62,9 +63,7 @@ export function IndentInfoCard({ indent }: IndentInfoCardProps) {
   const [form, setForm] = useState({
     indentNumber: indent.indentNumber,
     status: indent.status,
-    expectedOn: indent.expectedOn
-      ? new Date(indent.expectedOn).toISOString().split('T')[0]
-      : '',
+    expectedOn: formatDateForInput(indent.expectedOn),
     projectId: indent.projectId ? String(indent.projectId) : '',
   });
 
@@ -73,9 +72,7 @@ export function IndentInfoCard({ indent }: IndentInfoCardProps) {
     setForm({
       indentNumber: indent.indentNumber,
       status: indent.status,
-      expectedOn: indent.expectedOn
-        ? new Date(indent.expectedOn).toISOString().split('T')[0]
-        : '',
+      expectedOn: formatDateForInput(indent.expectedOn),
       projectId: indent.projectId ? String(indent.projectId) : '',
     });
   }
@@ -85,9 +82,7 @@ export function IndentInfoCard({ indent }: IndentInfoCardProps) {
     setForm({
       indentNumber: indent.indentNumber,
       status: indent.status,
-      expectedOn: indent.expectedOn
-        ? new Date(indent.expectedOn).toISOString().split('T')[0]
-        : '',
+      expectedOn: formatDateForInput(indent.expectedOn),
       projectId: indent.projectId ? String(indent.projectId) : '',
     });
   }

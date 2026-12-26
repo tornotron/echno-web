@@ -1,5 +1,7 @@
 'use client';
 
+import { parseLocalDate } from '@tornotron/echno-core';
+import { formatDateForInput } from '@/lib/utils/date-utils';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/shadcn/button';
@@ -226,17 +228,13 @@ export function EditEmployeeForm({ employee }: EditEmployeeFormProps) {
                     id="joiningDate"
                     type="date"
                     className="pl-9"
-                    value={
-                      formData.joiningDate
-                        ? formData.joiningDate.toISOString().split('T')[0]
-                        : ''
-                    }
+                    value={formatDateForInput(
+                      formData.joiningDate ?? undefined
+                    )}
                     onChange={(e) =>
                       setFormData({
                         ...formData,
-                        joiningDate: e.target.value
-                          ? new Date(e.target.value)
-                          : null,
+                        joiningDate: parseLocalDate(e.target.value),
                       })
                     }
                   />

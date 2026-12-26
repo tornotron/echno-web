@@ -1,5 +1,6 @@
 'use client';
 
+import { todayForDateInput } from '@/lib/utils/date-utils';
 import { useState, useMemo, useCallback } from 'react';
 import {
   Card,
@@ -108,8 +109,7 @@ export function GoodsReceiptForm({
   const { data: storageLocations = [] } = useStorageLocations();
 
   const [form, setForm] = useState<GoodsReceiptFormState>(() => ({
-    receivedOn:
-      initialValues?.receivedOn ?? new Date().toISOString().slice(0, 10),
+    receivedOn: initialValues?.receivedOn ?? todayForDateInput(),
     vendorId: initialValues?.vendorId ?? 0,
     purchaseOrderId: initialValues?.purchaseOrderId ?? 0,
     projectId: initialValues?.projectId ?? 0,
@@ -396,9 +396,7 @@ export function GoodsReceiptForm({
                 Purchase Order <span className="text-red-500">*</span>
               </Label>
               <Select
-                value={
-                  form.purchaseOrderId ? String(form.purchaseOrderId) : ''
-                }
+                value={form.purchaseOrderId ? String(form.purchaseOrderId) : ''}
                 onValueChange={(v) => setField('purchaseOrderId', Number(v))}
               >
                 <SelectTrigger
@@ -683,7 +681,9 @@ export function GoodsReceiptForm({
                             Not on this order
                           </span>
                         ) : (
-                          <span className="text-muted-foreground text-sm">—</span>
+                          <span className="text-muted-foreground text-sm">
+                            —
+                          </span>
                         )}
                       </TableCell>
 

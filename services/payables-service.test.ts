@@ -115,9 +115,10 @@ describe('parsePayable', () => {
     expect(() => parsePayable(row({ amountRecorded: 'n/a' }))).toThrow();
   });
 
-  test('a missing amountPaid is nothing paid', () => {
+  test('a missing amountPaid is not recorded, never 0', () => {
     const payable = parsePayable(row({ amountPaid: null, amountDue: 250_000 }));
-    expect(payable.amountPaid).toBe(0);
+    expect(payable.amountPaid).toBeUndefined();
+    expect(() => parsePayable(row({ amountPaid: 'n/a' }))).toThrow();
   });
 
   test('a row with no id or no payable number is refused', () => {

@@ -66,8 +66,8 @@ export interface Payable {
   contractType?: ContractType;
   /** What the payable was raised for. */
   amountRecorded: number;
-  /** What has been paid against it so far. */
-  amountPaid: number;
+  /** Paid against it so far. Absent where no payment has been recorded. */
+  amountPaid?: number;
   /**
    * What is still owed. Computed server-side by `Payable.getAmountDue()` as
    * `amountRecorded - amountPaid` in `BigDecimal` at scale 2, and never
@@ -213,7 +213,10 @@ export function parsePayable(raw: unknown): Payable {
   }
 
   const amountRecorded = readAmount(raw.amountRecorded);
-  const amountPaid = readAmount(raw.amountPaid ?? 0);
+  const amountPaid =
+    raw.amountPaid === undefined || raw.amountPaid === null
+      ? undefined
+      : readAmount(raw.amountPaid);
   const amountDue = readAmount(raw.amountDue);
 
   const createdBy = isRecord(raw.createdBy)

@@ -91,7 +91,7 @@ describe('PlanPicker', () => {
     const current = parseSubscription({
       id: 1,
       status: 'ACTIVE',
-      plan: { id: 2, code: 'STARTER' },
+      plan: { id: 2, code: 'STARTER', monthlyPrice: 2999, annualPrice: 29_990 },
     });
     const view = render(
       <PlanPicker
@@ -212,6 +212,7 @@ describe('SubscriptionStatusCard', () => {
         code: 'PRO',
         name: 'Professional Plan',
         monthlyPrice: 9999,
+        annualPrice: 99_990,
       },
     };
     expect(
@@ -240,7 +241,13 @@ describe('SubscriptionStatusCard', () => {
         id: 2,
         status: 'ACTIVE',
         provider: 'NONE',
-        plan: { id: 1, code: 'FREE', name: 'Free Plan' },
+        plan: {
+          id: 1,
+          code: 'FREE',
+          name: 'Free Plan',
+          monthlyPrice: 0,
+          annualPrice: 0,
+        },
         currentPeriodEnd: '2126-11-08T00:00:00Z',
       })
     );
@@ -258,6 +265,7 @@ describe('SubscriptionStatusCard', () => {
         code: 'PRO',
         name: 'Professional Plan',
         monthlyPrice: 9999,
+        annualPrice: 99_990,
       },
     });
     const view = render(

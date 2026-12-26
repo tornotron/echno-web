@@ -1,4 +1,5 @@
 import { ApiError, api } from '@/lib/api/api-client';
+import { optionalAmount } from '@/lib/utils/money-utils';
 import { logger } from '@/lib/logger';
 import {
   ContractType,
@@ -65,7 +66,7 @@ function parseMilestone(raw: Raw): ContractMilestone {
     targetDate: parseDate(raw?.targetDate),
     completionDate: parseMaybeDate(raw?.completionDate),
     paymentPercentage: num(raw?.paymentPercentage),
-    amount: num(raw?.amount),
+    amount: optionalAmount(raw?.amount, 'milestone amount'),
     status,
     remarks: raw?.remarks ?? undefined,
     wbsElementId:
@@ -102,8 +103,8 @@ export function parseSubContract(raw: Raw): SubContract {
   if (!raw?.id) {
     throw new Error('Invalid SubContract data: missing id');
   }
-  const contractValue = num(raw.contractValue);
-  const totalPaid = num(raw.totalPaid);
+  const contractValue = optionalAmount(raw.contractValue, 'contract value');
+  const totalPaid = optionalAmount(raw.totalPaid, 'total paid');
   const startDate = parseDate(raw.startDate);
   const endDate = parseDate(raw.endDate);
   return {
@@ -134,11 +135,14 @@ export function parseSubContract(raw: Raw): SubContract {
     paymentStatus: coerce(
       ContractPaymentStatus,
       raw.paymentStatus,
-      derivePaymentStatus(contractValue, totalPaid)
+      derivePaymentStatus(contractValue ?? 0, totalPaid ?? 0)
     ),
     totalPaid,
     totalDue:
-      raw.totalDue == null ? contractValue - totalPaid : num(raw.totalDue),
+      optionalAmount(raw.totalDue, 'total due') ??
+      (contractValue === undefined || totalPaid === undefined
+        ? undefined
+        : contractValue - totalPaid),
     advancePaid: maybeNum(raw.mobilizationAdvance),
 
     startDate,

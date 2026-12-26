@@ -1,4 +1,5 @@
 import { ApiError, api } from '@/lib/api/api-client';
+import { optionalAmount } from '@/lib/utils/money-utils';
 import { logger } from '@/lib/logger';
 import type {
   StockAdjustment,
@@ -37,8 +38,11 @@ export function parseLineItem(raw: Raw): StockAdjustmentLineItem {
     physicalQuantity: raw.physicalQuantity ?? 0,
     adjustmentQuantity: raw.adjustmentQuantity ?? 0,
     unit: raw.unit ?? '',
-    unitValue: raw.unitValue ?? 0,
-    totalAdjustmentValue: raw.totalAdjustmentValue ?? 0,
+    unitValue: optionalAmount(raw.unitValue, 'unit value'),
+    totalAdjustmentValue: optionalAmount(
+      raw.totalAdjustmentValue,
+      'adjustment value'
+    ),
     reason: (raw.reason ?? 'other') as StockAdjustmentReason,
     reasonDetails: raw.reasonDetails ?? undefined,
     locationId: raw.locationId ?? 0,
@@ -88,7 +92,10 @@ export function parseStockAdjustment(raw: Raw): StockAdjustment {
     lineItems: Array.isArray(raw.lineItems)
       ? raw.lineItems.map((item: Raw) => parseLineItem(item))
       : [],
-    totalAdjustmentValue: raw.totalAdjustmentValue ?? 0,
+    totalAdjustmentValue: optionalAmount(
+      raw.totalAdjustmentValue,
+      'total adjustment value'
+    ),
     primaryReason: (raw.primaryReason ?? 'other') as StockAdjustmentReason,
     justification: raw.justification ?? '',
     physicalCountDate: parseMaybeDate(raw.physicalCountDate),
@@ -108,7 +115,10 @@ export function parseStockAdjustment(raw: Raw): StockAdjustment {
     processedByName: raw.processedByName ?? undefined,
     processedAt: parseMaybeDate(raw.processedAt),
     totalVarianceQuantity: raw.totalVarianceQuantity ?? 0,
-    totalVarianceValue: raw.totalVarianceValue ?? 0,
+    totalVarianceValue: optionalAmount(
+      raw.totalVarianceValue,
+      'variance value'
+    ),
     variancePercentage: raw.variancePercentage ?? 0,
     isSignificantVariance: raw.isSignificantVariance ?? false,
     sourceDocumentType: source?.type,
@@ -118,7 +128,7 @@ export function parseStockAdjustment(raw: Raw): StockAdjustment {
     invoiceId: raw.invoiceId ?? undefined,
     expenseId: raw.expenseId ?? undefined,
     isFinanciallyProcessed: raw.isFinanciallyProcessed ?? false,
-    costImpact: raw.costImpact ?? 0,
+    costImpact: optionalAmount(raw.costImpact, 'cost impact'),
     affectsCogsImmediately: raw.affectsCogsImmediately ?? false,
     requiresPhotos: raw.requiresPhotos ?? false,
     photos: raw.photos ?? undefined,
@@ -185,8 +195,7 @@ export function toPayload(
   data: StockAdjustmentSubmitData
 ): Record<string, unknown> {
   const { form, items } = data;
-  const source =
-    data.source?.type && data.source?.id ? data.source : undefined;
+  const source = data.source?.type && data.source?.id ? data.source : undefined;
   const variances = items.map((item) =>
     item.openingBalance === undefined
       ? undefined
@@ -201,7 +210,9 @@ export function toPayload(
       unit: item.unit || undefined,
       unitValue: item.unitCost,
       totalAdjustmentValue:
-        variance === undefined ? undefined : variance * item.unitCost,
+        variance === undefined || item.unitCost === undefined
+          ? undefined
+          : variance * item.unitCost,
       reason: item.reason || form.adjustmentReason || undefined,
     };
   });
@@ -209,7 +220,9 @@ export function toPayload(
   // different document, so both totals stand down entirely rather than sum the
   // part they happen to know.
   const varianceKnown = variances.every((v) => v !== undefined);
-  const totalAdjustmentValue = varianceKnown
+  const valueKnown =
+    varianceKnown && items.every((item) => item.unitCost !== undefined);
+  const totalAdjustmentValue = valueKnown
     ? lineItems.reduce((sum, li) => sum + (li.totalAdjustmentValue ?? 0), 0)
     : undefined;
   const totalVarianceQuantity = varianceKnown

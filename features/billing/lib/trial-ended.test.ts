@@ -15,7 +15,13 @@ const trial = (overrides: Record<string, unknown> = {}) =>
     organizationId: 31,
     status: 'EXPIRED',
     provider: 'NONE',
-    plan: { id: 3, code: 'PRO', name: 'Professional Plan' },
+    plan: {
+      id: 3,
+      code: 'PRO',
+      name: 'Professional Plan',
+      monthlyPrice: 9999,
+      annualPrice: 99_990,
+    },
     trialStart: '2026-11-02T10:00:00Z',
     trialEnd: '2026-12-02T10:00:00Z',
     ...overrides,
@@ -26,7 +32,13 @@ const free = parseSubscription({
   organizationId: 31,
   status: 'ACTIVE',
   provider: 'NONE',
-  plan: { id: 1, code: 'FREE', name: 'Free Plan' },
+  plan: {
+    id: 1,
+    code: 'FREE',
+    name: 'Free Plan',
+    monthlyPrice: 0,
+    annualPrice: 0,
+  },
   currentPeriodStart: '2026-12-02T10:00:00Z',
 });
 
@@ -60,7 +72,13 @@ describe('endedTrialNotice', () => {
       id: 9,
       status: 'ACTIVE',
       provider: 'RAZORPAY',
-      plan: { id: 3, code: 'PRO', name: 'Professional Plan' },
+      plan: {
+        id: 3,
+        code: 'PRO',
+        name: 'Professional Plan',
+        monthlyPrice: 9999,
+        annualPrice: 99_990,
+      },
     });
     expect(endedTrialNotice(paid, [paid, free, trial()], NOW)).toBeNull();
   });

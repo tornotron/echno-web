@@ -38,10 +38,7 @@ import {
 } from '@/components/shadcn/table';
 import { useAuthorization } from '@/hooks/use-authorization';
 import { usePayables } from '@/hooks/payables';
-import {
-  useCreatePayable,
-  useRecordPayablePayment,
-} from '@/hooks/payables';
+import { useCreatePayable, useRecordPayablePayment } from '@/hooks/payables';
 import { PAYABLE_PAGE_SIZE } from '@/services/payables-service';
 import type {
   Payable,
@@ -124,7 +121,7 @@ function settlementBadge(payable: Payable) {
       </Badge>
     );
   }
-  if (payable.amountPaid > 0) {
+  if ((payable.amountPaid ?? 0) > 0) {
     return (
       <Badge
         className="bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300"
@@ -233,10 +230,7 @@ export function PayablesView() {
         <SelectItem value={ALL}>All payables</SelectItem>
         <SelectItem value={OUTSTANDING}>Outstanding (still owed)</SelectItem>
         {vendors.map((vendor) => (
-          <SelectItem
-            key={vendor.id}
-            value={`${VENDOR_PREFIX}${vendor.id}`}
-          >
+          <SelectItem key={vendor.id} value={`${VENDOR_PREFIX}${vendor.id}`}>
             {vendor.name}
           </SelectItem>
         ))}
@@ -352,7 +346,9 @@ export function PayablesView() {
                       {formatAmount(payable.amountRecorded)}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      {formatAmount(payable.amountPaid)}
+                      {payable.amountPaid === undefined
+                        ? '—'
+                        : formatAmount(payable.amountPaid)}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {formatAmount(payable.amountDue)}

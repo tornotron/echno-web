@@ -213,10 +213,15 @@ function StockAdjustmentDetailPageContent({
 
   const duplicateHref = `${routes.resources.stockAdjustments.new}?from=${adjustment.id}`;
 
-  const totalImpact = adjustment.lineItems.reduce(
-    (sum, item) => sum + item.totalAdjustmentValue,
-    0
-  );
+  // A total over lines with no recorded value would be a different total.
+  const totalImpact = adjustment.lineItems.every(
+    (item) => item.totalAdjustmentValue !== undefined
+  )
+    ? adjustment.lineItems.reduce(
+        (sum, item) => sum + (item.totalAdjustmentValue ?? 0),
+        0
+      )
+    : undefined;
   const surplusItems = adjustment.lineItems.filter(
     (item) => item.adjustmentQuantity > 0
   ).length;
@@ -398,8 +403,18 @@ function StockAdjustmentDetailPageContent({
         <StatTile
           label="Net Impact"
           icon={IndianRupee}
-          tone={totalImpact > 0 ? 'green' : totalImpact < 0 ? 'red' : 'neutral'}
-          value={`${totalImpact > 0 ? '+' : ''}₹${totalImpact.toLocaleString()}`}
+          tone={
+            (totalImpact ?? 0) > 0
+              ? 'green'
+              : (totalImpact ?? 0) < 0
+                ? 'red'
+                : 'neutral'
+          }
+          value={
+            totalImpact === undefined
+              ? '—'
+              : `${totalImpact > 0 ? '+' : ''}₹${totalImpact.toLocaleString()}`
+          }
         />
       </StatTileGrid>
 
@@ -618,7 +633,9 @@ function StockAdjustmentDetailPageContent({
                       Unit Value
                     </div>
                     <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                      ₹{item.unitValue.toLocaleString()}
+                      {item.unitValue === undefined
+                        ? '—'
+                        : `₹${item.unitValue.toLocaleString()}`}
                     </div>
                   </div>
                 </div>
@@ -631,15 +648,16 @@ function StockAdjustmentDetailPageContent({
                   </span>
                   <span
                     className={`font-semibold ${
-                      item.totalAdjustmentValue > 0
+                      (item.totalAdjustmentValue ?? 0) > 0
                         ? 'text-green-600 dark:text-green-400'
-                        : item.totalAdjustmentValue < 0
+                        : (item.totalAdjustmentValue ?? 0) < 0
                           ? 'text-red-600 dark:text-red-400'
                           : 'text-zinc-900 dark:text-zinc-100'
                     }`}
                   >
-                    {item.totalAdjustmentValue > 0 ? '+' : ''}₹
-                    {item.totalAdjustmentValue.toLocaleString()}
+                    {item.totalAdjustmentValue === undefined
+                      ? '—'
+                      : `${item.totalAdjustmentValue > 0 ? '+' : ''}₹${item.totalAdjustmentValue.toLocaleString()}`}
                   </span>
                 </div>
               </div>
@@ -655,14 +673,16 @@ function StockAdjustmentDetailPageContent({
             </span>
             <span
               className={`text-xl font-bold ${
-                totalImpact > 0
+                (totalImpact ?? 0) > 0
                   ? 'text-green-600 dark:text-green-400'
-                  : totalImpact < 0
+                  : (totalImpact ?? 0) < 0
                     ? 'text-red-600 dark:text-red-400'
                     : 'text-zinc-900 dark:text-zinc-100'
               }`}
             >
-              {totalImpact > 0 ? '+' : ''}₹{totalImpact.toLocaleString()}
+              {totalImpact === undefined
+                ? '—'
+                : `${totalImpact > 0 ? '+' : ''}₹${totalImpact.toLocaleString()}`}
             </span>
           </div>
         </CardContent>

@@ -101,7 +101,9 @@ export function AssetListItem({ asset }: AssetListItemProps) {
             <div className="text-center">
               <div className="mb-1 text-xs text-zinc-500">Value</div>
               <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                ₹{(asset.currentValue / 100_000).toFixed(1)}L
+                {asset.currentValue === undefined
+                  ? '—'
+                  : `₹${(asset.currentValue / 100_000).toFixed(1)}L`}
               </div>
             </div>
             {asset.usageHours != null && asset.maxUsageHours != null && (
