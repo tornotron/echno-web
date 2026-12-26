@@ -65,6 +65,11 @@ const createCheckoutSession = mock(async (req: { planCode: string; billingPeriod
 }));
 const verifyCheckout = mock(async () => row('INCOMPLETE', 'PRO', 2));
 const createSubscription = mock(async () => row('ACTIVE', 'FREE', 3));
+let cancelAnswer: { message: string } | Error = { message: '' };
+const cancelSubscription = mock(async () => {
+  if (cancelAnswer instanceof Error) throw cancelAnswer;
+  return cancelAnswer;
+});
 
 mock.module('@tornotron/echno-core/billing/services', () => ({
   ...realBillingServices,
@@ -78,6 +83,7 @@ mock.module('@tornotron/echno-core/billing/services', () => ({
     createCheckoutSession,
     verifyCheckout,
     createSubscription,
+    cancelSubscription,
   },
 }));
 
@@ -152,6 +158,7 @@ beforeEach(() => {
   createCheckoutSession.mockClear();
   verifyCheckout.mockClear();
   createSubscription.mockClear();
+  cancelSubscription.mockClear();
   toast.success.mockClear();
   toast.error.mockClear();
 });
@@ -221,6 +228,37 @@ describe('BillingSettingsView', () => {
     expect(failed.textContent).toContain('Professional Plan');
     expect(failed.textContent).toContain('The payment authorization was not completed in time');
     expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  test('a cancel announces what the backend did, and a provider refusal shows its reason', async () => {
+    const clickCancel = async (view: ReturnType<typeof render>) => {
+      const button = await waitFor(() => {
+        const found = [...view.container.querySelectorAll('button')].find((b) =>
+          b.textContent?.includes('Cancel at period end')
+        );
+        expect(found).toBeDefined();
+        return found!;
+      }, SETTLE);
+      fireEvent.click(button);
+    };
+    const endedNow = 'Subscription canceled immediately: no billing period was running, so there was none to wait out';
+    const refused =
+      'The payment provider refused the request: Subscription cannot be cancelled since no billing cycle is going on';
+
+    currentReads = [row('ACTIVE', 'STARTER')];
+    cancelAnswer = { message: endedNow };
+    const view = screen();
+    await clickCancel(view);
+    await waitFor(() => expect(toast.success).toHaveBeenCalledTimes(1), SETTLE);
+    expect(cancelSubscription.mock.calls[0][0]).toEqual({ immediate: false });
+    expect(toast.success).toHaveBeenCalledWith(endedNow);
+    cleanup();
+
+    cancelAnswer = new ApiError(refused, 409);
+    const again = screen();
+    await clickCancel(again);
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1), SETTLE);
+    expect(toast.error).toHaveBeenCalledWith(refused);
   });
 
   test('a 403 on the subscription read shows the admin-only notice and no picker (#456)', async () => {
