@@ -1,5 +1,7 @@
-import { describe, expect, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import {
+  formatDate,
+  formatDateTime,
   formatInr,
   formatPercent,
   formatQty,
@@ -28,5 +30,38 @@ describe('billing number formats', () => {
     expect(parseAmountInput('-3')).toBeUndefined();
     expect(parseAmountInput('abc')).toBeUndefined();
     expect(parseAmountInput('0')).toBe(0);
+  });
+});
+
+describe('billing timestamps', () => {
+  const originalTimeZone = process.env.TZ;
+
+  beforeAll(() => {
+    process.env.TZ = 'Asia/Kolkata';
+  });
+
+  afterAll(() => {
+    process.env.TZ = originalTimeZone;
+  });
+
+  test('a server timestamp is UTC and shows in the browser zone', () => {
+    // 20:00 UTC on the 18th is 01:30 on the 19th in India.
+    expect(formatDateTime('2026-09-18T20:00:00')).toBe(
+      formatDateTime('2026-09-18T20:00:00Z')
+    );
+    expect(formatDateTime('2026-09-18T20:00:00.123456')).toMatch(
+      /19 Sept? 2026, 0?1:30\s?am/i
+    );
+    expect(formatDate('2026-09-18T20:00:00')).toMatch(/19 Sept? 2026/);
+  });
+
+  test('a calendar date stays on its own day', () => {
+    expect(formatDate('2026-09-18')).toMatch(/18 Sept? 2026/);
+  });
+
+  test('missing or unreadable values', () => {
+    expect(formatDateTime(undefined)).toBe('-');
+    expect(formatDateTime('soon')).toBe('soon');
+    expect(formatDate(null)).toBe('-');
   });
 });

@@ -1,3 +1,5 @@
+import { parseUTCDate } from '@/lib/utils/date-utils';
+
 const inr = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
@@ -33,11 +35,25 @@ export function formatPercent(value: number | null | undefined): string {
   return `${percent.format(value)}%`;
 }
 
+/**
+ * Reads a value off the wire. A bare date (2026-09-30) is a calendar day and
+ * is read at local midnight. A date-time without an offset is a timestamp the
+ * server recorded, which it writes in UTC, so it is read as UTC and shown in
+ * the browser's zone; one with an offset is taken as it is.
+ */
+function readWireDate(value: string): Date | null {
+  if (value.length === 10) {
+    const day = new Date(`${value}T00:00:00`);
+    return Number.isNaN(day.getTime()) ? null : day;
+  }
+  return parseUTCDate(value);
+}
+
 /** An ISO date (or date-time) as 30 Sep 2026; a dash when missing. */
 export function formatDate(value: string | null | undefined): string {
   if (!value) return '-';
-  const date = new Date(value.length === 10 ? `${value}T00:00:00` : value);
-  if (Number.isNaN(date.getTime())) return value;
+  const date = readWireDate(value);
+  if (!date) return value;
   return date.toLocaleDateString('en-IN', {
     day: '2-digit',
     month: 'short',
@@ -45,11 +61,14 @@ export function formatDate(value: string | null | undefined): string {
   });
 }
 
-/** An ISO date-time as 30 Sep 2026, 02:30 pm; a dash when missing. */
+/**
+ * A server timestamp as 30 Sep 2026, 02:30 pm in the browser's zone; a dash
+ * when missing.
+ */
 export function formatDateTime(value: string | null | undefined): string {
   if (!value) return '-';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
+  const date = readWireDate(value);
+  if (!date) return value;
   return date.toLocaleString('en-IN', {
     day: '2-digit',
     month: 'short',
