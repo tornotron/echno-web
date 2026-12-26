@@ -49,9 +49,12 @@ import {
   TabsTrigger,
 } from '@/components/shadcn/tabs';
 import { useEmployeeLookup } from '@tornotron/echno-core/employee/hooks';
-import { useProjects } from '@tornotron/echno-core/project/hooks';
+import {
+  useProjectStats,
+  useProjects,
+} from '@tornotron/echno-core/project/hooks';
 import { useTasks } from '@tornotron/echno-core/task/hooks';
-import { useIssues } from '@tornotron/echno-core/issue/hooks';
+import { useIssueStats, useIssues } from '@tornotron/echno-core/issue/hooks';
 import {
   ProjectStatus,
   getProjectStatusLabel,
@@ -66,11 +69,9 @@ import {
 } from '@/nav/access/roles';
 import { formatDateMedium } from '@/lib/utils/date-utils';
 import {
-  isOpenIssue,
   itemsNeedingAttention,
   openIssuesByPriority,
-  projectCounts,
-  projectsByStatus,
+  projectStatusBreakdown,
   recentProjects,
   taskIssueMetrics,
   tasksByStatus,
@@ -155,6 +156,12 @@ export function HomeDashboard() {
   const projectsQuery = useProjects();
   const tasksQuery = useTasks();
   const issuesQuery = useIssues();
+  // The headline figures are counted on the server over everything the
+  // caller can see. The lists above are capped reads, so a count of their
+  // rows stopped at the cap.
+  const projectStatsQuery = useProjectStats();
+  const issueStatsQuery = useIssueStats();
+  const projectFigures = projectStatsQuery.data;
   const employees = employeesQuery.data ?? [];
   const projects = projectsQuery.data ?? [];
   const tasks = tasksQuery.data ?? [];
@@ -172,9 +179,16 @@ export function HomeDashboard() {
   const activeTasks = tasks.filter(
     (t) => t.status === TaskStatus.onGoing || t.status === TaskStatus.upcoming
   ).length;
-  const openIssues = issues.filter((i) => isOpenIssue(i)).length;
-  const counts = projectCounts(projects);
-  const statusBreakdown = projectsByStatus(projects);
+  const openIssues = issueStatsQuery.data?.open ?? 0;
+  const counts = {
+    active: projectFigures?.active ?? 0,
+    upcoming: projectFigures?.byStatus[ProjectStatus.upcoming] ?? 0,
+    onHold: projectFigures?.byStatus[ProjectStatus.onHold] ?? 0,
+    completed: projectFigures?.completed ?? 0,
+  };
+  const statusBreakdown = projectStatusBreakdown(
+    projectFigures?.byStatus ?? {}
+  );
   const latestProjects = recentProjects(projects);
   const taskBreakdown = tasksByStatus(tasks);
   const priorityBreakdown = openIssuesByPriority(issues);
@@ -279,10 +293,10 @@ export function HomeDashboard() {
         />
         <StatCard
           title="Projects"
-          loading={projectsQuery.isLoading}
-          failed={projectsQuery.isError}
+          loading={projectStatsQuery.isLoading}
+          failed={projectStatsQuery.isError}
           icon={FolderKanban}
-          value={projects.length}
+          value={projectFigures?.total ?? 0}
           note={
             <>
               <span className="text-green-600">{counts.active}</span> active
@@ -299,8 +313,8 @@ export function HomeDashboard() {
         />
         <StatCard
           title="Open Issues"
-          loading={issuesQuery.isLoading}
-          failed={issuesQuery.isError}
+          loading={issueStatsQuery.isLoading}
+          failed={issueStatsQuery.isError}
           icon={TriangleAlert}
           value={openIssues}
           note="require attention"
@@ -333,8 +347,8 @@ export function HomeDashboard() {
               description="Every project in the organization"
             >
               <QueryState
-                loading={projectsQuery.isLoading}
-                error={projectsQuery.isError}
+                loading={projectStatsQuery.isLoading}
+                error={projectStatsQuery.isError}
                 what="projects"
               >
                 {statusBreakdown.length > 0 ? (
@@ -351,8 +365,8 @@ export function HomeDashboard() {
 
             <WidgetCard title="Project Metrics" description="Projects by stage">
               <QueryState
-                loading={projectsQuery.isLoading}
-                error={projectsQuery.isError}
+                loading={projectStatsQuery.isLoading}
+                error={projectStatsQuery.isError}
                 what="projects"
               >
                 <div className="grid grid-cols-2 gap-4">

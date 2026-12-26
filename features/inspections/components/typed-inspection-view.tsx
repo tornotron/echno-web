@@ -19,17 +19,12 @@ import { CheckCircle2, ClipboardCheck, Clock, Percent } from 'lucide-react';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
 import { PageHeader, Pagination } from '@/components/common';
 import { Card } from '@/components/shadcn/card';
-import {
-  STATS_READ_SIZE,
-  useInspectionPage,
-  useInspectionStatsRows,
-} from '@/hooks/inspection';
+import { useInspectionPage, useInspectionStats } from '@/hooks/inspection';
 import {
   type InspectionCategory,
   InspectionType,
   defaultInspectionCategoryFor,
 } from '@/types/inspection';
-import { inspectionListStats } from '../lib/inspection-list-stats';
 import { CreateInspectionDialog } from './create-inspection-dialog';
 import {
   EMPTY_FILTERS,
@@ -84,19 +79,14 @@ export function TypedInspectionView({
   const inspections = pageData?.content ?? [];
   const totalPages = pageData?.totalPages ?? 0;
 
-  // The headline counts describe the whole category, not the filtered page.
-  const statsQuery = useInspectionStatsRows({ category });
-  const stats = useMemo(
-    () =>
-      inspectionListStats(
-        statsQuery.data?.content ?? [],
-        statsQuery.data?.totalElements ?? 0
-      ),
-    [statsQuery.data]
-  );
-
-  // Past one read of rows, the counts below Total cover the latest ones.
-  const sampleNote = stats.sampled ? `, latest ${STATS_READ_SIZE}` : '';
+  // The headline counts describe the whole category, not the filtered page,
+  // and are counted on the server, so they cover every inspection in it.
+  const statsQuery = useInspectionStats({ category });
+  const figures = statsQuery.data;
+  const compliance =
+    figures?.averageCompliance == null
+      ? '—'
+      : `${Math.round(figures.averageCompliance)}%`;
 
   const changeFilters = (next: InspectionFilterState) => {
     setFilters(next);
@@ -131,34 +121,34 @@ export function TypedInspectionView({
         stats={[
           {
             label: 'Total',
-            count: stats.total,
+            count: figures?.total ?? 0,
             icon: ClipboardCheck,
             iconBg: 'bg-blue-50 dark:bg-blue-950/30',
             iconClass: 'text-blue-600 dark:text-blue-400',
           },
           {
             label: 'Open',
-            count: stats.open,
+            count: figures?.open ?? 0,
             icon: Clock,
-            description: `scheduled or in progress${sampleNote}`,
+            description: 'scheduled or in progress',
             valueClass: 'text-blue-600 dark:text-blue-400',
             iconBg: 'bg-blue-50 dark:bg-blue-950/30',
             iconClass: 'text-blue-600 dark:text-blue-400',
           },
           {
             label: 'Concluded',
-            count: stats.concluded,
+            count: figures?.concluded ?? 0,
             icon: CheckCircle2,
-            description: `completed, passed or failed${sampleNote}`,
+            description: 'completed, passed or failed',
             valueClass: 'text-emerald-600 dark:text-emerald-400',
             iconBg: 'bg-emerald-50 dark:bg-emerald-950/30',
             iconClass: 'text-emerald-600 dark:text-emerald-400',
           },
           {
             label: 'Avg. Compliance',
-            count: `${stats.compliance}%`,
+            count: compliance,
             icon: Percent,
-            description: `across concluded${sampleNote}`,
+            description: 'across concluded',
             iconBg: 'bg-violet-50 dark:bg-violet-950/30',
             iconClass: 'text-violet-600 dark:text-violet-400',
           },

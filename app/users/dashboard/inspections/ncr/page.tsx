@@ -23,9 +23,9 @@ import {
   SelectValue,
 } from '@/components/shadcn/select';
 import {
-  STATS_READ_SIZE,
   useInspectionStatsRows,
   useNcrPage,
+  useNcrStats,
 } from '@/hooks/inspection';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
 import type { NcrListParams } from '@tornotron/echno-core/ncr/services';
@@ -33,8 +33,6 @@ import {
   DefectSeverity,
   NcrStatus,
   NcrType,
-  SETTLED_NCR_STATUSES,
-  isNcrOverdue,
   ncrStatusLabels,
   ncrTypeLabels,
 } from '@/types/inspection';
@@ -192,29 +190,27 @@ function NcrPageContent() {
     size: PAGE_SIZE,
   });
 
-  // Counted over what the current filters return, not over the whole
-  // register. The total is the server's; the rest count the rows read.
-  const { data: statsPage, isLoading: statsLoading } = useNcrPage({
-    ...params,
-    page: 0,
-    size: STATS_READ_SIZE,
+  // Counted on the server over every report the filters match, not over
+  // the rows a page holds. The stats endpoint breaks down by status, so it
+  // takes every filter except the status and the open-only switch; "In View"
+  // is the list's own total, which does honour them.
+  const { data: figures, isLoading: statsLoading } = useNcrStats({
+    projectId: params.projectId,
+    inspectionId: params.inspectionId,
+    type: params.type,
+    siteEngineerId: params.siteEngineerId,
+    raisedById: params.raisedById,
+    verifiedById: params.verifiedById,
+    closedById: params.closedById,
+    ...(search ? { search } : {}),
   });
-  const ncrs = useMemo(() => statsPage?.content ?? [], [statsPage?.content]);
-  const stats = useMemo(
-    () => ({
-      total: statsPage?.totalElements ?? 0,
-      active: ncrs.filter((ncr) => !SETTLED_NCR_STATUSES.has(ncr.status))
-        .length,
-      overdue: ncrs.filter((ncr) => isNcrOverdue(ncr)).length,
-      critical: ncrs.filter(
-        (ncr) =>
-          ncr.severity === DefectSeverity.CRITICAL &&
-          !SETTLED_NCR_STATUSES.has(ncr.status)
-      ).length,
-      closed: ncrs.filter((ncr) => ncr.status === NcrStatus.CLOSED).length,
-    }),
-    [ncrs, statsPage?.totalElements]
-  );
+  const stats = {
+    total: pageData?.totalElements ?? 0,
+    active: figures?.awaitingAction ?? 0,
+    overdue: figures?.overdue ?? 0,
+    critical: figures?.awaitingActionBySeverity[DefectSeverity.CRITICAL] ?? 0,
+    closed: figures?.byStatus[NcrStatus.CLOSED] ?? 0,
+  };
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -227,7 +223,7 @@ function NcrPageContent() {
       {chip && <ActiveFilterChip {...chip} />}
 
       <InspectionStats
-        isLoading={statsLoading}
+        isLoading={statsLoading || isLoading}
         stats={[
           {
             label: 'In View',

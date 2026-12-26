@@ -38,10 +38,10 @@ export const useInspectionPage = (params: InspectionSummaryListParams) =>
   });
 
 /**
- * The rows the headline counts are worked out from: list summaries (no check
- * items), as many as the server serves in one page. The total always comes
- * from the server; past that many rows the other counts cover the latest
- * ones, and `inspectionListStats` says so.
+ * The most list rows one read serves: summaries (no check items), for a
+ * picker that offers every inspection. Headline figures do not come from
+ * these rows; they come from `useInspectionStats`, which the backend counts
+ * over every match.
  */
 export const STATS_READ_SIZE = 500;
 
