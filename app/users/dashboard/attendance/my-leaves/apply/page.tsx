@@ -5,7 +5,7 @@ import {
   useLeavePoliciesByEmployee,
   useEmployeeRequests,
 } from '@tornotron/echno-core/leave/hooks';
-import { useEmployeeBalanceSummaryWithQuota } from '@/hooks/leave/use-balances-with-quota';
+import { useEmployeeBalanceSummary } from '@tornotron/echno-core/leave/hooks';
 import { useCurrentUserEmployee } from '@tornotron/echno-core/employee/hooks';
 import { OrgGuard } from '@/components/common';
 import { LeaveApplyForm } from '@/features/leave/components/leave-apply-form';
@@ -25,9 +25,7 @@ export default function NewLeaveRequestPage() {
 
   const { data: policies, isLoading: policiesLoading } =
     useLeavePoliciesByEmployee(employeeId || 0);
-  const { data: balanceSummary } = useEmployeeBalanceSummaryWithQuota(
-    employeeId || 0
-  );
+  const { data: balanceSummary } = useEmployeeBalanceSummary(employeeId || 0);
   const { data: employeeRequests, isLoading: requestsLoading } =
     useEmployeeRequests(employeeId || 0);
 

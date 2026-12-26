@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
 import {
-  attachAnnualQuota,
   leaveEntitlement,
   leaveUsedPercent,
   type EntitlementFields,
@@ -71,17 +70,5 @@ describe('leaveUsedPercent', () => {
 
   it('handles a half day used', () => {
     expect(leaveUsedPercent(balance({ annualQuota: 10, used: 0.5 }))).toBe(5);
-  });
-});
-
-const row = (leavePolicyId: number) => ({ leavePolicyId }) as never;
-
-describe('attachAnnualQuota', () => {
-  it('gives each balance the quota of its own policy, or none', () => {
-    const rows = attachAnnualQuota([row(1), row(2)], [
-      { id: 1, annualQuota: 12 },
-    ] as never);
-    expect(rows.map((r) => r.annualQuota)).toEqual([12, 0]);
-    expect(attachAnnualQuota([row(1)], undefined)[0]!.annualQuota).toBe(0);
   });
 });

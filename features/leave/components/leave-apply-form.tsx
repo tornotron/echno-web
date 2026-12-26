@@ -56,7 +56,7 @@ import {
   WeekendHolidayTreatment,
   getWeekendHolidayTreatmentLabel,
 } from '@tornotron/echno-core/leave/types';
-import type { LeaveBalanceSummaryWithQuota } from '@/features/leave/lib/leave-balance-figures';
+import type { LeaveBalanceSummary } from '@tornotron/echno-core/leave/types';
 import { PageHeader } from '@/components/common';
 import { BalanceCard } from '@/features/leave/components/balance-card';
 import { FormSkeleton } from '@/features/leave/components/skeletons';
@@ -78,7 +78,7 @@ import { routes } from '@/nav';
 interface LeaveApplyFormProps {
   employeeId: number;
   policies: LeavePolicy[];
-  balanceSummary: LeaveBalanceSummaryWithQuota | undefined;
+  balanceSummary: LeaveBalanceSummary | undefined;
   existingRequest: LeaveRequest | undefined;
   isEditMode: boolean;
   editRequestId: string | null;

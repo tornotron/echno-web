@@ -29,7 +29,7 @@ import { Input } from '@/components/shadcn/input';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Progress } from '@/components/shadcn/progress';
 import { Loader2 } from 'lucide-react';
-import type { LeaveBalanceWithQuota } from '@/features/leave/lib/leave-balance-figures';
+import type { LeaveBalance } from '@tornotron/echno-core/leave/types';
 import { formatDayCount } from '@/features/leave/lib/leave-days';
 import {
   leaveEntitlement,
@@ -39,7 +39,7 @@ import {
 interface BalancesTabContentProps {
   balanceSummary:
     | {
-        balances: LeaveBalanceWithQuota[];
+        balances: LeaveBalance[];
         totalAvailable: number;
         totalUsed: number;
         totalPending: number;
