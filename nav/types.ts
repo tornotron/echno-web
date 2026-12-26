@@ -70,6 +70,12 @@ export interface RouteMetadata {
    * would be right.
    */
   lockWhenChildless?: boolean;
+  /**
+   * When the reader fails this row's gate, draw in its place the gated pages
+   * under it that they can open, so a grant on one deeper page still has a row
+   * to reach it by.
+   */
+  yieldsToOpenPages?: boolean;
   /** Access control config for this route. */
   access?: AccessConfig;
   /**
@@ -110,6 +116,8 @@ export interface ComposedNavItem {
   hideWhenLocked: boolean;
   /** See {@link RouteMetadata.lockWhenChildless}. */
   lockWhenChildless?: boolean;
+  /** See {@link RouteMetadata.yieldsToOpenPages}. */
+  yieldsToOpenPages?: boolean;
   access: AccessConfig;
   moduleId?: ModuleId;
 

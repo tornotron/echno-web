@@ -64,13 +64,15 @@ export const workforceMetadata = {
   // Organisation-wide leave: analytics, the approvals queue, quotas and
   // policies. Hidden from employees, whose own leave now lives under My
   // Attendance. The gate is a navigation concern only; the pages below remain
-  // reachable by direct link.
+  // reachable by direct link. A role below manager that holds
+  // `leave-policies:read` is offered the Policies page in this row's place.
   'workforce-leaves': {
     label: 'Employee Leave',
     icon: Calendar,
     breadcrumb: 'Leaves',
     order: 2,
     access: MANAGER_AND_ABOVE,
+    yieldsToOpenPages: true,
   },
   'workforce-leaves-manage': {
     label: 'Leave Dashboard',
@@ -97,7 +99,8 @@ export const workforceMetadata = {
     order: 3,
   },
   'workforce-leaves-manage-policies': {
-    label: 'Policies',
+    label: 'Leave Policies',
+    breadcrumb: 'Policies',
     icon: Settings,
     order: 4,
     access: LEAVE_POLICIES_READ_ACCESS,

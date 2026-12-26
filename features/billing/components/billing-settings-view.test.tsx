@@ -10,7 +10,15 @@
  * uses, so the real hooks and the real query cache run in between. The poll
  * is driven by invalidating the cache rather than waiting out the interval.
  */
-import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  test,
+} from 'bun:test';
 import { createElement, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -30,6 +38,8 @@ import {
 import * as realNavigation from 'next/navigation';
 import type { RazorpayOptions } from '../lib/razorpay-checkout';
 import { BILLING_ADMIN_ONLY_MESSAGE } from '../lib/billing-messages';
+import { can } from '@/nav/access/evaluate';
+import type { AccessConfig } from '@/nav/access/roles';
 
 const plans = [
   {
@@ -128,6 +138,25 @@ mock.module('@tornotron/echno-core/billing/services', () => ({
   },
 }));
 
+/** The reader's permissions on the access matrix, at the everything scope. */
+const ALL_BILLING = ['org-admin:read', 'org-admin:create', 'org-admin:approve'];
+let held = ALL_BILLING;
+const savedUseCan = { ...(await import('@/hooks/use-can')) };
+afterAll(() => {
+  mock.module('@/hooks/use-can', () => savedUseCan);
+});
+mock.module('@/hooks/use-can', () => ({
+  useCan: (config: AccessConfig) => ({
+    allowed: can(config, [], {
+      organizationId: 1,
+      employeeId: 1,
+      grants: Object.fromEntries(held.map((key) => [key, ['ALL']])),
+      projectGrants: {},
+    }),
+    isLoading: false,
+  }),
+}));
+
 mock.module('next/navigation', () => ({
   ...realNavigation,
   useSearchParams: () => new URLSearchParams(''),
@@ -215,6 +244,7 @@ async function buyThroughToVerified(
 }
 
 beforeEach(() => {
+  held = ALL_BILLING;
   opened = [];
   currentReads = [null];
   getCurrentSubscription.mockClear();
@@ -394,5 +424,51 @@ describe('BillingSettingsView', () => {
       billingPeriod: 'MONTHLY',
     });
     expect(createCheckoutSession).not.toHaveBeenCalled();
+  });
+
+  test('the plan buttons follow the checkout and cancel permissions', async () => {
+    currentReads = [row('ACTIVE', 'STARTER')];
+    const actions = async () => {
+      const view = screen();
+      await waitFor(
+        () => expect(view.getByTestId('plan-PRO')).toBeDefined(),
+        SETTLE
+      );
+      await waitFor(
+        () =>
+          expect(view.getByTestId('subscription-status').textContent).toContain(
+            'Active'
+          ),
+        SETTLE
+      );
+      const offered = [
+        'Choose free plan',
+        'Subscribe',
+        'Cancel at period end',
+      ].filter((label) =>
+        [...view.container.querySelectorAll('button')].some((button) =>
+          button.textContent?.includes(label)
+        )
+      );
+      cleanup();
+      return offered;
+    };
+
+    held = ['org-admin:read'];
+    expect(await actions()).toEqual([]);
+
+    // Without org-admin:approve a paid checkout could not be verified.
+    held = ['org-admin:read', 'org-admin:create'];
+    expect(await actions()).toEqual([
+      'Choose free plan',
+      'Cancel at period end',
+    ]);
+
+    held = ALL_BILLING;
+    expect(await actions()).toEqual([
+      'Choose free plan',
+      'Subscribe',
+      'Cancel at period end',
+    ]);
   });
 });

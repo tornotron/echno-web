@@ -35,10 +35,20 @@ interface PlanPickerProps {
   highlightFeature?: string | null;
   onSelect: (plan: Plan, period: BillingPeriod) => void;
   busy?: boolean;
+  /** Whether the reader may switch to the free plan; its button is left out otherwise. */
+  canChooseFree?: boolean;
+  /** Whether the reader may subscribe to a paid plan; those buttons are left out otherwise. */
+  canSubscribe?: boolean;
 }
 
 function featureLabel(name: string, code: string): string {
-  return name || code.replace(/^MODULE_/, '').replaceAll('_', ' ').toLowerCase();
+  return (
+    name ||
+    code
+      .replace(/^MODULE_/, '')
+      .replaceAll('_', ' ')
+      .toLowerCase()
+  );
 }
 
 export function PlanPicker({
@@ -48,22 +58,31 @@ export function PlanPicker({
   highlightFeature,
   onSelect,
   busy,
+  canChooseFree = true,
+  canSubscribe = true,
 }: PlanPickerProps) {
   const [period, setPeriod] = useState<BillingPeriod>('MONTHLY');
   const checkoutEnabled = provider?.enabled === true;
   const afaCap = provider?.afaCapPaise;
-  const sorted = plans.toSorted((a, b) => a.sortOrder - b.sortOrder || a.id - b.id);
+  const sorted = plans.toSorted(
+    (a, b) => a.sortOrder - b.sortOrder || a.id - b.id
+  );
 
   return (
     <section id="plans" className="space-y-4" data-testid="plan-picker">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">Plans</h2>
-          <p className="text-sm text-muted-foreground">
-            Prices in Indian rupees. Recurring plans renew automatically with at least 24 hours notice before each charge.
+          <p className="text-muted-foreground text-sm">
+            Prices in Indian rupees. Recurring plans renew automatically with at
+            least 24 hours notice before each charge.
           </p>
         </div>
-        <div className="inline-flex rounded-md border p-0.5" role="group" aria-label="Billing period">
+        <div
+          className="inline-flex rounded-md border p-0.5"
+          role="group"
+          aria-label="Billing period"
+        >
           {(['MONTHLY', 'ANNUAL'] as const).map((value) => (
             <Button
               key={value}
@@ -89,8 +108,10 @@ export function PlanPicker({
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {sorted.map((plan) => {
           const isCurrent = current?.plan?.code === plan.code;
-          const includesWanted = !!highlightFeature && planIncludesFeature(plan, highlightFeature);
-          const price = period === 'ANNUAL' ? plan.annualPrice : plan.monthlyPrice;
+          const includesWanted =
+            !!highlightFeature && planIncludesFeature(plan, highlightFeature);
+          const price =
+            period === 'ANNUAL' ? plan.annualPrice : plan.monthlyPrice;
           const aboveCap = price > 0 && exceedsAfaCap(plan, period, afaCap);
           const free = plan.monthlyPrice === 0 && plan.annualPrice === 0;
           return (
@@ -100,7 +121,7 @@ export function PlanPicker({
               data-highlighted={includesWanted ? 'true' : undefined}
               className={cn(
                 'flex flex-col',
-                includesWanted && 'border-primary ring-2 ring-primary/40',
+                includesWanted && 'border-primary ring-primary/40 ring-2',
                 isCurrent && 'bg-muted/40'
               )}
             >
@@ -108,19 +129,23 @@ export function PlanPicker({
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle>{plan.name}</CardTitle>
                   {isCurrent && <Badge variant="secondary">Current</Badge>}
-                  {!isCurrent && includesWanted && <Badge>Includes this module</Badge>}
+                  {!isCurrent && includesWanted && (
+                    <Badge>Includes this module</Badge>
+                  )}
                 </div>
                 <CardDescription>{plan.description}</CardDescription>
                 <p className="pt-2 text-2xl font-semibold">
                   {free ? 'Free' : formatRupees(price)}
                   {!free && (
-                    <span className="text-sm font-normal text-muted-foreground">
+                    <span className="text-muted-foreground text-sm font-normal">
                       {period === 'ANNUAL' ? ' / year' : ' / month'}
                     </span>
                   )}
                 </p>
                 {plan.maxUsers !== null && (
-                  <p className="text-xs text-muted-foreground">Up to {plan.maxUsers} users</p>
+                  <p className="text-muted-foreground text-xs">
+                    Up to {plan.maxUsers} users
+                  </p>
                 )}
               </CardHeader>
               <CardContent className="flex-1">
@@ -132,7 +157,8 @@ export function PlanPicker({
                         key={f.featureCode}
                         className={cn(
                           'flex items-start gap-2',
-                          highlightFeature === f.featureCode && 'font-medium text-primary'
+                          highlightFeature === f.featureCode &&
+                            'text-primary font-medium'
                         )}
                       >
                         <Check className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -142,7 +168,10 @@ export function PlanPicker({
                             <span className="text-muted-foreground">
                               {' '}
                               ({f.quotaLimit}
-                              {f.quotaPeriod ? ` / ${f.quotaPeriod.toLowerCase()}` : ''})
+                              {f.quotaPeriod
+                                ? ` / ${f.quotaPeriod.toLowerCase()}`
+                                : ''}
+                              )
                             </span>
                           )}
                         </span>
@@ -150,21 +179,35 @@ export function PlanPicker({
                     ))}
                 </ul>
                 {aboveCap && (
-                  <p className="mt-3 text-xs text-amber-700 dark:text-amber-400" data-testid="afa-notice">
-                    Above the 15,000 rupee auto-debit limit: each payment needs your approval.
+                  <p
+                    className="mt-3 text-xs text-amber-700 dark:text-amber-400"
+                    data-testid="afa-notice"
+                  >
+                    Above the 15,000 rupee auto-debit limit: each payment needs
+                    your approval.
                   </p>
                 )}
               </CardContent>
-              <CardFooter>
-                <Button
-                  className="w-full"
-                  disabled={isCurrent || busy || (!free && !checkoutEnabled)}
-                  onClick={() => onSelect(plan, period)}
-                  title={!free && !checkoutEnabled ? BILLING_NOT_CONFIGURED_MESSAGE : undefined}
-                >
-                  {isCurrent ? 'Current plan' : free ? 'Choose free plan' : 'Subscribe'}
-                </Button>
-              </CardFooter>
+              {(isCurrent || (free ? canChooseFree : canSubscribe)) && (
+                <CardFooter>
+                  <Button
+                    className="w-full"
+                    disabled={isCurrent || busy || (!free && !checkoutEnabled)}
+                    onClick={() => onSelect(plan, period)}
+                    title={
+                      !free && !checkoutEnabled
+                        ? BILLING_NOT_CONFIGURED_MESSAGE
+                        : undefined
+                    }
+                  >
+                    {isCurrent
+                      ? 'Current plan'
+                      : free
+                        ? 'Choose free plan'
+                        : 'Subscribe'}
+                  </Button>
+                </CardFooter>
+              )}
             </Card>
           );
         })}
