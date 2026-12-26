@@ -23,7 +23,7 @@ import {
 import * as realBillingHooks from '@tornotron/echno-core/billing/hooks';
 import * as realBillingServices from '@tornotron/echno-core/billing/services';
 import * as realNavigation from 'next/navigation';
-import * as realAuthorization from '@/hooks/use-authorization';
+import * as realUseCan from '@/hooks/use-can';
 
 let authorization = { isSystemAdmin: true, isLoading: false };
 let current: Subscription | null = null;
@@ -36,7 +36,7 @@ const saved = {
   '@tornotron/echno-core/billing/hooks': { ...realBillingHooks },
   '@tornotron/echno-core/billing/services': { ...realBillingServices },
   'next/navigation': { ...realNavigation },
-  '@/hooks/use-authorization': { ...realAuthorization },
+  '@/hooks/use-can': { ...realUseCan },
 };
 afterAll(() => {
   for (const [name, original] of Object.entries(saved)) {
@@ -44,9 +44,12 @@ afterAll(() => {
   }
 });
 
-mock.module('@/hooks/use-authorization', () => ({
-  ...realAuthorization,
-  useAuthorization: () => authorization,
+mock.module('@/hooks/use-can', () => ({
+  ...realUseCan,
+  useCan: () => ({
+    allowed: authorization.isSystemAdmin,
+    isLoading: authorization.isLoading,
+  }),
 }));
 mock.module('next/navigation', () => ({
   ...realNavigation,

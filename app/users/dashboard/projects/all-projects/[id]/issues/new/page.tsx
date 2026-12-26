@@ -18,7 +18,7 @@ import {
   type IssueFormSubmitData,
 } from '@/features/issues/components';
 import { buildCreateIssuePayload } from '@/features/issues/issue-payload';
-import { PROJECT_WRITE_ACCESS } from '@/nav/access/roles';
+import { ISSUE_CREATE_ACCESS } from '@/nav/access/roles';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -110,9 +110,9 @@ export default function NewIssuePage(
 ) {
   return (
     <AccessGate
-      config={PROJECT_WRITE_ACCESS}
+      config={ISSUE_CREATE_ACCESS}
       subject="raise issues"
-      allowed="system administrators and project managers"
+      allowed="roles your organization has given this permission"
       backHref={routes.projects.href}
       backLabel="Back to Projects"
     >

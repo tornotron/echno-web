@@ -23,7 +23,8 @@ import {
   documentReversalStatusLabels,
 } from '@tornotron/echno-core/document-reversals/types';
 import { useDocumentReversal } from '@tornotron/echno-core/document-reversals/hooks';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import { REVERSAL_DECIDE_ACCESS } from '@/nav/access/roles';
 import { DecideReversalDialog } from '@/features/document-reversals/components';
 import { useReversalDecision } from '@/features/document-reversals/hooks';
 import { documentHref, documentLabel } from '@/features/document-reversals/lib';
@@ -37,7 +38,7 @@ export default function ReversalDetailPage({
   const id = Number(rawId);
   const { data: reversal, isLoading } = useDocumentReversal(id);
   const { data: currentUser } = useUser();
-  const { isSystemAdmin, isManagerOrAbove } = useAuthorization();
+  const { allowed: mayDecide } = useCan(REVERSAL_DECIDE_ACCESS);
   const decision = useReversalDecision();
 
   if (isLoading) {
@@ -69,7 +70,7 @@ export default function ReversalDetailPage({
   }
 
   const pending = reversal.status === DocumentReversalStatus.pending;
-  const canDecide = (isSystemAdmin || isManagerOrAbove) && pending;
+  const canDecide = mayDecide && pending;
   const isRequester =
     !!currentUser?.id && currentUser.id === reversal.requestedBy;
 

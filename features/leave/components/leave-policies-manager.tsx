@@ -10,7 +10,10 @@ import {
 } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { useCan } from '@/hooks/use-can';
-import { LEAVE_POLICY_CREATE_ACCESS } from '@/nav/access/roles';
+import {
+  LEAVE_POLICIES_MAINTAIN_ACCESS,
+  LEAVE_POLICY_CREATE_ACCESS,
+} from '@/nav/access/roles';
 import { Badge } from '@/components/shadcn/badge';
 import {
   Table,
@@ -150,6 +153,8 @@ export function LeavePoliciesManager({
   const { data: policies, isLoading } = useAllLeavePolicies();
   const createMutation = useCreateLeavePolicy();
   const { allowed: canCreatePolicy } = useCan(LEAVE_POLICY_CREATE_ACCESS);
+  // Editing, deactivating and activating a policy are leave-policies:maintain.
+  const { allowed: canMaintain } = useCan(LEAVE_POLICIES_MAINTAIN_ACCESS);
   const updateMutation = useUpdateLeavePolicy();
   const deleteMutation = useDeleteLeavePolicy();
   const activateMutation = useActivateLeavePolicy();
@@ -373,38 +378,40 @@ export function LeavePoliciesManager({
                         </p>
                       </div>
                     </div>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="flex-1"
-                        onClick={() => openEditDialog(policy)}
-                      >
-                        <Edit className="mr-1 h-4 w-4" />
-                        Edit
-                      </Button>
-                      {policy.isActive ? (
+                    {canMaintain && (
+                      <div className="flex gap-2">
                         <Button
                           variant="outline"
                           size="sm"
                           className="flex-1"
-                          onClick={() => handleDelete(policy.id)}
+                          onClick={() => openEditDialog(policy)}
                         >
-                          <Trash2 className="mr-1 h-4 w-4" />
-                          Deactivate
+                          <Edit className="mr-1 h-4 w-4" />
+                          Edit
                         </Button>
-                      ) : (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="flex-1"
-                          onClick={() => handleActivate(policy.id)}
-                        >
-                          <CheckCircle2 className="mr-1 h-4 w-4" />
-                          Activate
-                        </Button>
-                      )}
-                    </div>
+                        {policy.isActive ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="flex-1"
+                            onClick={() => handleDelete(policy.id)}
+                          >
+                            <Trash2 className="mr-1 h-4 w-4" />
+                            Deactivate
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="flex-1"
+                            onClick={() => handleActivate(policy.id)}
+                          >
+                            <CheckCircle2 className="mr-1 h-4 w-4" />
+                            Activate
+                          </Button>
+                        )}
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               ))}
@@ -461,32 +468,34 @@ export function LeavePoliciesManager({
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => openEditDialog(policy)}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          {policy.isActive ? (
+                        {canMaintain && (
+                          <div className="flex justify-end gap-2">
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => handleDelete(policy.id)}
+                              onClick={() => openEditDialog(policy)}
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <Edit className="h-4 w-4" />
                             </Button>
-                          ) : (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleActivate(policy.id)}
-                            >
-                              <CheckCircle2 className="h-4 w-4" />
-                            </Button>
-                          )}
-                        </div>
+                            {policy.isActive ? (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleDelete(policy.id)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleActivate(policy.id)}
+                              >
+                                <CheckCircle2 className="h-4 w-4" />
+                              </Button>
+                            )}
+                          </div>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}

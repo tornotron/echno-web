@@ -1,4 +1,4 @@
-import { describe, expect, mock, test } from 'bun:test';
+import { describe, expect, mock, test, afterAll } from 'bun:test';
 import { createElement, type ReactNode } from 'react';
 import { renderHook } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -34,11 +34,17 @@ mock.module('@tornotron/echno-core/finance/hooks', () => ({
   useRecordConstructionInvoicePayment: failingMutation,
 }));
 
-import * as realAuthorization from '@/hooks/use-authorization';
+import * as realUseCan from '@/hooks/use-can';
 
-mock.module('@/hooks/use-authorization', () => ({
-  ...realAuthorization,
-  useAuthorization: () => ({ isSystemAdmin: true, isManager: false }),
+// Snapshotted before the mock below, and put back after this file so the
+// stub does not leak into other test files sharing the process.
+const savedUseCan = { ...realUseCan };
+afterAll(() => {
+  mock.module('@/hooks/use-can', () => savedUseCan);
+});
+mock.module('@/hooks/use-can', () => ({
+  ...realUseCan,
+  useCan: () => ({ allowed: true, isLoading: false }),
 }));
 
 mock.module('@/lib/styles/toast-styles', () => ({

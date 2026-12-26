@@ -1,9 +1,18 @@
-import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  test,
+  afterAll,
+} from 'bun:test';
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import * as realOrgHooks from '@tornotron/echno-core/organization/hooks';
 import { ApiError } from '@/lib/api/api-client';
+import * as realUseCan from '@/hooks/use-can';
 
 /**
  * The dataset-consent toggle (#450). Pinned: a system admin sees the stored
@@ -18,8 +27,14 @@ let stored: { organizationId: number; datasetConsent: boolean } | undefined;
 let readError: Error | undefined;
 const setCalls: Array<{ id: number; data: { datasetConsent: boolean } }> = [];
 
-mock.module('@/hooks/use-authorization', () => ({
-  useAuthorization: () => ({ isSystemAdmin, isLoading: false }),
+// Snapshotted before the mock below, and put back after this file so the
+// stub does not leak into other test files sharing the process.
+const savedUseCan = { ...realUseCan };
+afterAll(() => {
+  mock.module('@/hooks/use-can', () => savedUseCan);
+});
+mock.module('@/hooks/use-can', () => ({
+  useCan: () => ({ allowed: isSystemAdmin, isLoading: false }),
 }));
 
 mock.module('@tornotron/echno-core/organization/hooks', () => ({
@@ -44,9 +59,8 @@ mock.module('@/lib/styles/toast-styles', () => ({
   toast: { success: () => {}, error: () => {} },
 }));
 
-const { DatasetConsentSetting, DATASET_CONSENT_POINTS } = await import(
-  './dataset-consent-setting'
-);
+const { DatasetConsentSetting, DATASET_CONSENT_POINTS } =
+  await import('./dataset-consent-setting');
 
 function renderSetting() {
   const client = new QueryClient();

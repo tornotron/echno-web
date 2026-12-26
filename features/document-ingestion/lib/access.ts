@@ -1,44 +1,36 @@
-import { OrgRole } from '@tornotron/echno-core/employee/types';
 import type { AccessConfig } from '@/nav/access/roles';
 
 /**
- * The org-role gates of the module's write endpoints, mirrored so a screen
- * withholds a button the backend would refuse. The backend stays the judge:
- * every decision it refuses comes back with its own outcome and sentence.
- * The roles follow the backend's starting role templates
- * (`role-template-grants-document-ingestion.csv`).
+ * The access-matrix permissions the module's write endpoints ask, mirrored so
+ * a screen withholds a button the backend would refuse. The backend stays the
+ * judge: every decision it refuses comes back with its own outcome and
+ * sentence. Read from the caller's access, so a role an organization edits
+ * or creates counts.
  */
 
 /** Upload tender files and confirm their classes: `document-ingestion:upload`. */
 export const INGEST_UPLOAD_ACCESS: AccessConfig = {
-  allowOrgRoles: [
-    OrgRole.SYSTEM_ADMIN,
-    OrgRole.PROJECT_MANAGER,
-    OrgRole.QA_ENGINEER,
-    OrgRole.SITE_ENGINEER,
-  ],
+  matrixPermission: 'document-ingestion:upload',
 };
 
 /** Accept, edit or reject candidates of every kind: `document-ingestion:review`. */
 export const INGEST_REVIEW_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.PROJECT_MANAGER],
+  matrixPermission: 'document-ingestion:review',
 };
 
 /** Review quality requirements only: `document-ingestion:review` or `review-quality`. */
 export const INGEST_REVIEW_QUALITY_ACCESS: AccessConfig = {
-  allowOrgRoles: [
-    OrgRole.SYSTEM_ADMIN,
-    OrgRole.PROJECT_MANAGER,
-    OrgRole.QA_ENGINEER,
+  anyMatrixPermission: [
+    'document-ingestion:review',
+    'document-ingestion:review-quality',
   ],
 };
 
 /** Review drawings only: `document-ingestion:review` or `review-drawings`. */
 export const INGEST_REVIEW_DRAWINGS_ACCESS: AccessConfig = {
-  allowOrgRoles: [
-    OrgRole.SYSTEM_ADMIN,
-    OrgRole.PROJECT_MANAGER,
-    OrgRole.SITE_ENGINEER,
+  anyMatrixPermission: [
+    'document-ingestion:review',
+    'document-ingestion:review-drawings',
   ],
 };
 
@@ -51,7 +43,7 @@ export function reviewAccessFor(kind: string | undefined): AccessConfig {
 
 /** Write accepted values to live records: `document-ingestion:apply`. */
 export const INGEST_APPLY_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.PROJECT_MANAGER],
+  matrixPermission: 'document-ingestion:apply',
 };
 
 /**
@@ -59,21 +51,23 @@ export const INGEST_APPLY_ACCESS: AccessConfig = {
  * profile and its evidence files: `document-ingestion:admin`.
  */
 export const INGEST_ADMIN_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN],
+  matrixPermission: 'document-ingestion:admin',
 };
 
 /** Raise a project risk from a contract term or an obligation: `compliance:create`. */
 export const INGEST_RISK_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.PROJECT_MANAGER],
+  matrixPermission: 'compliance:create',
 };
 
 /**
  * Copy ITP rows into checklist templates: the inspections module's define
- * gate (`inspection-checklists:create` and `edit`), held by the system admin
- * and the QA engineer.
+ * gate, `inspection-checklists:create` and `edit` together.
  */
 export const INGEST_CHECKLIST_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.QA_ENGINEER],
+  allMatrixPermissions: [
+    'inspection-checklists:create',
+    'inspection-checklists:edit',
+  ],
 };
 
 /** Set or clear a person's judgement on a qualification requirement: `document-ingestion:apply`. */

@@ -34,7 +34,7 @@ import {
   type IssueFormSubmitData,
 } from '@/features/issues/components';
 import { buildUpdateIssuePayload } from '@/features/issues/issue-payload';
-import { PROJECT_WRITE_ACCESS } from '@/nav/access/roles';
+import { ISSUE_EDIT_ACCESS } from '@/nav/access/roles';
 
 interface PageProps {
   params: Promise<{ id: string; issueId: string }>;
@@ -199,9 +199,9 @@ export default function EditIssuePage(
 ) {
   return (
     <AccessGate
-      config={PROJECT_WRITE_ACCESS}
+      config={ISSUE_EDIT_ACCESS}
       subject="edit issues"
-      allowed="system administrators and project managers"
+      allowed="roles your organization has given this permission"
       backHref={routes.projects.href}
       backLabel="Back to Projects"
     >

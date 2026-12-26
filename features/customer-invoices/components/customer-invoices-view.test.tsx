@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, mock, test } from 'bun:test';
+import { afterEach, describe, expect, mock, test, afterAll } from 'bun:test';
 import { createElement, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render } from '@testing-library/react';
 import * as realFinanceHooks from '@tornotron/echno-core/finance/hooks';
 import type { PagedInvoice } from '@tornotron/echno-core/finance-invoice/services';
+import * as realUseCan from '@/hooks/use-can';
 
 /**
  * The screen against the shape core's listing returns.
@@ -36,8 +37,14 @@ mock.module('@/hooks/customer-invoices', () => ({
   }),
 }));
 
-mock.module('@/hooks/use-authorization', () => ({
-  useAuthorization: () => ({ isSystemAdmin: true, isManager: false }),
+// Snapshotted before the mock below, and put back after this file so the
+// stub does not leak into other test files sharing the process.
+const savedUseCan = { ...realUseCan };
+afterAll(() => {
+  mock.module('@/hooks/use-can', () => savedUseCan);
+});
+mock.module('@/hooks/use-can', () => ({
+  useCan: () => ({ allowed: true, isLoading: false }),
 }));
 
 const { CustomerInvoicesView } = await import('./customer-invoices-view');
@@ -107,9 +114,9 @@ describe('CustomerInvoicesView', () => {
 
     const { queryAllByText, getByRole } = screen();
     expect(queryAllByText('41 invoices · page 1 of 3').length).toBe(1);
-    expect((getByRole('button', { name: /Next/ }) as HTMLButtonElement).disabled).toBe(
-      false
-    );
+    expect(
+      (getByRole('button', { name: /Next/ }) as HTMLButtonElement).disabled
+    ).toBe(false);
   });
 
   test('an empty page reads as empty, not as a failure', () => {

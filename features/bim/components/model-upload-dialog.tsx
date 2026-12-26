@@ -16,7 +16,8 @@ import {
   DialogTrigger,
 } from '@/components/shadcn/dialog';
 import { Input } from '@/components/shadcn/input';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import { BIM_UPLOAD_ACCESS } from '@/nav/access/roles';
 import { Label } from '@/components/shadcn/label';
 import { Progress } from '@/components/shadcn/progress';
 import {
@@ -68,7 +69,7 @@ export function ModelUploadDialog({
   defaultModelId,
   trigger,
 }: ModelUploadDialogProps) {
-  const { isManagerOrAbove } = useAuthorization();
+  const { allowed: canUpload } = useCan(BIM_UPLOAD_ACCESS);
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<string>(
     defaultModelId ?? models[0]?.id ?? NEW_MODEL
@@ -124,7 +125,7 @@ export function ModelUploadDialog({
     }
   }
 
-  if (!isManagerOrAbove) return null;
+  if (!canUpload) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

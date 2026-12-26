@@ -119,7 +119,11 @@ import {
 } from '@/components/shadcn/empty';
 import { routes } from '@/nav';
 import { useCan } from '@/hooks/use-can';
-import { PROJECT_WRITE_ACCESS } from '@/nav/access/roles';
+import {
+  ISSUE_CREATE_ACCESS,
+  PROJECT_TEAM_ADD_ACCESS,
+  PROJECT_TEAM_REMOVE_ACCESS,
+} from '@/nav/access/roles';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -171,12 +175,11 @@ function scrollToSection(id: string) {
 }
 
 export default function ProjectDashboardPage() {
-  // Raising an issue is the project pair's (echno-backend #853).
-  const { allowed: canWriteIssues } = useCan(PROJECT_WRITE_ACCESS);
-  // Adding and removing team members is the same pair on the backend, and
-  // the employee list the add dialog offers is management-only, so a member
-  // outside it would only ever see an empty list (echno-web#505).
-  const { allowed: canManageTeam } = useCan(PROJECT_WRITE_ACCESS);
+  const { allowed: canWriteIssues } = useCan(ISSUE_CREATE_ACCESS);
+  // Adding a team member also needs the employee directory the add dialog
+  // offers, or it would only ever show an empty list (echno-web#505).
+  const { allowed: canManageTeam } = useCan(PROJECT_TEAM_ADD_ACCESS);
+  const { allowed: canRemoveMembers } = useCan(PROJECT_TEAM_REMOVE_ACCESS);
   const params = useParams();
   const router = useRouter();
   const { moduleIds } = useEnabledModuleIds();
@@ -745,6 +748,7 @@ export default function ProjectDashboardPage() {
                     isDialogOpen={isAddMemberDialogOpen}
                     onDialogOpenChange={setIsAddMemberDialogOpen}
                     canManage={canManageTeam}
+                    canRemove={canRemoveMembers}
                   />
                 </CardContent>
               </Card>

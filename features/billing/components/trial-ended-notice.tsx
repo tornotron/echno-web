@@ -16,7 +16,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/shadcn/alert-dialog';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import { BILLING_CHECKOUT_ACCESS } from '@/nav/access/roles';
 import { upgradePath } from '@/lib/billing/paths';
 import { standardQueryOptions } from '@/lib/query/options';
 import { formatDate } from '@/lib/utils/date-utils';
@@ -55,8 +56,8 @@ function rememberDismissal(key: string): void {
  * closes it.
  */
 export function TrialEndedNotice() {
-  const { isSystemAdmin, isLoading } = useAuthorization();
-  if (isLoading || !isSystemAdmin) return null;
+  const { allowed, isLoading } = useCan(BILLING_CHECKOUT_ACCESS);
+  if (isLoading || !allowed) return null;
   return <TrialEndedNoticeForAdmin />;
 }
 

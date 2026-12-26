@@ -11,7 +11,12 @@ import type { ConstructionInvoice } from '@tornotron/echno-core/finance/types';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
 import { invoiceKeys } from '@/hooks/invoices';
 import { toast } from '@/lib/styles/toast-styles';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import {
+  FINANCE_APPROVE_ACCESS,
+  FINANCE_CREATE_ACCESS,
+  FINANCE_EDIT_ACCESS,
+} from '@/nav/access/roles';
 
 const showError = (fallback: string) => (error: unknown) => {
   toast.error(getErrorTitle(error, fallback), {
@@ -32,11 +37,12 @@ const showError = (fallback: string) => (error: unknown) => {
  */
 export function useInvoiceWorkflow() {
   const queryClient = useQueryClient();
-  const { isSystemAdmin, isManager } = useAuthorization();
-
-  // Approvals are limited to system-admin and manager-tier roles (which include
-  // project manager). The backend enforces the same set and 403s otherwise.
-  const canManage = isSystemAdmin || isManager;
+  // One access-matrix permission per backend check: submitting and
+  // cancelling are finance:edit, approving finance:approve, recording a
+  // payment finance:create. The backend still 403s anything else.
+  const { allowed: canEdit } = useCan(FINANCE_EDIT_ACCESS);
+  const { allowed: canApprove } = useCan(FINANCE_APPROVE_ACCESS);
+  const { allowed: canRecordPayment } = useCan(FINANCE_CREATE_ACCESS);
 
   const submitMutation = useSubmitConstructionInvoice();
   const approveMutation = useApproveConstructionInvoice();
@@ -131,7 +137,9 @@ export function useInvoiceWorkflow() {
   };
 
   return {
-    canManage,
+    canEdit,
+    canApprove,
+    canRecordPayment,
     submit,
     approve,
     cancel,

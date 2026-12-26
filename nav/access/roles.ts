@@ -6,6 +6,7 @@
  */
 
 import { OrgRole } from '@tornotron/echno-core/employee/types';
+import type { AccessScope } from '@tornotron/echno-core/access/types';
 
 // ---------------------------------------------------------------------------
 // Roles
@@ -90,6 +91,29 @@ export interface AccessConfig {
    */
   matrixPermission?: MatrixPermission;
 
+  /**
+   * Further access-matrix permissions the reader must all hold, for a backend
+   * guard that joins checks with `and` (for example
+   * `inspection-checklists:create` and `:edit`). Evaluated with
+   * `matrixPermission`, never instead of it.
+   */
+  allMatrixPermissions?: readonly MatrixPermission[];
+
+  /**
+   * Access-matrix permissions at least one of which the reader must hold,
+   * for a backend guard that joins checks with `or`.
+   */
+  anyMatrixPermission?: readonly MatrixPermission[];
+
+  /**
+   * The scope the matrix grants above must cover. Set it to `ALL` where the
+   * backend asks for a grant across every record of the organization (an
+   * area told apart by project, or a `@leaveAccess`/`@teamAccess`
+   * `acrossOrganization` check), so a grant on the reader's own records only
+   * does not pass.
+   */
+  matrixScope?: AccessScope;
+
   /** Requires authentication but no specific role. Defaults to true for all nav items. */
   requireAuth?: boolean;
 }
@@ -115,42 +139,99 @@ export const MANAGER_AND_ABOVE: AccessConfig = {
 } as const;
 
 /**
- * The billing surface. The backend gates every `/billing/subscriptions/web/*`
- * and `/billing/checkout/web/*` call to `system-admin` (echno-web #456), a
- * narrower set than the `admin` tier (which also holds directors), so this
- * names the org role exactly.
+ * The billing surface: every `/billing/subscriptions/web/*` and
+ * `/billing/checkout/web/*` read is `org-admin:read` on the access matrix,
+ * which only the System Admin holds among the starting roles.
  */
 export const BILLING_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN],
+  matrixPermission: 'org-admin:read',
 } as const;
 
 // ---------------------------------------------------------------------------
-// Roles-matrix gates (echno-backend #853)
+// Access-matrix gates
 // ---------------------------------------------------------------------------
 //
-// Each constant below names, as exact org roles, the guard the backend puts on
-// one row of the roles matrix (echno-docs, admin guide, "Roles and
-// permissions"). They are written against org roles rather than the coarse
-// `Role` tiers because the tiers are lossy: `manager` also holds SITE_MANAGER
-// and HR_ADMIN and `admin` also holds DIRECTOR, none of which the backend
-// admits on these rows. A gate on the tier would offer a button that 403s.
+// Each constant below names the permission the backend's
+// `@access.can(area, action)` asks on one endpoint, and is read from
+// `GET /access/web/current-user-access`, so a role an organization edits or
+// creates counts. With the starting roles they admit the org roles the old
+// gates named (`access-default-roles.test.ts`).
 
 /**
- * Writes on projects, tasks and issues: `hasAnyOrgRoleForCurrentTenant(
- * 'system-admin','project-manager')` on create, update and delete. Reads on
- * all three are open to any member, so this gates the affordance, not the page.
+ * Raising, changing and removing an issue: `issues:create`, `:edit` and
+ * `:delete`. Every member reads issues, so these gate the affordance.
  */
-export const PROJECT_WRITE_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.PROJECT_MANAGER],
+export const ISSUE_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'issues:create',
+} as const;
+
+export const ISSUE_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'issues:edit',
+} as const;
+
+/** Changing a task, which rescheduling it on the Gantt chart does: `tasks:edit`. */
+export const TASK_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'tasks:edit',
 } as const;
 
 /**
- * Construction invoices. Every mapping on `ConstructionInvoiceControllerWeb`,
- * the list and the PDF included, is `system-admin` or `project-manager`, so
- * this gates the whole surface: list, detail, forms and the download.
+ * Adding someone to a project's team is `projects:create` on the backend and
+ * removing them `projects:delete` (`POST`/`DELETE
+ * /project/web/{projectId}/employees/{employeeId}`). The add dialog offers
+ * the employee directory, which needs `team:read` across the organization,
+ * so adding asks for both.
+ */
+export const PROJECT_TEAM_ADD_ACCESS: AccessConfig = {
+  matrixPermission: 'projects:create',
+  allMatrixPermissions: ['team:read'],
+  matrixScope: 'ALL',
+} as const;
+
+export const PROJECT_TEAM_REMOVE_ACCESS: AccessConfig = {
+  matrixPermission: 'projects:delete',
+} as const;
+
+/**
+ * Marking a project completed by hand: `projects:complete`, the System
+ * Admin's alone among the starting roles.
+ */
+export const PROJECT_COMPLETE_ACCESS: AccessConfig = {
+  matrixPermission: 'projects:complete',
+} as const;
+
+/**
+ * Writing a project's risk register (`ProjectRiskControllerWeb`): the
+ * `compliance` area's create, edit and delete, which the starting roles give
+ * to the same people. Any member reads it.
+ */
+export const RISK_WRITE_ACCESS: AccessConfig = {
+  allMatrixPermissions: [
+    'compliance:create',
+    'compliance:edit',
+    'compliance:delete',
+  ],
+} as const;
+
+/**
+ * Construction invoices: every read on `ConstructionInvoiceControllerWeb`,
+ * the PDF included, is `finance:read`; raising one is `finance:create`,
+ * changing, submitting or cancelling one `finance:edit`, approving it
+ * `finance:approve`.
  */
 export const CONSTRUCTION_INVOICES_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.PROJECT_MANAGER],
+  matrixPermission: 'finance:read',
+} as const;
+
+export const FINANCE_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'finance:create',
+} as const;
+
+export const FINANCE_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'finance:edit',
+} as const;
+
+export const FINANCE_APPROVE_ACCESS: AccessConfig = {
+  matrixPermission: 'finance:approve',
 } as const;
 
 /**
@@ -387,49 +468,70 @@ export const ASSET_DELETE_ACCESS: AccessConfig = {
 
 /**
  * Leave across the whole organization: `GET /leave-calendar/web/organization`
- * and `/department`, `GET /leave-requests/web/organization`, and the leave
- * policies. `system-admin` or `hr-admin`; the admin and manager tiers both get
- * this wrong, since HR admins sit in the manager tier and directors in admin.
+ * and `/department`, `GET /leave-requests/web/organization`. The backend asks
+ * `leave:read` and `@leaveAccess.acrossOrganization('read')`, a grant over
+ * every employee, so a grant on one's own leave (the baseline's) does not
+ * pass.
  */
 export const LEAVE_ORG_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.HR_ADMIN],
+  matrixPermission: 'leave:read',
+  matrixScope: 'ALL',
 } as const;
 
-/** Creating a leave policy is `system-admin` alone; editing is {@link LEAVE_ORG_ACCESS}. */
+/** Reading the leave policies: `leave-policies:read`. */
+export const LEAVE_POLICIES_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'leave-policies:read',
+} as const;
+
+/** Changing a leave policy and its rules: `leave-policies:maintain`. */
+export const LEAVE_POLICIES_MAINTAIN_ACCESS: AccessConfig = {
+  matrixPermission: 'leave-policies:maintain',
+} as const;
+
+/** Creating a leave policy: `leave-policies:create`. */
 export const LEAVE_POLICY_CREATE_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN],
+  matrixPermission: 'leave-policies:create',
 } as const;
 
 /**
- * Changing attendance settings and shift timings: the backend's
- * `canConfigureAttendance`, `system-admin` or `hr-admin` by default.
+ * Changing attendance settings and shift timings: `working-time:edit` on
+ * `AttendanceSettingsControllerWeb` and `ShiftTimingControllerWeb`.
  */
 export const ATTENDANCE_CONFIG_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.HR_ADMIN],
+  matrixPermission: 'working-time:edit',
 } as const;
 
 /**
- * Shaping a project's schedule: adding, editing and deleting WBS activities
- * and linking them. `system-admin` or `project-manager` on every write of
- * `WbsElementControllerWeb`; any member reads the schedule.
+ * Shaping a project's schedule on `WbsElementControllerWeb`: adding or
+ * importing activities is `wbs:create`, editing, moving and linking them
+ * `wbs:edit`, deleting one `wbs:delete`. The `wbs` area is told apart by
+ * project, and these handlers do not narrow to one, so the backend counts
+ * only a grant across all records. Any member reads the schedule.
  */
-export const SCHEDULE_WRITE_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.PROJECT_MANAGER],
+export const SCHEDULE_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'wbs:create',
+  matrixScope: 'ALL',
+} as const;
+
+export const SCHEDULE_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'wbs:edit',
+  matrixScope: 'ALL',
+} as const;
+
+export const SCHEDULE_DELETE_ACCESS: AccessConfig = {
+  matrixPermission: 'wbs:delete',
+  matrixScope: 'ALL',
 } as const;
 
 /**
  * Recording a progress inspection against a schedule activity, and adding
- * its evidence: `system-admin`, `project-manager` or `site-engineer` on
- * `ProgressInspectionControllerWeb`, the project team that keeps the actuals.
- * Any member reads the records. The Work Progress module must also be
- * enabled for the organization.
+ * its evidence: `progress:create` on `ProgressInspectionControllerWeb`, an
+ * area told apart by project, so only a grant across all records counts. Any
+ * member reads the records. The Work Progress module must also be enabled.
  */
 export const PROGRESS_RECORD_ACCESS: AccessConfig = {
-  allowOrgRoles: [
-    OrgRole.SYSTEM_ADMIN,
-    OrgRole.PROJECT_MANAGER,
-    OrgRole.SITE_ENGINEER,
-  ],
+  matrixPermission: 'progress:create',
+  matrixScope: 'ALL',
 } as const;
 
 // Contract billing has no gate here: every billing button reads the user's
@@ -439,49 +541,90 @@ export const PROGRESS_RECORD_ACCESS: AccessConfig = {
 
 /**
  * The finance reports (trial balance, profit and loss, balance sheet):
- * `system-admin` or `project-manager` on every mapping of
- * `ReportControllerWeb`. The Home dashboard's income and expense figures read
- * the profit and loss report, so they follow this gate.
+ * `finance:read` on every mapping of `ReportControllerWeb`. The Home
+ * dashboard's income and expense figures read the profit and loss report, so
+ * they follow this gate.
  */
 export const FINANCE_REPORTS_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.PROJECT_MANAGER],
+  matrixPermission: 'finance:read',
 } as const;
 
 /**
- * The finance ledger pages whose list endpoints admit `system-admin` or
- * `project-manager` only: construction payments, customer invoices, budgets
- * (per-project cost control), chart of accounts, journal entries, cost
- * categories and finance settings.
+ * The finance ledger pages whose list endpoints ask `finance:read`:
+ * construction payments, customer invoices, budgets (per-project cost
+ * control), chart of accounts, journal entries, cost categories and finance
+ * settings.
  */
 export const FINANCE_LEDGER_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.PROJECT_MANAGER],
+  matrixPermission: 'finance:read',
 } as const;
 
-/** Payables (`/payables/web`): `system-admin` only. */
+/** Payables (`/payables/web`): reading them is `payables:read`. */
 export const PAYABLES_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN],
+  matrixPermission: 'payables:read',
+} as const;
+
+/** Raising a payable: `payables:create`. */
+export const PAYABLES_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'payables:create',
+} as const;
+
+/** Recording a payment against a payable: `payables:edit`. */
+export const PAYABLES_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'payables:edit',
 } as const;
 
 /**
  * Reading the employee directory (`GET /employee/web` and
- * `/employee/web/paginated`): `system-admin`, `hr-admin` or
- * `project-manager`. Anyone else gets a 403, so the Employees menu item is
- * shown only to these roles.
+ * `/employee/web/paginated`): `team:read` with
+ * `@teamAccess.acrossOrganization('read')`, a grant over every employee. The
+ * baseline's grant on one's own record does not pass, so the Employees menu
+ * item is shown only to those who can read the whole directory.
  */
 export const EMPLOYEE_LIST_ACCESS: AccessConfig = {
-  allowOrgRoles: [
-    OrgRole.SYSTEM_ADMIN,
-    OrgRole.HR_ADMIN,
-    OrgRole.PROJECT_MANAGER,
-  ],
+  matrixPermission: 'team:read',
+  matrixScope: 'ALL',
 } as const;
 
 /**
  * Reading every leave request in the organization
- * (`/leave-requests/web/organization`): `system-admin` or `hr-admin`.
+ * (`/leave-requests/web/organization`): as {@link LEAVE_ORG_ACCESS}.
  */
 export const LEAVE_ORG_READ_ACCESS: AccessConfig = {
-  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.HR_ADMIN],
+  matrixPermission: 'leave:read',
+  matrixScope: 'ALL',
+} as const;
+
+/** The computer vision settings: `vision:settings-manage`. */
+export const VISION_SETTINGS_ACCESS: AccessConfig = {
+  matrixPermission: 'vision:settings-manage',
+} as const;
+
+/** Starting or changing the organization's plan at checkout: `org-admin:create`. */
+export const BILLING_CHECKOUT_ACCESS: AccessConfig = {
+  matrixPermission: 'org-admin:create',
+} as const;
+
+/** Changing the organization's dataset consent: `org-admin:edit`. */
+export const ORG_ADMIN_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'org-admin:edit',
+} as const;
+
+/**
+ * Approving or rejecting a document reversal: `document-reversals:approve`.
+ * Every member reads them and may ask on their own document.
+ */
+export const REVERSAL_DECIDE_ACCESS: AccessConfig = {
+  matrixPermission: 'document-reversals:approve',
+} as const;
+
+/** Uploading a BIM model and approving its proposed hierarchy: `bim:create`, `bim:approve`. */
+export const BIM_UPLOAD_ACCESS: AccessConfig = {
+  matrixPermission: 'bim:create',
+} as const;
+
+export const BIM_APPROVE_ACCESS: AccessConfig = {
+  matrixPermission: 'bim:approve',
 } as const;
 
 // ---------------------------------------------------------------------------

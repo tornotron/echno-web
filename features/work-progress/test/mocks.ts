@@ -13,6 +13,8 @@ import * as realUseCan from '@/hooks/use-can';
 import * as realUseEnabledModuleIds from '@/hooks/use-enabled-module-ids';
 import * as realToastStyles from '@/lib/styles/toast-styles';
 import type { AccessConfig } from '@/nav/access/roles';
+import { can } from '@/nav/access/evaluate';
+import { startingAccess } from '@/test/starting-access';
 
 // Copied now, before `installMocks` runs: a namespace object is live, so once a
 // module is mocked its namespace reads as the mock.
@@ -91,9 +93,7 @@ export function installMocks() {
   }));
   mock.module('@/hooks/use-can', () => ({
     useCan: (config: AccessConfig) => ({
-      allowed: (config.allowOrgRoles ?? []).some((role) =>
-        gates.orgRoles.includes(role)
-      ),
+      allowed: can(config, gates.orgRoles, startingAccess(gates.orgRoles)),
       isLoading: false,
     }),
   }));

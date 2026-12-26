@@ -11,12 +11,13 @@
  * Also pins who sees the dialog at all (web #456): the backend accepts the
  * upload from managers and above, so nobody else is offered the button.
  */
-import { afterEach, describe, expect, mock, test } from 'bun:test';
+import { afterEach, describe, expect, mock, test, afterAll } from 'bun:test';
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import * as realBimServices from '@tornotron/echno-core/bim/services';
 import * as realAttachmentServices from '@tornotron/echno-core/attachment/services';
+import * as realUseCan from '@/hooks/use-can';
 
 const PROJECT = 7;
 const CREATED = '33333333-3333-3333-3333-333333333333';
@@ -42,7 +43,12 @@ const presignSource = mock(async (modelId: string) => {
   return {
     versionId: VERSION,
     versionNumber: 1,
-    upload: { key: 'k', url: 'https://store/put?sig', contentType: 'application/x-step', expiresInSeconds: 900 },
+    upload: {
+      key: 'k',
+      url: 'https://store/put?sig',
+      contentType: 'application/x-step',
+      expiresInSeconds: 900,
+    },
   };
 });
 const registerSource = mock(async (modelId: string, v: string) => ({
@@ -93,17 +99,28 @@ mock.module('sonner', () => ({
 }));
 mock.module('@tornotron/echno-core/attachment/services', () => ({
   ...realAttachmentServices,
-  attachmentService: { ...realAttachmentServices.attachmentService, putToStorage },
+  attachmentService: {
+    ...realAttachmentServices.attachmentService,
+    putToStorage,
+  },
 }));
 let isManagerOrAbove = true;
-mock.module('@/hooks/use-authorization', () => ({
-  useAuthorization: () => ({ isManagerOrAbove, isLoading: false }),
+// Snapshotted before the mock below, and put back after this file so the
+// stub does not leak into other test files sharing the process.
+const savedUseCan = { ...realUseCan };
+afterAll(() => {
+  mock.module('@/hooks/use-can', () => savedUseCan);
+});
+mock.module('@/hooks/use-can', () => ({
+  useCan: () => ({ allowed: isManagerOrAbove, isLoading: false }),
 }));
 
 const { ModelUploadDialog } = await import('./model-upload-dialog');
 
 function renderDialog() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return render(
     createElement(
       QueryClientProvider,
@@ -159,9 +176,13 @@ describe('ModelUploadDialog, "New model" path', () => {
     await waitFor(() => expect(presigned).toEqual([CREATED]));
     // web #462: once the job is queued the dialog closes and hands the
     // progress to the model card; it no longer narrates the job itself.
-    await waitFor(() => expect(document.body.querySelector('#bim-file')).toBeNull());
+    await waitFor(() =>
+      expect(document.body.querySelector('#bim-file')).toBeNull()
+    );
     expect(toasts.some((t) => t.startsWith('success:IFC uploaded'))).toBe(true);
-    expect(document.body.querySelector('[data-testid="import-job-status"]')).toBeNull();
+    expect(
+      document.body.querySelector('[data-testid="import-job-status"]')
+    ).toBeNull();
   });
 
   test('a second upload after a failed first one reuses the created model', async () => {
@@ -176,8 +197,11 @@ describe('ModelUploadDialog, "New model" path', () => {
     await waitFor(() => expect(presigned).toEqual([CREATED]));
     await waitFor(() =>
       expect(
-        (document.body.querySelector('[data-testid="upload-stage"]') as HTMLElement | null)
-          ?.dataset.stage
+        (
+          document.body.querySelector(
+            '[data-testid="upload-stage"]'
+          ) as HTMLElement | null
+        )?.dataset.stage
       ).toBe('error')
     );
 

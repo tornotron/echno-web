@@ -27,6 +27,7 @@ import * as realProjectHooks from '@tornotron/echno-core/project/hooks';
 import * as realUseCan from '@/hooks/use-can';
 import { can } from '@/nav/access/evaluate';
 import type { AccessConfig } from '@/nav/access/roles';
+import { startingAccess } from '@/test/starting-access';
 
 // Copied now, before `installMocks` runs: a namespace object is live, so once a
 // module is mocked its namespace reads as the mock.
@@ -60,12 +61,10 @@ export function page<T>(content: T[]): IngestPage<T> {
 const empty = async (): Promise<unknown> => page([]);
 
 export const ingest = {
-  status: mock(
-    async (): Promise<unknown> => ({
-      moduleId: 'document-ingestion',
-      version: '1',
-    })
-  ),
+  status: mock(async (): Promise<unknown> => ({
+    moduleId: 'document-ingestion',
+    version: '1',
+  })),
   listCandidates: mock(
     async (_packageId: string, _params?: unknown): Promise<unknown> => page([])
   ),
@@ -82,16 +81,14 @@ export const ingest = {
   setBoqTarget: mock(
     async (_packageId: string, _req: unknown): Promise<unknown> => ({})
   ),
-  buildBoqWbs: mock(
-    async (_packageId: string): Promise<unknown> => ({
-      projectId: 7,
-      created: 0,
-      kept: 0,
-      rowsCounted: 0,
-      rowsWithoutAmount: 0,
-      elements: [],
-    })
-  ),
+  buildBoqWbs: mock(async (_packageId: string): Promise<unknown> => ({
+    projectId: 7,
+    created: 0,
+    kept: 0,
+    rowsCounted: 0,
+    rowsWithoutAmount: 0,
+    elements: [],
+  })),
   extractBoqSheet: mock(
     async (
       _documentId: string,
@@ -132,14 +129,12 @@ export const ingest = {
   setRevision: mock(
     async (_documentId: string, _req: unknown): Promise<unknown> => ({})
   ),
-  diffRevision: mock(
-    async (_documentId: string): Promise<unknown> => ({
-      itemsCompared: 0,
-      changesProposed: 0,
-      itemsAdded: 0,
-      itemsRemoved: 0,
-    })
-  ),
+  diffRevision: mock(async (_documentId: string): Promise<unknown> => ({
+    itemsCompared: 0,
+    changesProposed: 0,
+    itemsAdded: 0,
+    itemsRemoved: 0,
+  })),
   resolveConflict: mock(
     async (_candidateId: string, _choice: string): Promise<unknown> => ({})
   ),
@@ -159,24 +154,20 @@ export const ingest = {
   listObligations: mock(
     async (_packageId: string, _params?: unknown): Promise<unknown> => page([])
   ),
-  getCompanyProfile: mock(
-    async (): Promise<unknown> => ({
-      turnover: [],
-      similarProjects: [],
-      equipment: [],
-      personnel: [],
-      evidence: [],
-    })
-  ),
-  saveCompanyProfile: mock(
-    async (_req: unknown): Promise<unknown> => ({
-      turnover: [],
-      similarProjects: [],
-      equipment: [],
-      personnel: [],
-      evidence: [],
-    })
-  ),
+  getCompanyProfile: mock(async (): Promise<unknown> => ({
+    turnover: [],
+    similarProjects: [],
+    equipment: [],
+    personnel: [],
+    evidence: [],
+  })),
+  saveCompanyProfile: mock(async (_req: unknown): Promise<unknown> => ({
+    turnover: [],
+    similarProjects: [],
+    equipment: [],
+    personnel: [],
+    evidence: [],
+  })),
   raiseContractTermRisk: mock(
     async (_termId: string, _req?: unknown): Promise<unknown> => ({})
   ),
@@ -210,13 +201,11 @@ export const ingest = {
   setQualificationStatus: mock(
     async (_requirementId: string, _req: unknown): Promise<unknown> => ({})
   ),
-  getComplianceMatrix: mock(
-    async (_packageId: string): Promise<unknown> => ({
-      packageId: 'pkg-1',
-      shown: true,
-      rows: [],
-    })
-  ),
+  getComplianceMatrix: mock(async (_packageId: string): Promise<unknown> => ({
+    packageId: 'pkg-1',
+    shown: true,
+    rows: [],
+  })),
 };
 
 /** The organization's trades, as the inspections module lists them. */
@@ -262,7 +251,7 @@ export function installMocks() {
   mock.module('@/hooks/use-can', () => ({
     ...originals['@/hooks/use-can'],
     useCan: (config: AccessConfig) => ({
-      allowed: can(config, access.roles),
+      allowed: can(config, access.roles, startingAccess(access.roles)),
       isLoading: false,
     }),
   }));

@@ -14,12 +14,12 @@ import { useIssuesPage } from '@/hooks/issues/use-issues-page';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
 import { routes } from '@/nav';
 import { useCan } from '@/hooks/use-can';
-import { PROJECT_WRITE_ACCESS } from '@/nav/access/roles';
+import { ISSUE_CREATE_ACCESS } from '@/nav/access/roles';
 
 export default function AllIssuesPage() {
   // Raising an issue is the project pair's (echno-backend #853), so the
   // button is withheld from everyone else rather than offered and refused.
-  const { allowed: canWrite } = useCan(PROJECT_WRITE_ACCESS);
+  const { allowed: canWrite } = useCan(ISSUE_CREATE_ACCESS);
   const { data: projects = [], isLoading: isProjectsLoading } = useProjects();
 
   const [projectFilter, setProjectFilter] = useState<string>('all');

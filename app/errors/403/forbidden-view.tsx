@@ -2,8 +2,13 @@
 
 import { ShieldAlert } from 'lucide-react';
 import { ErrorLayout } from '@/components/errors/error-layout';
-import { useAuthorization } from '@/hooks/use-authorization';
-import { forbiddenActions, forbiddenAdvice, type SearchParams } from './forbidden-actions';
+import { useCan } from '@/hooks/use-can';
+import { BILLING_CHECKOUT_ACCESS } from '@/nav/access/roles';
+import {
+  forbiddenActions,
+  forbiddenAdvice,
+  type SearchParams,
+} from './forbidden-actions';
 
 /**
  * The 403 card. Reads the signed-in employee's org roles on the client (the
@@ -13,8 +18,8 @@ import { forbiddenActions, forbiddenAdvice, type SearchParams } from './forbidde
  * appears once the role is known rather than flashing for a member.
  */
 export function ForbiddenView({ params }: { params: SearchParams }) {
-  const { isSystemAdmin, isLoading } = useAuthorization();
-  const canUpgrade = !isLoading && isSystemAdmin;
+  const { allowed, isLoading } = useCan(BILLING_CHECKOUT_ACCESS);
+  const canUpgrade = !isLoading && allowed;
   const actions = forbiddenActions(params, canUpgrade);
   return (
     <ErrorLayout

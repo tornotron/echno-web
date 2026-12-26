@@ -3,12 +3,18 @@ import { OrgRole } from '@tornotron/echno-core/employee/types';
 import { financeMetadata } from './finance.meta';
 import { projectsMetadata } from './projects.meta';
 import { thirdPartyMetadata } from './third-party.meta';
+import { can } from '../access/evaluate';
+import { startingAccess } from '@/test/starting-access';
 import {
   CONSTRUCTION_INVOICES_ACCESS,
+  FINANCE_CREATE_ACCESS,
+  FINANCE_EDIT_ACCESS,
+  ISSUE_CREATE_ACCESS,
+  ISSUE_EDIT_ACCESS,
+  type AccessConfig,
   LABOUR_CREATE_ACCESS,
   LABOUR_EDIT_ACCESS,
   LABOUR_READ_ACCESS,
-  PROJECT_WRITE_ACCESS,
   SUB_CONTRACT_CREATE_ACCESS,
   SUB_CONTRACT_EDIT_ACCESS,
   VENDOR_CREATE_ACCESS,
@@ -17,74 +23,78 @@ import {
 } from '../access/roles';
 
 /**
- * Pins the org roles each roles-matrix gate names (echno-backend #853) and
- * which finance, project and third-party routes carry them. The backend's
- * `EndpointAuthorizationTest` pins the same rows from its side, so a change
- * to either has to be made in both places on purpose.
+ * Pins the access-matrix permission each finance and project gate asks, and
+ * which routes carry them. The backend's `@PreAuthorize("@access.can(...)")`
+ * on each endpoint names the same permission.
  */
-describe('roles-matrix gates name the backend guard exactly', () => {
-  const pair = [OrgRole.SYSTEM_ADMIN, OrgRole.PROJECT_MANAGER];
-
-  test('each gate is org-role only, with the roles the matrix row names', () => {
-    const expected: [
-      string,
-      { allowOrgRoles?: readonly string[] },
-      string[],
-    ][] = [
-      ['PROJECT_WRITE_ACCESS', PROJECT_WRITE_ACCESS, pair],
-      ['CONSTRUCTION_INVOICES_ACCESS', CONSTRUCTION_INVOICES_ACCESS, pair],
+describe('finance and project gates ask the backend permission', () => {
+  test('each gate is matrix only, with the permission the endpoint asks', () => {
+    const expected: [string, AccessConfig, string][] = [
+      ['ISSUE_CREATE_ACCESS', ISSUE_CREATE_ACCESS, 'issues:create'],
+      ['ISSUE_EDIT_ACCESS', ISSUE_EDIT_ACCESS, 'issues:edit'],
+      [
+        'CONSTRUCTION_INVOICES_ACCESS',
+        CONSTRUCTION_INVOICES_ACCESS,
+        'finance:read',
+      ],
     ];
-    for (const [name, config, roles] of expected) {
-      expect(config.allowOrgRoles, name).toEqual(roles);
-      expect(
-        (config as { allowRoles?: unknown }).allowRoles,
-        name
-      ).toBeUndefined();
+    for (const [name, config, permission] of expected) {
+      expect(config.matrixPermission, name).toBe(permission as never);
+      expect(config.allowOrgRoles, name).toBeUndefined();
+      expect(config.allowRoles, name).toBeUndefined();
     }
   });
 
-  test('a director, a site manager and an HR manager are outside the project pair', () => {
-    // The coarse tiers would admit all three; the backend refuses them.
+  test('a director, a site manager and an HR manager do not start with issue writes', () => {
     for (const role of [
       OrgRole.DIRECTOR,
       OrgRole.SITE_MANAGER,
       OrgRole.HR_ADMIN,
     ]) {
-      expect(PROJECT_WRITE_ACCESS.allowOrgRoles, role).not.toContain(role);
+      expect(
+        can(ISSUE_CREATE_ACCESS, [role], startingAccess([role])),
+        role
+      ).toBe(false);
     }
+    expect(
+      can(
+        ISSUE_CREATE_ACCESS,
+        [OrgRole.PROJECT_MANAGER],
+        startingAccess([OrgRole.PROJECT_MANAGER])
+      )
+    ).toBe(true);
   });
 });
 
 describe('construction invoices are gated on every route', () => {
-  test('list, new, detail and edit carry the gate and hide when locked', () => {
-    for (const id of [
-      'finance-invoices',
-      'finance-invoices-new',
-      'finance-invoices-[id]',
-      'finance-invoices-[id]-edit',
-    ] as const) {
-      expect(financeMetadata[id].access, id).toBe(CONSTRUCTION_INVOICES_ACCESS);
-      expect(financeMetadata[id].hideWhenLocked, id).toBe(true);
-    }
-  });
-
-  test('no other finance route picked the gate up by accident', () => {
-    const others = Object.entries(financeMetadata).filter(
-      ([id]) => !id.startsWith('finance-invoices')
-    );
-    for (const [id, meta] of others) {
-      expect(meta.access, id).not.toBe(CONSTRUCTION_INVOICES_ACCESS);
+  test('list and detail ask finance:read, new and edit the write permission', () => {
+    const expected = {
+      'finance-invoices': CONSTRUCTION_INVOICES_ACCESS,
+      'finance-invoices-[id]': CONSTRUCTION_INVOICES_ACCESS,
+      'finance-invoices-new': FINANCE_CREATE_ACCESS,
+      'finance-invoices-[id]-edit': FINANCE_EDIT_ACCESS,
+    } as const;
+    for (const [id, config] of Object.entries(expected)) {
+      const meta = financeMetadata[id as keyof typeof expected];
+      expect(meta.access, id).toBe(config);
+      expect(meta.hideWhenLocked, id).toBe(true);
     }
   });
 });
 
-describe('issues: any member reads, the project pair writes', () => {
-  test('the new and edit routes carry the write gate', () => {
+describe('issues: any member reads, the issue permissions write', () => {
+  test('the new and edit routes carry the write gates', () => {
+    expect(
+      projectsMetadata['projects-all-projects-[id]-issues-new'].access
+    ).toBe(ISSUE_CREATE_ACCESS);
+    expect(
+      projectsMetadata['projects-all-projects-[id]-issues-[issueId]-edit']
+        .access
+    ).toBe(ISSUE_EDIT_ACCESS);
     for (const id of [
       'projects-all-projects-[id]-issues-new',
       'projects-all-projects-[id]-issues-[issueId]-edit',
     ] as const) {
-      expect(projectsMetadata[id].access, id).toBe(PROJECT_WRITE_ACCESS);
       expect(projectsMetadata[id].hideWhenLocked, id).toBe(true);
     }
   });

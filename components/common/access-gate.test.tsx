@@ -12,7 +12,12 @@ import {
   parseCurrentUserAccess,
   type CurrentUserAccess,
 } from '@tornotron/echno-core/access/types';
-import { PROJECT_WRITE_ACCESS, type AccessConfig } from '@/nav/access/roles';
+import type { AccessConfig } from '@/nav/access/roles';
+
+// An org-role gate, kept to exercise `allowOrgRoles` through the component.
+const PROJECT_WRITE_ACCESS: AccessConfig = {
+  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.PROJECT_MANAGER],
+};
 
 /** A gate on the access matrix, as the backend's @access.can('assets', 'create'). */
 const CREATE_ASSETS: AccessConfig = { matrixPermission: 'assets:create' };

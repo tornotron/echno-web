@@ -57,7 +57,9 @@ import { useEnabledModuleIds } from '@/hooks/use-enabled-module-ids';
 import { toast } from '@/lib/styles/toast-styles';
 import {
   PROGRESS_RECORD_ACCESS,
-  SCHEDULE_WRITE_ACCESS,
+  SCHEDULE_CREATE_ACCESS,
+  SCHEDULE_DELETE_ACCESS,
+  SCHEDULE_EDIT_ACCESS,
 } from '@/nav/access/roles';
 import { STATUS_LABELS } from '../lib/labels';
 import { canTakeProgress, delayLabel, summarize } from '../lib/schedule';
@@ -97,7 +99,11 @@ function range(start?: string, end?: string): string {
  */
 export function ProjectScheduleView({ projectId }: ProjectScheduleViewProps) {
   const { data, isPending, isError, error } = useWbsSchedule(projectId);
-  const { allowed: canManage } = useCan(SCHEDULE_WRITE_ACCESS);
+  // Adding or importing activities is wbs:create, editing and linking them
+  // wbs:edit, deleting one wbs:delete.
+  const { allowed: canAdd } = useCan(SCHEDULE_CREATE_ACCESS);
+  const { allowed: canManage } = useCan(SCHEDULE_EDIT_ACCESS);
+  const { allowed: canDelete } = useCan(SCHEDULE_DELETE_ACCESS);
   const { allowed: canRecordRole } = useCan(PROGRESS_RECORD_ACCESS);
   const { moduleIds } = useEnabledModuleIds();
   const moduleOn = moduleIds?.has(WORK_PROGRESS_MODULE_ID) ?? false;
@@ -152,7 +158,7 @@ export function ProjectScheduleView({ projectId }: ProjectScheduleViewProps) {
             finish; nothing is rescheduled automatically.
           </p>
         </div>
-        {canManage && (
+        {canAdd && (
           <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
@@ -179,7 +185,7 @@ export function ProjectScheduleView({ projectId }: ProjectScheduleViewProps) {
               No activities in this project&apos;s schedule yet
             </EmptyTitle>
             <EmptyDescription>
-              {canManage
+              {canAdd
                 ? 'Add the activities with their planned start and finish to start tracking progress against them.'
                 : 'A project manager adds the activities with their planned dates.'}
             </EmptyDescription>
@@ -352,17 +358,19 @@ export function ProjectScheduleView({ projectId }: ProjectScheduleViewProps) {
                             >
                               <Link2 className="size-4" />
                             </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              aria-label={`Delete ${a.wbsCode}`}
-                              onClick={() =>
-                                setDialog({ kind: 'delete', activity: a })
-                              }
-                            >
-                              <Trash2 className="size-4" />
-                            </Button>
                           </>
+                        )}
+                        {canDelete && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label={`Delete ${a.wbsCode}`}
+                            onClick={() =>
+                              setDialog({ kind: 'delete', activity: a })
+                            }
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
                         )}
                       </TableCell>
                     </TableRow>

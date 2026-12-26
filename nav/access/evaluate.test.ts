@@ -7,17 +7,16 @@ import {
   resolveSidebarAccess,
   type AccessContext,
 } from './evaluate';
-import {
-  ADMIN_ONLY,
-  CONSTRUCTION_INVOICES_ACCESS,
-  OPEN_ACCESS,
-  PROJECT_WRITE_ACCESS,
-  type AccessConfig,
-} from './roles';
+import { ADMIN_ONLY, OPEN_ACCESS, type AccessConfig } from './roles';
 import { OrgRole } from '@tornotron/echno-core/employee/types';
 
-// Org-role gates of the shapes the stores and third-party registers had
-// before they moved to the access matrix, kept to exercise `allowOrgRoles`.
+// Org-role gates of the shapes the project, finance, stores and third-party
+// gates had before they moved to the access matrix, kept to exercise
+// `allowOrgRoles`.
+const PROJECT_WRITE_ACCESS: AccessConfig = {
+  allowOrgRoles: [OrgRole.SYSTEM_ADMIN, OrgRole.PROJECT_MANAGER],
+};
+const CONSTRUCTION_INVOICES_ACCESS = PROJECT_WRITE_ACCESS;
 const STORES_ACCESS: AccessConfig = {
   allowOrgRoles: [
     OrgRole.STORE_KEEPER,
@@ -393,6 +392,52 @@ describe('can: a gate on the access matrix', () => {
     expect(
       can(PROJECT_WRITE_ACCESS, [OrgRole.PROJECT_MANAGER], undefined)
     ).toBe(true);
+  });
+
+  test('allMatrixPermissions asks every one of them', () => {
+    const both: AccessConfig = {
+      allMatrixPermissions: [
+        'inspection-checklists:create',
+        'inspection-checklists:edit',
+      ],
+    };
+    expect(
+      can(both, [], access({ 'inspection-checklists:create': ['ALL'] }))
+    ).toBe(false);
+    expect(
+      can(
+        both,
+        [],
+        access({
+          'inspection-checklists:create': ['ALL'],
+          'inspection-checklists:edit': ['ALL'],
+        })
+      )
+    ).toBe(true);
+  });
+
+  test('anyMatrixPermission asks one of them', () => {
+    const either: AccessConfig = {
+      anyMatrixPermission: [
+        'document-ingestion:review',
+        'document-ingestion:review-drawings',
+      ],
+    };
+    expect(
+      can(either, [], access({ 'document-ingestion:review-drawings': ['ALL'] }))
+    ).toBe(true);
+    expect(can(either, [], access({ 'assets:read': ['ALL'] }))).toBe(false);
+  });
+
+  test('matrixScope asks the permission at that scope', () => {
+    const everyone: AccessConfig = {
+      matrixPermission: 'leave:read',
+      matrixScope: 'ALL',
+    };
+    expect(can(everyone, [], access({ 'leave:read': ['OWN'] }))).toBe(false);
+    expect(can(everyone, [], access({ 'leave:read': ['OWN', 'ALL'] }))).toBe(
+      true
+    );
   });
 
   test('a named action keeps everything after the first colon', () => {

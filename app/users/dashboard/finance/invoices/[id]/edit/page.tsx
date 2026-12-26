@@ -62,7 +62,7 @@ import { PageHeader, AccessGate } from '@/components/common';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { toast } from '@/lib/styles/toast-styles';
-import { CONSTRUCTION_INVOICES_ACCESS } from '@/nav/access/roles';
+import { FINANCE_EDIT_ACCESS } from '@/nav/access/roles';
 
 interface EditInvoicePageProps {
   params: Promise<{ id: string }>;
@@ -783,9 +783,9 @@ export default function EditInvoicePage(
 ) {
   return (
     <AccessGate
-      config={CONSTRUCTION_INVOICES_ACCESS}
+      config={FINANCE_EDIT_ACCESS}
       subject="edit construction invoices"
-      allowed="system administrators and project managers"
+      allowed="roles your organization has given this permission"
       backHref={routes.finance.href}
       backLabel="Back to Finance"
     >

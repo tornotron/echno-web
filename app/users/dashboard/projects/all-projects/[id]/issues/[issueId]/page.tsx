@@ -39,7 +39,7 @@ import {
 } from '@/features/issues/components';
 import { routes } from '@/nav';
 import { useCan } from '@/hooks/use-can';
-import { PROJECT_WRITE_ACCESS } from '@/nav/access/roles';
+import { ISSUE_EDIT_ACCESS } from '@/nav/access/roles';
 
 // ---------------------------------------------------------------------------
 // Status helpers
@@ -90,8 +90,8 @@ interface PageProps {
 }
 
 export default function IssueDetailPage({ params }: PageProps) {
-  // Editing an issue is the project pair's (echno-backend #853).
-  const { allowed: canWrite } = useCan(PROJECT_WRITE_ACCESS);
+  // Editing an issue is `issues:edit` on the access matrix.
+  const { allowed: canWrite } = useCan(ISSUE_EDIT_ACCESS);
   const { id: projectId, issueId: issueIdParam } = use(params);
   const searchParams = useSearchParams();
 

@@ -17,6 +17,7 @@ import * as useCanModule from '@/hooks/use-can';
 import * as useLeaveRoleModule from '@/hooks/leave/use-leave-role';
 import { can } from '@/nav/access/evaluate';
 import type { AccessConfig } from '@/nav/access/roles';
+import { startingAccess } from '@/test/starting-access';
 
 let orgRoles: OrgRole[] = [];
 const orgCalendarIds: number[] = [];
@@ -63,7 +64,7 @@ afterAll(() => {
 
 mock.module('@/hooks/use-can', () => ({
   useCan: (config: AccessConfig) => ({
-    allowed: can(config, orgRoles),
+    allowed: can(config, orgRoles, startingAccess(orgRoles)),
     isLoading: false,
   }),
 }));
