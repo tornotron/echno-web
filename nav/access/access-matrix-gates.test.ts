@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import type { CurrentUserAccess } from '@tornotron/echno-core/access/types';
 import { OrgRole } from '@tornotron/echno-core/employee/types';
 import { startingAccess } from '@/test/starting-access';
+import { inspectionsMetadata } from '@/nav/metadata/inspections.meta';
 import { can, usesMatrix } from './evaluate';
 import {
   ATTENDANCE_CONFIG_ACCESS,
@@ -17,6 +18,7 @@ import {
   FINANCE_EDIT_ACCESS,
   FINANCE_LEDGER_ACCESS,
   FINANCE_REPORTS_ACCESS,
+  INSPECTION_EDIT_ACCESS,
   ISSUE_CREATE_ACCESS,
   ISSUE_EDIT_ACCESS,
   LEAVE_ORG_ACCESS,
@@ -186,5 +188,42 @@ describe('gates that left the coarse tiers follow the backend', () => {
           can(config, [role], startingAccess([role])),
           `${name} for ${role}`
         ).toBe(admitted.includes(role));
+  });
+});
+
+describe('the run sheet asks for inspections:edit across the organization', () => {
+  const run = { matrixPermission: 'inspections:edit', matrixScope: 'ALL' };
+  const gates: [string, AccessConfig | undefined][] = [
+    ['the buttons and the page', INSPECTION_EDIT_ACCESS],
+    ['the route', inspectionsMetadata['inspections-[id]-run'].access],
+  ];
+
+  test('a starting role that may edit inspections passes', () => {
+    for (const [name, config] of gates) {
+      expect(config, name).toMatchObject(run);
+      expect(can(config!, [SA], startingAccess([SA])), name).toBe(true);
+    }
+  });
+
+  test('a role held on one project does not pass', () => {
+    const member: CurrentUserAccess = {
+      organizationId: 1,
+      employeeId: 1,
+      grants: {},
+      projectGrants: { 3: { 'inspections:edit': ['ALL'] } },
+    };
+    for (const [name, config] of gates)
+      expect(can(config!, [], member), name).toBe(false);
+  });
+
+  test('a grant on assigned projects only does not pass', () => {
+    const assigned: CurrentUserAccess = {
+      organizationId: 1,
+      employeeId: 1,
+      grants: { 'inspections:edit': ['ASSIGNED_PROJECTS'] },
+      projectGrants: {},
+    };
+    for (const [name, config] of gates)
+      expect(can(config!, [], assigned), name).toBe(false);
   });
 });

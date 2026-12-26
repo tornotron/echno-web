@@ -143,7 +143,7 @@ export const inspectionsMetadata = {
     label: 'Run Inspection',
     breadcrumb: 'Run',
     sidebarHidden: true,
-    access: { matrixPermission: 'inspections:edit' },
+    access: { matrixPermission: 'inspections:edit', matrixScope: 'ALL' },
   },
 
   // ── nested detail routes (breadcrumbs only) ───────────────────────────────
