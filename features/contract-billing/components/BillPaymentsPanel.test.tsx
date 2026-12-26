@@ -1,7 +1,8 @@
 /**
- * What the payment panel offers each reader and what it sends. Raising is a
- * role; every step after it belongs to the project's payment authorizer, which
- * the server reports per reader. The role gate and the hooks are stubs; every
+ * What the payment panel offers each reader and what it sends. Raising needs
+ * progress-bills:approve on the bill's project; every step after it belongs to
+ * the project's payment authorizer, which the server reports per reader. The
+ * reader's access and the hooks are stubs; every
  * module replaced here is put back when the file ends, because `mock.module` is process-wide and would otherwise keep
  * answering in whichever file runs next.
  *
@@ -22,22 +23,23 @@ import {
   type ProjectPaymentAuthorizer,
 } from '@tornotron/echno-core/contract-billing/types';
 import { EmployeeStatus } from '@tornotron/echno-core/employee/types';
-import * as realUseCan from '@/hooks/use-can';
+import * as realAccessHooks from '@tornotron/echno-core/access/hooks';
 import * as realToastStyles from '@/lib/styles/toast-styles';
-import { BILLING_SIGN_ACCESS, PAYABLES_ACCESS } from '@/nav/access/roles';
-import type { AccessConfig } from '@/nav/access/roles';
 
 // Copied now: a namespace object is live, so a mocked module reads as the mock.
 const originals = {
   hooks: { ...realHooks },
   employeeHooks: { ...realEmployeeHooks },
-  useCan: { ...realUseCan },
+  accessHooks: { ...realAccessHooks },
   toast: { ...realToastStyles },
 };
 
 let view: BillPayments;
 let authorizer: ProjectPaymentAuthorizer;
-let granted: AccessConfig[] = [];
+/** The reader's grants across the organization, and on single projects. */
+let granted: Record<string, string[]> = {};
+let grantedOnProject: Record<number, Record<string, string[]>> = {};
+const RAISE = { 'progress-bills:approve': ['ALL'] };
 
 const mutation = () => ({
   mutate: mock((..._args: unknown[]) => {}),
@@ -98,10 +100,15 @@ mock.module('@tornotron/echno-core/employee/hooks', () => ({
     ],
   }),
 }));
-mock.module('@/hooks/use-can', () => ({
-  ...originals.useCan,
-  useCan: (config: AccessConfig) => ({
-    allowed: granted.includes(config),
+mock.module('@tornotron/echno-core/access/hooks', () => ({
+  ...originals.accessHooks,
+  useCurrentUserAccess: () => ({
+    access: {
+      organizationId: 1,
+      employeeId: 2,
+      grants: granted,
+      projectGrants: grantedOnProject,
+    },
     isLoading: false,
   }),
 }));
@@ -120,13 +127,17 @@ afterAll(() => {
     '@tornotron/echno-core/employee/hooks',
     () => originals.employeeHooks
   );
-  mock.module('@/hooks/use-can', () => originals.useCan);
+  mock.module(
+    '@tornotron/echno-core/access/hooks',
+    () => originals.accessHooks
+  );
   mock.module('@/lib/styles/toast-styles', () => originals.toast);
 });
 
 afterEach(() => {
   cleanup();
-  granted = [];
+  granted = {};
+  grantedOnProject = {};
   for (const m of [
     raise,
     authorize,
@@ -209,8 +220,20 @@ describe('raising a payment', () => {
     expect(page.queryAllByText('Due').length).toBe(1);
   });
 
+  test('a role given approve on this project alone raises here', () => {
+    grantedOnProject = { 7: RAISE };
+    view = payments();
+    expect(panel().queryAllByText('Raise payment').length).toBe(1);
+  });
+
+  test('a role given approve on another project does not raise here', () => {
+    grantedOnProject = { 8: RAISE };
+    view = payments();
+    expect(panel().queryByText('Raise payment')).toBeNull();
+  });
+
   test('blank pays what is due', () => {
-    granted = [BILLING_SIGN_ACCESS];
+    granted = RAISE;
     view = payments();
     fireEvent.click(panel().getByText('Raise payment'));
     expect(raise.mutate.mock.calls[0]?.[0]).toEqual({
@@ -220,7 +243,7 @@ describe('raising a payment', () => {
   });
 
   test('more than is due is refused here, and nothing is sent', () => {
-    granted = [BILLING_SIGN_ACCESS];
+    granted = RAISE;
     view = payments();
     const page = panel();
     fireEvent.change(page.getByLabelText('Amount'), {
@@ -234,7 +257,7 @@ describe('raising a payment', () => {
   });
 
   test('a payment in flight takes the form away and says why', () => {
-    granted = [BILLING_SIGN_ACCESS];
+    granted = RAISE;
     view = payments({ inFlight: true, payments: [payment()] });
     const page = panel();
     expect(page.queryByText('Raise payment')).toBeNull();
@@ -246,7 +269,7 @@ describe('raising a payment', () => {
 
 describe('the second signature', () => {
   test('someone who can only raise cannot authorize, and is told who can', () => {
-    granted = [BILLING_SIGN_ACCESS];
+    granted = RAISE;
     view = payments({
       inFlight: true,
       payments: [
@@ -265,7 +288,7 @@ describe('the second signature', () => {
   });
 
   test('the old payables role no longer signs; only the project authorizer does', () => {
-    granted = [PAYABLES_ACCESS, BILLING_SIGN_ACCESS];
+    granted = { ...RAISE, 'payables:edit': ['ALL'] };
     view = payments({
       inFlight: true,
       payments: [

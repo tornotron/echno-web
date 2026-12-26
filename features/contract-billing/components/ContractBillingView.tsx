@@ -50,9 +50,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@/components/shadcn/tabs';
-import { useCan } from '@/hooks/use-can';
 import { toast } from '@/lib/styles/toast-styles';
-import { BILL_PREPARE_ACCESS, BILLING_SIGN_ACCESS } from '@/nav/access/roles';
 import { routes } from '@/nav';
 import { contractAction, newBillLabel } from '../lib/actions';
 import { formatDate, formatInr, formatPercent, formatQty } from '../lib/format';
@@ -70,6 +68,7 @@ import {
   DeductionRuleDialog,
   RequirementDialog,
 } from './SetupDialogs';
+import { useBillingPermissions } from './use-billing-permissions';
 
 type Dialog =
   | { kind: 'newBill' }
@@ -99,8 +98,9 @@ export function ContractBillingView({
   subContractId: number;
 }) {
   const { data, isPending, isError, error } = useContractBilling(subContractId);
-  const { allowed: canSetUp } = useCan(BILLING_SIGN_ACCESS);
-  const { allowed: canPrepare } = useCan(BILL_PREPARE_ACCESS);
+  const can = useBillingPermissions(data?.summary.projectId);
+  const canSetUp = can.edit;
+  const canPrepare = can.prepare;
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const close = (open: boolean) => {
     if (!open) setDialog(null);
@@ -227,7 +227,7 @@ export function ContractBillingView({
         <TabsContent value="milestones">
           <MilestonesTab
             data={data}
-            canEdit={canPrepare}
+            canEdit={can.verify}
             onEdit={(milestoneId, requirement) =>
               setDialog({ kind: 'requirement', milestoneId, requirement })
             }

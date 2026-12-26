@@ -66,11 +66,9 @@ import {
   TabsTrigger,
 } from '@/components/shadcn/tabs';
 import { Textarea } from '@/components/shadcn/textarea';
-import { useCan } from '@/hooks/use-can';
 import { cn } from '@/lib/utils/index';
 import { toast } from '@/lib/styles/toast-styles';
 import { triggerBlobDownload } from '@/lib/utils/download';
-import { BILL_PREPARE_ACCESS, BILLING_SIGN_ACCESS } from '@/nav/access/roles';
 import { routes } from '@/nav';
 import { billActions, stepperSteps, type BillAction } from '../lib/actions';
 import { formatDate, formatInr } from '../lib/format';
@@ -91,6 +89,7 @@ import { BillPaymentsPanel } from './BillPaymentsPanel';
 import { BillQuantities } from './BillQuantities';
 import { BillTimeline } from './BillTimeline';
 import { BillStatusChip } from './chips';
+import { useBillingPermissions } from './use-billing-permissions';
 
 function failed(title: string) {
   return (err: unknown) =>
@@ -151,9 +150,8 @@ function BillWorkspace({
   tab: string;
   onTabChange: (tab: string) => void;
 }) {
-  const { allowed: prepare } = useCan(BILL_PREPARE_ACCESS);
-  const { allowed: sign } = useCan(BILLING_SIGN_ACCESS);
-  const actions = billActions(bill.status, { prepare, sign });
+  const permissions = useBillingPermissions(bill.projectId);
+  const actions = billActions(bill.status, permissions);
   const can = (action: BillAction) => actions.has(action);
 
   const [header, setHeader] = useState<ClaimHeader>(() => claimHeaderOf(bill));
@@ -586,7 +584,7 @@ function BillWorkspace({
           </TabsContent>
         )}
         <TabsContent value="timeline">
-          <BillTimeline bill={bill} canNote={prepare} />
+          <BillTimeline bill={bill} canNote={permissions.prepare} />
         </TabsContent>
       </Tabs>
 

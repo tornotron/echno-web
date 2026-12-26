@@ -4,15 +4,8 @@ import {
   BillingModel,
   type ContractBillingSummary,
 } from '@tornotron/echno-core/contract-billing/types';
+import type { BillingPermissions } from './access';
 import { STATUS_LABELS } from './labels';
-
-/** What the signed-in user may do on bills, from their org roles. */
-export interface BillRoles {
-  /** system-admin, project-manager or site-engineer: prepare, measure, verify, return. */
-  prepare: boolean;
-  /** system-admin or project-manager: adjustments, certify, approve. */
-  sign: boolean;
-}
 
 export type BillAction =
   | 'saveClaim'
@@ -27,25 +20,30 @@ export type BillAction =
   | 'documents';
 
 /**
- * The actions a bill offers in its status to someone with these roles. It
- * mirrors the server's rules (docs/specs/2026-10-04-ra-milestone-billing.md
- * section 4); the server still refuses anything out of turn.
+ * The actions a bill offers in its status to someone holding these
+ * permissions on its project. It mirrors the server's rules
+ * (docs/specs/2026-10-04-ra-milestone-billing.md section 4), one
+ * `progress-bills` action per step; the server still refuses anything out of
+ * turn.
  */
 export function billActions(
   status: BillStatus,
-  roles: BillRoles
+  can: Pick<BillingPermissions, 'prepare' | 'verify' | 'certify' | 'approve'>
 ): Set<BillAction> {
   const actions = new Set<BillAction>();
   const editable =
     status === BillStatus.DRAFT || status === BillStatus.RETURNED;
   const open =
     status !== BillStatus.APPROVED && status !== BillStatus.CANCELLED;
-  if (roles.prepare) {
+  if (can.prepare) {
     if (editable) {
       actions.add('saveClaim');
       actions.add('submit');
       actions.add('cancel');
     }
+    if (open) actions.add('documents');
+  }
+  if (can.verify) {
     if (status === BillStatus.SUBMITTED) {
       actions.add('saveMeasurement');
       actions.add('verify');
@@ -57,13 +55,12 @@ export function billActions(
     ) {
       actions.add('return');
     }
-    if (open) actions.add('documents');
   }
-  if (roles.sign) {
+  if (can.certify) {
     if (open && status !== BillStatus.CERTIFIED) actions.add('editAdjustments');
     if (status === BillStatus.VERIFIED) actions.add('certify');
-    if (status === BillStatus.CERTIFIED) actions.add('approve');
   }
+  if (can.approve && status === BillStatus.CERTIFIED) actions.add('approve');
   return actions;
 }
 

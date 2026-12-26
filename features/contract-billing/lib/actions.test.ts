@@ -12,9 +12,12 @@ import {
   stepperSteps,
 } from './actions';
 
-const site = { prepare: true, sign: false };
-const office = { prepare: true, sign: true };
-const reader = { prepare: false, sign: false };
+// The starting grants: the site engineer prepares and verifies, the project
+// office (system admin, project manager) also certifies and approves.
+const none = { prepare: false, verify: false, certify: false, approve: false };
+const site = { ...none, prepare: true, verify: true };
+const office = { prepare: true, verify: true, certify: true, approve: true };
+const reader = none;
 
 describe('billActions', () => {
   test('a draft is claimed and submitted by the preparer; the office may add adjustments', () => {
@@ -48,6 +51,28 @@ describe('billActions', () => {
     ).toBe(false);
     expect(billActions(BillStatus.CERTIFIED, site).has('return')).toBe(true);
     expect(billActions(BillStatus.VERIFIED, office).has('approve')).toBe(false);
+  });
+
+  test('each step follows its own permission, whatever role holds it', () => {
+    expect(
+      [
+        ...billActions(BillStatus.SUBMITTED, { ...none, verify: true }),
+      ].toSorted()
+    ).toEqual(['return', 'saveMeasurement', 'verify']);
+    expect([
+      ...billActions(BillStatus.SUBMITTED, { ...none, prepare: true }),
+    ]).toEqual(['documents']);
+    expect([
+      ...billActions(BillStatus.CERTIFIED, { ...none, approve: true }),
+    ]).toEqual(['approve']);
+    expect(
+      billActions(BillStatus.CERTIFIED, { ...none, certify: true }).size
+    ).toBe(0);
+    expect(
+      [
+        ...billActions(BillStatus.VERIFIED, { ...none, certify: true }),
+      ].toSorted()
+    ).toEqual(['certify', 'editAdjustments']);
   });
 
   test('a closed bill and a reader offer nothing', () => {
