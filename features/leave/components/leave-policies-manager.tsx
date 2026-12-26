@@ -548,7 +548,11 @@ export function LeavePoliciesManager({
                 Update the leave policy settings.
               </DialogDescription>
             </DialogHeader>
-            <PolicyForm formData={formData} setFormData={setFormData} />
+            <PolicyForm
+              formData={formData}
+              setFormData={setFormData}
+              codeLocked
+            />
             <DialogFooter>
               <Button
                 variant="outline"
@@ -585,9 +589,15 @@ export function LeavePoliciesManager({
 interface PolicyFormProps {
   formData: PolicyFormData;
   setFormData: (data: PolicyFormProps['formData']) => void;
+  /** An existing policy keeps its code; the update endpoint takes none. */
+  codeLocked?: boolean;
 }
 
-function PolicyForm({ formData, setFormData }: PolicyFormProps) {
+function PolicyForm({
+  formData,
+  setFormData,
+  codeLocked = false,
+}: PolicyFormProps) {
   const limitError = carryForwardLimitError(formData.carryForwardLimit);
 
   return (
@@ -618,7 +628,18 @@ function PolicyForm({ formData, setFormData }: PolicyFormProps) {
                 setFormData({ ...formData, leaveTypeCode: e.target.value })
               }
               placeholder="CL"
+              readOnly={codeLocked}
+              aria-describedby={codeLocked ? 'leaveTypeCodeHint' : undefined}
+              className={codeLocked ? 'bg-muted' : undefined}
             />
+            {codeLocked && (
+              <p
+                id="leaveTypeCodeHint"
+                className="text-muted-foreground text-xs"
+              >
+                The code is fixed once the policy is created.
+              </p>
+            )}
           </div>
         </div>
         <div className="mt-4 space-y-2">

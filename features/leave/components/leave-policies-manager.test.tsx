@@ -214,3 +214,23 @@ describe('LeavePoliciesManager carry forward', () => {
     expect(sent).not.toHaveProperty('attachmentRequiredAfterDays');
   });
 });
+
+describe('LeavePoliciesManager code', () => {
+  test('is fixed when editing a policy, and the form says so', () => {
+    const form = edit(0);
+    expect(form.input('Code *').readOnly).toBe(true);
+    expect(
+      form.queryByText('The code is fixed once the policy is created.') !== null
+    ).toBe(true);
+  });
+
+  test('is typed when creating one', () => {
+    const view = render(<LeavePoliciesManager organizationId={1} />);
+    fireEvent.click(view.getByText('Add Policy'));
+    const code = view.getByLabelText('Code *') as HTMLInputElement;
+    expect(code.readOnly).toBe(false);
+    expect(
+      view.queryByText('The code is fixed once the policy is created.')
+    ).toBeNull();
+  });
+});
