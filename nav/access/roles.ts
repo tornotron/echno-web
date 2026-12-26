@@ -612,11 +612,23 @@ export const VISION_SETTINGS_ACCESS: AccessConfig = {
   matrixPermission: 'vision:settings-manage',
 } as const;
 
-/** Starting or changing the organization's plan at checkout: `org-admin:create`. */
+/**
+ * Starting or changing the organization's plan at checkout, choosing the free
+ * plan and cancelling: `org-admin:create`.
+ */
 export const BILLING_CHECKOUT_ACCESS: AccessConfig = {
   matrixPermission: 'org-admin:create',
   // The upgrade path runs through the billing page, which reads.
   allMatrixPermissions: ['org-admin:read'],
+} as const;
+
+/**
+ * Subscribing to a paid plan: {@link BILLING_CHECKOUT_ACCESS} opens the
+ * session and the mandate, and verifying the payment asks `org-admin:approve`.
+ */
+export const BILLING_PAY_ACCESS: AccessConfig = {
+  matrixPermission: 'org-admin:create',
+  allMatrixPermissions: ['org-admin:read', 'org-admin:approve'],
 } as const;
 
 /** Changing the organization's dataset consent: `org-admin:edit`. */

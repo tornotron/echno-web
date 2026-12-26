@@ -55,6 +55,7 @@ function composeNode(
     nonInteractive: meta.nonInteractive ?? false,
     hideWhenLocked: meta.hideWhenLocked ?? false,
     lockWhenChildless: meta.lockWhenChildless,
+    yieldsToOpenPages: meta.yieldsToOpenPages,
     access: meta.access ?? OPEN_ACCESS,
     moduleId: meta.moduleId,
 

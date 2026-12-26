@@ -20,8 +20,13 @@ import {
 } from '@tornotron/echno-core/billing/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/shadcn/alert';
 import { Button } from '@/components/shadcn/button';
+import { useCan } from '@/hooks/use-can';
 import { toast } from '@/lib/styles/toast-styles';
 import { formatDate } from '@/lib/utils/date-utils';
+import {
+  BILLING_CHECKOUT_ACCESS,
+  BILLING_PAY_ACCESS,
+} from '@/nav/access/roles';
 import { useCheckout, type UseCheckoutOptions } from '../hooks/use-checkout';
 import {
   BILLING_ADMIN_ONLY_MESSAGE,
@@ -45,6 +50,9 @@ export function BillingSettingsView({
   const highlightFeature = searchParams?.get('feature') ?? null;
   const queryClient = useQueryClient();
 
+  // Free plan and cancel ask less than a paid checkout, which also verifies.
+  const { allowed: canChangePlan } = useCan(BILLING_CHECKOUT_ACCESS);
+  const { allowed: canPay } = useCan(BILLING_PAY_ACCESS);
   const provider = useBillingProvider();
   const plans = usePublicPlans();
   const flow = useCheckout(checkout);
@@ -135,25 +143,28 @@ export function BillingSettingsView({
       <SubscriptionStatusCard
         subscription={subscription.data ?? null}
         isLoading={subscription.isLoading}
-        onCancel={() =>
-          cancel.mutate(
-            { immediate: false },
-            {
-              // The backend says what happened: a subscription with no billing period
-              // running yet (authorized, nothing charged) ends at once, not at period end.
-              onSuccess: (result) =>
-                toast.success(
-                  result?.message ||
-                    'Cancellation scheduled for the end of the current period.'
-                ),
-              onError: (error) =>
-                toast.error(
-                  error instanceof Error
-                    ? error.message
-                    : 'Could not cancel the subscription'
-                ),
-            }
-          )
+        onCancel={
+          canChangePlan
+            ? () =>
+                cancel.mutate(
+                  { immediate: false },
+                  {
+                    // The backend says what happened: a subscription with no billing period
+                    // running yet (authorized, nothing charged) ends at once, not at period end.
+                    onSuccess: (result) =>
+                      toast.success(
+                        result?.message ||
+                          'Cancellation scheduled for the end of the current period.'
+                      ),
+                    onError: (error) =>
+                      toast.error(
+                        error instanceof Error
+                          ? error.message
+                          : 'Could not cancel the subscription'
+                      ),
+                  }
+                )
+            : undefined
         }
         cancelling={cancel.isPending}
       />
@@ -248,6 +259,8 @@ export function BillingSettingsView({
           provider={provider.data}
           highlightFeature={highlightFeature}
           onSelect={onSelect}
+          canChooseFree={canChangePlan}
+          canSubscribe={canPay}
           busy={flow.isBusy || createFree.isPending || provider.isLoading}
         />
       )}
