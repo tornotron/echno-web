@@ -11,10 +11,9 @@ import { paymentKeys } from './payment-keys';
  * Fetches construction payments for the current organization, optionally
  * narrowed by the server.
  *
- * **This is one page, not the register.** The endpoint serves twenty rows when
- * the caller names no page size, so narrow with `params` rather than filtering
- * the returned array: a filter applied here would narrow that page alone and
- * answer a different question from the one it appears to (echno-backend#638).
+ * The endpoint is paged and every page is read, so the screen's totals and
+ * search cover the whole register. Narrow with `params` where the server has
+ * the filter (echno-backend#638).
  *
  * @param params - Optional server-side filters. `employeeId` is the payee and
  *   an employee id; `verifiedBy` and `raisedBy` are session-stamped user ids.

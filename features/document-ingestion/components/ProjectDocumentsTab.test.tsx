@@ -60,7 +60,9 @@ describe('ProjectDocumentsTab', () => {
     expect(
       await screen.findByText('Tower C civil works tender')
     ).toBeInTheDocument();
-    expect(ingest.listPackages.mock.calls[0]).toEqual([{ projectId: 7 }]);
+    expect(ingest.listPackages.mock.calls[0]).toEqual([
+      { projectId: 7, page: 0, size: 20 },
+    ]);
     fireEvent.click(
       screen.getByRole('button', { name: 'Import from documents' })
     );
@@ -70,6 +72,24 @@ describe('ProjectDocumentsTab', () => {
     ]);
     expect(push.mock.calls[0]?.[0]).toContain('/document-ingestion/pkg-new');
     expect(ingest.provenance.mock.calls).toContainEqual(['PROJECT', '7']);
+  });
+
+  test('pages through the packages when there are more than one page', async () => {
+    ingest.listPackages.mockImplementation(async () => ({
+      ...page([pkg]),
+      totalElements: 45,
+      totalPages: 3,
+    }));
+    const screen = renderWithClient(
+      createElement(ProjectDocumentsTab, { projectId: 7 })
+    );
+    expect(await screen.findByText('Page 1 of 3')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() =>
+      expect(ingest.listPackages.mock.calls).toContainEqual([
+        { projectId: 7, page: 1, size: 20 },
+      ])
+    );
   });
 
   test('renders nothing while the module is closed to the organization', async () => {
