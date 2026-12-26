@@ -4,7 +4,10 @@ import Link from 'next/link';
 import { FolderKanban, Plus } from 'lucide-react';
 import { PageHeader, OrgGuard } from '@/components/common';
 import { useUser } from '@tornotron/echno-core/user/hooks';
-import { useProjects } from '@tornotron/echno-core/project/hooks';
+import {
+  useProjects,
+  useProjectStats,
+} from '@tornotron/echno-core/project/hooks';
 import { ProjectOverview } from '@/features/projects/components/project-overview';
 import { ProjectCharts } from '@/features/projects/components/project-charts';
 import { Button } from '@/components/shadcn/button';
@@ -22,6 +25,10 @@ import { PROJECT_CREATE_ACCESS } from '@/nav/access/roles';
 export default function ProjectsOverviewPage() {
   const { data: user, isLoading: isUserLoading } = useUser();
   const { data: projects, isLoading, error } = useProjects();
+
+  // The figures are the server's counts; the deadline list and the ranking
+  // charts read the projects themselves.
+  const stats = useProjectStats();
 
   const list = projects ?? [];
 
@@ -64,8 +71,16 @@ export default function ProjectsOverviewPage() {
             title="Projects Overview"
             description="Organisation-wide project analytics and status summary"
           />
-          <ProjectOverview projects={list} />
-          <ProjectCharts projects={list} />
+          <ProjectOverview
+            projects={list}
+            stats={stats.data}
+            statsFailed={stats.isError}
+          />
+          <ProjectCharts
+            projects={list}
+            stats={stats.data}
+            statsFailed={stats.isError}
+          />
         </div>
       )}
     </OrgGuard>
