@@ -22,7 +22,6 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
   { id: 'inspections', label: 'Inspections' },
   { id: 'workforce', label: 'Workforce' },
   { id: 'operations', label: 'Operations' },
-  { id: 'system', label: 'System' },
 ];
 
 /** Items without a recognized section fall here (rendered first). */

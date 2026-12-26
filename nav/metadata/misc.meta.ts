@@ -1,11 +1,5 @@
 import { OrgRole } from '@tornotron/echno-core/employee/types';
-import {
-  Settings,
-  LayoutDashboard,
-  GraduationCap,
-  CreditCard,
-  ScanEye,
-} from 'lucide-react';
+import { Settings, CreditCard, ScanEye } from 'lucide-react';
 import type { MetadataRegistry } from '../types';
 import { BILLING_ACCESS } from '../access/roles';
 
@@ -33,23 +27,5 @@ export const miscMetadata = {
     moduleId: 'vision',
     access: { allowOrgRoles: [OrgRole.SYSTEM_ADMIN] },
     hideWhenLocked: true,
-  },
-  site: {
-    label: 'Site',
-    sidebarHidden: true,
-  },
-  portal: {
-    label: 'Portal',
-    icon: LayoutDashboard,
-    sidebarHidden: true,
-  },
-  learning: {
-    label: 'Learning',
-    icon: GraduationCap,
-    sidebarHidden: true,
-  },
-  tasks: {
-    label: 'Tasks',
-    sidebarHidden: true,
   },
 } satisfies MetadataRegistry;
