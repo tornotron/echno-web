@@ -550,8 +550,10 @@ function RiskFormDialog({
 
 interface RiskRowProps {
   risk: Risk;
-  /** Whether the viewer may change the register: system-admin or project-manager. */
-  canWrite: boolean;
+  /** Whether the viewer may edit this risk (`compliance:edit`). */
+  canEdit: boolean;
+  /** Whether the viewer may delete this risk (`compliance:delete`). */
+  canDelete: boolean;
   /** True while this risk's delete is in flight, so it cannot be sent twice. */
   deleting?: boolean;
   onEdit: (risk: Risk) => void;
@@ -560,7 +562,8 @@ interface RiskRowProps {
 
 function RiskRow({
   risk,
-  canWrite,
+  canEdit,
+  canDelete,
   deleting = false,
   onEdit,
   onDelete,
@@ -615,17 +618,19 @@ function RiskRow({
             {RISK_STATUS_LABELS[risk.status]}
           </Badge>
 
-          {canWrite && (
+          {canEdit && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              aria-label={`Edit ${risk.riskId}`}
+              onClick={() => onEdit(risk)}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </Button>
+          )}
+          {canDelete && (
             <>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                aria-label={`Edit ${risk.riskId}`}
-                onClick={() => onEdit(risk)}
-              >
-                <Pencil className="h-3.5 w-3.5" />
-              </Button>
               <Button
                 variant="ghost"
                 size="icon"
@@ -739,8 +744,12 @@ interface RiskRegisterProps {
   projectId: number;
   /** The project's register, from the server. */
   risks: Risk[];
-  /** Whether the viewer may change the register: system-admin or project-manager. */
+  /** Whether the viewer may add risks (`compliance:create`). */
   canWrite: boolean;
+  /** Whether the viewer may edit a risk; defaults to `canWrite`. */
+  canEdit?: boolean;
+  /** Whether the viewer may delete a risk; defaults to `canWrite`. */
+  canDelete?: boolean;
   isLoading?: boolean;
 }
 
@@ -748,6 +757,8 @@ export function RiskRegister({
   projectId,
   risks,
   canWrite,
+  canEdit = canWrite,
+  canDelete = canWrite,
   isLoading = false,
 }: RiskRegisterProps) {
   const [filterStatus, setFilterStatus] = useState<RiskStatus | 'all'>('all');
@@ -899,7 +910,8 @@ export function RiskRegister({
             <RiskRow
               key={risk.id}
               risk={risk}
-              canWrite={canWrite}
+              canEdit={canEdit}
+              canDelete={canDelete}
               deleting={
                 deleteRisk.isPending && deleteRisk.variables === risk.id
               }

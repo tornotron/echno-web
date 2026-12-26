@@ -75,7 +75,7 @@ export function LocalRiskImport({ projectId, canWrite }: LocalRiskImportProps) {
           project sees the same register.{' '}
           {canWrite
             ? `Import ${count === 1 ? 'it' : 'them'} to add ${count === 1 ? 'it' : 'them'} to the shared register.`
-            : 'Only a system admin or a project manager can add risks, so ask one of them to record these, or open this page as one.'}
+            : 'Your role cannot add risks, so ask someone who can to record these.'}
         </p>
         {canWrite && (
           <div className="mt-3 flex flex-wrap gap-2">

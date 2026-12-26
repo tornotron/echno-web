@@ -34,7 +34,8 @@ import {
   type IssueFormSubmitData,
 } from '@/features/issues/components';
 import { buildUpdateIssuePayload } from '@/features/issues/issue-payload';
-import { ISSUE_EDIT_ACCESS } from '@/nav/access/roles';
+import { useCan } from '@/hooks/use-can';
+import { ISSUE_DELETE_ACCESS, ISSUE_EDIT_ACCESS } from '@/nav/access/roles';
 
 interface PageProps {
   params: Promise<{ id: string; issueId: string }>;
@@ -43,6 +44,7 @@ interface PageProps {
 function EditIssuePageContent({ params }: PageProps) {
   const { id: projectId, issueId } = use(params);
   const router = useRouter();
+  const { allowed: canDelete } = useCan(ISSUE_DELETE_ACCESS);
 
   const { data: issue, isLoading } = useIssue(Number.parseInt(issueId));
   const { data: project } = useProject(Number.parseInt(projectId));
@@ -188,6 +190,7 @@ function EditIssuePageContent({ params }: PageProps) {
         uploadStates={directUpload.states}
         onSubmit={handleSubmit}
         onDelete={() => setConfirmingDelete(true)}
+        canDelete={canDelete}
         onCancel={() => router.back()}
       />
     </div>

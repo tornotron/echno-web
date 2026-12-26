@@ -120,6 +120,7 @@ import {
 import { routes } from '@/nav';
 import { useCan } from '@/hooks/use-can';
 import {
+  EMPLOYEE_LIST_ACCESS,
   ISSUE_CREATE_ACCESS,
   PROJECT_TEAM_ADD_ACCESS,
   PROJECT_TEAM_REMOVE_ACCESS,
@@ -178,7 +179,9 @@ export default function ProjectDashboardPage() {
   const { allowed: canWriteIssues } = useCan(ISSUE_CREATE_ACCESS);
   // Adding a team member also needs the employee directory the add dialog
   // offers, or it would only ever show an empty list (echno-web#505).
-  const { allowed: canManageTeam } = useCan(PROJECT_TEAM_ADD_ACCESS);
+  const { allowed: canAddMembers } = useCan(PROJECT_TEAM_ADD_ACCESS);
+  const { allowed: canListEmployees } = useCan(EMPLOYEE_LIST_ACCESS);
+  const canManageTeam = canAddMembers && canListEmployees;
   const { allowed: canRemoveMembers } = useCan(PROJECT_TEAM_REMOVE_ACCESS);
   const params = useParams();
   const router = useRouter();

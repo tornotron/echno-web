@@ -2,7 +2,11 @@
 
 import { useRisks } from '@tornotron/echno-core/risk/hooks';
 import { useCan } from '@/hooks/use-can';
-import { RISK_WRITE_ACCESS } from '@/nav/access/roles';
+import {
+  RISK_CREATE_ACCESS,
+  RISK_DELETE_ACCESS,
+  RISK_EDIT_ACCESS,
+} from '@/nav/access/roles';
 import { RiskRegister } from './risk-register';
 import { LocalRiskImport } from './local-risk-import';
 
@@ -12,11 +16,13 @@ interface RisksTabProps {
 
 /**
  * The project's risk register, read from the server so everyone on the
- * project sees the same one. Recording and changing risks is the project
- * pair's (system-admin, project-manager), as on the backend.
+ * project sees the same one. Adding, changing and deleting a risk each ask
+ * their own access-matrix permission, as on the backend.
  */
 export function RisksTab({ projectId }: RisksTabProps) {
-  const { allowed: canWrite } = useCan(RISK_WRITE_ACCESS);
+  const { allowed: canWrite } = useCan(RISK_CREATE_ACCESS);
+  const { allowed: canEdit } = useCan(RISK_EDIT_ACCESS);
+  const { allowed: canDelete } = useCan(RISK_DELETE_ACCESS);
   const { data: risks = [], isLoading } = useRisks(projectId);
 
   return (
@@ -26,6 +32,8 @@ export function RisksTab({ projectId }: RisksTabProps) {
         projectId={projectId}
         risks={risks}
         canWrite={canWrite}
+        canEdit={canEdit}
+        canDelete={canDelete}
         isLoading={isLoading}
       />
     </div>
