@@ -10,7 +10,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/shadcn/card';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import { VISION_SETTINGS_ACCESS } from '@/nav/access/roles';
 import { routes } from '@/nav';
 import { useVisionEnabled } from '@/hooks/use-vision-enabled';
 
@@ -24,8 +25,8 @@ export const VISION_SETTINGS_PATH = routes.settings.vision;
 export function VisionSettingsCard() {
   const router = useRouter();
   const visionEnabled = useVisionEnabled();
-  const { isSystemAdmin, isLoading } = useAuthorization();
-  if (!visionEnabled || isLoading || !isSystemAdmin) return null;
+  const { allowed, isLoading } = useCan(VISION_SETTINGS_ACCESS);
+  if (!visionEnabled || isLoading || !allowed) return null;
 
   return (
     <Card data-testid="vision-settings-card">

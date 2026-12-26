@@ -46,7 +46,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/shadcn/table';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import {
+  FINANCE_APPROVE_ACCESS,
+  FINANCE_EDIT_ACCESS,
+} from '@/nav/access/roles';
 import { useCustomerInvoices } from '@/hooks/customer-invoices';
 import { toast } from '@/lib/styles/toast-styles';
 import { invoiceCancelGate, invoiceIssueGate } from '../invoice-action-gates';
@@ -143,7 +147,9 @@ function statusBadge(status: InvoiceStatus) {
  */
 export function CustomerInvoicesView() {
   const queryClient = useQueryClient();
-  const { isSystemAdmin, isManager } = useAuthorization();
+  // Issuing an invoice is finance:approve, cancelling one finance:edit.
+  const { allowed: canIssue } = useCan(FINANCE_APPROVE_ACCESS);
+  const { allowed: canCancel } = useCan(FINANCE_EDIT_ACCESS);
   const [filter, setFilter] = useState<FilterValue>(ALL);
   const [pageNo, setPageNo] = useState(0);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -158,10 +164,6 @@ export function CustomerInvoicesView() {
   const { data, isLoading, isError } = useCustomerInvoices(params);
   const issueInvoice = useIssueInvoice();
   const cancelInvoice = useCancelInvoice();
-
-  // Every mapping on InvoiceControllerWeb names system-admin and
-  // project-manager, so this decides the actions and the reads alike.
-  const canManage = isSystemAdmin || isManager;
 
   // Core's listing keeps the Spring envelope rather than unwrapping it, so the
   // rows are under `content` and the pager reads its total off the same object.
@@ -327,8 +329,14 @@ export function CustomerInvoicesView() {
             <TableBody>
               {rows.map((invoice) => {
                 const expanded = expandedId === invoice.id;
-                const issueGate = invoiceIssueGate({ invoice, canManage });
-                const cancelGate = invoiceCancelGate({ invoice, canManage });
+                const issueGate = invoiceIssueGate({
+                  invoice,
+                  canManage: canIssue,
+                });
+                const cancelGate = invoiceCancelGate({
+                  invoice,
+                  canManage: canCancel,
+                });
 
                 return (
                   <Fragment key={invoice.id}>
@@ -518,7 +526,8 @@ export function CustomerInvoicesView() {
         }
         caveat={
           cancelTarget
-            ? invoiceCancelGate({ invoice: cancelTarget, canManage }).caveat
+            ? invoiceCancelGate({ invoice: cancelTarget, canManage: canCancel })
+                .caveat
             : undefined
         }
         isPending={cancelInvoice.isPending}

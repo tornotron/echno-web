@@ -24,7 +24,8 @@ import { Checkbox } from '@/components/shadcn/checkbox';
 import { Label } from '@/components/shadcn/label';
 import { Skeleton } from '@/components/shadcn/skeleton';
 import { Switch } from '@/components/shadcn/switch';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import { VISION_SETTINGS_ACCESS } from '@/nav/access/roles';
 import { userFacingErrorMessage } from '@/lib/utils/api-utils';
 import { useVisionEnabled } from '@/hooks/use-vision-enabled';
 
@@ -52,8 +53,10 @@ export function toggleModelKey(keys: readonly string[], key: string): string[] {
  */
 export function VisionSettingsView() {
   const visionEnabled = useVisionEnabled();
-  const { isSystemAdmin, isLoading: authLoading } = useAuthorization();
-  const canEdit = visionEnabled && isSystemAdmin;
+  const { allowed: mayManage, isLoading: authLoading } = useCan(
+    VISION_SETTINGS_ACCESS
+  );
+  const canEdit = visionEnabled && mayManage;
   const settings = useVisionSettings({ enabled: canEdit });
   const models = useVisionModels({ enabled: canEdit });
   const update = useUpdateVisionSettings();
@@ -62,7 +65,7 @@ export function VisionSettingsView() {
   if (authLoading || !visionEnabled) {
     return <Skeleton className="h-48 w-full" />;
   }
-  if (!isSystemAdmin) {
+  if (!mayManage) {
     return (
       <p
         className="text-muted-foreground text-sm"

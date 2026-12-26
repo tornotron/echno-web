@@ -36,7 +36,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/shadcn/table';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import {
+  PAYABLES_CREATE_ACCESS,
+  PAYABLES_EDIT_ACCESS,
+} from '@/nav/access/roles';
 import { usePayables } from '@/hooks/payables';
 import { useCreatePayable, useRecordPayablePayment } from '@/hooks/payables';
 import { PAYABLE_PAGE_SIZE } from '@/services/payables-service';
@@ -152,7 +156,9 @@ function settlementBadge(payable: Payable) {
  * see `../payable-action-gates`.
  */
 export function PayablesView() {
-  const { isSystemAdmin } = useAuthorization();
+  // Raising a payable is payables:create, recording a payment payables:edit.
+  const { allowed: canRaise } = useCan(PAYABLES_CREATE_ACCESS);
+  const { allowed: canPay } = useCan(PAYABLES_EDIT_ACCESS);
   const { data: employee } = useCurrentUserEmployee();
   const { data: vendors = [] } = useVendors();
   const [filter, setFilter] = useState<string>(ALL);
@@ -168,10 +174,6 @@ export function PayablesView() {
   const { data, isLoading, isError } = usePayables(params);
   const createPayable = useCreatePayable();
   const recordPayment = useRecordPayablePayment();
-
-  // Every mapping on PayableControllerWeb names system-admin alone, the reads
-  // included, so this decides the actions and the screen's reads alike.
-  const canManage = isSystemAdmin;
 
   const rows = data?.rows ?? [];
   const totalPages = data?.totalPages ?? 0;
@@ -238,7 +240,7 @@ export function PayablesView() {
     </Select>
   );
 
-  const raiseButton = canManage ? (
+  const raiseButton = canRaise ? (
     <Button size="sm" onClick={() => setCreating(true)}>
       <Plus className="mr-2 h-4 w-4" />
       Raise payable
@@ -325,7 +327,7 @@ export function PayablesView() {
             </TableHeader>
             <TableBody>
               {rows.map((payable) => {
-                const gate = payablePaymentGate({ payable, canManage });
+                const gate = payablePaymentGate({ payable, canManage: canPay });
 
                 return (
                   <TableRow key={payable.id}>

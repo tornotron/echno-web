@@ -11,6 +11,7 @@ import type { Project } from '@tornotron/echno-core/project/types';
 import { TaskStatus, type Task } from '@tornotron/echno-core/task/types';
 import * as realEmployeeHooks from '@tornotron/echno-core/employee/hooks';
 import * as realTaskHooks from '@tornotron/echno-core/task/hooks';
+import { startingAccess } from '@/test/starting-access';
 
 let orgRoles: string[] = [];
 type MutateOptions = {
@@ -48,12 +49,12 @@ mock.module('@/lib/styles/toast-styles', () => ({
   },
 }));
 
-// useCan asks the access matrix too; these gates are on org roles, so a
-// caller with no matrix grants is enough, and no QueryClient is needed.
+// useCan asks the access matrix: the access the org roles start with, and
+// no QueryClient is needed.
 mock.module('@tornotron/echno-core/access/hooks', () => ({
   ...realAccess,
   useCurrentUserAccess: () => ({
-    access: undefined,
+    access: startingAccess(orgRoles),
     can: () => false,
     isLoading: false,
     error: null,

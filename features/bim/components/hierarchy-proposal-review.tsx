@@ -16,8 +16,13 @@ import { useSpatialTree } from '@tornotron/echno-core/spatial/hooks';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Skeleton } from '@/components/shadcn/skeleton';
-import { useAuthorization } from '@/hooks/use-authorization';
-import { countMatchedStructure, matchedNodeFor, spatialGuidIndex } from '../lib/proposal-matching';
+import { useCan } from '@/hooks/use-can';
+import { BIM_APPROVE_ACCESS } from '@/nav/access/roles';
+import {
+  countMatchedStructure,
+  matchedNodeFor,
+  spatialGuidIndex,
+} from '../lib/proposal-matching';
 
 interface HierarchyProposalReviewProps {
   projectId: number;
@@ -42,19 +47,25 @@ export function HierarchyProposalReview({
   modelId,
   versionId,
 }: HierarchyProposalReviewProps) {
-  const { data: proposal, isLoading } = useBimHierarchyProposal(modelId, versionId);
+  const { data: proposal, isLoading } = useBimHierarchyProposal(
+    modelId,
+    versionId
+  );
   const { data: tree } = useSpatialTree(projectId, true);
   const index = useMemo(() => spatialGuidIndex(tree), [tree]);
   const regenerate = useRegenerateBimHierarchyProposal(modelId, projectId);
   const confirm = useConfirmBimHierarchy(modelId, projectId);
-  const { isManagerOrAbove } = useAuthorization();
+  const { allowed: canApprove } = useCan(BIM_APPROVE_ACCESS);
 
   if (isLoading) return <Skeleton className="h-24 w-full" />;
   if (!proposal) return null;
 
   const counts = proposal.counts;
   const confirmed = !!proposal.confirmedAt;
-  const matched = Math.max(counts.matched ?? 0, countMatchedStructure(proposal, index));
+  const matched = Math.max(
+    counts.matched ?? 0,
+    countMatchedStructure(proposal, index)
+  );
 
   function run(includeElements: boolean) {
     confirm.mutate(
@@ -86,7 +97,8 @@ export function HierarchyProposalReview({
         ) : null}
         {confirmed && (
           <Badge className="bg-emerald-600 text-white">
-            Confirmed {new Date(proposal.confirmedAt as string).toLocaleDateString()}
+            Confirmed{' '}
+            {new Date(proposal.confirmedAt as string).toLocaleDateString()}
           </Badge>
         )}
       </div>
@@ -96,12 +108,17 @@ export function HierarchyProposalReview({
           <BuildingRow key={b.globalId || b.code} building={b} index={index} />
         ))}
         {proposal.buildings.length === 0 && (
-          <p className="p-3 text-sm text-zinc-500">The IFC carries no building.</p>
+          <p className="p-3 text-sm text-zinc-500">
+            The IFC carries no building.
+          </p>
         )}
       </div>
 
-      {isManagerOrAbove && (
-        <div className="flex flex-wrap gap-2" data-testid="hierarchy-proposal-actions">
+      {canApprove && (
+        <div
+          className="flex flex-wrap gap-2"
+          data-testid="hierarchy-proposal-actions"
+        >
           <Button
             variant="outline"
             onClick={() => regenerate.mutate({ versionId })}
@@ -118,7 +135,9 @@ export function HierarchyProposalReview({
             Confirm structure only
           </Button>
           <Button onClick={() => run(true)} disabled={confirm.isPending}>
-            {confirmed ? 'Confirm again with elements' : 'Confirm with elements'}
+            {confirmed
+              ? 'Confirm again with elements'
+              : 'Confirm with elements'}
           </Button>
         </div>
       )}
@@ -126,7 +145,13 @@ export function HierarchyProposalReview({
   );
 }
 
-function BuildingRow({ building, index }: { building: ProposedBimBuilding; index: Map<string, string> }) {
+function BuildingRow({
+  building,
+  index,
+}: {
+  building: ProposedBimBuilding;
+  index: Map<string, string>;
+}) {
   const [open, setOpen] = useState(true);
   return (
     <div className="border-b last:border-b-0">
@@ -135,7 +160,11 @@ function BuildingRow({ building, index }: { building: ProposedBimBuilding; index
         className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium"
         onClick={() => setOpen((o) => !o)}
       >
-        {open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+        {open ? (
+          <ChevronDown className="size-4" />
+        ) : (
+          <ChevronRight className="size-4" />
+        )}
         {building.code} {building.name}
         <MatchBadge matched={!!matchedNodeFor(building, index)} />
       </button>
@@ -147,7 +176,13 @@ function BuildingRow({ building, index }: { building: ProposedBimBuilding; index
   );
 }
 
-function FloorRow({ floor, index }: { floor: ProposedBimFloor; index: Map<string, string> }) {
+function FloorRow({
+  floor,
+  index,
+}: {
+  floor: ProposedBimFloor;
+  index: Map<string, string>;
+}) {
   const [open, setOpen] = useState(false);
   const elementCount = floor.zones.reduce((n, z) => n + z.elements.length, 0);
   return (
@@ -157,7 +192,11 @@ function FloorRow({ floor, index }: { floor: ProposedBimFloor; index: Map<string
         className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm"
         onClick={() => setOpen((o) => !o)}
       >
-        {open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+        {open ? (
+          <ChevronDown className="size-4" />
+        ) : (
+          <ChevronRight className="size-4" />
+        )}
         <span className="font-medium">{floor.code}</span>
         <span className="text-zinc-600 dark:text-zinc-400">{floor.name}</span>
         <span className="text-xs text-zinc-500">
@@ -171,8 +210,12 @@ function FloorRow({ floor, index }: { floor: ProposedBimFloor; index: Map<string
             <div className="flex items-center gap-2 py-1">
               <span className="font-medium">{z.code}</span>
               <span className="text-zinc-600 dark:text-zinc-400">{z.name}</span>
-              {z.defaultZone && <span className="text-xs text-zinc-500">(default zone)</span>}
-              <span className="text-xs text-zinc-500">{z.elements.length} elements</span>
+              {z.defaultZone && (
+                <span className="text-xs text-zinc-500">(default zone)</span>
+              )}
+              <span className="text-xs text-zinc-500">
+                {z.elements.length} elements
+              </span>
               <MatchBadge matched={!!matchedNodeFor(z, index)} />
             </div>
           </div>
@@ -183,8 +226,12 @@ function FloorRow({ floor, index }: { floor: ProposedBimFloor; index: Map<string
 
 function MatchBadge({ matched }: { matched: boolean }) {
   return matched ? (
-    <Badge variant="outline" className="ml-auto text-xs">matched</Badge>
+    <Badge variant="outline" className="ml-auto text-xs">
+      matched
+    </Badge>
   ) : (
-    <Badge variant="secondary" className="ml-auto text-xs">new</Badge>
+    <Badge variant="secondary" className="ml-auto text-xs">
+      new
+    </Badge>
   );
 }

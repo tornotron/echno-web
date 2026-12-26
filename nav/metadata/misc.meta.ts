@@ -1,7 +1,6 @@
-import { OrgRole } from '@tornotron/echno-core/employee/types';
 import { Settings, CreditCard, ScanEye } from 'lucide-react';
 import type { MetadataRegistry } from '../types';
-import { BILLING_ACCESS } from '../access/roles';
+import { BILLING_ACCESS, VISION_SETTINGS_ACCESS } from '../access/roles';
 
 export const miscMetadata = {
   settings: {
@@ -18,14 +17,14 @@ export const miscMetadata = {
     hideWhenLocked: true,
   },
   // The organization's computer vision settings. Present only with the
-  // vision module on, and for the system admin, who alone can save them.
+  // vision module on, and for whoever holds vision:settings-manage.
   'settings-vision': {
     label: 'Computer vision',
     icon: ScanEye,
     description: 'Automatic inference and the model families that run.',
     sidebarHidden: true,
     moduleId: 'vision',
-    access: { allowOrgRoles: [OrgRole.SYSTEM_ADMIN] },
+    access: VISION_SETTINGS_ACCESS,
     hideWhenLocked: true,
   },
 } satisfies MetadataRegistry;

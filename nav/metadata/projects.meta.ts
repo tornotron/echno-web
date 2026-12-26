@@ -1,16 +1,9 @@
 import { FolderKanban } from 'lucide-react';
-import type { MetadataRegistry, RouteMetadata } from '../types';
-import { PROJECT_WRITE_ACCESS } from '../access/roles';
+import type { MetadataRegistry } from '../types';
+import { ISSUE_CREATE_ACCESS, ISSUE_EDIT_ACCESS } from '../access/roles';
 
-/**
- * Raising, editing and deleting an issue is `system-admin` or
- * `project-manager`, the pair that writes tasks (echno-backend #853). The
- * lists and the detail stay open to any member.
- */
-const issueWrite = {
-  access: PROJECT_WRITE_ACCESS,
-  hideWhenLocked: true,
-} satisfies RouteMetadata;
+// Raising and editing an issue are `issues:create` and `issues:edit` on the
+// access matrix. The lists and the detail stay open to any member.
 
 export const projectsMetadata = {
   // ── module root ───────────────────────────────────────────────────────────
@@ -82,7 +75,8 @@ export const projectsMetadata = {
     sidebarHidden: true,
   },
   'projects-all-projects-[id]-issues-new': {
-    ...issueWrite,
+    access: ISSUE_CREATE_ACCESS,
+    hideWhenLocked: true,
     label: 'New Issue',
     sidebarHidden: true,
   },
@@ -91,7 +85,8 @@ export const projectsMetadata = {
     sidebarHidden: true,
   },
   'projects-all-projects-[id]-issues-[issueId]-edit': {
-    ...issueWrite,
+    access: ISSUE_EDIT_ACCESS,
+    hideWhenLocked: true,
     label: 'Edit',
     sidebarHidden: true,
   },

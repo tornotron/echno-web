@@ -30,7 +30,7 @@ import {
 import { LeavePoliciesManager } from '@/features/leave/components/leave-policies-manager';
 import { TableSkeleton } from '@/features/leave/components/skeletons';
 import { useCan } from '@/hooks/use-can';
-import { LEAVE_ORG_ACCESS } from '@/nav/access/roles';
+import { LEAVE_POLICIES_READ_ACCESS } from '@/nav/access/roles';
 import { useAllLeavePolicies } from '@tornotron/echno-core/leave/hooks';
 import { useUser } from '@tornotron/echno-core/user/hooks';
 import { PageHeader } from '@/components/common';
@@ -38,8 +38,9 @@ import { routes } from '@/nav';
 
 export default function LeavePoliciesPage() {
   const router = useRouter();
-  const { allowed: canManagePolicies, isLoading: roleLoading } =
-    useCan(LEAVE_ORG_ACCESS);
+  const { allowed: canManagePolicies, isLoading: roleLoading } = useCan(
+    LEAVE_POLICIES_READ_ACCESS
+  );
   const { data: user } = useUser();
   const { data: policies } = useAllLeavePolicies();
 

@@ -6,21 +6,21 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/shadcn/alert';
 import { Button } from '@/components/shadcn/button';
 import { PageHeader } from '@/components/common';
 import { routes } from '@/nav';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import { FINANCE_LEDGER_ACCESS } from '@/nav/access/roles';
 import { JournalEntriesView } from '@/features/journal-entries';
 
 export default function JournalEntriesPage() {
   const router = useRouter();
-  const { isSystemAdmin, isManager, isLoading } = useAuthorization();
+  const { allowed, isLoading } = useCan(FINANCE_LEDGER_ACCESS);
 
   if (isLoading) {
     return null;
   }
 
-  // Every mapping on JournalEntryControllerWeb, the reads included, is behind
-  // hasAnyOrgRoleForCurrentTenant('system-admin', 'project-manager'), so a
-  // caller outside that set cannot even list the entries.
-  if (!isSystemAdmin && !isManager) {
+  // Listing the entries on JournalEntryControllerWeb asks finance:read, so a
+  // caller without it cannot even list them.
+  if (!allowed) {
     return (
       <div className="space-y-4">
         <Alert variant="destructive">
@@ -28,7 +28,7 @@ export default function JournalEntriesPage() {
           <AlertTitle>Access Denied</AlertTitle>
           <AlertDescription>
             You don&apos;t have permission to view the ledger. Journal entries
-            are restricted to system administrators and project managers.
+            are restricted to roles your organization has given this permission.
           </AlertDescription>
         </Alert>
         <Button

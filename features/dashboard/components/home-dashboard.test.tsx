@@ -16,6 +16,7 @@ import * as realIssueHooks from '@tornotron/echno-core/issue/hooks';
 import * as realFinanceHooks from '@tornotron/echno-core/finance/hooks';
 import * as realLeaveHooks from '@tornotron/echno-core/leave/hooks';
 import * as realMaterialsHooks from '@tornotron/echno-core/materials/hooks';
+import { startingAccess } from '@/test/starting-access';
 
 const ok = <T,>(data: T) => ({
   data,
@@ -48,12 +49,12 @@ mock.module('@tornotron/echno-core/employee/hooks', () => ({
     employee: undefined,
   }),
 }));
-// The dashboard's gates are on org roles, so it needs no access of its own;
-// mocked so useCan does not reach for a QueryClient.
+// The access the org roles start with, mocked so useCan does not reach for a
+// QueryClient.
 mock.module('@tornotron/echno-core/access/hooks', () => ({
   ...realAccessHooks,
   useCurrentUserAccess: () => ({
-    access: undefined,
+    access: startingAccess(orgRoles),
     can: () => false,
     isLoading: false,
     error: null,

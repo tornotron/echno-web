@@ -10,7 +10,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/shadcn/card';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import { BILLING_ACCESS } from '@/nav/access/roles';
 import { BILLING_SETTINGS_PATH } from '@/lib/billing/paths';
 
 /**
@@ -21,8 +22,8 @@ import { BILLING_SETTINGS_PATH } from '@/lib/billing/paths';
  */
 export function BillingSettingsCard() {
   const router = useRouter();
-  const { isSystemAdmin, isLoading } = useAuthorization();
-  if (isLoading || !isSystemAdmin) return null;
+  const { allowed, isLoading } = useCan(BILLING_ACCESS);
+  if (isLoading || !allowed) return null;
 
   return (
     <Card data-testid="billing-settings-card">
@@ -36,7 +37,10 @@ export function BillingSettingsCard() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Button variant="outline" onClick={() => router.push(BILLING_SETTINGS_PATH)}>
+        <Button
+          variant="outline"
+          onClick={() => router.push(BILLING_SETTINGS_PATH)}
+        >
           Manage plan and billing
         </Button>
       </CardContent>

@@ -26,7 +26,8 @@ import {
 import { useUser } from '@tornotron/echno-core/user/hooks';
 import { Button } from '@/components/shadcn/button';
 import { toast } from '@/lib/styles/toast-styles';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import { REVERSAL_DECIDE_ACCESS } from '@/nav/access/roles';
 import { routes } from '@/nav';
 
 interface ReversalNoticeProps {
@@ -87,11 +88,11 @@ export function ReversalNotice({
  */
 function PendingReversalBanner({ pending }: { pending: DocumentReversal }) {
   const { data: currentUser } = useUser();
-  const { isSystemAdmin, isManagerOrAbove } = useAuthorization();
+  const { allowed: mayDecide } = useCan(REVERSAL_DECIDE_ACCESS);
   const cancel = useCancelDocumentReversal();
   const isRequester =
     !!currentUser?.id && currentUser.id === pending.requestedBy;
-  const canDecide = isSystemAdmin || isManagerOrAbove;
+  const canDecide = mayDecide;
 
   return (
     <div className="flex flex-wrap items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200">

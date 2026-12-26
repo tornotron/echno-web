@@ -83,7 +83,8 @@ export function isModuleVisible(
  *  2. denyRoles check (deny wins over allow)
  *  3. allowRoles check (empty = all roles pass)
  *  4. allowOrgRoles check (any one held passes; missing ctx.orgRoles fails)
- *  5. matrixPermission check (held at any scope; missing ctx.access fails)
+ *  5. matrix check: matrixPermission and allMatrixPermissions all held, one of
+ *     anyMatrixPermission held, at matrixScope if named (missing ctx.access fails)
  *  6. permissions check (all must pass)
  */
 export function canAccess(config: AccessConfig, ctx: AccessContext): boolean {
@@ -109,10 +110,7 @@ export function canAccess(config: AccessConfig, ctx: AccessContext): boolean {
       return false;
   }
 
-  if (config.matrixPermission) {
-    const [area, action] = splitMatrixPermission(config.matrixPermission);
-    if (!holdsPermission(ctx.access, area, action)) return false;
-  }
+  if (!passesMatrix(config, ctx.access)) return false;
 
   if (config.permissions?.length) {
     const userPerms = ctx.permissions ?? [];
@@ -120,6 +118,41 @@ export function canAccess(config: AccessConfig, ctx: AccessContext): boolean {
     if (!hasAll) return false;
   }
 
+  return true;
+}
+
+/** Whether a config names any access-matrix permission at all. */
+export function usesMatrix(config: AccessConfig): boolean {
+  return (
+    !!config.matrixPermission ||
+    !!config.allMatrixPermissions?.length ||
+    !!config.anyMatrixPermission?.length
+  );
+}
+
+/**
+ * The matrix part of a gate: `matrixPermission` and every one of
+ * `allMatrixPermissions` held, and at least one of `anyMatrixPermission`,
+ * each at `matrixScope` when one is named. A config with none passes.
+ */
+function passesMatrix(
+  config: AccessConfig,
+  access: CurrentUserAccess | undefined
+): boolean {
+  const holds = (permission: string) => {
+    const [area, action] = splitMatrixPermission(permission);
+    return holdsPermission(access, area, action, config.matrixScope);
+  };
+  const all = [
+    ...(config.matrixPermission ? [config.matrixPermission] : []),
+    ...(config.allMatrixPermissions ?? []),
+  ];
+  if (!all.every((permission) => holds(permission))) return false;
+  if (
+    config.anyMatrixPermission?.length &&
+    !config.anyMatrixPermission.some((permission) => holds(permission))
+  )
+    return false;
   return true;
 }
 
@@ -136,7 +169,7 @@ function splitMatrixPermission(permission: string): [string, string] {
 /**
  * Whether a signed-in member holding `orgRoles` (and, for a
  * `matrixPermission` gate, `access`) passes a gate such as
- * `PROJECT_WRITE_ACCESS` or `ASSET_CREATE_ACCESS`.
+ * `ISSUE_CREATE_ACCESS` or `ASSET_CREATE_ACCESS`.
  * This is `canAccess` for the case a page or a button has: the caller is authenticated, the
  * config names org roles, and the coarse tier is not in play.
  *

@@ -10,7 +10,7 @@ import {
 import { GanttChart } from './gantt-chart';
 import { useRescheduleTask } from '../hooks/use-reschedule-task';
 import { useCan } from '@/hooks/use-can';
-import { PROJECT_WRITE_ACCESS } from '@/nav/access/roles';
+import { TASK_EDIT_ACCESS } from '@/nav/access/roles';
 import type { Project } from '@tornotron/echno-core/project/types';
 import { TaskStatus } from '@tornotron/echno-core/task/types';
 import { markFinishingTasks } from '@/lib/schedule/finishing-tasks';
@@ -22,8 +22,8 @@ interface ScheduleTabProps {
 export function ScheduleTab({ project }: ScheduleTabProps) {
   const tasks = project.tasks ?? [];
   const tasksWithDates = tasks.filter((t) => t.startDate && t.endDate);
-  // PATCH /task/web/{id} admits system-admin and project-manager only.
-  const { allowed: canReschedule } = useCan(PROJECT_WRITE_ACCESS);
+  // PATCH /task/web/{id} asks `tasks:edit` on the access matrix.
+  const { allowed: canReschedule } = useCan(TASK_EDIT_ACCESS);
   const { rescheduleTask, barResetKey } = useRescheduleTask();
 
   const handleTaskMove = (id: string, startAt: Date, endAt: Date | null) => {

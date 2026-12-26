@@ -11,15 +11,15 @@ import { IssueStatus } from '@tornotron/echno-core/issue/types';
 import { IssueTable, IssueStatsCard } from '@/features/issues/components';
 import { routes } from '@/nav';
 import { useCan } from '@/hooks/use-can';
-import { PROJECT_WRITE_ACCESS } from '@/nav/access/roles';
+import { ISSUE_CREATE_ACCESS } from '@/nav/access/roles';
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
 export default function IssuesPage({ params }: PageProps) {
-  // Raising an issue is the project pair's (echno-backend #853).
-  const { allowed: canWrite } = useCan(PROJECT_WRITE_ACCESS);
+  // Raising an issue is `issues:create` on the access matrix.
+  const { allowed: canWrite } = useCan(ISSUE_CREATE_ACCESS);
   const { id: projectId } = use(params);
   const { data: project } = useProject(Number.parseInt(projectId));
   const { data: issues = [], isLoading } = useIssuesByProject(

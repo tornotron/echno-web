@@ -13,7 +13,8 @@ import { PageHeader, Pagination } from '@/components/common';
 import { useUser } from '@tornotron/echno-core/user/hooks';
 import { DocumentReversalStatus } from '@tornotron/echno-core/document-reversals/types';
 import { useDocumentReversalsPaginated } from '@tornotron/echno-core/document-reversals/hooks';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import { REVERSAL_DECIDE_ACCESS } from '@/nav/access/roles';
 import {
   DecideReversalDialog,
   ReversalTable,
@@ -32,8 +33,7 @@ export default function ReversalsPage() {
   const [pendingPage, setPendingPage] = useState(1);
   const [allPage, setAllPage] = useState(1);
   const { data: currentUser } = useUser();
-  const { isSystemAdmin, isManagerOrAbove } = useAuthorization();
-  const canDecide = isSystemAdmin || isManagerOrAbove;
+  const { allowed: canDecide } = useCan(REVERSAL_DECIDE_ACCESS);
   const decision = useReversalDecision();
 
   const pending = useDocumentReversalsPaginated(

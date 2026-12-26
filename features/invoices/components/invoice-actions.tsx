@@ -45,7 +45,9 @@ export function InvoiceActions({ invoice, variant }: InvoiceActionsProps) {
   const router = useRouter();
   const [active, setActive] = useState<ActiveDialog>(null);
   const {
-    canManage,
+    canEdit,
+    canApprove: mayApprove,
+    canRecordPayment: mayRecordPayment,
     submit,
     approve,
     cancel,
@@ -59,15 +61,15 @@ export function InvoiceActions({ invoice, variant }: InvoiceActionsProps) {
   const close = () => setActive(null);
 
   const canSubmit =
-    canManage && invoice.status === ConstructionInvoiceStatus.DRAFT;
+    canEdit && invoice.status === ConstructionInvoiceStatus.DRAFT;
   const canApprove =
-    canManage && invoice.status === ConstructionInvoiceStatus.PENDING;
+    mayApprove && invoice.status === ConstructionInvoiceStatus.PENDING;
   const canRecordPayment =
-    canManage &&
+    mayRecordPayment &&
     invoice.status === ConstructionInvoiceStatus.APPROVED &&
     invoice.balanceAmount > 0;
   const canCancel =
-    canManage && invoice.status === ConstructionInvoiceStatus.APPROVED;
+    canEdit && invoice.status === ConstructionInvoiceStatus.APPROVED;
 
   const hasWorkflowAction =
     canSubmit || canApprove || canRecordPayment || canCancel;

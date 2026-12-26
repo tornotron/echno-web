@@ -3,17 +3,30 @@
  * system admin only; a director, a member, or a reader whose roles are still
  * loading gets nothing rather than a link into a page that answers 403.
  */
-import { afterEach, describe, expect, mock, test } from 'bun:test';
+import { afterEach, describe, expect, mock, test, afterAll } from 'bun:test';
 import { cleanup, fireEvent, render } from '@testing-library/react';
+import * as realUseCan from '@/hooks/use-can';
 
 let authorization = { isSystemAdmin: false, isLoading: false };
 let pushed: string[] = [];
 
-mock.module('@/hooks/use-authorization', () => ({
-  useAuthorization: () => authorization,
+// Snapshotted before the mock below, and put back after this file so the
+// stub does not leak into other test files sharing the process.
+const savedUseCan = { ...realUseCan };
+afterAll(() => {
+  mock.module('@/hooks/use-can', () => savedUseCan);
+});
+mock.module('@/hooks/use-can', () => ({
+  useCan: () => ({
+    allowed: authorization.isSystemAdmin,
+    isLoading: authorization.isLoading,
+  }),
 }));
 mock.module('next/navigation', () => ({
-  useRouter: () => ({ push: (href: string) => pushed.push(href), replace: () => {} }),
+  useRouter: () => ({
+    push: (href: string) => pushed.push(href),
+    replace: () => {},
+  }),
   useSearchParams: () => new URLSearchParams(''),
   usePathname: () => '/users/dashboard/settings',
 }));

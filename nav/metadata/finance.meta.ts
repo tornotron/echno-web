@@ -15,13 +15,15 @@ import {
 import type { MetadataRegistry, RouteMetadata } from '../types';
 import {
   CONSTRUCTION_INVOICES_ACCESS,
+  FINANCE_CREATE_ACCESS,
+  FINANCE_EDIT_ACCESS,
   FINANCE_LEDGER_ACCESS,
   PAYABLES_ACCESS,
 } from '../access/roles';
 
 /**
- * Construction invoices are `system-admin` or `project-manager` on every
- * endpoint, the list included (echno-backend #853), so the whole surface is
+ * Construction invoices are read under `finance:read`, raised under
+ * `finance:create` and changed under `finance:edit`, so the whole surface is
  * gated and hidden from anyone else rather than offered and then refused.
  */
 const invoices = {
@@ -70,7 +72,8 @@ export const financeMetadata = {
     order: 3,
   },
   'finance-invoices-new': {
-    ...invoices,
+    access: FINANCE_CREATE_ACCESS,
+    hideWhenLocked: true,
     label: 'New Invoice',
     sidebarHidden: true,
   },
@@ -80,7 +83,8 @@ export const financeMetadata = {
     sidebarHidden: true,
   },
   'finance-invoices-[id]-edit': {
-    ...invoices,
+    access: FINANCE_EDIT_ACCESS,
+    hideWhenLocked: true,
     label: 'Edit',
     sidebarHidden: true,
   },

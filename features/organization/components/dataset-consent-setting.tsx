@@ -7,7 +7,8 @@ import {
   useSetDatasetConsent,
 } from '@tornotron/echno-core/organization/hooks';
 import { ApiError } from '@/lib/api/api-client';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import { ORG_ADMIN_EDIT_ACCESS } from '@/nav/access/roles';
 import { Badge } from '@/components/shadcn/badge';
 import { Switch } from '@/components/shadcn/switch';
 import { Skeleton } from '@/components/shadcn/skeleton';
@@ -47,13 +48,15 @@ export function DatasetConsentSetting({
 }: {
   organizationId: number;
 }) {
-  const { isSystemAdmin, isLoading: rolesLoading } = useAuthorization();
+  const { allowed: mayChange, isLoading: rolesLoading } = useCan(
+    ORG_ADMIN_EDIT_ACCESS
+  );
   const consent = useDatasetConsent(organizationId);
   const setConsent = useSetDatasetConsent();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const current = consent.data?.datasetConsent ?? false;
-  const canChange = isSystemAdmin && !rolesLoading && consent.isSuccess;
+  const canChange = mayChange && !rolesLoading && consent.isSuccess;
 
   const apply = async (datasetConsent: boolean) => {
     try {
@@ -97,8 +100,8 @@ export function DatasetConsentSetting({
           </p>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             Allow anonymised inspection evidence from this organization to be
-            exported into the dataset that trains Echno detection models.
-            Off by default; only a system administrator can change it.
+            exported into the dataset that trains Echno detection models. Off by
+            default; only a system administrator can change it.
           </p>
         </div>
         {consent.isPending ? (
@@ -134,9 +137,9 @@ export function DatasetConsentSetting({
             <AlertDialogDescription asChild>
               <div className="space-y-2">
                 <p>
-                  This records that your organization has agreed, in
-                  writing, to the following. Switch it on only once that
-                  written agreement exists.
+                  This records that your organization has agreed, in writing, to
+                  the following. Switch it on only once that written agreement
+                  exists.
                 </p>
                 <ul className="list-disc space-y-1 pl-5">
                   {DATASET_CONSENT_POINTS.map((point) => (

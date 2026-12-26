@@ -46,7 +46,7 @@ import { routes } from '@/nav';
 import { employeeFilterHref } from '@/hooks/use-employee-filter';
 import { usePrefetchIssue } from '@tornotron/echno-core/issue/hooks';
 import { useCan } from '@/hooks/use-can';
-import { PROJECT_WRITE_ACCESS } from '@/nav/access/roles';
+import { ISSUE_CREATE_ACCESS } from '@/nav/access/roles';
 
 // ---------------------------------------------------------------------------
 // Status helpers
@@ -175,8 +175,8 @@ export function IssueTable({
   onProjectChange,
 }: IssueTableProps) {
   const router = useRouter();
-  // Raising an issue is the project pair's (echno-backend #853).
-  const { allowed: canWrite } = useCan(PROJECT_WRITE_ACCESS);
+  // Raising an issue is `issues:create` on the access matrix.
+  const { allowed: canWrite } = useCan(ISSUE_CREATE_ACCESS);
   const prefetchIssue = usePrefetchIssue();
   const endIndex = Math.min(startIndex + itemsPerPage, filteredIssuesCount);
 

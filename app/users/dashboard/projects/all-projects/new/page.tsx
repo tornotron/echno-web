@@ -26,13 +26,14 @@ import { FORM_DRAFT_IDS } from '@/lib/forms/form-draft-ids';
 import { useDirectAttachmentUpload } from '@/hooks/use-direct-attachment-upload';
 import { AttachmentEntityType } from '@/lib/attachments/entity-types';
 import { optionalOnCreate } from '@/features/projects/lib/location-fields';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import { PROJECT_COMPLETE_ACCESS } from '@/nav/access/roles';
 
 export default function NewProjectPage() {
   const router = useRouter();
   // Only a system admin may mark a project completed by hand; otherwise it
   // completes when its tasks do.
-  const { isSystemAdmin } = useAuthorization();
+  const { allowed: canMarkCompleted } = useCan(PROJECT_COMPLETE_ACCESS);
   const { data: currentUser, isLoading: isUserLoading } = useUser();
   const createProjectWithFiles = useCreateProjectWithFiles();
   const createStorageLocation = useCreateStorageLocation();
@@ -212,7 +213,7 @@ export default function NewProjectPage() {
       />
       <ProjectForm
         mode="create"
-        canMarkCompleted={isSystemAdmin}
+        canMarkCompleted={canMarkCompleted}
         uploadStates={directUpload.states}
         onSubmit={handleSubmit}
       />

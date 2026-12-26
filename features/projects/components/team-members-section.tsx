@@ -42,14 +42,18 @@ interface TeamMembersSectionProps {
   isDialogOpen: boolean;
   onDialogOpenChange: (open: boolean) => void;
   /**
-   * Whether the viewer may add and remove team members: `system-admin` or
-   * `project-manager` on the backend (`PROJECT_WRITE_ACCESS`). Without it the
-   * roster is read only and the add dialog is never mounted, because the
+   * Whether the viewer may add team members (`PROJECT_TEAM_ADD_ACCESS`).
+   * Without it the add dialog is never mounted, because the
    * employee list it offers is management-only and would come back empty for
    * anyone else, which used to read as "everyone is already on the team"
    * (echno-web#505).
    */
   canManage: boolean;
+  /**
+   * Whether the viewer may remove team members (`projects:delete`). Defaults
+   * to `canManage`.
+   */
+  canRemove?: boolean;
 }
 
 export function TeamMembersSection({
@@ -58,6 +62,7 @@ export function TeamMembersSection({
   isDialogOpen,
   onDialogOpenChange,
   canManage,
+  canRemove = canManage,
 }: TeamMembersSectionProps) {
   const removeEmployee = useRemoveEmployeeFromProject();
   const [employeeToRemove, setEmployeeToRemove] = useState<Employee | null>(
@@ -183,7 +188,7 @@ export function TeamMembersSection({
                   </p>
                 </div>
               </div>
-              {canManage && (
+              {canRemove && (
                 <Button
                   type="button"
                   variant="ghost"

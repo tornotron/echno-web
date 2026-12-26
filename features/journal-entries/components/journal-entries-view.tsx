@@ -34,7 +34,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/shadcn/table';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import { FINANCE_APPROVE_ACCESS } from '@/nav/access/roles';
 import { toast } from '@/lib/styles/toast-styles';
 import { journalEntryReversalGate } from '../reversal-gate';
 import { ReverseJournalEntryDialog } from './reverse-journal-entry-dialog';
@@ -87,7 +88,6 @@ function statusBadge(status: JournalEntryStatus) {
  * see `../reversal-gate`.
  */
 export function JournalEntriesView() {
-  const { isSystemAdmin, isManager } = useAuthorization();
   const [pageNo, setPageNo] = useState(0);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [reverseTarget, setReverseTarget] = useState<JournalEntry | null>(null);
@@ -99,10 +99,10 @@ export function JournalEntriesView() {
   } = useJournalEntries(pageNo, PAGE_SIZE);
   const reverseEntry = useReverseJournalEntry();
 
-  // Reversal is limited to system-admin and project-manager, the same set the
-  // controller's @PreAuthorize names. The server is still the authority; this
+  // Reversing an entry is finance:approve on the access matrix, as the
+  // controller's @PreAuthorize asks. The server is still the authority; this
   // only stops a request that was always going to be refused.
-  const canReverse = isSystemAdmin || isManager;
+  const { allowed: canReverse } = useCan(FINANCE_APPROVE_ACCESS);
 
   function confirmReversal(reason: string) {
     if (!reverseTarget) return;
@@ -158,7 +158,9 @@ export function JournalEntriesView() {
           <EmptyHeader>
             <BookOpen className="h-8 w-8 text-zinc-400" />
             <EmptyTitle>
-              {pageNo === 0 ? 'No journal entries yet' : 'No entries on this page'}
+              {pageNo === 0
+                ? 'No journal entries yet'
+                : 'No entries on this page'}
             </EmptyTitle>
             <EmptyDescription>
               {pageNo === 0
@@ -210,7 +212,9 @@ export function JournalEntriesView() {
                             : `Show lines of ${entry.entryNumber}`
                         }
                         aria-expanded={expanded}
-                        onClick={() => setExpandedId(expanded ? null : entry.id)}
+                        onClick={() =>
+                          setExpandedId(expanded ? null : entry.id)
+                        }
                       >
                         {expanded ? (
                           <ChevronUp className="h-4 w-4" />
@@ -237,15 +241,22 @@ export function JournalEntriesView() {
 
                   {expanded && (
                     <TableRow>
-                      <TableCell colSpan={7} className="bg-zinc-50 dark:bg-zinc-900/40">
+                      <TableCell
+                        colSpan={7}
+                        className="bg-zinc-50 dark:bg-zinc-900/40"
+                      >
                         <div className="space-y-4 p-2">
                           <Table>
                             <TableHeader>
                               <TableRow>
                                 <TableHead>Account</TableHead>
                                 <TableHead>Narration</TableHead>
-                                <TableHead className="text-right">Debit</TableHead>
-                                <TableHead className="text-right">Credit</TableHead>
+                                <TableHead className="text-right">
+                                  Debit
+                                </TableHead>
+                                <TableHead className="text-right">
+                                  Credit
+                                </TableHead>
                               </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -260,10 +271,14 @@ export function JournalEntriesView() {
                                     {line.narration ?? '—'}
                                   </TableCell>
                                   <TableCell className="text-right tabular-nums">
-                                    {line.debit > 0 ? formatAmount(line.debit) : '—'}
+                                    {line.debit > 0
+                                      ? formatAmount(line.debit)
+                                      : '—'}
                                   </TableCell>
                                   <TableCell className="text-right tabular-nums">
-                                    {line.credit > 0 ? formatAmount(line.credit) : '—'}
+                                    {line.credit > 0
+                                      ? formatAmount(line.credit)
+                                      : '—'}
                                   </TableCell>
                                 </TableRow>
                               ))}

@@ -7,11 +7,12 @@
 import { describe, expect, test } from 'bun:test';
 import { OrgRole } from '@tornotron/echno-core/employee/types';
 import { canAccess } from '../access/evaluate';
+import { startingAccess } from '@/test/starting-access';
 import { attendanceMetadata } from './attendance.meta';
 import { workforceMetadata } from './workforce.meta';
 
 function ctx(orgRoles: OrgRole[]) {
-  return { isAuthenticated: true, orgRoles };
+  return { isAuthenticated: true, orgRoles, access: startingAccess(orgRoles) };
 }
 
 const items = {

@@ -2,7 +2,7 @@
 
 import { useCurrentUserAccess } from '@tornotron/echno-core/access/hooks';
 import { useEmployeeRoles } from '@tornotron/echno-core/employee/hooks';
-import { can } from '@/nav/access/evaluate';
+import { can, usesMatrix } from '@/nav/access/evaluate';
 import type { AccessConfig } from '@/nav/access/roles';
 
 /**
@@ -22,6 +22,6 @@ export function useCan(config: AccessConfig): {
   const { access, isLoading: accessLoading } = useCurrentUserAccess();
   return {
     allowed: can(config, orgRoles, access),
-    isLoading: rolesLoading || (!!config.matrixPermission && accessLoading),
+    isLoading: rolesLoading || (usesMatrix(config) && accessLoading),
   };
 }

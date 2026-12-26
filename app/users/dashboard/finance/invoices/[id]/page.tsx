@@ -580,7 +580,7 @@ export default function InvoiceDetailPage(
     <AccessGate
       config={CONSTRUCTION_INVOICES_ACCESS}
       subject="view construction invoices"
-      allowed="system administrators and project managers"
+      allowed="roles your organization has given this permission"
       backHref={routes.finance.href}
       backLabel="Back to Finance"
     >

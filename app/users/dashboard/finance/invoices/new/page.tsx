@@ -44,7 +44,7 @@ import { Save, X, Plus, Trash2, Hash, Calendar } from 'lucide-react';
 import { PageHeader, AccessGate } from '@/components/common';
 import { format } from 'date-fns';
 import { toast } from '@/lib/styles/toast-styles';
-import { CONSTRUCTION_INVOICES_ACCESS } from '@/nav/access/roles';
+import { FINANCE_CREATE_ACCESS } from '@/nav/access/roles';
 
 const NO_COST_CATEGORY = 'none';
 
@@ -692,9 +692,9 @@ function NewInvoicePageContent() {
 export default function NewInvoicePage() {
   return (
     <AccessGate
-      config={CONSTRUCTION_INVOICES_ACCESS}
+      config={FINANCE_CREATE_ACCESS}
       subject="raise construction invoices"
-      allowed="system administrators and project managers"
+      allowed="roles your organization has given this permission"
       backHref={routes.finance.href}
       backLabel="Back to Finance"
     >

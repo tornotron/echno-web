@@ -3,12 +3,13 @@
  * accepted by the backend from managers and above only, so a member sees the
  * proposal but not buttons that would end in a 403 toast.
  */
-import { afterEach, describe, expect, mock, test } from 'bun:test';
+import { afterEach, describe, expect, mock, test, afterAll } from 'bun:test';
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render } from '@testing-library/react';
 import * as realBimHooks from '@tornotron/echno-core/bim/hooks';
 import * as realSpatialHooks from '@tornotron/echno-core/spatial/hooks';
+import * as realUseCan from '@/hooks/use-can';
 
 const MODEL = '11111111-1111-1111-1111-111111111111';
 const VERSION = '22222222-2222-2222-2222-222222222222';
@@ -45,19 +46,31 @@ mock.module('@tornotron/echno-core/spatial/hooks', () => ({
 }));
 
 let isManagerOrAbove = true;
-mock.module('@/hooks/use-authorization', () => ({
-  useAuthorization: () => ({ isManagerOrAbove, isLoading: false }),
+// Snapshotted before the mock below, and put back after this file so the
+// stub does not leak into other test files sharing the process.
+const savedUseCan = { ...realUseCan };
+afterAll(() => {
+  mock.module('@/hooks/use-can', () => savedUseCan);
+});
+mock.module('@/hooks/use-can', () => ({
+  useCan: () => ({ allowed: isManagerOrAbove, isLoading: false }),
 }));
 
 const { HierarchyProposalReview } = await import('./hierarchy-proposal-review');
 
 function renderReview() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return render(
     createElement(
       QueryClientProvider,
       { client },
-      createElement(HierarchyProposalReview, { projectId: 7, modelId: MODEL, versionId: VERSION })
+      createElement(HierarchyProposalReview, {
+        projectId: 7,
+        modelId: MODEL,
+        versionId: VERSION,
+      })
     )
   );
 }
@@ -105,14 +118,20 @@ describe('HierarchyProposalReview', () => {
 
   test('a manager sees the regenerate and confirm buttons', () => {
     const view = renderReview();
-    expect(view.getByTestId('hierarchy-proposal-actions').textContent).toContain('Regenerate');
-    expect(view.getByTestId('hierarchy-proposal-actions').textContent).toContain('Confirm with elements');
+    expect(
+      view.getByTestId('hierarchy-proposal-actions').textContent
+    ).toContain('Regenerate');
+    expect(
+      view.getByTestId('hierarchy-proposal-actions').textContent
+    ).toContain('Confirm with elements');
   });
 
   test('a member sees the proposal but none of the write buttons', () => {
     isManagerOrAbove = false;
     const view = renderReview();
-    expect(view.getByTestId('hierarchy-proposal').textContent).toContain('Block B');
+    expect(view.getByTestId('hierarchy-proposal').textContent).toContain(
+      'Block B'
+    );
     expect(view.queryByTestId('hierarchy-proposal-actions')).toBeNull();
     expect(view.queryByText(/Regenerate/)).toBeNull();
     expect(view.queryByText(/Confirm/)).toBeNull();

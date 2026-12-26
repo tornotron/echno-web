@@ -6,23 +6,23 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/shadcn/alert';
 import { Button } from '@/components/shadcn/button';
 import { PageHeader } from '@/components/common';
 import { routes } from '@/nav';
-import { useAuthorization } from '@/hooks/use-authorization';
+import { useCan } from '@/hooks/use-can';
+import { PAYABLES_ACCESS } from '@/nav/access/roles';
 import { PayablesView } from '@/features/payables';
 
 export default function PayablesPage() {
   const router = useRouter();
-  const { isSystemAdmin, isLoading } = useAuthorization();
+  const { allowed, isLoading } = useCan(PAYABLES_ACCESS);
 
   if (isLoading) {
     return null;
   }
 
-  // Every mapping on PayableControllerWeb, the listing included, is behind
-  // hasAnyOrgRoleForCurrentTenant('system-admin'), so a caller outside that
-  // role cannot even list the payables. The sibling PayableController is the
+  // Listing the payables on PayableControllerWeb asks payables:read, so a
+  // caller without it cannot even list them. The sibling PayableController is the
   // mobile one, gated on flat payable:* authorities the web session does not
   // carry, so there is no second route in for anyone else.
-  if (!isSystemAdmin) {
+  if (!allowed) {
     return (
       <div className="space-y-4">
         <Alert variant="destructive">
@@ -30,7 +30,7 @@ export default function PayablesPage() {
           <AlertTitle>Access Denied</AlertTitle>
           <AlertDescription>
             You don&apos;t have permission to view payables. They are restricted
-            to system administrators.
+            to roles your organization has given this permission.
           </AlertDescription>
         </Alert>
         <Button
