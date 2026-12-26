@@ -1,4 +1,5 @@
 import { Badge } from '@/components/shadcn/badge';
+import { formatLakhs } from '@/lib/utils/currency';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { TableCell, TableRow } from '@/components/shadcn/table';
 import { AlertCircle, Clock, User } from 'lucide-react';
@@ -137,16 +138,16 @@ export function SubContractRow({
       </TableCell>
       <TableCell>
         <div className="font-semibold text-blue-600 dark:text-blue-400">
-          ₹{(contract.contractValue / 100_000).toFixed(1)}L
+          {formatLakhs(contract.contractValue)}
         </div>
         <div className="text-xs text-zinc-500">
-          Paid: ₹{(contract.totalPaid / 100_000).toFixed(1)}L
+          Paid: {formatLakhs(contract.totalPaid)}
         </div>
       </TableCell>
       <TableCell>
-        {contract.totalDue > 0 ? (
+        {(contract.totalDue ?? 0) > 0 ? (
           <span className="font-semibold text-orange-600 dark:text-orange-400">
-            ₹{(contract.totalDue / 100_000).toFixed(1)}L
+            {formatLakhs(contract.totalDue)}
           </span>
         ) : (
           <span className="text-green-600 dark:text-green-400">Paid</span>

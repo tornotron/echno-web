@@ -334,3 +334,36 @@ describe('commercialTermErrors', () => {
     ).toEqual({});
   });
 });
+
+describe('sub-contract money that is missing', () => {
+  test('is left unrecorded, never 0', () => {
+    const contract = parseSubContract({
+      id: 11,
+      contractValue: '6572000.00',
+      totalPaid: null,
+      totalDue: null,
+      milestones: [{ id: 1, amount: null }],
+    });
+    expect(contract.totalPaid).toBeUndefined();
+    expect(contract.totalDue).toBeUndefined();
+    expect(contract.milestones[0]?.amount).toBeUndefined();
+    expect(parseSubContract({ id: 1 }).contractValue).toBeUndefined();
+  });
+
+  test('keeps a real zero', () => {
+    const contract = parseSubContract({
+      id: 1,
+      contractValue: 0,
+      totalPaid: 0,
+    });
+    expect(contract.contractValue).toBe(0);
+    expect(contract.totalDue).toBe(0);
+  });
+
+  test('refuses an unreadable amount', () => {
+    expect(() => parseSubContract({ id: 1, contractValue: 'n/a' })).toThrow();
+    expect(() =>
+      parseSubContract({ id: 1, milestones: [{ amount: '' }] })
+    ).toThrow();
+  });
+});

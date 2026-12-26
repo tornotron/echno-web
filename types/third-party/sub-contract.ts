@@ -44,7 +44,7 @@ export interface SubContract {
   scope: string;
 
   // Financial
-  contractValue: number;
+  contractValue?: number;
   currency: string;
   mobilizationAdvance?: number;
   retentionPercentage?: number;
@@ -52,8 +52,8 @@ export interface SubContract {
 
   // Payment Details
   paymentStatus: ContractPaymentStatus;
-  totalPaid: number;
-  totalDue: number;
+  totalPaid?: number;
+  totalDue?: number;
   advancePaid?: number;
 
   // Timeline
@@ -138,7 +138,7 @@ export interface ContractMilestone {
   targetDate: Date;
   completionDate?: Date;
   paymentPercentage: number;
-  amount: number;
+  amount?: number;
   status: 'pending' | 'inProgress' | 'completed' | 'delayed';
   remarks?: string;
   /** The schedule milestone (WBS element of the contract's project) the payment is tied to. */

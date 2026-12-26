@@ -69,7 +69,8 @@ export interface StockAdjustmentItem {
   openingBalance?: number;
   countedStock: number;
   unit: string;
-  unitCost: number;
+  /** Absent on a saved line that carries no unit value. */
+  unitCost?: number;
   reason: string;
 }
 
@@ -393,7 +394,9 @@ export function StockAdjustmentForm({
 
   function itemImpact(item: StockAdjustmentItem) {
     const difference = itemDifference(item);
-    return difference === undefined ? undefined : difference * item.unitCost;
+    return difference === undefined || item.unitCost === undefined
+      ? undefined
+      : difference * item.unitCost;
   }
 
   const totalImpact = items.reduce(

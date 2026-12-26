@@ -76,7 +76,7 @@ function assetToForm(a: Asset): AssetFormData {
     purchaseDate: isValid(a.purchaseDate)
       ? format(a.purchaseDate, 'yyyy-MM-dd')
       : '',
-    purchasePrice: String(a.purchasePrice),
+    purchasePrice: String(a.purchasePrice ?? ''),
     depreciationRate: String(a.depreciationRate ?? 10),
     manufacturer: a.manufacturer ?? '',
     model: a.model ?? '',

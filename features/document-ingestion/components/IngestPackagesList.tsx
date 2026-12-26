@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDateForInput, parseUTCDate } from '@/lib/utils/date-utils';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -93,7 +94,11 @@ export function IngestPackagesList() {
                   <TableCell className="text-right">
                     {pkg.documentCount}
                   </TableCell>
-                  <TableCell>{pkg.createdAt?.slice(0, 10) ?? ''}</TableCell>
+                  <TableCell>
+                    {formatDateForInput(
+                      parseUTCDate(pkg.createdAt) ?? undefined
+                    )}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

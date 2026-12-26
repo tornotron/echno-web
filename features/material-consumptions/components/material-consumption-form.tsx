@@ -1,5 +1,6 @@
 'use client';
 
+import { todayForDateInput } from '@/lib/utils/date-utils';
 import { MaterialSkuMoq } from '@/components/shared/material-sku-moq';
 import { useMemo, useState } from 'react';
 import {
@@ -110,7 +111,7 @@ export function MaterialConsumptionForm({
   const { data: tasks = [] } = useTasks();
 
   const [form, setForm] = useState<MaterialConsumptionFormState>({
-    consumptionDate: new Date().toISOString().slice(0, 10),
+    consumptionDate: todayForDateInput(),
     materialId: 0,
     quantity: '',
     consumptionType: ConsumptionType.usedFromStock,

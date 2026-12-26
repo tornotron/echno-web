@@ -72,8 +72,8 @@ export interface StockAdjustmentLineItem {
   unit: string;
 
   // Values
-  unitValue: number;
-  totalAdjustmentValue: number; // adjustmentQuantity * unitValue
+  unitValue?: number;
+  totalAdjustmentValue?: number; // adjustmentQuantity * unitValue
 
   // Reason
   reason: StockAdjustmentReason;
@@ -109,7 +109,7 @@ export interface StockAdjustment {
   lineItems: StockAdjustmentLineItem[];
 
   // Value Impact
-  totalAdjustmentValue: number; // Sum of all line item adjustment values
+  totalAdjustmentValue?: number; // Sum of all line item adjustment values
 
   // Reason & Justification
   primaryReason: StockAdjustmentReason;
@@ -148,7 +148,7 @@ export interface StockAdjustment {
 
   // Variance Analysis
   totalVarianceQuantity: number; // Total quantity variance
-  totalVarianceValue: number; // Total value variance
+  totalVarianceValue?: number; // Total value variance
   variancePercentage: number; // Percentage variance
   isSignificantVariance: boolean; // Flags if variance exceeds threshold
 
@@ -170,7 +170,7 @@ export interface StockAdjustment {
 
   // Financial Impact
   isFinanciallyProcessed: boolean;
-  costImpact: number; // Total cost impact (+ or -)
+  costImpact?: number; // Total cost impact (+ or -)
   affectsCogsImmediately: boolean; // Whether this affects Cost of Goods Sold
 
   // Documentation

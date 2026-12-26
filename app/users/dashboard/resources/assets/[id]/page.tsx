@@ -132,11 +132,14 @@ export default function AssetDetailPage() {
     asset.usageHours,
     asset.maxUsageHours
   );
-  const currentValue = calculateDepreciation(
-    asset.purchasePrice,
-    asset.purchaseDate,
-    asset.depreciationRate
-  );
+  const currentValue =
+    asset.purchasePrice === undefined
+      ? undefined
+      : calculateDepreciation(
+          asset.purchasePrice,
+          asset.purchaseDate,
+          asset.depreciationRate
+        );
   const maintenanceDue = isMaintenanceDue(asset);
 
   return (
@@ -348,13 +351,21 @@ export default function AssetDetailPage() {
         <StatTile
           label="Current Value"
           icon={TrendingDown}
-          value={`₹${(currentValue / 100_000).toFixed(2)}L`}
+          value={
+            currentValue === undefined
+              ? '—'
+              : `₹${(currentValue / 100_000).toFixed(2)}L`
+          }
           hint={`${asset.depreciationRate}% annual depreciation`}
         />
         <StatTile
           label="Purchase Price"
           icon={DollarSign}
-          value={`₹${(asset.purchasePrice / 100_000).toFixed(2)}L`}
+          value={
+            asset.purchasePrice === undefined
+              ? '—'
+              : `₹${(asset.purchasePrice / 100_000).toFixed(2)}L`
+          }
           hint={format(asset.purchaseDate, 'MMM d, yyyy')}
         />
         {asset.usageHours !== undefined && asset.maxUsageHours ? (

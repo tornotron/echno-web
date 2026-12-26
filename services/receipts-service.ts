@@ -1,4 +1,5 @@
 import { ApiError, api } from '@/lib/api/api-client';
+import { requiredAmount } from '@/lib/utils/money-utils';
 import { logger } from '@/lib/logger';
 import {
   ReceiptType,
@@ -91,7 +92,7 @@ export function parseReceipt(raw: Raw): Receipt {
         ? raw.customerId
         : undefined,
 
-    amount: num(raw.amount),
+    amount: requiredAmount(raw.amount, 'receipt amount'),
     currency: raw.currency ?? 'INR',
     receiptDate: toIsoString(raw.receiptDate),
     paymentMethod: raw.paymentMethod ?? '',

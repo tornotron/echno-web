@@ -1,5 +1,6 @@
 'use client';
 
+import { formatLakhs } from '@/lib/utils/currency';
 import { Button } from '@/components/shadcn/button';
 import {
   Card,
@@ -257,17 +258,17 @@ export default function SubContractDetailPage() {
         <StatTile
           label="Contract Value"
           icon={DollarSign}
-          value={`₹${(subContract.contractValue / 100_000).toFixed(2)}L`}
+          value={formatLakhs(subContract.contractValue, 2)}
         />
         <StatTile
           label="Paid"
           tone="green"
-          value={`₹${(subContract.totalPaid / 100_000).toFixed(2)}L`}
+          value={formatLakhs(subContract.totalPaid, 2)}
         />
         <StatTile
           label="Pending"
-          tone={subContract.totalDue > 0 ? 'amber' : 'neutral'}
-          value={`₹${(subContract.totalDue / 100_000).toFixed(2)}L`}
+          tone={(subContract.totalDue ?? 0) > 0 ? 'amber' : 'neutral'}
+          value={formatLakhs(subContract.totalDue, 2)}
         />
         <StatTile
           label="Completion"
@@ -343,8 +344,8 @@ export default function SubContractDetailPage() {
                       Due: {format(milestone.targetDate, 'MMM dd, yyyy')}
                     </span>
                     <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-                      {milestone.paymentPercentage}% • ₹
-                      {(milestone.amount / 100_000).toFixed(2)}L
+                      {milestone.paymentPercentage}% •{' '}
+                      {formatLakhs(milestone.amount, 2)}
                     </span>
                   </div>
                 </div>

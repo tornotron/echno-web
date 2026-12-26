@@ -55,9 +55,9 @@ export function IndentRemarksCard({ indent }: IndentRemarksCardProps) {
         dto: {
           indentNumber: indent.indentNumber,
           status: indent.status,
-          expectedOn: indent.expectedOn
-            ? new Date(indent.expectedOn).toISOString()
-            : undefined,
+          // Sent back as read: converting a local wall-clock value to UTC
+          // would move the date back a day on every save.
+          expectedOn: indent.expectedOn,
           projectId: indent.projectId,
           remarks: remarksText.trim() || undefined,
         },

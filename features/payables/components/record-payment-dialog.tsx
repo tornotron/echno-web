@@ -75,7 +75,7 @@ export function RecordPaymentDialog({
           <DialogTitle>Record a payment</DialogTitle>
           <DialogDescription>
             {payable
-              ? `${payable.payableNumber} to ${payable.contractorName}. ${formatAmount(payable.amountRecorded)} was raised and ${formatAmount(payable.amountPaid)} has been paid, leaving ${formatAmount(payable.amountDue)} owed.`
+              ? `${payable.payableNumber} to ${payable.contractorName}. ${formatAmount(payable.amountRecorded)} was raised and ${payable.amountPaid === undefined ? 'no payment' : formatAmount(payable.amountPaid)} has been ${payable.amountPaid === undefined ? 'recorded' : 'paid'}, leaving ${formatAmount(payable.amountDue)} owed.`
               : null}
           </DialogDescription>
         </DialogHeader>
@@ -98,9 +98,7 @@ export function RecordPaymentDialog({
               type="button"
               variant="outline"
               disabled={isPending || !payable}
-              onClick={() =>
-                payable && setAmount(payable.amountDue.toFixed(2))
-              }
+              onClick={() => payable && setAmount(payable.amountDue.toFixed(2))}
             >
               Pay in full
             </Button>

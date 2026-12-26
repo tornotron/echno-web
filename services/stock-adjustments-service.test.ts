@@ -367,3 +367,17 @@ describe('parseStockAdjustment carries the resolved stamp names', () => {
     expect(Object.keys(sa)).not.toContain('physicalCountByName');
   });
 });
+
+describe('adjustment values that are not recorded', () => {
+  test('stay undefined, never 0', () => {
+    const adjustment = parseStockAdjustment({
+      id: 1,
+      totalAdjustmentValue: null,
+      lineItems: [{ id: 1, unitValue: null, totalAdjustmentValue: null }],
+    });
+    expect(adjustment.totalAdjustmentValue).toBeUndefined();
+    expect(adjustment.costImpact).toBeUndefined();
+    expect(adjustment.lineItems[0]?.unitValue).toBeUndefined();
+    expect(adjustment.lineItems[0]?.totalAdjustmentValue).toBeUndefined();
+  });
+});

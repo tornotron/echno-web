@@ -147,3 +147,16 @@ describe('what the asset register says about site transfers', () => {
     expect(movement.movedAt.getFullYear()).toBe(2026);
   });
 });
+
+describe('asset prices', () => {
+  test('are left unrecorded when null, never 0', () => {
+    const asset = parseAsset({
+      id: 3,
+      purchasePrice: null,
+      currentValue: null,
+    });
+    expect(asset.purchasePrice).toBeUndefined();
+    expect(asset.currentValue).toBeUndefined();
+    expect(() => parseAsset({ id: 3, purchasePrice: 'n/a' })).toThrow();
+  });
+});
