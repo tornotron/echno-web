@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+import type { CurrentUserAccess } from '@tornotron/echno-core/access/types';
 import nextConfig from '../../next.config';
-import { routes } from '../index';
+import { resolveSidebarAccess } from '../access/evaluate';
+import { getSidebarItems, routes } from '../index';
 import { financeMetadata } from './finance.meta';
 import { inspectionsMetadata } from './inspections.meta';
 
@@ -42,5 +44,62 @@ describe('billing lives under Inspections', () => {
     });
     const legacy = redirects.findIndex((r) => r.source === '/dashboard/:path*');
     expect(index).toBeLessThan(legacy);
+  });
+});
+
+/** A member's access on the matrix, holding exactly `permissions`. */
+function holding(...permissions: string[]): CurrentUserAccess {
+  return {
+    grants: Object.fromEntries(permissions.map((key) => [key, ['ALL']])),
+  } as unknown as CurrentUserAccess;
+}
+
+const inspectionsFor = (
+  access: CurrentUserAccess | undefined,
+  modules = ['inspections', 'work-progress']
+) =>
+  resolveSidebarAccess(getSidebarItems(), {
+    isAuthenticated: true,
+    access,
+    enabledModules: new Set(modules) as never,
+  }).find((item) => item.id === 'inspections')!;
+
+const openRows = (access: CurrentUserAccess | undefined) =>
+  inspectionsFor(access)
+    .children.filter((c) => !c.locked)
+    .map((c) => c.label)
+    .toSorted();
+
+describe('the Inspections menu follows the access matrix', () => {
+  test('every page is offered to a reader of all three areas', () => {
+    expect(
+      openRows(
+        holding('inspections:read', 'ncrs:read', 'inspection-checklists:read')
+      )
+    ).toEqual([
+      'Billing',
+      'Checklist Builder',
+      'NCR / Defects',
+      'Observations',
+      'QA/QC',
+      'Reports',
+      'Safety',
+    ]);
+  });
+
+  test('the checklist builder needs its own permission', () => {
+    expect(openRows(holding('inspections:read', 'ncrs:read'))).not.toContain(
+      'Checklist Builder'
+    );
+  });
+
+  test('a member with none of them keeps only Billing', () => {
+    expect(openRows(holding())).toEqual(['Billing']);
+    expect(inspectionsFor(holding()).locked).toBe(false);
+  });
+
+  test('the group is locked when nothing under it is open', () => {
+    expect(inspectionsFor(holding(), ['inspections']).locked).toBe(true);
+    expect(inspectionsFor(undefined, ['inspections']).locked).toBe(true);
   });
 });

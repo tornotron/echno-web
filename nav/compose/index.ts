@@ -54,6 +54,7 @@ function composeNode(
     breadcrumbHidden: meta.breadcrumbHidden ?? false,
     nonInteractive: meta.nonInteractive ?? false,
     hideWhenLocked: meta.hideWhenLocked ?? false,
+    lockWhenChildless: meta.lockWhenChildless,
     access: meta.access ?? OPEN_ACCESS,
     moduleId: meta.moduleId,
 
