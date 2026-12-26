@@ -9,6 +9,7 @@ import {
   type ContractMilestone,
 } from '@/types/third-party/sub-contract';
 import type { SubContractFormValues } from '@/features/sub-contracts/components/sub-contract-form';
+import { readAllPages } from '@tornotron/echno-core';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -312,7 +313,9 @@ const BASE = '/sub-contracts/web';
 /** Backend-backed sub-contracts (`/api/v1/sub-contracts/web`). */
 export const subContractsService = {
   async getAll(): Promise<SubContract[]> {
-    const data = await api.get<Raw>(BASE);
+    const data: Raw = await readAllPages((pageNo, pageSize) =>
+      api.get<Raw>(`${BASE}/paginated`, { pageNo, pageSize })
+    );
     const rows: Raw[] = Array.isArray(data) ? data : (data?.content ?? []);
     return rows.map((row) => safeParse(row));
   },

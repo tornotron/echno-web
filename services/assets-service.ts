@@ -14,6 +14,7 @@ import {
   parseAttachment,
   type Attachment,
 } from '@tornotron/echno-core/attachment/types';
+import { readAllPages } from '@tornotron/echno-core';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -195,7 +196,9 @@ export function formToPayload(form: AssetFormData): Record<string, unknown> {
 /** Backend-backed asset register (`/api/v1/assets/web`). */
 export const assetsService = {
   async getAll(): Promise<Asset[]> {
-    const data = await api.get<Raw>(BASE);
+    const data: Raw = await readAllPages((pageNo, pageSize) =>
+      api.get<Raw>(`${BASE}/paginated`, { pageNo, pageSize })
+    );
     const rows: Raw[] = Array.isArray(data) ? data : (data?.content ?? []);
     try {
       return rows.map((row) => parseAsset(row));

@@ -92,7 +92,7 @@ describe('expense requests', () => {
     expect(await expensesService.getAll()).toHaveLength(1);
     get.mockImplementation((async () => ({ content: [row] })) as never);
     expect(await expensesService.getAll()).toHaveLength(1);
-    expect(get.mock.calls[0]![0]).toBe('/expenses/web');
+    expect(get.mock.calls[0]![0]).toBe('/expenses/web/paginated');
   });
 
   test('each call uses its own verb and path', async () => {

@@ -11,6 +11,7 @@ import type {
   StockAdjustmentSourceReference,
 } from '@/types/resource';
 import type { StockAdjustmentSubmitData } from '@/features/stock-adjustments/components/stock-adjustment-form';
+import { readAllPages } from '@tornotron/echno-core';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -250,7 +251,9 @@ export function toPayload(
 /** Backend-backed stock adjustments (`/api/v1/stock-adjustments/web`). */
 export const stockAdjustmentsService = {
   async getAll(): Promise<StockAdjustment[]> {
-    const data = await api.get<Raw>(BASE);
+    const data: Raw = await readAllPages((pageNo, pageSize) =>
+      api.get<Raw>(`${BASE}/paginated`, { pageNo, pageSize })
+    );
     const rows: Raw[] = Array.isArray(data) ? data : (data?.content ?? []);
     return rows.map((raw) => safeParseStockAdjustment(raw));
   },
