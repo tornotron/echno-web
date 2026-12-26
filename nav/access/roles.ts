@@ -460,10 +460,13 @@ export const ASSET_READ_ACCESS: AccessConfig = {
 
 /**
  * Running an inspection records results through `inspections:edit`, the same
- * permission editing one asks for.
+ * permission editing one asks for. Inspections are told apart by project, so
+ * the backend admits only a grant across the organization; a role held on a
+ * single project does not pass.
  */
 export const INSPECTION_EDIT_ACCESS: AccessConfig = {
   matrixPermission: 'inspections:edit',
+  matrixScope: 'ALL',
 } as const;
 
 /** Starting a compliance analysis for a project. */
