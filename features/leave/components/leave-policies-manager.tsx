@@ -51,6 +51,8 @@ import {
   AccrualMethod,
   LeaveApproverRole,
   LeavePolicy,
+  UpdateLeavePolicyRequest,
+  CreateLeavePolicyRequest,
   WeekendHolidayTreatment,
   getAccrualMethodLabel,
   getLeaveApproverRoleLabel,
@@ -92,6 +94,49 @@ interface LeavePoliciesManagerProps {
   organizationId: number;
 }
 
+/**
+ * A new policy. A rule that may be empty starts empty, so nothing is stored
+ * that was not asked for. `null` is an empty field.
+ */
+const EMPTY_FORM = {
+  leaveTypeCode: '',
+  leaveTypeName: '',
+  description: '',
+  annualQuota: 12 as number | null,
+  accrualRatePerMonth: null as number | null,
+  carryForwardLimit: 5 as number | null,
+  carryForwardExpiryMonths: 3 as number | null,
+  minDaysPerRequest: 0.5 as number | null,
+  maxDaysPerRequest: null as number | null,
+  advanceNoticeDays: 0 as number | null,
+  requiresAttachment: false,
+  applicableGenders: 'ALL',
+  minServiceMonths: 0,
+  allowHalfDay: true,
+  isPaid: true,
+  supportingDocumentNote: '',
+  accrualMethod: AccrualMethod.MONTHLY,
+  weekendHolidayTreatment: WeekendHolidayTreatment.CHARGE_ALL_DAYS,
+  approverRole: LeaveApproverRole.REPORTING_MANAGER,
+};
+
+type PolicyFormData = typeof EMPTY_FORM;
+
+const numberOrNull = (value: string) =>
+  value === '' ? null : Number.parseFloat(value);
+
+/** The fields that differ from the opened form; an emptied one is sent as null. */
+function changedFields(
+  opened: PolicyFormData,
+  form: PolicyFormData
+): UpdateLeavePolicyRequest {
+  return Object.fromEntries(
+    Object.entries(form)
+      .filter(([key, value]) => value !== opened[key as keyof PolicyFormData])
+      .map(([key, value]) => [key, value === '' ? null : value])
+  );
+}
+
 export function LeavePoliciesManager({
   organizationId,
 }: LeavePoliciesManagerProps) {
@@ -109,65 +154,28 @@ export function LeavePoliciesManager({
   const deleteMutation = useDeleteLeavePolicy();
   const activateMutation = useActivateLeavePolicy();
 
-  const [formData, setFormData] = useState({
-    leaveTypeCode: '',
-    leaveTypeName: '',
-    description: '',
-    annualQuota: 12,
-    accrualRatePerMonth: 1,
-    carryForwardLimit: 5 as number | null,
-    carryForwardExpiryMonths: 3 as number | null,
-    minDaysPerRequest: 0.5,
-    maxDaysPerRequest: 5,
-    advanceNoticeDays: 2,
-    requiresAttachment: false,
-    attachmentRequiredAfterDays: 3,
-    applicableGenders: 'ALL',
-    minServiceMonths: 0,
-    allowHalfDay: true,
-    isPaid: true,
-    displayOrder: 0,
-    supportingDocumentNote: '',
-    accrualMethod: AccrualMethod.MONTHLY,
-    weekendHolidayTreatment: WeekendHolidayTreatment.CHARGE_ALL_DAYS,
-    approverRole: LeaveApproverRole.REPORTING_MANAGER,
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  // The form as the edit dialog opened it, so a save sends only what changed.
+  const [openedForm, setOpenedForm] = useState(EMPTY_FORM);
 
-  const resetForm = () => {
-    setFormData({
-      leaveTypeCode: '',
-      leaveTypeName: '',
-      description: '',
-      annualQuota: 12,
-      accrualRatePerMonth: 1,
-      carryForwardLimit: 5,
-      carryForwardExpiryMonths: 3,
-      minDaysPerRequest: 0.5,
-      maxDaysPerRequest: 5,
-      advanceNoticeDays: 2,
-      requiresAttachment: false,
-      attachmentRequiredAfterDays: 3,
-      applicableGenders: 'ALL',
-      minServiceMonths: 0,
-      allowHalfDay: true,
-      isPaid: true,
-      displayOrder: 0,
-      supportingDocumentNote: '',
-      accrualMethod: AccrualMethod.MONTHLY,
-      weekendHolidayTreatment: WeekendHolidayTreatment.CHARGE_ALL_DAYS,
-      approverRole: LeaveApproverRole.REPORTING_MANAGER,
-    });
-  };
+  const resetForm = () => setFormData(EMPTY_FORM);
 
   const handleCreate = () => {
+    const { annualQuota } = formData;
+    if (annualQuota === null) return;
+
     createMutation.mutate(
       {
         organizationId,
-        ...formData,
-        // An omitted value is stored as null on create.
-        carryForwardLimit: formData.carryForwardLimit ?? undefined,
-        carryForwardExpiryMonths:
-          formData.carryForwardExpiryMonths ?? undefined,
+        // An empty field is left out, and the backend applies its own default.
+        ...(Object.fromEntries(
+          Object.entries(formData).filter(
+            ([, value]) => value !== null && value !== ''
+          )
+        ) as Omit<CreateLeavePolicyRequest, 'organizationId'>),
+        leaveTypeCode: formData.leaveTypeCode,
+        leaveTypeName: formData.leaveTypeName,
+        annualQuota,
       },
       {
         onSuccess: () => {
@@ -184,7 +192,7 @@ export function LeavePoliciesManager({
     updateMutation.mutate(
       {
         policyId: editingPolicy.id,
-        updates: formData,
+        updates: changedFields(openedForm, formData),
       },
       {
         onSuccess: () => {
@@ -219,29 +227,29 @@ export function LeavePoliciesManager({
 
   const openEditDialog = (policy: LeavePolicy) => {
     setEditingPolicy(policy);
-    setFormData({
+    const opened: PolicyFormData = {
       leaveTypeCode: policy.leaveTypeCode,
       leaveTypeName: policy.leaveTypeName,
-      description: policy.description || '',
+      description: policy.description ?? '',
       annualQuota: policy.annualQuota,
       accrualRatePerMonth: policy.accrualRatePerMonth,
       carryForwardLimit: policy.carryForwardLimit ?? null,
       carryForwardExpiryMonths: policy.carryForwardExpiryMonths ?? null,
       minDaysPerRequest: policy.minDaysPerRequest,
-      maxDaysPerRequest: policy.maxDaysPerRequest || 5,
+      maxDaysPerRequest: policy.maxDaysPerRequest ?? null,
       advanceNoticeDays: policy.advanceNoticeDays,
       requiresAttachment: policy.requiresAttachment,
-      attachmentRequiredAfterDays: policy.attachmentRequiredAfterDays || 3,
       applicableGenders: policy.applicableGenders,
       minServiceMonths: policy.minServiceMonths,
       allowHalfDay: policy.allowHalfDay,
       isPaid: policy.isPaid,
-      displayOrder: policy.displayOrder,
-      supportingDocumentNote: policy.supportingDocumentNote || '',
+      supportingDocumentNote: policy.supportingDocumentNote ?? '',
       accrualMethod: policy.accrualMethod,
       weekendHolidayTreatment: policy.weekendHolidayTreatment,
       approverRole: policy.approverRole,
-    });
+    };
+    setOpenedForm(opened);
+    setFormData(opened);
     setIsEditDialogOpen(true);
   };
 
@@ -305,6 +313,7 @@ export function LeavePoliciesManager({
                     onClick={handleCreate}
                     disabled={
                       createMutation.isPending ||
+                      formData.annualQuota === null ||
                       carryForwardLimitError(formData.carryForwardLimit) !==
                         null
                     }
@@ -531,6 +540,7 @@ export function LeavePoliciesManager({
                 onClick={handleEdit}
                 disabled={
                   updateMutation.isPending ||
+                  formData.annualQuota === null ||
                   carryForwardLimitError(formData.carryForwardLimit) !== null
                 }
               >
@@ -548,29 +558,7 @@ export function LeavePoliciesManager({
 }
 
 interface PolicyFormProps {
-  formData: {
-    leaveTypeCode: string;
-    leaveTypeName: string;
-    description: string;
-    annualQuota: number;
-    accrualRatePerMonth: number;
-    carryForwardLimit: number | null;
-    carryForwardExpiryMonths: number | null;
-    minDaysPerRequest: number;
-    maxDaysPerRequest: number;
-    advanceNoticeDays: number;
-    requiresAttachment: boolean;
-    attachmentRequiredAfterDays: number;
-    applicableGenders: string;
-    minServiceMonths: number;
-    allowHalfDay: boolean;
-    isPaid: boolean;
-    displayOrder: number;
-    supportingDocumentNote: string;
-    accrualMethod: AccrualMethod;
-    weekendHolidayTreatment: WeekendHolidayTreatment;
-    approverRole: LeaveApproverRole;
-  };
+  formData: PolicyFormData;
   setFormData: (data: PolicyFormProps['formData']) => void;
 }
 
@@ -635,11 +623,11 @@ function PolicyForm({ formData, setFormData }: PolicyFormProps) {
               id="annualQuota"
               type="number"
               step="0.5"
-              value={formData.annualQuota}
+              value={formData.annualQuota ?? ''}
               onChange={(e) =>
                 setFormData({
                   ...formData,
-                  annualQuota: Number.parseFloat(e.target.value),
+                  annualQuota: numberOrNull(e.target.value),
                 })
               }
             />
@@ -651,12 +639,13 @@ function PolicyForm({ formData, setFormData }: PolicyFormProps) {
             <Input
               id="accrualRatePerMonth"
               type="number"
+              placeholder="From the annual quota"
               step="0.1"
-              value={formData.accrualRatePerMonth}
+              value={formData.accrualRatePerMonth ?? ''}
               onChange={(e) =>
                 setFormData({
                   ...formData,
-                  accrualRatePerMonth: Number.parseFloat(e.target.value),
+                  accrualRatePerMonth: numberOrNull(e.target.value),
                 })
               }
             />
@@ -771,11 +760,11 @@ function PolicyForm({ formData, setFormData }: PolicyFormProps) {
               id="minDaysPerRequest"
               type="number"
               step="0.5"
-              value={formData.minDaysPerRequest}
+              value={formData.minDaysPerRequest ?? ''}
               onChange={(e) =>
                 setFormData({
                   ...formData,
-                  minDaysPerRequest: Number.parseFloat(e.target.value),
+                  minDaysPerRequest: numberOrNull(e.target.value),
                 })
               }
             />
@@ -785,12 +774,13 @@ function PolicyForm({ formData, setFormData }: PolicyFormProps) {
             <Input
               id="maxDaysPerRequest"
               type="number"
+              placeholder="No limit"
               step="0.5"
-              value={formData.maxDaysPerRequest}
+              value={formData.maxDaysPerRequest ?? ''}
               onChange={(e) =>
                 setFormData({
                   ...formData,
-                  maxDaysPerRequest: Number.parseFloat(e.target.value),
+                  maxDaysPerRequest: numberOrNull(e.target.value),
                 })
               }
             />
@@ -800,11 +790,11 @@ function PolicyForm({ formData, setFormData }: PolicyFormProps) {
             <Input
               id="advanceNoticeDays"
               type="number"
-              value={formData.advanceNoticeDays}
+              value={formData.advanceNoticeDays ?? ''}
               onChange={(e) =>
                 setFormData({
                   ...formData,
-                  advanceNoticeDays: Number.parseInt(e.target.value),
+                  advanceNoticeDays: numberOrNull(e.target.value),
                 })
               }
             />

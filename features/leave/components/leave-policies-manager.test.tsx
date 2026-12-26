@@ -27,7 +27,13 @@ const policies = [
     carryForwardExpiryMonths: null,
   }),
   policy(2, 'CL', { carryForwardLimit: 0 }),
-  policy(3, 'SL', { carryForwardLimit: 7.5, carryForwardExpiryMonths: 6 }),
+  policy(3, 'SL', {
+    carryForwardLimit: 7.5,
+    carryForwardExpiryMonths: 6,
+    maxDaysPerRequest: 4,
+    advanceNoticeDays: 1,
+    description: 'Sick days',
+  }),
 ];
 
 const update = mock((_variables: { policyId: number; updates: object }) => {});
@@ -72,6 +78,7 @@ function edit(index: number) {
     view.getByLabelText(label) as HTMLInputElement;
   return {
     ...view,
+    input,
     limit: input('Carry Forward Limit (days)'),
     expiry: input('Carry Forward Expiry (months)'),
     save: () => fireEvent.click(view.getByText('Update Policy')),
@@ -88,22 +95,36 @@ describe('LeavePoliciesManager carry forward', () => {
     expect(view.getAllByText('7.5 days')).toHaveLength(2);
   });
 
-  test('saving an uncapped policy untouched keeps both values null', () => {
+  test('saving an untouched policy sends no field, so nothing is invented', () => {
     const form = edit(0);
     expect(form.limit.value).toBe('');
     expect(form.expiry.value).toBe('');
+    expect(form.input('Max Days per Request').value).toBe('');
     form.save();
-    expect(form.sent()).toMatchObject({
-      carryForwardLimit: null,
-      carryForwardExpiryMonths: null,
-    });
+    expect(form.sent()).toEqual({});
   });
 
-  test('keeps a limit of zero as zero', () => {
+  test('shows a limit of zero as zero and leaves it alone', () => {
     const form = edit(1);
     expect(form.limit.value).toBe('0');
+    fireEvent.change(form.input('Code *'), { target: { value: 'CL2' } });
     form.save();
-    expect(form.sent()).toMatchObject({ carryForwardLimit: 0 });
+    expect(form.sent()).toEqual({ leaveTypeCode: 'CL2' });
+  });
+
+  test('clearing a maximum, a description and a notice period sends null', () => {
+    const form = edit(2);
+    const clear = (label: string) =>
+      fireEvent.change(form.input(label), { target: { value: '' } });
+    clear('Max Days per Request');
+    clear('Description');
+    clear('Advance Notice (days)');
+    form.save();
+    expect(form.sent()).toEqual({
+      maxDaysPerRequest: null,
+      description: null,
+      advanceNoticeDays: null,
+    });
   });
 
   test('clearing the fields sends null', () => {
@@ -140,6 +161,9 @@ describe('LeavePoliciesManager carry forward', () => {
     type('Accrual Rate (per month)', '1.5');
     type('Carry Forward Limit (days)', '');
     type('Carry Forward Expiry (months)', '');
+    expect(
+      (view.getByLabelText('Max Days per Request') as HTMLInputElement).value
+    ).toBe('');
     type('Min Days per Request', '1');
     type('Max Days per Request', '10');
     type('Advance Notice (days)', '7');
@@ -160,5 +184,6 @@ describe('LeavePoliciesManager carry forward', () => {
     });
     expect(sent.carryForwardLimit).toBeUndefined();
     expect(sent.carryForwardExpiryMonths).toBeUndefined();
+    expect(sent).not.toHaveProperty('attachmentRequiredAfterDays');
   });
 });
