@@ -108,7 +108,10 @@ export function BillingSettingsView({ checkout }: { checkout?: UseCheckoutOption
           cancel.mutate(
             { immediate: false },
             {
-              onSuccess: () => toast.success('Cancellation scheduled for the end of the current period.'),
+              // The backend says what happened: a subscription with no billing period
+              // running yet (authorized, nothing charged) ends at once, not at period end.
+              onSuccess: (result) =>
+                toast.success(result?.message || 'Cancellation scheduled for the end of the current period.'),
               onError: (error) =>
                 toast.error(error instanceof Error ? error.message : 'Could not cancel the subscription'),
             }
