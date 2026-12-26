@@ -174,10 +174,10 @@ interface ProjectChartsProps {
 }
 
 /** What a chart drawn from a server read says when it has no data to draw. */
-function figuresNote(failed: boolean) {
+function figuresNote(failed: boolean, pending: boolean) {
   return (
     <p role="status" className="text-muted-foreground text-xs">
-      {failed ? 'Could not load' : 'No data'}
+      {failed ? 'Could not load' : pending ? 'Loading figures' : 'No data'}
     </p>
   );
 }
@@ -292,7 +292,7 @@ export function ProjectCharts({
           headerAction={activityHeaderAction}
           className="lg:col-span-2"
           isEmpty={!activity.data}
-          emptyContent={figuresNote(activity.isError)}
+          emptyContent={figuresNote(activity.isError, activity.isPending)}
         >
           <AreaChart data={activityData} margin={{ left: -8, right: 8 }}>
             <defs>
@@ -420,7 +420,7 @@ export function ProjectCharts({
           description="Key performance indicators across all projects"
           config={HEALTH_CONFIG}
           isEmpty={healthData.length === 0}
-          emptyContent={figuresNote(statsFailed)}
+          emptyContent={figuresNote(statsFailed, !stats)}
         >
           <RadarChart
             data={healthData}
