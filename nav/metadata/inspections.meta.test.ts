@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import type { CurrentUserAccess } from '@tornotron/echno-core/access/types';
 import nextConfig from '../../next.config';
-import { resolveSidebarAccess } from '../access/evaluate';
+import { can, resolveSidebarAccess } from '../access/evaluate';
 import { getSidebarItems, routes } from '../index';
 import { financeMetadata } from './finance.meta';
 import { inspectionsMetadata } from './inspections.meta';
+import { projectsMetadata } from './projects.meta';
 
 /**
  * Billing moved from Finance to Inspections. It stays hidden for an
@@ -101,5 +102,55 @@ describe('the Inspections menu follows the access matrix', () => {
   test('the group is locked when nothing under it is open', () => {
     expect(inspectionsFor(holding(), ['inspections']).locked).toBe(true);
     expect(inspectionsFor(undefined, ['inspections']).locked).toBe(true);
+  });
+});
+
+/** A member whose role covers project `projectId` only, holding `permissions` there. */
+function holdingOnProject(
+  projectId: number,
+  ...permissions: string[]
+): CurrentUserAccess {
+  return {
+    grants: {},
+    projectGrants: {
+      [projectId]: Object.fromEntries(permissions.map((key) => [key, ['ALL']])),
+    },
+  } as unknown as CurrentUserAccess;
+}
+
+/**
+ * The inspection and NCR lists are guarded with `@access.canOnAnyProject`,
+ * which passes for a role on one project. The observation list is a plain
+ * `@access.can` on an area told apart by project, so it needs a grant on every
+ * record of the organization.
+ */
+describe('a role on one project opens what the backend serves it', () => {
+  const member = holdingOnProject(7, 'inspections:read', 'ncrs:read');
+
+  test('the inspection and NCR pages are offered, the observation queue is not', () => {
+    expect(openRows(member)).toEqual([
+      'Billing',
+      'NCR / Defects',
+      'QA/QC',
+      'Reports',
+      'Safety',
+    ]);
+  });
+
+  test('the observation queue needs the grant on every record', () => {
+    const assigned = {
+      grants: { 'inspections:read': ['ASSIGNED_PROJECTS'] },
+      projectGrants: {},
+    } as unknown as CurrentUserAccess;
+    expect(openRows(assigned)).not.toContain('Observations');
+    expect(openRows(holding('inspections:read'))).toContain('Observations');
+  });
+
+  test('the project compliance route admits the member', () => {
+    const route = projectsMetadata['projects-all-projects-[id]-compliance'];
+    expect(can(route.access!, [], member)).toBe(true);
+    expect(can(route.access!, [], holdingOnProject(7, 'ncrs:read'))).toBe(
+      false
+    );
   });
 });

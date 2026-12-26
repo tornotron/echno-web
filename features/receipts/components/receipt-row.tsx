@@ -128,7 +128,9 @@ export function ReceiptRow({
       </TableCell>
       <TableCell>
         <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-          ₹{receipt.amount.toLocaleString('en-IN')}
+          {receipt.amount === undefined
+            ? '—'
+            : `₹${receipt.amount.toLocaleString('en-IN')}`}
         </span>
       </TableCell>
       <TableCell>

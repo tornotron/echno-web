@@ -40,7 +40,7 @@ export default function ReceiptsPage() {
   ).length;
   const totalAmount = receipts
     .filter((r) => r.status === ReceiptStatus.issued)
-    .reduce((sum, r) => sum + r.amount, 0);
+    .reduce((sum, r) => sum + (r.amount ?? 0), 0);
 
   return (
     <div className="space-y-4 sm:space-y-6">

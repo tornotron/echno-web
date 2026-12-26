@@ -48,7 +48,9 @@ export const projectsMetadata = {
     breadcrumb: 'Compliance',
     sidebarHidden: true,
     moduleId: 'inspections',
-    access: { matrixPermission: 'inspections:read' },
+    // The compliance inspections are read with @access.canOnAnyProject; the
+    // page itself checks the grant on its own project.
+    access: { matrixPermission: 'inspections:read', matrixAnyProject: true },
   },
 
   // ── project tasks ─────────────────────────────────────────────────────────

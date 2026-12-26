@@ -3,7 +3,7 @@
  * typed wrong is named before anything is sent, and anyone else reads it
  * without the controls.
  */
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
 import { createElement } from 'react';
 import { cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { OrgRole } from '@tornotron/echno-core/employee/types';
@@ -117,5 +117,61 @@ describe('CompanyProfileEditor', () => {
     expect(
       screen.getByRole('button', { name: 'Open turnover.pdf' })
     ).toBeInTheDocument();
+  });
+
+  test('opens the evidence tab inside the click and points it at the file once the link arrives', async () => {
+    const link = Promise.withResolvers<{ url: string }>();
+    ingest.getCompanyEvidenceDownloadUrl.mockImplementation(() => link.promise);
+    const tab = {
+      opener: {} as unknown,
+      location: { href: '' },
+      close: () => {},
+    };
+    const windowOpen = spyOn(globalThis, 'open').mockImplementation(
+      () => tab as unknown as Window
+    );
+    try {
+      const screen = renderWithClient(createElement(CompanyProfileEditor));
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Open turnover.pdf' })
+      );
+      // Opened synchronously, before the link is fetched.
+      expect(windowOpen).toHaveBeenCalledTimes(1);
+      expect(tab.opener).toBeNull();
+      expect(ingest.getCompanyEvidenceDownloadUrl).toHaveBeenCalledWith('ev-1');
+
+      link.resolve({ url: 'https://files.example/turnover.pdf' });
+      await waitFor(() =>
+        expect(tab.location.href).toBe('https://files.example/turnover.pdf')
+      );
+      expect(windowOpen).toHaveBeenCalledTimes(1);
+    } finally {
+      windowOpen.mockRestore();
+    }
+  });
+
+  test('closes the opened tab when the link cannot be fetched', async () => {
+    ingest.getCompanyEvidenceDownloadUrl.mockImplementation(async () => {
+      throw new Error('gone');
+    });
+    let closed = false;
+    const tab = {
+      opener: null,
+      location: { href: '' },
+      close: () => (closed = true),
+    };
+    const windowOpen = spyOn(globalThis, 'open').mockImplementation(
+      () => tab as unknown as Window
+    );
+    try {
+      const screen = renderWithClient(createElement(CompanyProfileEditor));
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Open turnover.pdf' })
+      );
+      await waitFor(() => expect(closed).toBe(true));
+      expect(tab.location.href).toBe('');
+    } finally {
+      windowOpen.mockRestore();
+    }
   });
 });

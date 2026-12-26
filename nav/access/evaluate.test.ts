@@ -450,3 +450,47 @@ describe('can: a gate on the access matrix', () => {
     ).toBe(false);
   });
 });
+
+/** A member whose role covers project `projectId` only. */
+const onProject = (projectId: number, ...permissions: string[]) =>
+  ({
+    grants: {},
+    projectGrants: {
+      [projectId]: Object.fromEntries(permissions.map((p) => [p, ['ALL']])),
+    },
+  }) as unknown as CurrentUserAccess;
+
+describe('matrix grants held on one project', () => {
+  const member = onProject(7, 'inspections:read');
+  const read = { matrixPermission: 'inspections:read' } as const;
+
+  test('do not pass an organization-wide gate', () => {
+    expect(can(read, [], member)).toBe(false);
+  });
+
+  test('pass a gate that counts any project', () => {
+    expect(can({ ...read, matrixAnyProject: true }, [], member)).toBe(true);
+    expect(
+      can({ ...read, matrixAnyProject: true }, [], onProject(7, 'ncrs:read'))
+    ).toBe(false);
+  });
+
+  test("pass a project page's gate on that project only", () => {
+    expect(can({ ...read, matrixProjectId: 7 }, [], member)).toBe(true);
+    expect(can({ ...read, matrixProjectId: 8 }, [], member)).toBe(false);
+  });
+
+  test('an organization-wide grant passes on every project', () => {
+    const everywhere = {
+      grants: { 'inspections:read': ['ALL'] },
+      projectGrants: {},
+    } as unknown as CurrentUserAccess;
+    expect(can({ ...read, matrixProjectId: 8 }, [], everywhere)).toBe(true);
+    expect(can({ ...read, matrixAnyProject: true }, [], everywhere)).toBe(true);
+  });
+
+  test('a missing access passes nothing', () => {
+    expect(can({ ...read, matrixAnyProject: true }, [], undefined)).toBe(false);
+    expect(can({ ...read, matrixProjectId: 7 }, [], undefined)).toBe(false);
+  });
+});

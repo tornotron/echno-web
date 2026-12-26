@@ -12,14 +12,27 @@ import type { AccessConfig } from '../access/roles';
 import type { MetadataRegistry } from '../types';
 
 /**
- * The permissions the backend's list endpoints ask for (`@access.can`). Each
- * row carries its own, and the group carries none: Billing sits under the same
- * group and any member may read it.
+ * The permissions the backend's list endpoints ask for. Each row carries its
+ * own, and the group carries none: Billing sits under the same group and any
+ * member may read it.
+ *
+ * The inspection and NCR lists are guarded with `@access.canOnAnyProject`, so
+ * a role on one project is enough. The observation list is a plain
+ * `@access.can` on an area told apart by project, which counts only a grant
+ * on every record of the organization.
  */
 const INSPECTIONS_READ: AccessConfig = {
   matrixPermission: 'inspections:read',
+  matrixAnyProject: true,
 };
-const NCRS_READ: AccessConfig = { matrixPermission: 'ncrs:read' };
+const NCRS_READ: AccessConfig = {
+  matrixPermission: 'ncrs:read',
+  matrixAnyProject: true,
+};
+const OBSERVATIONS_READ: AccessConfig = {
+  matrixPermission: 'inspections:read',
+  matrixScope: 'ALL',
+};
 const CHECKLISTS_READ: AccessConfig = {
   matrixPermission: 'inspection-checklists:read',
 };
@@ -63,7 +76,7 @@ export const inspectionsMetadata = {
     icon: Eye,
     breadcrumb: 'Observations',
     order: 5,
-    access: INSPECTIONS_READ,
+    access: OBSERVATIONS_READ,
   },
   'inspections-checklists': {
     label: 'Checklist Builder',

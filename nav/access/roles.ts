@@ -114,6 +114,21 @@ export interface AccessConfig {
    */
   matrixScope?: AccessScope;
 
+  /**
+   * Count a matrix grant held on a single project, as well as one held
+   * across the organization. Use it where the backend guards the endpoint
+   * with `@access.canOnAnyProject(area, action)`, which passes for a member
+   * whose role covers one project only. Ignored when `matrixProjectId` is set.
+   */
+  matrixAnyProject?: boolean;
+
+  /**
+   * The project a page belongs to. The matrix grants above then pass when
+   * held across the organization or on this project, so a member with a role
+   * on one project reaches that project's pages and no other's.
+   */
+  matrixProjectId?: number;
+
   /** Requires authentication but no specific role. Defaults to true for all nav items. */
   requireAuth?: boolean;
 }

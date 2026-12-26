@@ -8,6 +8,7 @@
 import type { ModuleId } from '@tornotron/echno-core/module/types';
 import {
   holdsPermission,
+  holdsPermissionOnProject,
   type CurrentUserAccess,
 } from '@tornotron/echno-core/access/types';
 import {
@@ -139,6 +140,9 @@ export function usesMatrix(config: AccessConfig): boolean {
  * The matrix part of a gate: `matrixPermission` and every one of
  * `allMatrixPermissions` held, and at least one of `anyMatrixPermission`,
  * each at `matrixScope` when one is named. A config with none passes.
+ *
+ * A grant counts across the organization; with `matrixProjectId` also on
+ * that project, and with `matrixAnyProject` also on any one project.
  */
 function passesMatrix(
   config: AccessConfig,
@@ -146,7 +150,23 @@ function passesMatrix(
 ): boolean {
   const holds = (permission: string) => {
     const [area, action] = splitMatrixPermission(permission);
-    return holdsPermission(access, area, action, config.matrixScope);
+    const scope = config.matrixScope;
+    if (config.matrixProjectId !== undefined) {
+      return holdsPermissionOnProject(
+        access,
+        config.matrixProjectId,
+        area,
+        action,
+        scope
+      );
+    }
+    if (holdsPermission(access, area, action, scope)) return true;
+    return (
+      !!config.matrixAnyProject &&
+      Object.keys(access?.projectGrants ?? {}).some((projectId) =>
+        holdsPermissionOnProject(access, Number(projectId), area, action, scope)
+      )
+    );
   };
   const all = [
     ...(config.matrixPermission ? [config.matrixPermission] : []),

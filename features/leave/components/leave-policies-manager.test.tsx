@@ -33,6 +33,8 @@ const policies = [
     maxDaysPerRequest: 4,
     advanceNoticeDays: 1,
     description: 'Sick days',
+    requiresAttachment: true,
+    supportingDocumentNote: 'Medical certificate',
   }),
 ];
 
@@ -124,6 +126,31 @@ describe('LeavePoliciesManager carry forward', () => {
       maxDaysPerRequest: null,
       description: null,
       advanceNoticeDays: null,
+    });
+  });
+
+  test('withholds Save while the name is blank, as the column is NOT NULL', () => {
+    const form = edit(2);
+    fireEvent.change(form.input('Leave Type Name *'), {
+      target: { value: '   ' },
+    });
+    expect(form.getByText('Update Policy').closest('button')).toBeDisabled();
+    form.save();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  test('clearing the supporting document note sends null, renaming sends the name', () => {
+    const form = edit(2);
+    fireEvent.change(form.input('Leave Type Name *'), {
+      target: { value: 'Sick leave' },
+    });
+    fireEvent.change(form.input('Supporting Document'), {
+      target: { value: '' },
+    });
+    form.save();
+    expect(form.sent()).toEqual({
+      leaveTypeName: 'Sick leave',
+      supportingDocumentNote: null,
     });
   });
 
