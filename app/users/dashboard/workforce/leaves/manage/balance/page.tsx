@@ -16,7 +16,7 @@ import {
 } from '@/components/shadcn/tabs';
 import { Button } from '@/components/shadcn/button';
 import { useTransactionHistory } from '@tornotron/echno-core/leave/hooks';
-import { useEmployeeBalanceSummaryWithQuota } from '@/hooks/leave/use-balances-with-quota';
+import { useEmployeeBalanceSummary } from '@tornotron/echno-core/leave/hooks';
 import { Card } from '@/components/shadcn/card';
 import { OrgGuard, PageHeader } from '@/components/common';
 import { BalancesTabContent } from '@/features/leave/components/balances-tab-content';
@@ -41,10 +41,7 @@ export default function BalanceDetailsPage() {
   const [activeTab, setActiveTab] = useState('balances');
 
   const { data: balanceSummary, isLoading: balanceLoading } =
-    useEmployeeBalanceSummaryWithQuota(
-      employeeId,
-      Number.parseInt(selectedYear)
-    );
+    useEmployeeBalanceSummary(employeeId, Number.parseInt(selectedYear));
   const { data: transactions, isLoading: transactionsLoading } =
     useTransactionHistory(employeeId);
 

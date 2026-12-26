@@ -4,10 +4,11 @@
  */
 import { afterAll, beforeEach, describe, expect, mock, test } from 'bun:test';
 import { createElement, type ReactNode } from 'react';
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import {
   QueryClient,
   QueryClientProvider,
+  useQuery,
   type QueryKey,
 } from '@tanstack/react-query';
 import * as realServices from '@tornotron/echno-core/leave/services';
@@ -484,6 +485,7 @@ describe('leave decisions', () => {
   test.each([
     ['approving', hooks.useApproveLeaveRequest],
     ['rejecting', hooks.useRejectLeaveRequest],
+    ['delegating', hooks.useDelegateApproval],
   ])(
     '%s refetches the employee and organization lists',
     async (_name, hook) => {
@@ -507,8 +509,51 @@ describe('leave decisions', () => {
     );
 
     expect(invalidated(client)).toEqual(
-      labels('chain', 'delegatePending', 'history', 'request')
+      labels(
+        'chain',
+        'delegatePending',
+        'history',
+        'mine',
+        'organization',
+        'request'
+      )
     );
+  });
+
+  test.each([
+    ['approving', hooks.useApproveLeaveRequest],
+    ['rejecting', hooks.useRejectLeaveRequest],
+    ['delegating', hooks.useDelegateApproval],
+  ])('%s makes a mounted list fetch again', async (_name, hook) => {
+    const client = new QueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client }, children);
+    const mine = mock(async () => [leave(5)]);
+    const organization = mock(async () => [leave(5)]);
+    const lists = renderHook(
+      () => [
+        useQuery({
+          queryKey: leaveKeys.employeeRequests(2),
+          queryFn: mine,
+        }),
+        useQuery({
+          queryKey: leaveKeys.organizationRequests(),
+          queryFn: organization,
+        }),
+      ],
+      { wrapper }
+    );
+    await waitFor(() =>
+      expect(lists.result.current.every((q) => q.isSuccess)).toBe(true)
+    );
+
+    await mutate(hook, { requestId: 5, approverId: 9, dto: {} }, client);
+
+    await waitFor(() => {
+      expect(mine).toHaveBeenCalledTimes(2);
+      expect(organization).toHaveBeenCalledTimes(2);
+    });
+    lists.unmount();
   });
 });
 

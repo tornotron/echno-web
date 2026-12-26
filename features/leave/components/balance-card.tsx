@@ -13,7 +13,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/shadcn/tooltip';
-import type { LeaveBalanceWithQuota } from '@/features/leave/lib/leave-balance-figures';
+import type { LeaveBalance } from '@tornotron/echno-core/leave/types';
 import {
   floorToHalfDay,
   formatDayCount,
@@ -26,7 +26,7 @@ import { Calendar, TrendingUp, TrendingDown, Minus, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface BalanceCardProps {
-  balance: LeaveBalanceWithQuota;
+  balance: LeaveBalance;
   showTrends?: boolean;
   compact?: boolean;
 }
@@ -364,7 +364,8 @@ export function BalanceCard({
         {/* Accrual Rate Info. Derived from the annual quota, which is what the
             entitlement is spread over, not from the carried-forward opening balance. */}
         {/* Shown only when a month's share is a whole or half day. */}
-        {balance.annualQuota > 0 &&
+        {balance.annualQuota !== undefined &&
+          balance.annualQuota > 0 &&
           Number.isInteger(balance.annualQuota / 6) && (
             <TooltipProvider>
               <Tooltip>

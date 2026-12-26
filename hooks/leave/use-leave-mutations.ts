@@ -651,6 +651,8 @@ export const useDelegateApproval = () => {
       // Removes from current approver, conditionally adds to delegate target.
       patchPendingApprovalRemoval(queryClient, approverId, requestId);
       queryClient.invalidateQueries({ queryKey: leaveKeys.request(requestId) });
+      // The employee and organization lists still name the previous approver.
+      queryClient.invalidateQueries({ predicate: isLeaveRequestListCache });
       queryClient.invalidateQueries({
         queryKey: leaveKeys.approvalHistory(requestId),
       });

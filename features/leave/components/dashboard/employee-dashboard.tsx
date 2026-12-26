@@ -44,7 +44,7 @@ import {
 } from '@tornotron/echno-core/leave/hooks';
 import { summariseLeaveByType } from '@/features/leave/lib/leave-summary';
 import { MyLeaveCalendar } from '@/features/leave/components/calendar/my-leave-calendar';
-import { useEmployeeBalanceSummaryWithQuota } from '@/hooks/leave/use-balances-with-quota';
+import { useEmployeeBalanceSummary } from '@tornotron/echno-core/leave/hooks';
 import { LeaveStatus } from '@tornotron/echno-core/leave/types';
 import { formatDayCount } from '@/features/leave/lib/leave-days';
 import { useCurrentUserEmployee } from '@tornotron/echno-core/employee/hooks';
@@ -62,7 +62,7 @@ export function EmployeeDashboard() {
   const [year] = useState(new Date().getFullYear());
 
   const { data: balanceSummary, isLoading: balanceLoading } =
-    useEmployeeBalanceSummaryWithQuota(employeeId, year);
+    useEmployeeBalanceSummary(employeeId, year);
   const { data: allRequests, isLoading: requestsLoading } =
     useEmployeeRequests(employeeId);
   const { data: policies } = useLeavePoliciesByEmployee(employeeId);

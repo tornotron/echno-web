@@ -30,7 +30,7 @@ import { Pagination } from '@/components/common';
 import { Calendar, Loader2, Settings2, FileText } from 'lucide-react';
 import { format } from 'date-fns';
 import { useTransactionHistory } from '@tornotron/echno-core/leave/hooks';
-import { useEmployeeBalancesWithQuota } from '@/hooks/leave/use-balances-with-quota';
+import { useEmployeeBalances } from '@tornotron/echno-core/leave/hooks';
 import { TransactionType } from '@tornotron/echno-core/leave/types';
 import {
   formatDayCount,
@@ -99,8 +99,10 @@ export function EmployeeLeaveSection({
   const [txPage, setTxPage] = useState(1);
   const [txPerPage, setTxPerPage] = useState(10);
 
-  const { data: balances, isLoading: balanceLoading } =
-    useEmployeeBalancesWithQuota(employeeId, Number.parseInt(selectedYear));
+  const { data: balances, isLoading: balanceLoading } = useEmployeeBalances(
+    employeeId,
+    Number.parseInt(selectedYear)
+  );
   const { data: transactions, isLoading: transactionsLoading } =
     useTransactionHistory(employeeId);
 
