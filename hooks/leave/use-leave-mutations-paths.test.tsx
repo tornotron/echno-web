@@ -142,21 +142,46 @@ describe('leave policies', () => {
       'Leave Policy Duplicated',
     ],
   ])(
-    '%s appends the new policy to the list and says so',
+    '%s refetches the policy lists instead of appending, and says so',
     async (_name, hook, method, variables, args, title) => {
       service[method]!.mockResolvedValue(policy(8));
       const client = new QueryClient();
       client.setQueryData(leaveKeys.policies(), [policy(1)]);
+      client.setQueryData(leaveKeys.policiesByEmployee(2), [policy(1)]);
 
       await mutate(hook, variables, client);
 
       expect(service[method]!.mock.calls).toEqual([args]);
-      expect(data(client, leaveKeys.policies())).toEqual([
-        policy(1),
-        policy(8),
-      ]);
+      expect(data(client, leaveKeys.policies())).toEqual([policy(1)]);
+      expect(
+        invalidated(client, {
+          policies: leaveKeys.policies(),
+          employeePolicies: leaveKeys.policiesByEmployee(2),
+          policy: leaveKeys.policy(8),
+        })
+      ).toEqual(labels('employeePolicies', 'policies'));
       expect(data(client, leaveKeys.policy(8))).toEqual(policy(8));
       expect(success.mock.calls[0]![0]).toBe(title);
+    }
+  );
+
+  test.each([
+    ['create', hooks.useCreateLeavePolicy, 'createPolicy', { name: 'x' }],
+    [
+      'duplicate',
+      hooks.useDuplicateLeavePolicy,
+      'duplicatePolicy',
+      { policyId: 1, targetOrganizationId: 4 },
+    ],
+  ])(
+    '%s does not fill a list that was never loaded',
+    async (_name, hook, method, variables) => {
+      service[method]!.mockResolvedValue(policy(8));
+      const client = new QueryClient();
+
+      await mutate(hook, variables, client);
+
+      expect(data(client, leaveKeys.policies())).toBeUndefined();
     }
   );
 
@@ -220,7 +245,7 @@ describe('leave balances', () => {
     await mutate(hooks.useRecalculateBalances, 2, client);
 
     expect(invalidated(client)).toEqual(
-      labels('balances', 'summary', 'transactions')
+      labels('balances', 'summary', 'policyBalance', 'transactions')
     );
     expect(success.mock.calls[0]![0]).toBe('Balances Recalculated');
   });
@@ -236,10 +261,7 @@ describe('leave balances', () => {
     expect(success.mock.calls[0]![0]).toBe('Balance Adjusted');
   });
 
-  // Known bug: the filter keys end in `year: undefined`, which does not match
-  // an entry cached for a particular year. `test.failing` turns red once the
-  // hooks are fixed; make these ordinary tests then.
-  test.failing.each([
+  test.each([
     ['a recalculation', hooks.useRecalculateBalances, 'recalculateBalances', 2],
     ['an adjustment', hooks.useAdjustBalance, 'adjustBalance', {}],
   ])(
@@ -261,7 +283,7 @@ describe('leave balances', () => {
 });
 
 describe('leave requests', () => {
-  test('a new request is appended to cached lists, not to approver queues', async () => {
+  test('a new request refetches the lists, not the approver queues', async () => {
     service.createRequest!.mockResolvedValue(leave(6));
     const client = new QueryClient();
     client.setQueryData(leaveKeys.employeeRequests(2), [leave(5)]);
@@ -271,11 +293,13 @@ describe('leave requests', () => {
 
     await mutate(hooks.useCreateLeaveRequest, {}, client);
 
-    expect(data(client, leaveKeys.employeeRequests(2))).toEqual([
-      leave(5),
-      leave(6),
-    ]);
+    expect(
+      client.getQueryState(leaveKeys.employeeRequests(2))?.isInvalidated
+    ).toBe(true);
     expect(data(client, leaveKeys.pendingApprovals(9))).toEqual([leave(5)]);
+    expect(
+      client.getQueryState(leaveKeys.pendingApprovals(9))?.isInvalidated
+    ).toBe(false);
     expect(data(client, leaveKeys.pendingApprovalsCount(9))).toBe(1);
     expect(data(client, leaveKeys.request(6))).toEqual(leave(6));
     expect(
@@ -284,20 +308,18 @@ describe('leave requests', () => {
     expect(success.mock.calls[0]![0]).toBe('Leave Request Created');
   });
 
-  // Known bug: the new request is appended to every cached list, including
-  // another employee's.
-  test.failing(
-    "a new request stays out of another employee's list",
-    async () => {
-      service.createRequest!.mockResolvedValue(leave(6));
-      const client = new QueryClient();
-      client.setQueryData(leaveKeys.employeeRequests(3), []);
+  test("a new request stays out of another employee's list", async () => {
+    service.createRequest!.mockResolvedValue(leave(6));
+    const client = new QueryClient();
+    client.setQueryData(leaveKeys.employeeRequests(3), []);
+    const approved = leaveKeys.employeeRequestsByStatus(2, 'APPROVED' as never);
+    client.setQueryData(approved, []);
 
-      await mutate(hooks.useCreateLeaveRequest, {}, client);
+    await mutate(hooks.useCreateLeaveRequest, {}, client);
 
-      expect(data(client, leaveKeys.employeeRequests(3))).toEqual([]);
-    }
-  );
+    expect(data(client, leaveKeys.employeeRequests(3))).toEqual([]);
+    expect(data(client, approved)).toEqual([]);
+  });
 
   test('an update patches the request in place', async () => {
     const updated = { ...leave(5), reason: 'changed' };
@@ -456,6 +478,22 @@ describe('leave decisions', () => {
       );
       expect(invalidated(client)).not.toContain('delegatePending');
       expect(success.mock.calls[0]![0]).toBe(title);
+    }
+  );
+
+  test.each([
+    ['approving', hooks.useApproveLeaveRequest],
+    ['rejecting', hooks.useRejectLeaveRequest],
+  ])(
+    '%s refetches the employee and organization lists',
+    async (_name, hook) => {
+      const client = seeded([]);
+
+      await mutate(hook, { requestId: 5, approverId: 9, dto: {} }, client);
+
+      expect(invalidated(client)).toEqual(
+        expect.arrayContaining(['mine', 'organization'])
+      );
     }
   );
 
