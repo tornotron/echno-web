@@ -13,6 +13,8 @@ import { Button } from '@/components/shadcn/button';
 import Link from 'next/link';
 import { routes } from '@/nav';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
+import { AccessGate } from '@/components/common/access-gate';
+import { INVITATION_ACCESS } from '@/nav/access/roles';
 
 /**
  * The largest page the backend serves. The list is read in one page so the
@@ -21,7 +23,7 @@ import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
  */
 const INVITATION_PAGE = { pageNo: 0, pageSize: 500 } as const;
 
-export default function InvitationsPage() {
+function InvitationsPageContent() {
   const { data: user, isLoading: isUserLoading } = useUser();
   const {
     data: invitations,
@@ -85,5 +87,19 @@ export default function InvitationsPage() {
         </div>
       )}
     </OrgGuard>
+  );
+}
+
+export default function InvitationsPage() {
+  return (
+    <AccessGate
+      config={INVITATION_ACCESS}
+      subject="view invitations"
+      allowed="roles your organization has given this permission"
+      backHref={routes.href}
+      backLabel="Back to Home"
+    >
+      <InvitationsPageContent />
+    </AccessGate>
   );
 }

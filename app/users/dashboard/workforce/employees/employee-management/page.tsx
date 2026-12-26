@@ -11,8 +11,11 @@ import { useUser } from '@tornotron/echno-core/user/hooks';
 import { EmployeeTable } from '@/features/employee/components/employee-table';
 import { EmployeeEmptyState } from '@/features/employee/components/employee-empty-state';
 import { useDebounce } from '@/hooks/use-debounce';
+import { AccessGate } from '@/components/common/access-gate';
+import { EMPLOYEE_LIST_ACCESS } from '@/nav/access/roles';
+import { routes } from '@/nav';
 
-export default function EmployeesPage() {
+function EmployeesPageContent() {
   const { data: user, isLoading: isUserLoading, error: userError } = useUser();
 
   const [search, setSearch] = useState('');
@@ -130,5 +133,19 @@ export default function EmployeesPage() {
         </div>
       )}
     </OrgGuard>
+  );
+}
+
+export default function EmployeesPage() {
+  return (
+    <AccessGate
+      config={EMPLOYEE_LIST_ACCESS}
+      subject="view the employee directory"
+      allowed="roles your organization has given this permission"
+      backHref={routes.href}
+      backLabel="Back to Home"
+    >
+      <EmployeesPageContent />
+    </AccessGate>
   );
 }

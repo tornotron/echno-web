@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
+import { grantPageAccess } from '@/test/grant-page-access';
 import { createElement } from 'react';
 import { cleanup, render } from '@testing-library/react';
 import * as realNavigation from 'next/navigation';
@@ -45,6 +46,8 @@ mock.module('@/hooks/inspection', () => ({
 mock.module('@/features/inspections/components/inspection-table', () => ({
   InspectionTable: () => null,
 }));
+
+grantPageAccess();
 
 const { default: InspectionsPage } = await import('./page');
 

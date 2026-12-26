@@ -41,6 +41,9 @@ import {
 import { CreateNcrDialog } from '@/features/inspections/components/create-ncr-dialog';
 import { InspectionStats } from '@/features/inspections/components/inspection-stats';
 import { NcrTable } from '@/features/inspections/components/ncr-table';
+import { AccessGate } from '@/components/common/access-gate';
+import { NCR_READ_ACCESS } from '@/nav/access/roles';
+import { routes } from '@/nav';
 
 /** Sentinel for "no filter": Radix Select cannot hold an empty string value. */
 const ALL = 'ALL';
@@ -48,7 +51,7 @@ const ALL = 'ALL';
 /** Rows per page, as on the other Inspections lists. */
 const PAGE_SIZE = 10;
 
-export default function NcrPage() {
+function NcrPageContent() {
   const [projectId, setProjectId] = useState(ALL);
   const [inspectionId, setInspectionId] = useState(ALL);
   const [type, setType] = useState(ALL);
@@ -420,5 +423,19 @@ function FilterField({
       </Label>
       {children}
     </div>
+  );
+}
+
+export default function NcrPage() {
+  return (
+    <AccessGate
+      config={NCR_READ_ACCESS}
+      subject="view NCRs"
+      allowed="roles your organization has given this permission"
+      backHref={routes.href}
+      backLabel="Back to Home"
+    >
+      <NcrPageContent />
+    </AccessGate>
   );
 }

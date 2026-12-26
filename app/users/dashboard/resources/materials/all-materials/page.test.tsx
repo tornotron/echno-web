@@ -26,6 +26,7 @@
  * assertion that fails while printing one hangs the reporter.
  */
 import { afterEach, describe, expect, mock, test } from 'bun:test';
+import { grantPageAccess } from '@/test/grant-page-access';
 import { createElement, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render } from '@testing-library/react';
@@ -63,6 +64,8 @@ mock.module('next/link', () => ({
   default: ({ children, href }: { children: ReactNode; href: string }) =>
     createElement('a', { href }, children),
 }));
+
+grantPageAccess();
 
 const pageModule = await import('./page');
 const AllMaterialsPage = pageModule.default;

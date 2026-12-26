@@ -24,8 +24,10 @@ import {
   type GoodsReceiptFormState,
   type GoodsReceiptSubmitData,
 } from '@/features/grn/components';
+import { AccessGate } from '@/components/common/access-gate';
+import { GOODS_RECEIPTS_CREATE_ACCESS } from '@/nav/access/roles';
 
-export default function NewGRNPage() {
+function NewGRNPageContent() {
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const fromPOId = Number(searchParams.get('fromPO')) || 0;
@@ -191,5 +193,19 @@ export default function NewGRNPage() {
         onAcknowledge={acknowledgeOverReceipt}
       />
     </div>
+  );
+}
+
+export default function NewGRNPage() {
+  return (
+    <AccessGate
+      config={GOODS_RECEIPTS_CREATE_ACCESS}
+      subject="record goods receipts"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <NewGRNPageContent />
+    </AccessGate>
   );
 }

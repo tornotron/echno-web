@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
+import { grantPageAccess } from '@/test/grant-page-access';
 import { createElement } from 'react';
 import { cleanup, render } from '@testing-library/react';
 
@@ -64,6 +65,8 @@ mock.module('@/features/inspections/components/create-ncr-dialog', () => ({
 mock.module('@/features/inspections/components/ncr-table', () => ({
   NcrTable: () => null,
 }));
+
+grantPageAccess();
 
 const pageModule = await import('./page');
 const NcrPage = pageModule.default;

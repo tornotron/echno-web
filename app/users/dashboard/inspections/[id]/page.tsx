@@ -48,7 +48,10 @@ import {
 import { useRouter, useParams } from 'next/navigation';
 import { useInspectionById } from '@/hooks/inspection';
 import { useCan } from '@/hooks/use-can';
-import { INSPECTION_EDIT_ACCESS } from '@/nav/access/roles';
+import {
+  INSPECTION_EDIT_ACCESS,
+  INSPECTION_READ_ACCESS,
+} from '@/nav/access/roles';
 import { InspectionReportButton } from '@/features/inspections/components/inspection-report-button';
 import { SpatialBreadcrumb } from '@/components/shared/spatial-breadcrumb';
 import { ShowInModelLink } from '@/components/shared/show-in-model-link';
@@ -80,6 +83,7 @@ import {
   type InspectionDefect,
 } from '@/types/inspection';
 import { format } from 'date-fns';
+import { AccessGate } from '@/components/common/access-gate';
 
 /** States in which outcomes and photos can still be recorded on the run sheet. */
 const RECORDABLE_STATUSES = new Set<InspectionStatus>([
@@ -200,7 +204,7 @@ function scrollToSection(id: string) {
   document.querySelector(`#${id}`)?.scrollIntoView({ behavior: 'smooth' });
 }
 
-export default function InspectionDetailsPage() {
+function InspectionDetailsPageContent() {
   const router = useRouter();
   const params = useParams();
   const { data: projects = [] } = useProjects();
@@ -979,5 +983,19 @@ export default function InspectionDetailsPage() {
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+export default function InspectionDetailsPage() {
+  return (
+    <AccessGate
+      config={INSPECTION_READ_ACCESS}
+      subject="view inspections"
+      allowed="roles your organization has given this permission"
+      backHref={routes.href}
+      backLabel="Back to Home"
+    >
+      <InspectionDetailsPageContent />
+    </AccessGate>
   );
 }

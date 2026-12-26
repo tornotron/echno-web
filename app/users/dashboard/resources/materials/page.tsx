@@ -15,8 +15,10 @@ import {
   TopProjectsConsuming,
   RecentStockMovements,
 } from '@/features/materials/components';
+import { AccessGate } from '@/components/common/access-gate';
+import { MATERIALS_READ_ACCESS } from '@/nav/access/roles';
 
-export default function MaterialsPage() {
+function MaterialsPageContent() {
   const { data: materials = [], isLoading, isError } = useMaterials();
   const { data: consumptions = [] } = useAllMaterialConsumptions();
 
@@ -70,5 +72,19 @@ export default function MaterialsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function MaterialsPage() {
+  return (
+    <AccessGate
+      config={MATERIALS_READ_ACCESS}
+      subject="view materials"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <MaterialsPageContent />
+    </AccessGate>
   );
 }

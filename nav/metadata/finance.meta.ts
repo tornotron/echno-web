@@ -19,6 +19,8 @@ import {
   FINANCE_EDIT_ACCESS,
   FINANCE_LEDGER_ACCESS,
   PAYABLES_ACCESS,
+  EXPENSE_CREATE_ACCESS,
+  EXPENSE_EDIT_ACCESS,
 } from '../access/roles';
 
 /**
@@ -47,9 +49,19 @@ export const financeMetadata = {
     description: 'Record and track money received against invoices.',
     order: 1,
   },
-  'finance-receipts-new': { label: 'New Receipt', sidebarHidden: true },
+  'finance-receipts-new': {
+    access: EXPENSE_CREATE_ACCESS,
+    hideWhenLocked: true,
+    label: 'New Receipt',
+    sidebarHidden: true,
+  },
   'finance-receipts-[id]': { label: 'Receipt', sidebarHidden: true },
-  'finance-receipts-[id]-edit': { label: 'Edit', sidebarHidden: true },
+  'finance-receipts-[id]-edit': {
+    access: EXPENSE_EDIT_ACCESS,
+    hideWhenLocked: true,
+    label: 'Edit',
+    sidebarHidden: true,
+  },
 
   // ── payments ──────────────────────────────────────────────────────────────
   'finance-payments': {
@@ -59,9 +71,24 @@ export const financeMetadata = {
     order: 2,
     access: FINANCE_LEDGER_ACCESS,
   },
-  'finance-payments-new': { label: 'New Payment', sidebarHidden: true },
-  'finance-payments-[id]': { label: 'Payment', sidebarHidden: true },
-  'finance-payments-[id]-edit': { label: 'Edit', sidebarHidden: true },
+  'finance-payments-new': {
+    access: FINANCE_CREATE_ACCESS,
+    hideWhenLocked: true,
+    label: 'New Payment',
+    sidebarHidden: true,
+  },
+  'finance-payments-[id]': {
+    access: FINANCE_LEDGER_ACCESS,
+    hideWhenLocked: true,
+    label: 'Payment',
+    sidebarHidden: true,
+  },
+  'finance-payments-[id]-edit': {
+    access: FINANCE_EDIT_ACCESS,
+    hideWhenLocked: true,
+    label: 'Edit',
+    sidebarHidden: true,
+  },
 
   // ── invoices ──────────────────────────────────────────────────────────────
   'finance-invoices': {
@@ -116,9 +143,19 @@ export const financeMetadata = {
     description: 'Log day-to-day site and operational expenses.',
     order: 6,
   },
-  'finance-expenses-new': { label: 'New Expense', sidebarHidden: true },
+  'finance-expenses-new': {
+    access: EXPENSE_CREATE_ACCESS,
+    hideWhenLocked: true,
+    label: 'New Expense',
+    sidebarHidden: true,
+  },
   'finance-expenses-[id]': { label: 'Expense', sidebarHidden: true },
-  'finance-expenses-[id]-edit': { label: 'Edit', sidebarHidden: true },
+  'finance-expenses-[id]-edit': {
+    access: EXPENSE_EDIT_ACCESS,
+    hideWhenLocked: true,
+    label: 'Edit',
+    sidebarHidden: true,
+  },
 
   // ── budgets ───────────────────────────────────────────────────────────────
   'finance-budgets': {

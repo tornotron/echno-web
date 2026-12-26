@@ -6,8 +6,10 @@ import { useToolboxTalk } from '@tornotron/echno-core/toolbox-talks/hooks';
 import { PageHeader } from '@/components/common/page-header';
 import { ToolboxTalkEditPanel } from '@/features/toolbox-talks';
 import { routes } from '@/nav';
+import { AccessGate } from '@/components/common/access-gate';
+import { TOOLBOX_TALK_EDIT_ACCESS } from '@/nav/access/roles';
 
-export default function EditToolboxTalkPage({
+function EditToolboxTalkPageContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -31,5 +33,21 @@ export default function EditToolboxTalkPage({
         />
       </div>
     </div>
+  );
+}
+
+export default function EditToolboxTalkPage(
+  props: React.ComponentProps<typeof EditToolboxTalkPageContent>
+) {
+  return (
+    <AccessGate
+      config={TOOLBOX_TALK_EDIT_ACCESS}
+      subject="edit toolbox talks"
+      allowed="roles your organization has given this permission"
+      backHref={routes.toolboxTalks.href}
+      backLabel="Back to Toolbox Talks"
+    >
+      <EditToolboxTalkPageContent {...props} />
+    </AccessGate>
   );
 }

@@ -37,6 +37,7 @@
     "**/*.test.tsx",
     "test/setup.ts",
     "test/workos-fake.ts",
+    "test/grant-page-access.ts",
     "features/*/test/**"
   ]
 }

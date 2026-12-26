@@ -36,12 +36,10 @@ import {
   ReversedBadge,
 } from '@/features/document-reversals/components';
 import { ReversibleDocumentType } from '@tornotron/echno-core/document-reversals/types';
+import { AccessGate } from '@/components/common/access-gate';
+import { GOODS_RECEIPTS_READ_ACCESS } from '@/nav/access/roles';
 
-export default function GRNDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+function GRNDetailPageContent({ params }: { params: Promise<{ id: string }> }) {
   const { id: rawId } = use(params);
   const id = Number(rawId);
   const { data: grn, isLoading } = useGRN(id);
@@ -195,5 +193,21 @@ export default function GRNDetailPage({
         <GRNVendorPOCard grn={grn} />
       </div>
     </div>
+  );
+}
+
+export default function GRNDetailPage(
+  props: React.ComponentProps<typeof GRNDetailPageContent>
+) {
+  return (
+    <AccessGate
+      config={GOODS_RECEIPTS_READ_ACCESS}
+      subject="view goods receipts"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <GRNDetailPageContent {...props} />
+    </AccessGate>
   );
 }

@@ -32,8 +32,10 @@ import {
   type SiteTransferSubmitData,
 } from '@/features/site-transfers/components';
 import { assetKeys, useAsset } from '@/hooks/assets';
+import { AccessGate } from '@/components/common/access-gate';
+import { SITE_TRANSFER_CREATE_ACCESS } from '@/nav/access/roles';
 
-export default function NewSiteTransferPage() {
+function NewSiteTransferPageContent() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
@@ -133,20 +135,16 @@ export default function NewSiteTransferPage() {
         receivingStorageLocationId: data.form.receivingStorageLocationId,
         status: SiteTransferStatus.pending,
         items: [
-          ...data.items.map(
-            (item): CreateSiteTransferItemRequest => ({
-              materialId: item.materialId,
-              sentQuantity: item.sentQuantity,
-              remarks: item.remarks.trim() || undefined,
-            })
-          ),
-          ...data.assets.map(
-            (asset): CreateSiteTransferItemRequest => ({
-              lineType: SiteTransferLineType.asset,
-              assetId: asset.assetId,
-              remarks: asset.remarks.trim() || undefined,
-            })
-          ),
+          ...data.items.map((item): CreateSiteTransferItemRequest => ({
+            materialId: item.materialId,
+            sentQuantity: item.sentQuantity,
+            remarks: item.remarks.trim() || undefined,
+          })),
+          ...data.assets.map((asset): CreateSiteTransferItemRequest => ({
+            lineType: SiteTransferLineType.asset,
+            assetId: asset.assetId,
+            remarks: asset.remarks.trim() || undefined,
+          })),
         ],
       },
       {
@@ -269,5 +267,19 @@ export default function NewSiteTransferPage() {
         onSubmit={handleSubmit}
       />
     </div>
+  );
+}
+
+export default function NewSiteTransferPage() {
+  return (
+    <AccessGate
+      config={SITE_TRANSFER_CREATE_ACCESS}
+      subject="raise site transfers"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <NewSiteTransferPageContent />
+    </AccessGate>
   );
 }

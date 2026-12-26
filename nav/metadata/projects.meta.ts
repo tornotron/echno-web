@@ -1,6 +1,13 @@
 import { FolderKanban } from 'lucide-react';
 import type { MetadataRegistry } from '../types';
-import { ISSUE_CREATE_ACCESS, ISSUE_EDIT_ACCESS } from '../access/roles';
+import {
+  ISSUE_CREATE_ACCESS,
+  ISSUE_EDIT_ACCESS,
+  PROJECT_CREATE_ACCESS,
+  PROJECT_EDIT_ACCESS,
+  TASK_CREATE_ACCESS,
+  TASK_EDIT_ACCESS,
+} from '../access/roles';
 
 // Raising and editing an issue are `issues:create` and `issues:edit` on the
 // access matrix. The lists and the detail stay open to any member.
@@ -20,6 +27,8 @@ export const projectsMetadata = {
     sidebarHidden: true,
   },
   'projects-all-projects-new': {
+    access: PROJECT_CREATE_ACCESS,
+    hideWhenLocked: true,
     label: 'New Project',
     sidebarHidden: true,
   },
@@ -32,6 +41,8 @@ export const projectsMetadata = {
     sidebarHidden: true,
   },
   'projects-all-projects-[id]-edit': {
+    access: PROJECT_EDIT_ACCESS,
+    hideWhenLocked: true,
     label: 'Edit',
     sidebarHidden: true,
   },
@@ -59,6 +70,8 @@ export const projectsMetadata = {
     sidebarHidden: true,
   },
   'projects-all-projects-[id]-tasks-new': {
+    access: TASK_CREATE_ACCESS,
+    hideWhenLocked: true,
     label: 'New Task',
     sidebarHidden: true,
   },
@@ -67,6 +80,8 @@ export const projectsMetadata = {
     sidebarHidden: true,
   },
   'projects-all-projects-[id]-tasks-[taskId]-edit': {
+    access: TASK_EDIT_ACCESS,
+    hideWhenLocked: true,
     label: 'Edit',
     sidebarHidden: true,
   },

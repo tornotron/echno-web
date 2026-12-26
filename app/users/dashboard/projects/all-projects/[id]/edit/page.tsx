@@ -27,9 +27,13 @@ import { useDirectAttachmentUpload } from '@/hooks/use-direct-attachment-upload'
 import { AttachmentEntityType } from '@/lib/attachments/entity-types';
 import { optionalOnUpdate } from '@/features/projects/lib/location-fields';
 import { useCan } from '@/hooks/use-can';
-import { PROJECT_COMPLETE_ACCESS } from '@/nav/access/roles';
+import {
+  PROJECT_COMPLETE_ACCESS,
+  PROJECT_EDIT_ACCESS,
+} from '@/nav/access/roles';
+import { AccessGate } from '@/components/common/access-gate';
 
-export default function EditProjectPage() {
+function EditProjectPageContent() {
   const params = useParams();
   const router = useRouter();
   // Only a system admin may mark a project completed by hand; otherwise it
@@ -197,5 +201,19 @@ export default function EditProjectPage() {
         onSubmit={handleSubmit}
       />
     </div>
+  );
+}
+
+export default function EditProjectPage() {
+  return (
+    <AccessGate
+      config={PROJECT_EDIT_ACCESS}
+      subject="edit projects"
+      allowed="roles your organization has given this permission"
+      backHref={routes.projects.href}
+      backLabel="Back to Projects"
+    >
+      <EditProjectPageContent />
+    </AccessGate>
   );
 }

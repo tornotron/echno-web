@@ -17,8 +17,10 @@ import {
   INSPECTION_FORM_ID,
   type InspectionFormSubmitData,
 } from '@/features/inspections/components';
+import { AccessGate } from '@/components/common/access-gate';
+import { INSPECTION_CREATE_ACCESS } from '@/nav/access/roles';
 
-export default function NewInspectionPage() {
+function NewInspectionPageContent() {
   const router = useRouter();
   const { mutate: createInspection, isPending } = useCreateInspection();
 
@@ -95,5 +97,19 @@ export default function NewInspectionPage() {
       />
       <InspectionForm mode="create" onSubmit={handleSubmit} />
     </div>
+  );
+}
+
+export default function NewInspectionPage() {
+  return (
+    <AccessGate
+      config={INSPECTION_CREATE_ACCESS}
+      subject="schedule inspections"
+      allowed="roles your organization has given this permission"
+      backHref={routes.inspections.href}
+      backLabel="Back to Inspections"
+    >
+      <NewInspectionPageContent />
+    </AccessGate>
   );
 }

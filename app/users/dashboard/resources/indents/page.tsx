@@ -25,8 +25,10 @@ import {
 import { useIndentSummaries } from '@tornotron/echno-core/indents/hooks';
 import { IndentTable } from '@/features/indents/components';
 import { IndentStatus } from '@tornotron/echno-core/indents/types';
+import { AccessGate } from '@/components/common/access-gate';
+import { INDENTS_READ_ACCESS } from '@/nav/access/roles';
 
-export default function IndentsPage() {
+function IndentsPageContent() {
   // The list filters and pages on the client, so one summary page is
   // asked for. The summary carries the line counts and none of the lines,
   // so the page no longer reads a material for every line of every indent.
@@ -226,5 +228,19 @@ export default function IndentsPage() {
         projectOptions={projectOptions}
       />
     </div>
+  );
+}
+
+export default function IndentsPage() {
+  return (
+    <AccessGate
+      config={INDENTS_READ_ACCESS}
+      subject="view indents"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <IndentsPageContent />
+    </AccessGate>
   );
 }

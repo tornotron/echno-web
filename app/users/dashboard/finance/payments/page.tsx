@@ -16,8 +16,10 @@ import Link from 'next/link';
 import { routes } from '@/nav';
 import { ConstructionPaymentVoucherStatus } from '@/types/finance/payment';
 import { PaymentsTable } from '@/features/payments';
+import { AccessGate } from '@/components/common/access-gate';
+import { FINANCE_LEDGER_ACCESS } from '@/nav/access/roles';
 
-export default function PaymentsPage() {
+function PaymentsPageContent() {
   const { data: vendors = [] } = useVendors();
   const { data: projects = [] } = useProjects();
   const { data: employees = [] } = useEmployeeLookup();
@@ -196,5 +198,19 @@ export default function PaymentsPage() {
         projectById={projectById}
       />
     </div>
+  );
+}
+
+export default function PaymentsPage() {
+  return (
+    <AccessGate
+      config={FINANCE_LEDGER_ACCESS}
+      subject="view payments"
+      allowed="roles your organization has given this permission"
+      backHref={routes.finance.href}
+      backLabel="Back to Finance"
+    >
+      <PaymentsPageContent />
+    </AccessGate>
   );
 }

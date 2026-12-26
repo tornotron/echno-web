@@ -469,6 +469,108 @@ export const INSPECTION_EDIT_ACCESS: AccessConfig = {
   matrixScope: 'ALL',
 } as const;
 
+/**
+ * Reading inspections and NCRs. The backend guards the lists and the records
+ * with `@access.canOnAnyProject`, so a role on one project is enough.
+ */
+export const INSPECTION_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'inspections:read',
+  matrixAnyProject: true,
+} as const;
+
+export const NCR_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'ncrs:read',
+  matrixAnyProject: true,
+} as const;
+
+/**
+ * The observation list and scheduling an inspection are plain `@access.can`
+ * checks on an area told apart by project, so only a grant across the
+ * organization counts.
+ */
+export const OBSERVATION_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'inspections:read',
+  matrixScope: 'ALL',
+} as const;
+
+export const INSPECTION_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'inspections:create',
+  matrixScope: 'ALL',
+} as const;
+
+/** The checklist templates, and saving one from the builder. */
+export const CHECKLIST_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'inspection-checklists:read',
+} as const;
+
+export const CHECKLIST_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'inspection-checklists:edit',
+  allMatrixPermissions: ['inspection-checklists:read'],
+} as const;
+
+/** `POST` and `PATCH /project/web`: `projects:create` and `projects:edit`. */
+export const PROJECT_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'projects:create',
+} as const;
+
+export const PROJECT_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'projects:edit',
+} as const;
+
+/** Raising a task: `tasks:create`. */
+export const TASK_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'tasks:create',
+} as const;
+
+/**
+ * Recording and changing an expense or a receipt: both controllers ask
+ * `expenses:create` and `expenses:edit`. Every member reads them.
+ */
+export const EXPENSE_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'expenses:create',
+} as const;
+
+export const EXPENSE_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'expenses:edit',
+} as const;
+
+/** `POST` and `PUT /toolbox-talks/web`. */
+export const TOOLBOX_TALK_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'toolbox-talks:create',
+} as const;
+
+export const TOOLBOX_TALK_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'toolbox-talks:edit',
+} as const;
+
+/**
+ * Listing, reading and sending invitations: `team:invite` across the
+ * organization, on every mapping of `InvitationControllerWeb`.
+ */
+export const INVITATION_ACCESS: AccessConfig = {
+  matrixPermission: 'team:invite',
+  matrixScope: 'ALL',
+} as const;
+
+/**
+ * `PATCH /employee/web/{id}`: `team:edit` allowed for that employee. A person
+ * holding it on their own record may change it; anyone else's needs the grant
+ * across the organization.
+ */
+export const EMPLOYEE_EDIT_OWN_ACCESS: AccessConfig = {
+  matrixPermission: 'team:edit',
+} as const;
+
+export const EMPLOYEE_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'team:edit',
+  matrixScope: 'ALL',
+} as const;
+
+/** Changing an organization's profile: `org-profile:edit` in that organization. */
+export const ORG_PROFILE_EDIT_ACCESS: AccessConfig = {
+  matrixPermission: 'org-profile:edit',
+} as const;
+
 /** Starting a compliance analysis for a project. */
 export const COMPLIANCE_GENERATE_ACCESS: AccessConfig = {
   matrixPermission: 'inspections:generate-compliance',

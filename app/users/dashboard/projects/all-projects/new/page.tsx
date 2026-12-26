@@ -27,9 +27,13 @@ import { useDirectAttachmentUpload } from '@/hooks/use-direct-attachment-upload'
 import { AttachmentEntityType } from '@/lib/attachments/entity-types';
 import { optionalOnCreate } from '@/features/projects/lib/location-fields';
 import { useCan } from '@/hooks/use-can';
-import { PROJECT_COMPLETE_ACCESS } from '@/nav/access/roles';
+import {
+  PROJECT_COMPLETE_ACCESS,
+  PROJECT_CREATE_ACCESS,
+} from '@/nav/access/roles';
+import { AccessGate } from '@/components/common/access-gate';
 
-export default function NewProjectPage() {
+function NewProjectPageContent() {
   const router = useRouter();
   // Only a system admin may mark a project completed by hand; otherwise it
   // completes when its tasks do.
@@ -218,5 +222,19 @@ export default function NewProjectPage() {
         onSubmit={handleSubmit}
       />
     </div>
+  );
+}
+
+export default function NewProjectPage() {
+  return (
+    <AccessGate
+      config={PROJECT_CREATE_ACCESS}
+      subject="create projects"
+      allowed="roles your organization has given this permission"
+      backHref={routes.projects.href}
+      backLabel="Back to Projects"
+    >
+      <NewProjectPageContent />
+    </AccessGate>
   );
 }

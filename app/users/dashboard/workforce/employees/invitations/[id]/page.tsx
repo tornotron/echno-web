@@ -36,6 +36,8 @@ import { useInvitationNames } from '@/features/invitation/lib/use-invitation-nam
 import Link from 'next/link';
 import { routes } from '@/nav';
 import { employeeFilterHref } from '@/hooks/use-employee-filter';
+import { AccessGate } from '@/components/common/access-gate';
+import { INVITATION_ACCESS } from '@/nav/access/roles';
 
 const when = (date?: Date) =>
   date ? format(date, "MMM dd, yyyy 'at' h:mm a") : undefined;
@@ -58,7 +60,7 @@ function Fact({
   );
 }
 
-export default function InvitationPage() {
+function InvitationPageContent() {
   const params = useParams();
   const id = params.id as string;
   const { data: invitation, isLoading, error } = useMemberInvitation(id);
@@ -231,5 +233,19 @@ export default function InvitationPage() {
         </Card>
       </div>
     </div>
+  );
+}
+
+export default function InvitationPage() {
+  return (
+    <AccessGate
+      config={INVITATION_ACCESS}
+      subject="view invitations"
+      allowed="roles your organization has given this permission"
+      backHref={routes.href}
+      backLabel="Back to Home"
+    >
+      <InvitationPageContent />
+    </AccessGate>
   );
 }

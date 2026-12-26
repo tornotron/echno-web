@@ -24,6 +24,8 @@ import {
   INSPECTION_FORM_ID,
   type InspectionFormSubmitData,
 } from '@/features/inspections/components';
+import { AccessGate } from '@/components/common/access-gate';
+import { INSPECTION_EDIT_ACCESS } from '@/nav/access/roles';
 
 /** "Category / check point; ..." for a toast that names the rows a refusal is about. */
 function namedItems(items: { category: string; checkPoint: string }[]): string {
@@ -32,7 +34,7 @@ function namedItems(items: { category: string; checkPoint: string }[]): string {
     .join('; ');
 }
 
-export default function EditInspectionPage() {
+function EditInspectionPageContent() {
   const router = useRouter();
   const params = useParams();
   const inspectionId = params.id as string;
@@ -165,5 +167,19 @@ export default function EditInspectionPage() {
         onSubmit={handleSubmit}
       />
     </div>
+  );
+}
+
+export default function EditInspectionPage() {
+  return (
+    <AccessGate
+      config={INSPECTION_EDIT_ACCESS}
+      subject="edit inspections"
+      allowed="roles your organization has given this permission"
+      backHref={routes.inspections.href}
+      backLabel="Back to Inspections"
+    >
+      <EditInspectionPageContent />
+    </AccessGate>
   );
 }

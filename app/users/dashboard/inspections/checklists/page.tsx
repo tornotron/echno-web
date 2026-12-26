@@ -73,12 +73,14 @@ import {
 } from '@/features/inspections/components/catalogue-settings';
 import { filterTemplates } from '@/features/inspections/lib/template-filters';
 import { toast } from '@/lib/styles/toast-styles';
+import { AccessGate } from '@/components/common/access-gate';
+import { CHECKLIST_READ_ACCESS } from '@/nav/access/roles';
 
 /** Opens a checklist in the builder. Template ids are UUIDs. */
 const builderHref = (id: string) =>
   routes.inspections.checklists.detail(id).href;
 
-export default function ChecklistTemplatesPage() {
+function ChecklistTemplatesPageContent() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <Tabs defaultValue="checklists">
@@ -770,5 +772,19 @@ function StarterTemplatesDialog({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+export default function ChecklistTemplatesPage() {
+  return (
+    <AccessGate
+      config={CHECKLIST_READ_ACCESS}
+      subject="view checklists"
+      allowed="roles your organization has given this permission"
+      backHref={routes.href}
+      backLabel="Back to Home"
+    >
+      <ChecklistTemplatesPageContent />
+    </AccessGate>
   );
 }

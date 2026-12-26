@@ -12,6 +12,7 @@ import {
   EMPLOYEE_LIST_ACCESS,
   LEAVE_POLICIES_READ_ACCESS,
   MANAGER_AND_ABOVE,
+  INVITATION_ACCESS,
 } from '../access/roles';
 
 export const workforceMetadata = {
@@ -31,11 +32,15 @@ export const workforceMetadata = {
     access: EMPLOYEE_LIST_ACCESS,
   },
   'workforce-employees-employee-management': {
+    access: EMPLOYEE_LIST_ACCESS,
+    hideWhenLocked: true,
     label: 'Employee Management',
     sidebarHidden: true,
     breadcrumb: 'Employee Management',
   },
   'workforce-employees-employee-management-[id]': {
+    access: EMPLOYEE_LIST_ACCESS,
+    hideWhenLocked: true,
     label: 'Employee',
     sidebarHidden: true,
   },
@@ -44,14 +49,20 @@ export const workforceMetadata = {
     sidebarHidden: true,
   },
   'workforce-employees-invitations': {
+    access: INVITATION_ACCESS,
+    hideWhenLocked: true,
     label: 'Invitations',
     sidebarHidden: true,
   },
   'workforce-employees-invitations-new': {
+    access: INVITATION_ACCESS,
+    hideWhenLocked: true,
     label: 'New Invitation',
     sidebarHidden: true,
   },
   'workforce-employees-invitations-[id]': {
+    access: INVITATION_ACCESS,
+    hideWhenLocked: true,
     label: 'Invitation',
     sidebarHidden: true,
   },

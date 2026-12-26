@@ -6,7 +6,9 @@
  * Assertions are on strings, counts and document order, never on a rendered
  * Radix node: an assertion that fails while printing one hangs the reporter.
  */
-import { afterEach, describe, expect, mock, test } from 'bun:test';
+import { afterAll, afterEach, describe, expect, mock, test } from 'bun:test';
+import * as realUseCan from '@/hooks/use-can';
+import { INSPECTION_EDIT_ACCESS, type AccessConfig } from '@/nav/access/roles';
 import { createElement, type ReactNode } from 'react';
 import { cleanup, render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -51,9 +53,17 @@ mock.module('@tornotron/echno-core/project/hooks', () => ({
 
 let mayEdit = true;
 
+const originalUseCan = { ...realUseCan };
+
 mock.module('@/hooks/use-can', () => ({
-  useCan: () => ({ allowed: mayEdit, isLoading: false }),
+  useCan: (config: AccessConfig) => ({
+    allowed: config !== INSPECTION_EDIT_ACCESS || mayEdit,
+    isLoading: false,
+  }),
 }));
+afterAll(() => {
+  mock.module('@/hooks/use-can', () => originalUseCan);
+});
 
 const { default: InspectionDetailsPage } = await import('./page');
 

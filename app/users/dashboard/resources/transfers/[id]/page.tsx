@@ -54,8 +54,10 @@ import {
   ReversedBadge,
 } from '@/features/document-reversals/components';
 import { ReversibleDocumentType } from '@tornotron/echno-core/document-reversals/types';
+import { AccessGate } from '@/components/common/access-gate';
+import { SITE_TRANSFER_READ_ACCESS } from '@/nav/access/roles';
 
-export default function SiteTransferDetailPage({
+function SiteTransferDetailPageContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -295,5 +297,21 @@ export default function SiteTransferDetailPage({
       <SiteTransferLocationsCard transfer={transfer} />
       <TransferStatusTrail transferId={id} />
     </div>
+  );
+}
+
+export default function SiteTransferDetailPage(
+  props: React.ComponentProps<typeof SiteTransferDetailPageContent>
+) {
+  return (
+    <AccessGate
+      config={SITE_TRANSFER_READ_ACCESS}
+      subject="view site transfers"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <SiteTransferDetailPageContent {...props} />
+    </AccessGate>
   );
 }

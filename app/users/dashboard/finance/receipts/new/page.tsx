@@ -6,11 +6,7 @@ import { getErrorMessage } from '@tornotron/echno-core';
 import { routes } from '@/nav';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
 import { useCreateReceipt } from '@/hooks/receipts';
-import {
-  Receipt,
-  ReceiptType,
-  ReceiptStatus,
-} from '@/types/finance/receipt';
+import { Receipt, ReceiptType, ReceiptStatus } from '@/types/finance/receipt';
 import { Button } from '@/components/shadcn/button';
 import {
   Card,
@@ -32,6 +28,8 @@ import { Save, X, Calendar, DollarSign } from 'lucide-react';
 import { PageHeader } from '@/components/common';
 import { format } from 'date-fns';
 import { toast } from '@/lib/styles/toast-styles';
+import { AccessGate } from '@/components/common/access-gate';
+import { EXPENSE_CREATE_ACCESS } from '@/nav/access/roles';
 
 const getDateString = (date: Date) => {
   const year = date.getFullYear();
@@ -40,7 +38,7 @@ const getDateString = (date: Date) => {
   return `${year}-${month}-${day}`;
 };
 
-export default function NewReceiptPage() {
+function NewReceiptPageContent() {
   const router = useRouter();
   const createReceipt = useCreateReceipt();
   const {
@@ -287,5 +285,19 @@ export default function NewReceiptPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function NewReceiptPage() {
+  return (
+    <AccessGate
+      config={EXPENSE_CREATE_ACCESS}
+      subject="record receipts"
+      allowed="roles your organization has given this permission"
+      backHref={routes.finance.href}
+      backLabel="Back to Finance"
+    >
+      <NewReceiptPageContent />
+    </AccessGate>
   );
 }

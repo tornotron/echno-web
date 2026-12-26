@@ -13,12 +13,15 @@ import {
 } from '@/components/shadcn/select';
 import { AddObservationDialog } from '@/features/inspections/components/add-observation-dialog';
 import { ObservationQueue } from '@/features/inspections/components/observation-queue';
+import { AccessGate } from '@/components/common/access-gate';
+import { OBSERVATION_READ_ACCESS } from '@/nav/access/roles';
+import { routes } from '@/nav';
 
 /**
  * The observation queue: findings from people, models and devices on one
  * project, pending first. A reviewer decides on each from the drawer.
  */
-export default function ObservationsPage() {
+function ObservationsPageContent() {
   const { data: projects = [] } = useProjects();
   const [projectId, setProjectId] = useState<number | undefined>();
 
@@ -49,5 +52,19 @@ export default function ObservationsPage() {
       </div>
       <ObservationQueue projectId={projectId} />
     </div>
+  );
+}
+
+export default function ObservationsPage() {
+  return (
+    <AccessGate
+      config={OBSERVATION_READ_ACCESS}
+      subject="view observations"
+      allowed="roles your organization has given this permission"
+      backHref={routes.href}
+      backLabel="Back to Home"
+    >
+      <ObservationsPageContent />
+    </AccessGate>
   );
 }

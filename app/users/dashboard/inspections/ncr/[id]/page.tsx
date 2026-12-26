@@ -8,12 +8,10 @@ import { Button } from '@/components/shadcn/button';
 import { useNcrById } from '@/hooks/inspection';
 import { routes } from '@/nav';
 import { NcrDetail } from '@/features/inspections/components/ncr-detail';
+import { AccessGate } from '@/components/common/access-gate';
+import { NCR_READ_ACCESS } from '@/nav/access/roles';
 
-export default function NcrDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+function NcrDetailPageContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { data: ncr } = useNcrById(id);
 
@@ -36,5 +34,21 @@ export default function NcrDetailPage({
         <NcrDetail ncrId={id} />
       </div>
     </div>
+  );
+}
+
+export default function NcrDetailPage(
+  props: React.ComponentProps<typeof NcrDetailPageContent>
+) {
+  return (
+    <AccessGate
+      config={NCR_READ_ACCESS}
+      subject="view NCRs"
+      allowed="roles your organization has given this permission"
+      backHref={routes.href}
+      backLabel="Back to Home"
+    >
+      <NcrDetailPageContent {...props} />
+    </AccessGate>
   );
 }

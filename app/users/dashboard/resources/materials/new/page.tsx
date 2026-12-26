@@ -15,8 +15,10 @@ import {
   MATERIAL_FORM_ID,
 } from '@/features/materials/components/material-form';
 import { CreateMaterialRequest } from '@tornotron/echno-core/materials/types';
+import { AccessGate } from '@/components/common/access-gate';
+import { MATERIALS_CREATE_ACCESS } from '@/nav/access/roles';
 
-export default function NewMaterialPage() {
+function NewMaterialPageContent() {
   const router = useRouter();
   const { data: currentEmployee } = useCurrentUserEmployee();
   const { mutate: createMaterial, isPending } = useCreateMaterial();
@@ -78,5 +80,19 @@ export default function NewMaterialPage() {
         onSubmit={handleSubmit}
       />
     </div>
+  );
+}
+
+export default function NewMaterialPage() {
+  return (
+    <AccessGate
+      config={MATERIALS_CREATE_ACCESS}
+      subject="add materials"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <NewMaterialPageContent />
+    </AccessGate>
   );
 }

@@ -16,8 +16,10 @@ import {
   INDENT_FORM_ID,
   type IndentSubmitData,
 } from '@/features/indents/components';
+import { AccessGate } from '@/components/common/access-gate';
+import { INDENTS_CREATE_ACCESS } from '@/nav/access/roles';
 
-export default function NewIndentPage() {
+function NewIndentPageContent() {
   const router = useRouter();
   const { data: currentEmployee } = useCurrentUserEmployee();
   const { mutateAsync: createIndent, isPending } = useCreateIndent();
@@ -93,5 +95,19 @@ export default function NewIndentPage() {
       />
       <IndentForm onSubmit={handleSubmit} />
     </div>
+  );
+}
+
+export default function NewIndentPage() {
+  return (
+    <AccessGate
+      config={INDENTS_CREATE_ACCESS}
+      subject="raise indents"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <NewIndentPageContent />
+    </AccessGate>
   );
 }

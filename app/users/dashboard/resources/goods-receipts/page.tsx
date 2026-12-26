@@ -17,17 +17,18 @@ import {
 } from 'lucide-react';
 import { useGRNs } from '@tornotron/echno-core/grn/hooks';
 import { GoodsReceiptTable } from '@/features/grn/components';
+import { AccessGate } from '@/components/common/access-gate';
+import { GOODS_RECEIPTS_READ_ACCESS } from '@/nav/access/roles';
 
-export default function GoodsReceiptsPage() {
+function GoodsReceiptsPageContent() {
   const { data: grns = [], isLoading } = useGRNs();
 
-  const { chip, matches: matchesEmployeeFilter } =
-    useEmployeeFilterFromParams({
-      rows: grns,
-      roles: {
+  const { chip, matches: matchesEmployeeFilter } = useEmployeeFilterFromParams({
+    rows: grns,
+    roles: {
       receiver: (g) => g.receivedBy?.id,
-      },
-    });
+    },
+  });
 
   const [searchQuery, setSearchQuery] = useState('');
   const [projectFilter, setProjectFilter] = useState('all');
@@ -193,5 +194,19 @@ export default function GoodsReceiptsPage() {
         projectOptions={projectOptions}
       />
     </div>
+  );
+}
+
+export default function GoodsReceiptsPage() {
+  return (
+    <AccessGate
+      config={GOODS_RECEIPTS_READ_ACCESS}
+      subject="view goods receipts"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <GoodsReceiptsPageContent />
+    </AccessGate>
   );
 }

@@ -25,8 +25,10 @@ import {
   MATERIAL_FORM_ID,
 } from '@/features/materials/components/material-form';
 import { UpdateMaterialRequest } from '@tornotron/echno-core/materials/types';
+import { AccessGate } from '@/components/common/access-gate';
+import { MATERIALS_EDIT_ACCESS } from '@/nav/access/roles';
 
-export default function EditMaterialPage({
+function EditMaterialPageContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -115,5 +117,21 @@ export default function EditMaterialPage({
       />
       <MaterialForm mode="edit" material={material} onSubmit={handleSubmit} />
     </div>
+  );
+}
+
+export default function EditMaterialPage(
+  props: React.ComponentProps<typeof EditMaterialPageContent>
+) {
+  return (
+    <AccessGate
+      config={MATERIALS_EDIT_ACCESS}
+      subject="edit materials"
+      allowed="roles your organization has given this permission"
+      backHref={routes.resources.href}
+      backLabel="Back to Resources"
+    >
+      <EditMaterialPageContent {...props} />
+    </AccessGate>
   );
 }

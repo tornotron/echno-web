@@ -52,8 +52,10 @@ import {
 import { PageHeader } from '@/components/common';
 import { format } from 'date-fns';
 import { toast } from '@/lib/styles/toast-styles';
+import { AccessGate } from '@/components/common/access-gate';
+import { FINANCE_CREATE_ACCESS } from '@/nav/access/roles';
 
-export default function NewPaymentPage() {
+function NewPaymentPageContent() {
   const router = useRouter();
   const { data: vendors = [] } = useVendors();
   const { data: projects = [] } = useProjects();
@@ -722,5 +724,19 @@ export default function NewPaymentPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function NewPaymentPage() {
+  return (
+    <AccessGate
+      config={FINANCE_CREATE_ACCESS}
+      subject="record payments"
+      allowed="roles your organization has given this permission"
+      backHref={routes.finance.href}
+      backLabel="Back to Finance"
+    >
+      <NewPaymentPageContent />
+    </AccessGate>
   );
 }

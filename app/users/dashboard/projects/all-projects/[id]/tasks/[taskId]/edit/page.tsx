@@ -37,12 +37,14 @@ import {
 import type { UpdateTaskRequest } from '@tornotron/echno-core/task/types';
 import { useDirectAttachmentUpload } from '@/hooks/use-direct-attachment-upload';
 import { AttachmentEntityType } from '@/lib/attachments/entity-types';
+import { AccessGate } from '@/components/common/access-gate';
+import { TASK_EDIT_ACCESS } from '@/nav/access/roles';
 
 interface PageProps {
   params: Promise<{ id: string; taskId: string }>;
 }
 
-export default function EditTaskPage({ params }: PageProps) {
+function EditTaskPageContent({ params }: PageProps) {
   const { id: projectId, taskId: taskIdParam } = use(params);
   const router = useRouter();
   const taskId = Number.parseInt(taskIdParam);
@@ -254,5 +256,21 @@ export default function EditTaskPage({ params }: PageProps) {
         onConfirm={confirmDelete}
       />
     </div>
+  );
+}
+
+export default function EditTaskPage(
+  props: React.ComponentProps<typeof EditTaskPageContent>
+) {
+  return (
+    <AccessGate
+      config={TASK_EDIT_ACCESS}
+      subject="edit tasks"
+      allowed="roles your organization has given this permission"
+      backHref={routes.projects.href}
+      backLabel="Back to Projects"
+    >
+      <EditTaskPageContent {...props} />
+    </AccessGate>
   );
 }
