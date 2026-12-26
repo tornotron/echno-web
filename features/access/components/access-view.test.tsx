@@ -194,7 +194,7 @@ function renderView(initialPersonId?: number) {
 /** Renders the view and waits for the roles matrix. */
 async function openMatrix() {
   const view = renderView();
-  await view.findByRole('button', { name: 'Asset Clerk: Assets: Read · All' });
+  await view.findByRole('button', { name: 'Asset Clerk: Assets: View · All' });
   return view;
 }
 
@@ -241,10 +241,10 @@ describe('AccessView', () => {
     expect(
       view.getAllByLabelText('Asset Clerk: Reports: Not controlled here')
     ).toHaveLength(1);
-    const assets = await openCell(view, 'Asset Clerk: Assets: Read · All');
+    const assets = await openCell(view, 'Asset Clerk: Assets: View · All');
     expect(
       assets.getAllByRole('menuitemcheckbox').map((i) => i.textContent)
-    ).toEqual(['Read', 'Create', 'Edit', 'Delete']);
+    ).toEqual(['View', 'Create', 'Edit', 'Delete']);
     expect(assets.getByText('Scope')).toBeTruthy();
     closeMenu(view);
     // WBS does not filter by scope, so only All is possible and no Scope is offered.
@@ -255,7 +255,7 @@ describe('AccessView', () => {
 
   test("a cell's change waits for Save changes, then sends the whole list with what is not shown", async () => {
     const view = await openMatrix();
-    const menu = await openCell(view, 'Asset Clerk: Assets: Read · All');
+    const menu = await openCell(view, 'Asset Clerk: Assets: View · All');
     fireEvent.click(menu.getByRole('menuitemcheckbox', { name: 'Create' }));
     closeMenu(view);
     expect(setRoleGrants).not.toHaveBeenCalled();
@@ -276,14 +276,14 @@ describe('AccessView', () => {
     for (const name of [
       'System Admin: Assets: Full · All',
       'Owner: Assets: No Access',
-      'Member: Assets: Read · All',
+      'Member: Assets: View · All',
     ])
       expect(view.getByRole('button', { name })).toHaveProperty(
         'disabled',
         true
       );
     expect(
-      view.getByRole('button', { name: 'Asset Clerk: Assets: Read · All' })
+      view.getByRole('button', { name: 'Asset Clerk: Assets: View · All' })
     ).toHaveProperty('disabled', false);
   });
 
@@ -297,7 +297,7 @@ describe('AccessView', () => {
     expect(panel.getByRole('tab', { name: /^Assigned Users/ })).toBeTruthy();
     fireEvent.keyDown(
       panel.getByRole('button', {
-        name: 'Asset Clerk details: Assets: Read · All',
+        name: 'Asset Clerk details: Assets: View · All',
       }),
       { key: 'Enter' }
     );
@@ -373,7 +373,7 @@ describe('AccessView', () => {
 
   test('leaving the Roles tab with unsaved edits asks first', async () => {
     const view = await openMatrix();
-    const menu = await openCell(view, 'Asset Clerk: Assets: Read · All');
+    const menu = await openCell(view, 'Asset Clerk: Assets: View · All');
     fireEvent.click(menu.getByRole('menuitemcheckbox', { name: 'Create' }));
     closeMenu(view);
     fireEvent.mouseDown(view.getByRole('tab', { name: /^Users/ }));

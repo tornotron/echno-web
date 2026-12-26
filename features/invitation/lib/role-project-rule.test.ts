@@ -2,67 +2,42 @@
  * Which roles an invitation can give on one project. While the old role checks
  * run, a role with a counterpart among the old roles holds across the
  * organization only, and the backend refuses a project on it. These pin the
- * form's side: such a role is never sent with a project, the baseline role is
- * never offered, and the backend's refusal is recognised.
+ * form's side: such a role is never sent with a project, and the backend's
+ * refusal is recognised.
  */
 import { describe, expect, test } from 'bun:test';
 import { ApiError } from '@tornotron/echno-core';
-import type { AccessRole } from '@tornotron/echno-core/access/types';
+import type { MemberInvitationAssignableRole } from '@tornotron/echno-core/member-invitations/types';
 import {
-  invitableRoles,
   isProjectRefusal,
   refusesProject,
   toInvitationRoles,
 } from './role-project-rule';
 
-const role = (slug: string, extra: Partial<AccessRole> = {}): AccessRole => ({
+const role = (
+  slug: string,
+  organizationWideOnly: boolean
+): MemberInvitationAssignableRole => ({
   id: `id-${slug}`,
   slug,
   name: slug,
-  system: false,
-  baseline: false,
-  grants: [],
-  memberIds: [],
-  grantableRoleIds: [],
-  ...extra,
+  organizationWideOnly,
 });
 
 describe('refusesProject', () => {
-  test('a role with an old counterpart holds across the organization', () => {
-    for (const slug of [
-      'system-admin',
-      'project-manager',
-      'site-engineer',
-      'hr-admin',
-    ]) {
-      expect(refusesProject(role(slug))).toBe(true);
-    }
-  });
-
-  test('a role without one takes a project', () => {
-    for (const slug of [
-      'management-director',
-      'finance-manager',
-      'client-owner',
-      'my-custom-role',
-    ]) {
-      expect(refusesProject(role(slug))).toBe(false);
-    }
-  });
-});
-
-describe('invitableRoles', () => {
-  test('leaves out the baseline role, which everyone holds', () => {
-    const roles = [
-      role('employee', { baseline: true, system: true }),
-      role('site-engineer'),
-    ];
-    expect(invitableRoles(roles).map((r) => r.slug)).toEqual(['site-engineer']);
+  test('follows what the backend says of the role, whatever its slug', () => {
+    expect(refusesProject(role('site-engineer', true))).toBe(true);
+    expect(refusesProject(role('management-director', false))).toBe(false);
+    expect(refusesProject(role('my-custom-role', false))).toBe(false);
+    expect(refusesProject(role('my-custom-role', true))).toBe(true);
   });
 });
 
 describe('toInvitationRoles', () => {
-  const roles = [role('site-engineer'), role('management-director')];
+  const roles = [
+    role('site-engineer', true),
+    role('management-director', false),
+  ];
 
   test('sends a project only for a role that takes one', () => {
     expect(
