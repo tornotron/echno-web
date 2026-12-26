@@ -31,6 +31,7 @@ const policies = [
 ];
 
 const update = mock((_variables: { policyId: number; updates: object }) => {});
+const create = mock((_dto: object) => {});
 const idle = () => ({ mutate: () => {}, isPending: false });
 
 mock.module('@/hooks/use-can', () => ({
@@ -42,7 +43,7 @@ mock.module('@tornotron/echno-core/leave/hooks', () => ({
 }));
 mock.module('@/hooks/leave/use-leave-mutations', () => ({
   ...originals.mutations,
-  useCreateLeavePolicy: idle,
+  useCreateLeavePolicy: () => ({ mutate: create, isPending: false }),
   useUpdateLeavePolicy: () => ({ mutate: update, isPending: false }),
   useDeleteLeavePolicy: idle,
   useActivateLeavePolicy: idle,
@@ -53,6 +54,7 @@ const { LeavePoliciesManager } = await import('./leave-policies-manager');
 afterEach(() => {
   cleanup();
   update.mockClear();
+  create.mockClear();
 });
 
 afterAll(() => {
@@ -123,5 +125,40 @@ describe('LeavePoliciesManager carry forward', () => {
     ).toBeInTheDocument();
     form.save();
     expect(update).not.toHaveBeenCalled();
+  });
+
+  test('creates a policy with the typed values, omitting empty carry forward', () => {
+    const view = render(<LeavePoliciesManager organizationId={1} />);
+    fireEvent.click(view.getByText('Add Policy'));
+    const type = (label: string, value: string) =>
+      fireEvent.change(view.getByLabelText(label), { target: { value } });
+
+    type('Leave Type Name *', 'Earned Leave');
+    type('Code *', 'EL');
+    type('Description', 'Yearly');
+    type('Annual Quota (days) *', '18');
+    type('Accrual Rate (per month)', '1.5');
+    type('Carry Forward Limit (days)', '');
+    type('Carry Forward Expiry (months)', '');
+    type('Min Days per Request', '1');
+    type('Max Days per Request', '10');
+    type('Advance Notice (days)', '7');
+    type('Minimum Service (months)', '6');
+    fireEvent.click(view.getByLabelText('Allow Half-Day Leave'));
+    fireEvent.click(view.getByLabelText('Paid Leave'));
+    fireEvent.click(view.getByLabelText('Requires Attachment'));
+    type('Supporting Document', 'Certificate');
+    fireEvent.click(view.getByText('Create Policy'));
+
+    const sent = create.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(sent).toMatchObject({
+      organizationId: 1,
+      leaveTypeCode: 'EL',
+      annualQuota: 18,
+      minServiceMonths: 6,
+      supportingDocumentNote: 'Certificate',
+    });
+    expect(sent.carryForwardLimit).toBeUndefined();
+    expect(sent.carryForwardExpiryMonths).toBeUndefined();
   });
 });
