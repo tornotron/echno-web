@@ -3,6 +3,10 @@
 import { useState } from 'react';
 import { MarketingNav } from '@/features/home/components/marketing-nav';
 import { MarketingFooter } from '@/features/home/components/marketing-footer';
+import {
+  HoneypotField,
+  FormError,
+} from '@/features/home/components/enquiry-form-parts';
 import { useInView } from '@/hooks/use-in-view';
 import { Mail, Phone, MapPin, Send, CheckCircle2 } from 'lucide-react';
 import { Card } from '@/components/shadcn/card';
@@ -21,13 +25,16 @@ export default function ContactPage() {
     company: '',
     subject: 'general',
     message: '',
+    website: '',
   });
+  const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setError('');
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
@@ -37,11 +44,13 @@ export default function ContactPage() {
       const data = await res.json();
       if (!res.ok) {
         console.error('Contact form failed:', data.error);
+        setError(data.error);
         return;
       }
       setSubmitted(true);
     } catch (error) {
       console.error('Contact form error:', error);
+      setError('We could not send your message. Please try again later.');
     } finally {
       setSubmitting(false);
     }
@@ -196,6 +205,10 @@ export default function ContactPage() {
               className={`transition-all delay-200 duration-700 ${isInView ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
             >
               <form onSubmit={handleSubmit} className="space-y-5">
+                <HoneypotField
+                  value={form.website}
+                  onChange={(website) => setForm({ ...form, website })}
+                />
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
                     <Label className="mb-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
@@ -210,6 +223,7 @@ export default function ContactPage() {
                         setForm({ ...form, name: e.target.value })
                       }
                       placeholder="Your name"
+                      maxLength={100}
                     />
                   </div>
                   <div>
@@ -225,6 +239,7 @@ export default function ContactPage() {
                         setForm({ ...form, email: e.target.value })
                       }
                       placeholder="you@company.com"
+                      maxLength={254}
                     />
                   </div>
                 </div>
@@ -241,6 +256,7 @@ export default function ContactPage() {
                         setForm({ ...form, company: e.target.value })
                       }
                       placeholder="Your company"
+                      maxLength={200}
                     />
                   </div>
                   <div>
@@ -275,8 +291,10 @@ export default function ContactPage() {
                       setForm({ ...form, message: e.target.value })
                     }
                     placeholder="How can we help you?"
+                    maxLength={5000}
                   />
                 </div>
+                <FormError message={error} />
                 <Button
                   variant="gradient"
                   size="lg"
