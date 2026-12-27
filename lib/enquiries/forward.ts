@@ -39,7 +39,12 @@ export async function forwardEnquiry(
   request: NextRequest,
   type: 'contact' | 'demo'
 ): Promise<NextResponse> {
-  const raw = await request.text();
+  let raw: string;
+  try {
+    raw = await request.text();
+  } catch {
+    return refusal(400, REFUSALS[400]);
+  }
   if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) {
     return refusal(413, REFUSALS[413]);
   }
