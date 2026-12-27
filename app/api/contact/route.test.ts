@@ -21,7 +21,8 @@ beforeEach(() => {
 
 afterEach(() => {
   globalThis.fetch = realFetch;
-  process.env.BACKEND_API_URL = realBackend;
+  if (realBackend === undefined) delete process.env.BACKEND_API_URL;
+  else process.env.BACKEND_API_URL = realBackend;
 });
 
 const request = (body: unknown, headers: Record<string, string> = {}) =>
