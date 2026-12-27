@@ -53,6 +53,7 @@ import {
   HalfDayType,
   LeavePolicy,
   LeaveRequest,
+  LeaveStatus,
   WeekendHolidayTreatment,
   getWeekendHolidayTreatmentLabel,
 } from '@tornotron/echno-core/leave/types';
@@ -61,7 +62,7 @@ import { PageHeader } from '@/components/common';
 import { BalanceCard } from '@/features/leave/components/balance-card';
 import { FormSkeleton } from '@/features/leave/components/skeletons';
 import { toast } from '@/lib/styles/toast-styles';
-import { format, subDays } from 'date-fns';
+import { format, parseISO, subDays } from 'date-fns';
 import {
   RANGE_END_OPTIONS,
   RANGE_START_OPTIONS,
@@ -97,6 +98,15 @@ const MAX_BACKDATED_DAYS = 30;
 
 const LEAVE_FORM_ID = 'leave-apply-form';
 
+const MAX_LISTED_CONFLICTS = 5;
+
+/** Statuses whose days the backend's conflict check no longer counts. */
+const RELEASED_STATUSES = new Set<LeaveStatus>([
+  LeaveStatus.CANCELLED,
+  LeaveStatus.REJECTED,
+  LeaveStatus.WITHDRAWN,
+]);
+
 const defaultFormData = {
   leavePolicyId: '',
   startDate: '',
@@ -108,6 +118,31 @@ const defaultFormData = {
   handoverToId: undefined as number | undefined,
   handoverNotes: '',
 };
+
+/**
+ * The warning for dates that other leave already covers, or `''` when there are
+ * none. The conflict check cannot exclude a request, so the one being edited
+ * reports its own days; those are dropped here.
+ */
+function describeConflictingDates(
+  dates: string[],
+  editing: LeaveRequest | undefined
+): string {
+  let others = dates;
+  if (editing && !RELEASED_STATUSES.has(editing.status)) {
+    const from = format(editing.startDate, 'yyyy-MM-dd');
+    const to = format(editing.endDate, 'yyyy-MM-dd');
+    others = dates.filter((date) => date < from || date > to);
+  }
+  if (others.length === 0) return '';
+
+  const listed = others
+    .slice(0, MAX_LISTED_CONFLICTS)
+    .map((date) => format(parseISO(date), 'd MMM yyyy'))
+    .join(', ');
+  const rest = others.length - MAX_LISTED_CONFLICTS;
+  return `You already have leave on ${listed}${rest > 0 ? ` and ${rest} more` : ''}`;
+}
 
 export function LeaveApplyForm({
   employeeId,
@@ -138,8 +173,7 @@ export function LeaveApplyForm({
   const [cancelReason, setCancelReason] = useState('');
   const [calculatedDays, setCalculatedDays] = useState(0);
   const [charge, setCharge] = useState<CalculateDaysResponse | null>(null);
-  const [hasConflict, setHasConflict] = useState(false);
-  const [conflictMessage, setConflictMessage] = useState('');
+  const [conflictingDates, setConflictingDates] = useState<string[]>([]);
 
   // Track which request has been used to initialize the form (React-recommended pattern)
   const [initializedRequestId, setInitializedRequestId] = useState<
@@ -165,6 +199,12 @@ export function LeaveApplyForm({
   }
 
   const isFormInitialized = !isEditMode || initializedRequestId !== null;
+
+  const conflictMessage = describeConflictingDates(
+    conflictingDates,
+    isEditMode ? existingRequest : undefined
+  );
+  const hasConflict = conflictMessage !== '';
 
   const selectedPolicy = policies.find(
     (p) => p.id.toString() === formData.leavePolicyId
@@ -271,16 +311,7 @@ export function LeaveApplyForm({
           endDate: formData.endDate,
         },
         {
-          onSuccess: (data) => {
-            setHasConflict(data.hasConflict);
-            if (data.hasConflict) {
-              setConflictMessage(
-                `You have ${data.conflictingRequests.length} conflicting request(s)`
-              );
-            } else {
-              setConflictMessage('');
-            }
-          },
+          onSuccess: (data) => setConflictingDates(data.conflictingDates),
         }
       );
     }

@@ -5,12 +5,19 @@
  * on every authenticated page.
  */
 
-import { describe, expect, mock, test } from 'bun:test';
+import { afterAll, describe, expect, mock, test } from 'bun:test';
 import { createElement, type ReactNode } from 'react';
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import * as realServices from '@tornotron/echno-core/leave/services';
 
 const getPendingApprovalsCount = mock(async () => 3);
+
+// Module mocks outlive this file, so the real services are put back afterwards.
+const savedServices = { ...realServices };
+afterAll(() => {
+  mock.module('@tornotron/echno-core/leave/services', () => savedServices);
+});
 
 mock.module('@tornotron/echno-core/leave/services', () => ({
   leaveService: { getPendingApprovalsCount },
