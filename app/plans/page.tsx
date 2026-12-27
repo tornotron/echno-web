@@ -4,6 +4,10 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { MarketingNav } from '@/features/home/components/marketing-nav';
 import { MarketingFooter } from '@/features/home/components/marketing-footer';
+import {
+  HoneypotField,
+  FormError,
+} from '@/features/home/components/enquiry-form-parts';
 import { useInView } from '@/hooks/use-in-view';
 import { CheckCircle2, ArrowRight, Zap } from 'lucide-react';
 import { Card } from '@/components/shadcn/card';
@@ -34,13 +38,16 @@ export default function PlansPage() {
     email: '',
     company: '',
     teamSize: '',
+    website: '',
   });
+  const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setError('');
     try {
       const res = await fetch('/api/demo', {
         method: 'POST',
@@ -50,11 +57,13 @@ export default function PlansPage() {
       const data = await res.json();
       if (!res.ok) {
         console.error('Submission failed:', data.error);
+        setError(data.error);
         return;
       }
       setSubmitted(true);
     } catch (error) {
       console.error('Submission error:', error);
+      setError('We could not send your message. Please try again later.');
     } finally {
       setSubmitting(false);
     }
@@ -178,6 +187,10 @@ export default function PlansPage() {
                   </p>
 
                   <form onSubmit={handleSubmit} className="space-y-4">
+                    <HoneypotField
+                      value={form.website}
+                      onChange={(website) => setForm({ ...form, website })}
+                    />
                     <div>
                       <Label className="mb-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
                         Full Name *
@@ -191,6 +204,7 @@ export default function PlansPage() {
                           setForm({ ...form, name: e.target.value })
                         }
                         placeholder="Your name"
+                        maxLength={100}
                       />
                     </div>
                     <div>
@@ -206,6 +220,7 @@ export default function PlansPage() {
                           setForm({ ...form, email: e.target.value })
                         }
                         placeholder="you@company.com"
+                        maxLength={254}
                       />
                     </div>
                     <div>
@@ -221,6 +236,7 @@ export default function PlansPage() {
                           setForm({ ...form, company: e.target.value })
                         }
                         placeholder="Your company"
+                        maxLength={200}
                       />
                     </div>
                     <div>
@@ -242,6 +258,7 @@ export default function PlansPage() {
                         <option value="200+">200+ employees</option>
                       </select>
                     </div>
+                    <FormError message={error} />
                     <Button
                       variant="gradient"
                       size="xl"
