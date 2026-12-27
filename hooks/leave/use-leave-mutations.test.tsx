@@ -1,7 +1,8 @@
-import { describe, expect, mock, test } from 'bun:test';
+import { afterAll, describe, expect, mock, test } from 'bun:test';
 import { createElement, type ReactNode } from 'react';
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import * as realServices from '@tornotron/echno-core/leave/services';
 
 /**
  * The employee's page and the approver's page hold the same request. Once the
@@ -29,6 +30,12 @@ async function refuse(): Promise<never> {
 const approveRequest = mock(refuse);
 const rejectRequest = mock(refuse);
 const delegateApproval = mock(refuse);
+
+// Module mocks outlive this file, so the real services are put back afterwards.
+const savedServices = { ...realServices };
+afterAll(() => {
+  mock.module('@tornotron/echno-core/leave/services', () => savedServices);
+});
 
 mock.module('@tornotron/echno-core/leave/services', () => ({
   leaveService: {
