@@ -23,6 +23,7 @@ function row(over: Partial<DocumentsIssuedRow> = {}): DocumentsIssuedRow {
     cancelledCount: 1,
     draftCount: 0,
     netIssued: 3,
+    excludedLinkedCount: 0,
     ...over,
   };
 }
@@ -86,8 +87,10 @@ describe('the CSV', () => {
       '1',
       '3',
       '0',
+      '0',
     ]);
     expect(rows[2][7]).toBe('1');
+    expect(rows[0][8]).toBe('Raised from construction invoices (not counted)');
   });
 
   test('goes out with the BOM, and a number opening with a formula sign is neutralised', async () => {
@@ -113,6 +116,7 @@ describe('the CSV', () => {
       cancelledCount: 1,
       netIssued: 5,
       draftCount: 1,
+      excludedLinkedCount: 0,
     });
   });
 });

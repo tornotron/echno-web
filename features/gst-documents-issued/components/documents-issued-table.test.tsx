@@ -23,6 +23,7 @@ const invoices: DocumentsIssuedRow = {
   cancelledCount: 1,
   draftCount: 0,
   netIssued: 3,
+  excludedLinkedCount: 0,
 };
 
 describe('DocumentsIssuedTable', () => {
@@ -40,6 +41,35 @@ describe('DocumentsIssuedTable', () => {
       <DocumentsIssuedTable rows={[{ ...invoices, draftCount: 2 }]} />
     );
     expect(screen.getByText('Drafts')).toBeTruthy();
+  });
+
+  test('AR invoices raised from construction invoices show as not counted', () => {
+    const screen = render(
+      <DocumentsIssuedTable
+        rows={[
+          {
+            ...invoices,
+            firstNumber: '',
+            lastNumber: '',
+            totalIssued: 0,
+            cancelledCount: 0,
+            netIssued: 0,
+            excludedLinkedCount: 1,
+          },
+        ]}
+      />
+    );
+    expect(
+      screen.getByText('Raised from construction invoices (not counted)')
+    ).toBeTruthy();
+    expect(screen.getAllByText('–')).toHaveLength(2);
+  });
+
+  test('the not-counted column stays hidden when nothing was left out', () => {
+    const screen = render(<DocumentsIssuedTable rows={[invoices]} />);
+    expect(
+      screen.queryByText('Raised from construction invoices (not counted)')
+    ).toBeNull();
   });
 
   test('an empty period says so', () => {
