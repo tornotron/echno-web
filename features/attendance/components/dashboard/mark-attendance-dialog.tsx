@@ -62,7 +62,6 @@ import {
   useOrgSettings,
   useProjectSettings,
 } from '@tornotron/echno-core/attendance-settings/hooks';
-import { useShifts } from '@tornotron/echno-core/shift-timing/hooks';
 import {
   useCheckIn,
   useRecordClockEvent,
@@ -181,7 +180,6 @@ function getEffectiveProfile(
   | 'geofenceRadiusMeters'
   | 'photoRequiredOnCheckIn'
   | 'photoRequiredOnCheckOut'
-  | 'defaultShiftId'
 > {
   if (profile) return profile;
   return {
@@ -190,7 +188,6 @@ function getEffectiveProfile(
     geofenceRadiusMeters: DEFAULT_GEOFENCE_RADIUS,
     photoRequiredOnCheckIn: false,
     photoRequiredOnCheckOut: false,
-    defaultShiftId: undefined,
   };
 }
 
@@ -486,7 +483,6 @@ function MarkAttendanceDialog({ onClose, employeeId, todayRecord }: Props) {
 
   const { data: projectSettings, isError: projectSettingsFailed } =
     useProjectSettings(selectedProject?.id);
-  const { data: shifts = [] } = useShifts();
 
   const checkInMutation = useCheckIn();
   const clockEventMutation = useRecordClockEvent();
@@ -575,8 +571,6 @@ function MarkAttendanceDialog({ onClose, employeeId, todayRecord }: Props) {
   // Show camera only when the attendance profile requires a photo for this action
   const photoRequired = isPhotoRequired(effectiveProfile, nextAction);
   const photoMissing = photoRequired && cameraState.status !== 'captured';
-
-  const resolvedShiftId = effectiveProfile.defaultShiftId ?? shifts[0]?.id ?? 1;
 
   const actionCfg = nextAction
     ? (ACTION_CONFIG[nextAction.eventType] ??
@@ -721,7 +715,6 @@ function MarkAttendanceDialog({ onClose, employeeId, todayRecord }: Props) {
         ? checkInMutation.mutateAsync({
             employeeId,
             projectId: selectedProject.id,
-            shiftTimingId: resolvedShiftId,
             eventTimestamp: now,
             location,
             photo,

@@ -48,7 +48,6 @@ import {
   useOrgSettings,
   useProjectSettings,
 } from '@tornotron/echno-core/attendance-settings/hooks';
-import { useShifts } from '@tornotron/echno-core/shift-timing/hooks';
 import {
   useAttendanceByProject,
   useCheckIn,
@@ -116,19 +115,13 @@ export function MarkAttendanceForm({
         : null
     );
 
-  // Resolve the shift timing for this project: project-scoped settings →
-  // org default → first available shift. We refuse to dispatch a check-in
-  // until we have a real id rather than fall back to a hardcoded number that
-  // may not exist in this org.
+  // The settings decide what a punch owes (a position, for one). The shift is
+  // not read here: the server picks it for each employee and refuses, with its
+  // own message, when there is none to pick.
   const { data: projectSettings } = useProjectSettings(
     selectedProject ? Number(selectedProject) : undefined
   );
   const { data: orgSettings } = useOrgSettings();
-  const { data: shifts = [] } = useShifts();
-  const resolvedShiftTimingId =
-    projectSettings?.defaultShiftId ??
-    orgSettings?.defaultShiftId ??
-    shifts[0]?.id;
 
   const checkInMutation = useCheckIn();
   const clockEventMutation = useRecordClockEvent();
@@ -257,13 +250,6 @@ export function MarkAttendanceForm({
       });
       return;
     }
-    if (!resolvedShiftTimingId) {
-      toast.error(
-        'No shift timing configured. Set a default shift in attendance settings or create one in Shift Timings.'
-      );
-      return;
-    }
-
     const eventTimestamp = buildEventTimestamp(selectedDate, clockInTime);
     if (!eventTimestamp) {
       toast.error('Enter a valid clock-in date and time');
@@ -286,7 +272,6 @@ export function MarkAttendanceForm({
       return checkInMutation.mutateAsync({
         employeeId: empId,
         projectId: Number(selectedProject),
-        shiftTimingId: resolvedShiftTimingId,
         eventTimestamp,
         location: supervisorLocation,
         remarks,
