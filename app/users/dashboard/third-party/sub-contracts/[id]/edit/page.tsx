@@ -90,8 +90,8 @@ export default function SubContractEditPage() {
       config={SUB_CONTRACT_EDIT_ACCESS}
       subject="edit sub-contracts"
       allowed="roles your organization has given this permission"
-      backHref={routes.thirdParty.href}
-      backLabel="Back to Third Party"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <SubContractEditPageContent />
     </AccessGate>

@@ -15,8 +15,8 @@ export default function NewLabourPage() {
       config={LABOUR_CREATE_ACCESS}
       subject="add labour records"
       allowed="roles your organization has given this permission"
-      backHref={routes.thirdParty.href}
-      backLabel="Back to Third Party"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <NewLabourPageContent />
     </AccessGate>

@@ -71,8 +71,8 @@ export default function NewAssetPage() {
       config={ASSET_CREATE_ACCESS}
       subject="register assets"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <NewAssetPageContent />
     </AccessGate>

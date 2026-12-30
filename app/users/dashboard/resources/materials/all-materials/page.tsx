@@ -233,8 +233,8 @@ export default function AllMaterialsPage() {
       config={MATERIALS_READ_ACCESS}
       subject="view materials"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <AllMaterialsPageContent />
     </AccessGate>

@@ -817,8 +817,8 @@ export default function StockAdjustmentDetailPage(
       config={STOCK_ADJUSTMENT_READ_ACCESS}
       subject="view stock adjustments"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <StockAdjustmentDetailPageContent {...props} />
     </AccessGate>

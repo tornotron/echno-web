@@ -140,8 +140,8 @@ export default function NewConsumptionPage() {
       config={MATERIAL_CONSUMPTION_CREATE_ACCESS}
       subject="record material consumption"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <NewConsumptionPageContent />
     </AccessGate>

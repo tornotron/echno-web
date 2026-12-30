@@ -41,8 +41,8 @@ export default function SubContractNewPage() {
       config={SUB_CONTRACT_CREATE_ACCESS}
       subject="create sub-contracts"
       allowed="roles your organization has given this permission"
-      backHref={routes.thirdParty.href}
-      backLabel="Back to Third Party"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <SubContractNewPageContent />
     </AccessGate>

@@ -325,8 +325,8 @@ export default function IndentDetailPage(
       config={INDENTS_READ_ACCESS}
       subject="view indents"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <IndentDetailPageContent {...props} />
     </AccessGate>

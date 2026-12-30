@@ -196,8 +196,8 @@ export default function LocationsPage() {
       config={STORAGE_LOCATION_READ_ACCESS}
       subject="view storage locations"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <LocationsPageContent />
     </AccessGate>

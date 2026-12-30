@@ -260,8 +260,8 @@ export default function CreateStockAdjustmentPage() {
       config={STOCK_ADJUSTMENT_CREATE_ACCESS}
       subject="raise stock adjustments"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <CreateStockAdjustmentPageContent />
     </AccessGate>
