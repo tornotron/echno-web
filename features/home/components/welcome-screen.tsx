@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { startSignIn } from '@/lib/auth/client';
 import { StarsBackground } from '@/components/shadcn/star';
 import { AuthErrorNotice } from './auth-error-notice';
@@ -41,6 +42,13 @@ export function WelcomeScreen({ errorCode, hasSession }: WelcomeScreenProps) {
             Login
           </button>
         </div>
+
+        <Link
+          href="/journey"
+          className="rounded text-sm text-zinc-300 underline underline-offset-4 transition hover:text-white focus-visible:outline-2 focus-visible:outline-amber-500"
+        >
+          Take the Echno rover journey
+        </Link>
       </div>
     </StarsBackground>
   );
