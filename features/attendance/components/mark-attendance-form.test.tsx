@@ -17,7 +17,6 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import * as realAttendanceHooks from '@tornotron/echno-core/attendance/hooks';
 import * as realProjectHooks from '@tornotron/echno-core/project/hooks';
 import * as realSettingsHooks from '@tornotron/echno-core/attendance-settings/hooks';
-import * as realShiftHooks from '@tornotron/echno-core/shift-timing/hooks';
 
 type Member = {
   id: number;
@@ -35,6 +34,9 @@ let attendanceRows: unknown[] = [];
 let settings: Record<string, unknown> | undefined;
 const checkIn = mock(async (_req: unknown) => ({}));
 const recordClockEvent = mock(async (_req: unknown) => ({}));
+const toastError = mock(
+  (_title: string, _options?: { description?: string }) => {}
+);
 
 // The browser's position, as the shared location flow reads it. Granted and
 // on site, so the flow settles on `detected` without a prompt.
@@ -69,11 +71,6 @@ mock.module('@tornotron/echno-core/attendance-settings/hooks', () => ({
   useProjectSettings: () => ({ data: undefined }),
 }));
 
-mock.module('@tornotron/echno-core/shift-timing/hooks', () => ({
-  ...realShiftHooks,
-  useShifts: () => ({ data: [{ id: 1 }] }),
-}));
-
 mock.module('@tornotron/echno-core/attendance/hooks', () => ({
   ...realAttendanceHooks,
   useAttendanceByProject: () => ({
@@ -91,7 +88,7 @@ mock.module('@/lib/styles/toast-styles', () => ({
   toast: {
     success: () => {},
     warning: () => {},
-    error: () => {},
+    error: toastError,
   },
 }));
 
@@ -103,6 +100,7 @@ afterEach(() => {
   settings = undefined;
   checkIn.mockClear();
   recordClockEvent.mockClear();
+  toastError.mockClear();
 });
 
 function renderWithProject() {
@@ -206,5 +204,30 @@ describe('the selfie rule and the supervisor position', () => {
         '(1 selected)'
       )
     );
+  });
+});
+
+describe('the shift a check-in is measured against', () => {
+  test('is left to the server: the request names none', async () => {
+    const view = renderWithProject();
+    fireEvent.click(view.getByLabelText('Select Ravi Kumar'));
+    fireEvent.click(buttonLabelled(view, 'Mark Clock-In'));
+
+    await waitFor(() => expect(checkIn).toHaveBeenCalledTimes(1));
+    expect(checkIn.mock.calls[0]?.[0]).not.toHaveProperty('shiftTimingId');
+  });
+
+  test('the server message is shown when there is no shift to use', async () => {
+    const refusal =
+      'Ravi Kumar has no shift assigned, and the attendance settings for this project name no default shift, so the check-in cannot go ahead.';
+    checkIn.mockImplementationOnce(async () => {
+      throw new Error(refusal);
+    });
+    const view = renderWithProject();
+    fireEvent.click(view.getByLabelText('Select Ravi Kumar'));
+    fireEvent.click(buttonLabelled(view, 'Mark Clock-In'));
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
+    expect(toastError.mock.calls[0]?.[1]?.description).toContain(refusal);
   });
 });
