@@ -8,7 +8,11 @@ import {
   test,
 } from 'bun:test';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  QueryClient,
+  QueryClientProvider,
+  QueryObserver,
+} from '@tanstack/react-query';
 import * as realAuth from 'next-auth/react';
 import type { ReactNode } from 'react';
 import React from 'react';
@@ -153,6 +157,15 @@ describe('useChatStream', () => {
     return { ...rendered, source };
   }
 
+  /** Opens the connection and discards the room list refresh the first open makes. */
+  async function connect(source: FakeEventSource) {
+    act(() => {
+      source.emit('open');
+    });
+    await waitFor(() => expect(invalidated.length).toBeGreaterThan(0));
+    invalidated = [];
+  }
+
   test('opens one stream against the BFF path', () => {
     const { source } = open();
 
@@ -173,10 +186,7 @@ describe('useChatStream', () => {
 
   test('a new message invalidates that room and the room list', async () => {
     const { source } = open();
-    act(() => {
-      source.emit('open');
-    });
-    invalidated = [];
+    await connect(source);
 
     act(() => {
       source.emitChat({
@@ -194,10 +204,7 @@ describe('useChatStream', () => {
 
   test('a message update invalidates the same keys as a new message', async () => {
     const { source } = open();
-    act(() => {
-      source.emit('open');
-    });
-    invalidated = [];
+    await connect(source);
 
     // Edit, delete and reaction all arrive as MESSAGE_UPDATED, and all mean "refetch it".
     act(() => {
@@ -215,10 +222,7 @@ describe('useChatStream', () => {
 
   test('a room update touches only the room queries', async () => {
     const { source } = open();
-    act(() => {
-      source.emit('open');
-    });
-    invalidated = [];
+    await connect(source);
 
     act(() => {
       source.emitChat({ type: 'ROOM_UPDATED', roomId: 7, actorEmployeeId: 10 });
@@ -231,10 +235,7 @@ describe('useChatStream', () => {
 
   test('a malformed frame is ignored rather than invalidating anything', async () => {
     const { source } = open();
-    act(() => {
-      source.emit('open');
-    });
-    invalidated = [];
+    await connect(source);
 
     act(() => {
       source.emit('chat', { data: 'not json at all' });
@@ -247,15 +248,15 @@ describe('useChatStream', () => {
     expect(invalidated).toEqual([]);
   });
 
-  test('a reconnect refetches everything, the first connection does not', async () => {
+  test('the first connection refreshes the room list, a reconnect refetches everything', async () => {
     const { source } = open();
 
     act(() => {
       source.emit('open');
     });
-    await new Promise((resolve) => setTimeout(resolve, 10));
-    // Nothing is stale on a first connection: the queries have only just been mounted.
-    expect(invalidated).toEqual([]);
+    // Messages are only just being mounted, but the room list may predate the subscription.
+    await waitFor(() => expect(invalidated).toEqual([['chat-rooms', 'list']]));
+    invalidated = [];
 
     act(() => {
       source.dropConnection();
@@ -269,6 +270,25 @@ describe('useChatStream', () => {
     await waitFor(() => expect(invalidated.length).toBeGreaterThan(0));
     expect(invalidated).toContainEqual(['chat-messages']);
     expect(invalidated).toContainEqual(['chat-rooms']);
+  });
+
+  test('a room list still loading at the first open is read again', async () => {
+    let reads = 0;
+    const observer = new QueryObserver(queryClient, {
+      queryKey: ['chat-rooms', 'list', 1],
+      // The first read never answers, standing for one sent before the subscription.
+      queryFn: () =>
+        ++reads === 1 ? new Promise<number>(() => {}) : Promise.resolve(reads),
+    });
+    const unsubscribe = observer.subscribe(() => {});
+    const { source } = open();
+
+    act(() => {
+      source.emit('open');
+    });
+
+    await waitFor(() => expect(observer.getCurrentResult().data).toBe(2));
+    unsubscribe();
   });
 
   test('closes the stream when the consumer unmounts', () => {
