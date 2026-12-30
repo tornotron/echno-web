@@ -124,6 +124,7 @@ import {
   ISSUE_CREATE_ACCESS,
   PROJECT_TEAM_ADD_ACCESS,
   PROJECT_TEAM_REMOVE_ACCESS,
+  INDENTS_CREATE_ACCESS,
   INSPECTION_CREATE_ACCESS,
   PROJECT_EDIT_ACCESS,
   TASK_CREATE_ACCESS,
@@ -949,16 +950,18 @@ export default function ProjectDashboardPage() {
                       </Link>
                     </Button>
                   )}
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start"
-                    asChild
-                  >
-                    <Link href="/users/dashboard/resources/material-requests/new">
-                      <Briefcase className="mr-2 h-4 w-4" />
-                      Material Request
-                    </Link>
-                  </Button>
+                  <Can config={INDENTS_CREATE_ACCESS}>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start"
+                      asChild
+                    >
+                      <Link href={routes.resources.indents.new}>
+                        <Briefcase className="mr-2 h-4 w-4" />
+                        Material Request
+                      </Link>
+                    </Button>
+                  </Can>
                 </CardContent>
               </Card>
             </div>
