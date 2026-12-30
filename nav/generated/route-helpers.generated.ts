@@ -57,6 +57,7 @@ export const routes = {
         edit: b(`/finance/expenses/${id}/edit`),
       }),
     },
+    gstDocumentsIssued: b('/finance/gst-documents-issued'),
     invoices: {
       href: b('/finance/invoices'),
       new: b('/finance/invoices/new'),

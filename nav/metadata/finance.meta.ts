@@ -13,6 +13,7 @@ import {
   Banknote,
   Undo2,
   HandCoins,
+  FileCheck,
 } from 'lucide-react';
 import type { MetadataRegistry, RouteMetadata } from '../types';
 import {
@@ -20,6 +21,7 @@ import {
   FINANCE_CREATE_ACCESS,
   FINANCE_EDIT_ACCESS,
   FINANCE_LEDGER_ACCESS,
+  FINANCE_REPORTS_ACCESS,
   PAYABLES_ACCESS,
   EXPENSE_CREATE_ACCESS,
   EXPENSE_EDIT_ACCESS,
@@ -223,6 +225,17 @@ export const financeMetadata = {
     description: 'Define the budget heads used to allocate and tag costs.',
     order: 10,
     access: FINANCE_LEDGER_ACCESS,
+  },
+
+  // ── reports: GST documents issued ───────────────────────────────────────────
+  'finance-gst-documents-issued': {
+    label: 'GST Documents Issued',
+    icon: FileCheck,
+    description:
+      'Invoice numbers issued in a period with the cancelled count, for GSTR-1 Table 13.',
+    order: 10.5,
+    access: FINANCE_REPORTS_ACCESS,
+    hideWhenLocked: true,
   },
 
   // ── finance settings ────────────────────────────────────────────────────────

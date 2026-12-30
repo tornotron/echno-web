@@ -14,6 +14,7 @@ import { routes } from '@/nav';
 import type { Organization } from '@tornotron/echno-core/organization/types';
 import { DatasetConsentSetting } from './dataset-consent-setting';
 import { ClientRemarksSetting } from './client-remarks-setting';
+import { DocumentNumberingSetting } from './document-numbering-setting';
 
 interface OrganizationSettingsTabProps {
   organization: Organization;
@@ -110,6 +111,8 @@ export function OrganizationSettingsTab({
               </div>
             </div>
           </div>
+
+          <DocumentNumberingSetting organizationId={organization.id} />
 
           <Separator />
 
