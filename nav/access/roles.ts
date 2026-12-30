@@ -810,6 +810,29 @@ export const PAYMENT_REVERSAL_SECOND_APPROVAL_ACCESS: AccessConfig = {
   matrixAnyProject: true,
 } as const;
 
+/**
+ * Leaving a remark on a task, inspection or bill: `client-remarks:create`,
+ * held by the client or owner role. The remark goes to the person
+ * responsible for the item.
+ */
+export const CLIENT_REMARK_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'client-remarks:create',
+} as const;
+
+/** Reading the client remarks on a project's items: `client-remarks:read`. */
+export const CLIENT_REMARK_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'client-remarks:read',
+} as const;
+
+/**
+ * Resolving a client remark with a note: `client-remarks:resolve`. The server
+ * also asks that the remark went to the caller or that they may change the
+ * item.
+ */
+export const CLIENT_REMARK_RESOLVE_ACCESS: AccessConfig = {
+  matrixPermission: 'client-remarks:resolve',
+} as const;
+
 /** Uploading a BIM model and approving its proposed hierarchy: `bim:create`, `bim:approve`. */
 export const BIM_UPLOAD_ACCESS: AccessConfig = {
   matrixPermission: 'bim:create',

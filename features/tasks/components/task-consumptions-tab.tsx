@@ -42,6 +42,7 @@ import {
   MATERIAL_CONSUMPTION_CREATE_ACCESS,
 } from '@/nav/access/roles';
 import { useCan } from '@/hooks/use-can';
+import { HeldActions } from '@/components/shared/client-remarks';
 
 const consumptionTypeBadgeColors: Record<ConsumptionType, string> = {
   [ConsumptionType.usedFromStock]:
@@ -52,9 +53,17 @@ const consumptionTypeBadgeColors: Record<ConsumptionType, string> = {
 
 interface TaskConsumptionsTabProps {
   task: Task;
+  /**
+   * Why changes and additions to the task are held by an open client remark,
+   * or null when they are not.
+   */
+  holdMessage?: string | null;
 }
 
-export function TaskConsumptionsTab({ task }: TaskConsumptionsTabProps) {
+export function TaskConsumptionsTab({
+  task,
+  holdMessage = null,
+}: TaskConsumptionsTabProps) {
   const router = useRouter();
   const { allowed: canOpen } = useCan(MATERIAL_CONSUMPTION_READ_ACCESS);
   const { data: consumptions = [], isLoading } = useConsumptionsByTask(
@@ -78,12 +87,14 @@ export function TaskConsumptionsTab({ task }: TaskConsumptionsTabProps) {
             <CardDescription>Materials consumed for this task</CardDescription>
           </div>
           <Can config={MATERIAL_CONSUMPTION_CREATE_ACCESS}>
-            <Link href={recordHref}>
-              <Button size="sm">
-                <Plus className="mr-2 h-4 w-4" />
-                Record Consumption
-              </Button>
-            </Link>
+            <HeldActions message={holdMessage}>
+              <Link href={recordHref}>
+                <Button size="sm">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Record Consumption
+                </Button>
+              </Link>
+            </HeldActions>
           </Can>
         </div>
       </CardHeader>
@@ -177,12 +188,14 @@ export function TaskConsumptionsTab({ task }: TaskConsumptionsTabProps) {
               </EmptyDescription>
             </EmptyHeader>
             <Can config={MATERIAL_CONSUMPTION_CREATE_ACCESS}>
-              <Button size="sm" variant="outline" asChild>
-                <Link href={recordHref}>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Record First Consumption
-                </Link>
-              </Button>
+              <HeldActions message={holdMessage}>
+                <Button size="sm" variant="outline" asChild>
+                  <Link href={recordHref}>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Record First Consumption
+                  </Link>
+                </Button>
+              </HeldActions>
             </Can>
           </Empty>
         )}

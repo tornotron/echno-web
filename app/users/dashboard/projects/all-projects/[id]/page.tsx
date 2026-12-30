@@ -62,6 +62,7 @@ import {
   Building2,
   Calendar,
   CalendarClock,
+  MessageSquareWarning,
 } from 'lucide-react';
 import {
   ProjectStatus,
@@ -132,8 +133,10 @@ import {
   INSPECTION_CREATE_ACCESS,
   PROJECT_EDIT_ACCESS,
   TASK_CREATE_ACCESS,
+  CLIENT_REMARK_READ_ACCESS,
 } from '@/nav/access/roles';
 import { Can } from '@/components/common/can';
+import { ClientRemarksPanel } from '@/components/shared/client-remarks';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -192,6 +195,7 @@ export default function ProjectDashboardPage() {
   const { allowed: canListEmployees } = useCan(EMPLOYEE_LIST_ACCESS);
   const canManageTeam = canAddMembers && canListEmployees;
   const { allowed: canRemoveMembers } = useCan(PROJECT_TEAM_REMOVE_ACCESS);
+  const { allowed: canReadClientRemarks } = useCan(CLIENT_REMARK_READ_ACCESS);
   const params = useParams();
   const router = useRouter();
   const { moduleIds } = useEnabledModuleIds();
@@ -425,6 +429,15 @@ export default function ProjectDashboardPage() {
             <Building2 className="h-4 w-4" />
             Site structure
           </TabsTrigger>
+          {canReadClientRemarks && (
+            <TabsTrigger
+              value="client-remarks"
+              className="flex items-center gap-1.5"
+            >
+              <MessageSquareWarning className="h-4 w-4" />
+              Client remarks
+            </TabsTrigger>
+          )}
         </TabsList>
 
         {/* ── Overview ─────────────────────────────────────────────────────── */}
@@ -1034,6 +1047,13 @@ export default function ProjectDashboardPage() {
         <TabsContent value="site-structure" className="mt-6">
           <SiteStructureTab projectId={project.id} />
         </TabsContent>
+
+        {/* ── Client remarks ───────────────────────────────────────────────── */}
+        {canReadClientRemarks && (
+          <TabsContent value="client-remarks" className="mt-6">
+            <ClientRemarksPanel projectId={project.id} />
+          </TabsContent>
+        )}
       </Tabs>
 
       {/* Delete Attachment Dialog */}

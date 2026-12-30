@@ -32,6 +32,7 @@ import { getIssueTypeLabel } from '@tornotron/echno-core/issue/types';
 import { routes } from '@/nav';
 import { useCan } from '@/hooks/use-can';
 import { ISSUE_CREATE_ACCESS } from '@/nav/access/roles';
+import { HeldActions } from '@/components/shared/client-remarks';
 
 // ---------------------------------------------------------------------------
 // Issue status helpers
@@ -68,9 +69,17 @@ function getIssueStatusLabel(status: string): string {
 
 interface TaskIssuesTabProps {
   task: Task;
+  /**
+   * Why changes and additions to the task are held by an open client remark,
+   * or null when they are not.
+   */
+  holdMessage?: string | null;
 }
 
-export function TaskIssuesTab({ task }: TaskIssuesTabProps) {
+export function TaskIssuesTab({
+  task,
+  holdMessage = null,
+}: TaskIssuesTabProps) {
   const router = useRouter();
   // Raising an issue is `issues:create` on the access matrix.
   const { allowed: canWrite } = useCan(ISSUE_CREATE_ACCESS);
@@ -93,12 +102,14 @@ export function TaskIssuesTab({ task }: TaskIssuesTabProps) {
             <CardDescription>Issues reported for this task</CardDescription>
           </div>
           {canWrite && (
-            <Link href={reportIssueHref}>
-              <Button size="sm">
-                <Plus className="mr-2 h-4 w-4" />
-                Report Issue
-              </Button>
-            </Link>
+            <HeldActions message={holdMessage}>
+              <Link href={reportIssueHref}>
+                <Button size="sm">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Report Issue
+                </Button>
+              </Link>
+            </HeldActions>
           )}
         </div>
       </CardHeader>
@@ -167,12 +178,14 @@ export function TaskIssuesTab({ task }: TaskIssuesTabProps) {
                 Report an issue to track problems for this task
               </EmptyDescription>
             </EmptyHeader>
-            <Button size="sm" variant="outline" asChild>
-              <Link href={reportIssueHref}>
-                <Plus className="mr-2 h-4 w-4" />
-                Report First Issue
-              </Link>
-            </Button>
+            <HeldActions message={holdMessage}>
+              <Button size="sm" variant="outline" asChild>
+                <Link href={reportIssueHref}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Report First Issue
+                </Link>
+              </Button>
+            </HeldActions>
           </Empty>
         )}
       </CardContent>

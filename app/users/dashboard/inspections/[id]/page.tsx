@@ -84,6 +84,13 @@ import {
 } from '@/types/inspection';
 import { format } from 'date-fns';
 import { AccessGate } from '@/components/common/access-gate';
+import { ClientRemarkItemType } from '@tornotron/echno-core/client-remarks/types';
+import {
+  AddClientRemarkButton,
+  ClientRemarkBanner,
+  HeldActions,
+  useClientRemarkHold,
+} from '@/components/shared/client-remarks';
 
 /** States in which outcomes and photos can still be recorded on the run sheet. */
 const RECORDABLE_STATUSES = new Set<InspectionStatus>([
@@ -213,6 +220,10 @@ function InspectionDetailsPageContent() {
   const { data: inspection, isLoading } = useInspectionById(inspectionId);
   // Editing and running both record through inspections:edit.
   const { allowed: canEdit } = useCan(INSPECTION_EDIT_ACCESS);
+  const hold = useClientRemarkHold(
+    ClientRemarkItemType.inspection,
+    inspectionId
+  );
 
   if (isLoading) {
     return (
@@ -296,31 +307,42 @@ function InspectionDetailsPageContent() {
             inspectionId={inspection.id}
             fileName={inspection.inspectionNumber}
           />
+          <AddClientRemarkButton
+            itemType={ClientRemarkItemType.inspection}
+            itemId={inspection.id}
+          />
           {canEdit && (
-            <Button
-              variant="outline"
-              onClick={() =>
-                router.push(routes.inspections.detail(inspection.id).edit)
-              }
-            >
-              <Edit className="mr-2 h-4 w-4" />
-              Edit
-            </Button>
-          )}
-          {/* The run sheet is where outcomes and photos are recorded, one
-              check point at a time, and where the inspection is completed. */}
-          {canEdit &&
-            RECORDABLE_STATUSES.has(inspection.status) &&
-            inspection.checkItems.length > 0 && (
-              <Button asChild>
-                <Link href={routes.inspections.detail(inspection.id).run}>
-                  <ClipboardCheck className="mr-2 h-4 w-4" />
-                  Record results
-                </Link>
+            <HeldActions message={hold.message}>
+              <Button
+                variant="outline"
+                onClick={() =>
+                  router.push(routes.inspections.detail(inspection.id).edit)
+                }
+              >
+                <Edit className="mr-2 h-4 w-4" />
+                Edit
               </Button>
-            )}
+              {/* The run sheet is where outcomes and photos are recorded, one
+                  check point at a time, and where the inspection is completed. */}
+              {RECORDABLE_STATUSES.has(inspection.status) &&
+                inspection.checkItems.length > 0 && (
+                  <Button asChild>
+                    <Link href={routes.inspections.detail(inspection.id).run}>
+                      <ClipboardCheck className="mr-2 h-4 w-4" />
+                      Record results
+                    </Link>
+                  </Button>
+                )}
+            </HeldActions>
+          )}
         </div>
       </div>
+
+      <ClientRemarkBanner
+        itemType={ClientRemarkItemType.inspection}
+        open={hold.open}
+        canEditItem={canEdit}
+      />
 
       <Tabs defaultValue="overview" className="space-y-4 sm:space-y-6">
         <TabsList>

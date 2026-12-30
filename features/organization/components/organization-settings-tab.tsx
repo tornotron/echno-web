@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { routes } from '@/nav';
 import type { Organization } from '@tornotron/echno-core/organization/types';
 import { DatasetConsentSetting } from './dataset-consent-setting';
+import { ClientRemarksSetting } from './client-remarks-setting';
 
 interface OrganizationSettingsTabProps {
   organization: Organization;
@@ -117,6 +118,15 @@ export function OrganizationSettingsTab({
               Data Sharing
             </h3>
             <DatasetConsentSetting organizationId={organization.id} />
+          </div>
+
+          <Separator />
+
+          <div>
+            <h3 className="mb-4 text-lg font-medium text-zinc-900 dark:text-zinc-100">
+              Client remarks
+            </h3>
+            <ClientRemarksSetting organizationId={organization.id} />
           </div>
 
           <Separator />

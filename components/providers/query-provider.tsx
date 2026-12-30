@@ -1,13 +1,41 @@
 'use client';
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  MutationCache,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 import { useState } from 'react';
+import { readClientRemarkHold } from '@tornotron/echno-core/client-remarks/types';
 import { shouldRetry } from '@/lib/query/retry';
+import { toast } from '@/lib/styles/toast-styles';
+
+/**
+ * Shows the server's refusal of a change held by an open client remark, from
+ * whichever screen made it. Keyed on the remark so a screen's own error toast
+ * for the same failure does not stack a second one.
+ */
+export function toastClientRemarkHold(error: unknown): boolean {
+  const hold = readClientRemarkHold(error);
+  if (!hold) {
+    return false;
+  }
+  toast.error('Open client remark', {
+    id: hold.remarkId ? `client-remark-${hold.remarkId}` : 'client-remark-hold',
+    description: hold.message,
+  });
+  return true;
+}
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
+        mutationCache: new MutationCache({
+          onError: (error) => {
+            toastClientRemarkHold(error);
+          },
+        }),
         defaultOptions: {
           queries: {
             // Data is considered fresh for 60 s; avoids redundant background refetches

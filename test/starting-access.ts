@@ -23,6 +23,8 @@ const BASELINE: Grants = {
   'chat:delete': 'ALL',
   'chat:edit': 'ALL',
   'chat:read': 'ALL',
+  'client-remarks:read': 'ASSIGNED_PROJECTS',
+  'client-remarks:resolve': 'ASSIGNED_PROJECTS',
   'compliance:read': 'ALL',
   'construction:read': 'ALL',
   'document-ingestion:read': 'ALL',

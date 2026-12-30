@@ -96,6 +96,11 @@ interface TaskOverviewTabProps {
   taskId: number;
   onDeleteAttachment: (id: number) => void;
   onOpenIssues: () => void;
+  /**
+   * Why changes and additions to the task are held by an open client remark,
+   * or null when they are not.
+   */
+  holdMessage?: string | null;
 }
 
 export function TaskOverviewTab({
@@ -103,6 +108,7 @@ export function TaskOverviewTab({
   taskId,
   onDeleteAttachment,
   onOpenIssues,
+  holdMessage = null,
 }: TaskOverviewTabProps) {
   const directUpload = useDirectAttachmentUpload();
   const queryClient = useQueryClient();
@@ -378,6 +384,8 @@ export function TaskOverviewTab({
                           <Button
                             variant="ghost"
                             size="icon"
+                            disabled={!!holdMessage}
+                            title={holdMessage ?? undefined}
                             onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();

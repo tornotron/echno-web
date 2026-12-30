@@ -90,6 +90,13 @@ import { BillQuantities } from './BillQuantities';
 import { BillTimeline } from './BillTimeline';
 import { BillStatusChip } from './chips';
 import { useBillingPermissions } from './use-billing-permissions';
+import { ClientRemarkItemType } from '@tornotron/echno-core/client-remarks/types';
+import {
+  AddClientRemarkButton,
+  ClientRemarkBanner,
+  HeldActions,
+  useClientRemarkHold,
+} from '@/components/shared/client-remarks';
 
 function failed(title: string) {
   return (err: unknown) =>
@@ -153,6 +160,7 @@ function BillWorkspace({
   const permissions = useBillingPermissions(bill.projectId);
   const actions = billActions(bill.status, permissions);
   const can = (action: BillAction) => actions.has(action);
+  const hold = useClientRemarkHold(ClientRemarkItemType.bill, bill.id);
 
   const [header, setHeader] = useState<ClaimHeader>(() => claimHeaderOf(bill));
   const [claims, setClaims] = useState<Record<string, string>>({});
@@ -377,8 +385,18 @@ function BillWorkspace({
               <Download className="size-4" />
               {downloading ? 'Preparing...' : 'PDF'}
             </Button>
+            <AddClientRemarkButton
+              itemType={ClientRemarkItemType.bill}
+              itemId={bill.id}
+            />
           </>
         }
+      />
+
+      <ClientRemarkBanner
+        itemType={ClientRemarkItemType.bill}
+        open={hold.open}
+        canEditItem={actions.size > 0}
       />
 
       <BillDetails
@@ -411,59 +429,61 @@ function BillWorkspace({
           )}
           <Stepper bill={bill} />
           <div className="flex flex-wrap gap-2" data-testid="bill-actions">
-            {can('saveClaim') && (
-              <Button variant="outline" onClick={onSaveClaim} disabled={busy}>
-                Save claim
-              </Button>
-            )}
-            {can('submit') && (
-              <Button onClick={onSubmit} disabled={busy}>
-                Submit for measurement
-              </Button>
-            )}
-            {can('saveMeasurement') && (
-              <Button
-                variant="outline"
-                onClick={onSaveMeasurement}
-                disabled={busy}
-              >
-                Save measurement
-              </Button>
-            )}
-            {can('verify') && (
-              <Button onClick={onVerify} disabled={busy}>
-                Verify
-              </Button>
-            )}
-            {can('certify') && (
-              <Button onClick={() => setConfirm('certify')} disabled={busy}>
-                Certify
-              </Button>
-            )}
-            {can('approve') && (
-              <Button onClick={() => setConfirm('approve')} disabled={busy}>
-                Give final approval
-              </Button>
-            )}
-            {can('return') && (
-              <Button
-                variant="outline"
-                onClick={() => setReturning(true)}
-                disabled={busy}
-              >
-                Return for correction
-              </Button>
-            )}
-            {can('cancel') && (
-              <Button
-                variant="ghost"
-                className="text-destructive"
-                onClick={() => setConfirm('cancel')}
-                disabled={busy}
-              >
-                Cancel bill
-              </Button>
-            )}
+            <HeldActions message={actions.size > 0 ? hold.message : null}>
+              {can('saveClaim') && (
+                <Button variant="outline" onClick={onSaveClaim} disabled={busy}>
+                  Save claim
+                </Button>
+              )}
+              {can('submit') && (
+                <Button onClick={onSubmit} disabled={busy}>
+                  Submit for measurement
+                </Button>
+              )}
+              {can('saveMeasurement') && (
+                <Button
+                  variant="outline"
+                  onClick={onSaveMeasurement}
+                  disabled={busy}
+                >
+                  Save measurement
+                </Button>
+              )}
+              {can('verify') && (
+                <Button onClick={onVerify} disabled={busy}>
+                  Verify
+                </Button>
+              )}
+              {can('certify') && (
+                <Button onClick={() => setConfirm('certify')} disabled={busy}>
+                  Certify
+                </Button>
+              )}
+              {can('approve') && (
+                <Button onClick={() => setConfirm('approve')} disabled={busy}>
+                  Give final approval
+                </Button>
+              )}
+              {can('return') && (
+                <Button
+                  variant="outline"
+                  onClick={() => setReturning(true)}
+                  disabled={busy}
+                >
+                  Return for correction
+                </Button>
+              )}
+              {can('cancel') && (
+                <Button
+                  variant="ghost"
+                  className="text-destructive"
+                  onClick={() => setConfirm('cancel')}
+                  disabled={busy}
+                >
+                  Cancel bill
+                </Button>
+              )}
+            </HeldActions>
             {actions.size === 0 &&
               bill.status !== BillStatus.APPROVED &&
               bill.status !== BillStatus.CANCELLED && (
