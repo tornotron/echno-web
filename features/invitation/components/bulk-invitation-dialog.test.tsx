@@ -2,8 +2,10 @@
  * The Excel import of invitations. Pinned: the sheet is read and shown row by
  * row before anything is sent, with each problem beside its row; only the
  * ready rows are sent, with the Employee role and the sender as manager by
- * default; a file the backend could not use sends nothing; and the result
- * shows every row's outcome. Every module replaced here is put back when the
+ * default; a file the backend could not use sends nothing; the result shows
+ * every row's outcome; the chosen file's name goes with the confirm; both
+ * steps offer a CSV of the rows not sent; and the dialog opens on the recent
+ * imports. Every module replaced here is put back when the
  * file ends, because `mock.module` is process-wide.
  *
  * Assertions are on strings, counts and booleans, never on a rendered node: an
@@ -24,6 +26,7 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import * as realEmployeeHooks from '@tornotron/echno-core/employee/hooks';
 import * as realInvitationHooks from '@tornotron/echno-core/member-invitations/hooks';
 import * as realToastStyles from '@/lib/styles/toast-styles';
+import * as realDownload from '@/lib/utils/download';
 import type {
   BulkMemberInvitationPreview,
   BulkMemberInvitationRequest,
@@ -35,7 +38,10 @@ const originals = {
   employee: { ...realEmployeeHooks },
   invitation: { ...realInvitationHooks },
   toast: { ...realToastStyles },
+  download: { ...realDownload },
 };
+
+const downloads: { blob: Blob; name: string }[] = [];
 
 let previewAnswer: BulkMemberInvitationPreview;
 let resultAnswer: BulkMemberInvitationResult;
@@ -49,6 +55,31 @@ mock.module('@tornotron/echno-core/employee/hooks', () => ({
 }));
 mock.module('@tornotron/echno-core/member-invitations/hooks', () => ({
   ...originals.invitation,
+  useBulkMemberInvitationImports: () => ({
+    data: {
+      content: [
+        {
+          id: 'b-1',
+          uploadedAt: new Date('2026-12-29T10:00:00Z'),
+          uploadedByUserId: 7,
+          uploadedByName: 'Asha Menon',
+          fileName: 'site team.xlsx',
+          totalRows: 45,
+          sentCount: 42,
+          failedCount: 1,
+          skippedCount: 2,
+          status: 'PARTIAL',
+        },
+      ],
+      number: 0,
+      size: 5,
+      totalElements: 1,
+      totalPages: 1,
+      hasMore: false,
+    },
+    isLoading: false,
+    isError: false,
+  }),
   useMemberInvitationAssignableRoles: () => ({
     data: [
       {
@@ -87,6 +118,11 @@ mock.module('@tornotron/echno-core/member-invitations/hooks', () => ({
 mock.module('@/lib/styles/toast-styles', () => ({
   toast: { success: () => {}, error: () => {} },
 }));
+mock.module('@/lib/utils/download', () => ({
+  triggerBlobDownload: (blob: Blob, name: string) => {
+    downloads.push({ blob, name });
+  },
+}));
 
 const { BulkInvitationDialog } = await import('./bulk-invitation-dialog');
 
@@ -97,6 +133,7 @@ afterAll(() => {
     () => originals.invitation
   );
   mock.module('@/lib/styles/toast-styles', () => originals.toast);
+  mock.module('@/lib/utils/download', () => originals.download);
 });
 
 const PREVIEW: BulkMemberInvitationPreview = {
@@ -190,6 +227,7 @@ beforeEach(() => {
   };
   previewed.length = 0;
   sent.length = 0;
+  downloads.length = 0;
 });
 afterEach(cleanup);
 
@@ -281,5 +319,74 @@ describe('BulkInvitationDialog', () => {
     expect(sendButton(screen).disabled).toBe(true);
     fireEvent.click(sendButton(screen));
     expect(sent.length).toBe(0);
+  });
+
+  test('the dialog opens on the recent imports, and they make way for the preview', () => {
+    const screen = open();
+
+    const recent = screen.getByTestId('bulk-invitation-recent-imports');
+    expect(recent.textContent).toContain('Recent imports');
+    expect(screen.getByTestId('bulk-import-b-1').textContent).toContain(
+      'site team.xlsx'
+    );
+    expect(screen.getByTestId('bulk-import-b-1').textContent).toContain(
+      'Asha Menon'
+    );
+
+    choose(screen);
+    expect(screen.queryByTestId('bulk-invitation-recent-imports')).toBeNull();
+  });
+
+  test('the confirm carries the chosen file name', () => {
+    const screen = open();
+    choose(screen);
+    fireEvent.click(sendButton(screen));
+
+    expect(sent[0].fileName).toBe('people.xlsx');
+  });
+
+  test('the preview offers a report of the rows that are not ready', async () => {
+    const screen = open();
+    expect(screen.queryByTestId('bulk-invitation-error-report')).toBeNull();
+    choose(screen);
+    fireEvent.click(screen.getByTestId('bulk-invitation-error-report'));
+
+    expect(downloads.length).toBe(1);
+    expect(downloads[0].name).toBe('people-errors.csv');
+    const text = await downloads[0].blob.text();
+    const lines = text.replace(/^\uFEFF/, '').split('\n');
+    expect(lines.length).toBe(3);
+    expect(lines[1]).toContain('"3"');
+    expect(lines[1]).toContain('Name is empty.');
+    expect(lines[2]).toContain('"4"');
+  });
+
+  test('the result offers a report of every row not sent', async () => {
+    const screen = open();
+    choose(screen);
+    fireEvent.click(sendButton(screen));
+    fireEvent.click(screen.getByTestId('bulk-invitation-error-report'));
+
+    const text = await downloads[0].blob.text();
+    const rows = text
+      .replace(/^\uFEFF/, '')
+      .split('\n')
+      .slice(1)
+      .map((line) => line.split(',')[0]);
+    expect(rows).toEqual(['"3"', '"4"', '"5"']);
+    expect(text).toContain('Try this row again.');
+  });
+
+  test('a preview with every row ready offers no report', () => {
+    previewAnswer = {
+      ...PREVIEW,
+      rows: PREVIEW.rows.filter((row) => row.status === 'READY'),
+      invalidCount: 0,
+      skippedCount: 0,
+    };
+    const screen = open();
+    choose(screen);
+
+    expect(screen.queryByTestId('bulk-invitation-error-report')).toBeNull();
   });
 });

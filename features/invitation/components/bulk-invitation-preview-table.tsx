@@ -1,7 +1,4 @@
-import type {
-  BulkMemberInvitationPreview,
-  BulkMemberInvitationRowStatus,
-} from '@tornotron/echno-core/member-invitations/types';
+import type { BulkMemberInvitationPreview } from '@tornotron/echno-core/member-invitations/types';
 import { Badge } from '@/components/shadcn/badge';
 import {
   Table,
@@ -11,14 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/shadcn/table';
-
-const STATUS_LABELS: Record<BulkMemberInvitationRowStatus, string> = {
-  READY: 'Ready',
-  INVALID: 'Fix in the sheet',
-  ALREADY_MEMBER: 'Already an employee',
-  ALREADY_INVITED: 'Already invited',
-  UNKNOWN: 'Will not be sent',
-};
+import { ROW_STATUS_LABELS } from '../lib/bulk-invitation-error-report';
 
 /**
  * The people read from an uploaded sheet, row by row, with what is wrong with
@@ -90,7 +80,7 @@ export function BulkInvitationPreviewTable({
                     <Badge
                       variant={row.status === 'READY' ? 'outline' : 'secondary'}
                     >
-                      {STATUS_LABELS[row.status]}
+                      {ROW_STATUS_LABELS[row.status]}
                     </Badge>
                     {row.errors.length > 0 && (
                       <ul
