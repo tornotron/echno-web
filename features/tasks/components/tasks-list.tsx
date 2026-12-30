@@ -1,5 +1,9 @@
 'use client';
 
+import {
+  isOpenTaskWithStatus,
+  isTaskComplete,
+} from '@/lib/tasks/is-task-complete';
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Pagination } from '@/components/common';
@@ -151,15 +155,13 @@ export function TasksList({ tasks, projects }: TasksListProps) {
   );
 
   const totalTasks = filteredTasks.length;
-  const upcomingTasks = filteredTasks.filter(
-    (t) => t.status === TaskStatus.upcoming
+  const upcomingTasks = filteredTasks.filter((t) =>
+    isOpenTaskWithStatus(t, TaskStatus.upcoming)
   ).length;
-  const onGoingTasks = filteredTasks.filter(
-    (t) => t.status === TaskStatus.onGoing
+  const onGoingTasks = filteredTasks.filter((t) =>
+    isOpenTaskWithStatus(t, TaskStatus.onGoing)
   ).length;
-  const completedTasks = filteredTasks.filter(
-    (t) => t.status === TaskStatus.completed
-  ).length;
+  const completedTasks = filteredTasks.filter((t) => isTaskComplete(t)).length;
 
   return (
     <div className="space-y-4 sm:space-y-6">

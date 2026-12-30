@@ -1,5 +1,6 @@
 'use client';
 
+import { isTaskComplete } from '@/lib/tasks/is-task-complete';
 import { TrendingUp } from 'lucide-react';
 import {
   Card,
@@ -32,7 +33,6 @@ import {
   isAfter,
   startOfMonth,
 } from 'date-fns';
-import { TaskStatus } from '@tornotron/echno-core/task/types';
 import type { Project } from '@tornotron/echno-core/project/types';
 
 function generateSCurveData(project: Project) {
@@ -63,18 +63,16 @@ function generateSCurveData(project: Project) {
 
     let actual: number | null = null;
     if (!isAfter(cursor, today)) {
-      const completedByDate = tasks.filter(
-        (t) =>
-          t.status === TaskStatus.completed &&
-          t.endDate &&
-          !isAfter(t.endDate, cursor)
-      ).length;
+      const countedByDate = (task: (typeof tasks)[number]) =>
+        isTaskComplete(task) &&
+        !!task.endDate &&
+        !isAfter(task.endDate, cursor);
+      const completedByDate = tasks.filter((t) => countedByDate(t)).length;
       let partialProgress = 0;
       for (const t of tasks) {
-        if (t.status === TaskStatus.completed || !t.startDate || !t.endDate)
-          continue;
+        if (countedByDate(t) || !t.startDate || !t.endDate) continue;
         if (isAfter(t.startDate, cursor)) continue;
-        partialProgress += t.progress;
+        partialProgress += isTaskComplete(t) ? 100 : t.progress;
       }
       actual =
         tasks.length > 0
@@ -155,9 +153,7 @@ export function SCurveTab({ project }: SCurveTabProps) {
     tasks.length > 0
       ? Math.round(tasks.reduce((s, t) => s + t.progress, 0) / tasks.length)
       : 0;
-  const completedCount = tasks.filter(
-    (t) => t.status === TaskStatus.completed
-  ).length;
+  const completedCount = tasks.filter((t) => isTaskComplete(t)).length;
 
   return (
     <div className="space-y-4">

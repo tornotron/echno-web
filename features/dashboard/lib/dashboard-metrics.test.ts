@@ -122,6 +122,8 @@ describe('figures from real records', () => {
         task(1, TaskStatus.onGoing, '2026-09-01'),
         task(2, TaskStatus.completed, '2026-09-01'),
         task(3, TaskStatus.onGoing, '2026-12-01'),
+        // At 100% but never marked Completed: finished, so not overdue.
+        { ...task(4, TaskStatus.onGoing, '2026-09-01'), progress: 100 },
       ],
       [
         issue(9, IssueStatus.open, IssuePriority.critical),

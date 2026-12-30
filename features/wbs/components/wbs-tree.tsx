@@ -1,5 +1,6 @@
 'use client';
 
+import { isTaskComplete } from '@/lib/tasks/is-task-complete';
 import { useState, useMemo } from 'react';
 import {
   ChevronRight,
@@ -65,8 +66,7 @@ function groupByCategory(tasks: Task[]): CategoryGroup[] {
     id: name,
     name,
     tasks: groupTasks,
-    completedCount: groupTasks.filter((t) => t.status === TaskStatus.completed)
-      .length,
+    completedCount: groupTasks.filter((t) => isTaskComplete(t)).length,
     totalProgress:
       groupTasks.length > 0
         ? Math.round(
@@ -388,9 +388,7 @@ export function WBSTree({ tasks }: WBSTreeProps) {
   );
 
   const totalTasks = tasks.length;
-  const completedTasks = tasks.filter(
-    (t) => t.status === TaskStatus.completed
-  ).length;
+  const completedTasks = tasks.filter((t) => isTaskComplete(t)).length;
   const overallProgress =
     totalTasks > 0
       ? Math.round(tasks.reduce((sum, t) => sum + t.progress, 0) / totalTasks)
