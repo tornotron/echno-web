@@ -169,9 +169,11 @@ export function PaymentReversalTable({
                 </div>
               </TableCell>
               <TableCell className="max-w-md">
-                <p className="line-clamp-2 text-sm">{reversal.reason}</p>
+                <p className="text-sm break-words whitespace-pre-wrap">
+                  {reversal.reason}
+                </p>
                 {reversal.decisionNote && (
-                  <p className="text-muted-foreground line-clamp-2 text-xs">
+                  <p className="text-muted-foreground text-xs break-words whitespace-pre-wrap">
                     {reversal.decisionNote}
                   </p>
                 )}
