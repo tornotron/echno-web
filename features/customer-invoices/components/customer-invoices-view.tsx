@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   useCancelInvoice,
@@ -145,7 +145,16 @@ function statusBadge(status: InvoiceStatus) {
  * The backend's refusals are applied before the request rather than after it:
  * see `../invoice-action-gates`.
  */
-export function CustomerInvoicesView() {
+export function CustomerInvoicesView({
+  renderInvoiceDetail,
+}: {
+  /**
+   * More of an invoice to show under its lines while its row is open, such
+   * as the payments received against it. Passed in by the page, since this
+   * feature does not reach into another.
+   */
+  renderInvoiceDetail?: (invoice: Invoice) => ReactNode;
+} = {}) {
   const queryClient = useQueryClient();
   // Issuing an invoice is finance:approve, cancelling one finance:edit.
   const { allowed: canIssue } = useCan(FINANCE_APPROVE_ACCESS);
@@ -456,6 +465,8 @@ export function CustomerInvoicesView() {
                                 </TableBody>
                               </Table>
                             )}
+
+                            {renderInvoiceDetail?.(invoice)}
 
                             {cancelGate.visible && cancelGate.reason && (
                               <p className="text-sm text-zinc-500 dark:text-zinc-400">

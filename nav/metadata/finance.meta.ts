@@ -12,6 +12,7 @@ import {
   BookOpen,
   Banknote,
   Undo2,
+  HandCoins,
 } from 'lucide-react';
 import type { MetadataRegistry, RouteMetadata } from '../types';
 import {
@@ -92,12 +93,13 @@ export const financeMetadata = {
   },
 
   // ── customer payments (receipts against customer invoices) ─────────────────
-  // No list page: the backend serves no list of these payments. A payment is
-  // opened from the journal entry it posted or from its reversal request.
   'finance-customer-payments': {
     label: 'Customer Payments',
-    sidebarHidden: true,
-    nonInteractive: true,
+    icon: HandCoins,
+    description:
+      'Payments received from customers and the invoices each one settled.',
+    order: 4.5,
+    access: FINANCE_LEDGER_ACCESS,
   },
   'finance-customer-payments-[id]': {
     access: FINANCE_LEDGER_ACCESS,

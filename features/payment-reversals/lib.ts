@@ -20,12 +20,14 @@ import {
  * Where the payment a reversal names can be opened, with the gate of that
  * page, or undefined when it has no page of its own.
  *
- * A contractor bill payment is shown on its bill, and the request does not
- * carry the bill's id, so the row names the payment without linking it.
+ * A contractor bill payment is shown on the bill it pays, which the request
+ * names in `billId`. Any member reads a bill, so that link carries no gate.
+ * A request from a backend that predates `billId` names no bill, and the row
+ * shows the payment without a link.
  */
 export function paymentLink(
-  reversal: Pick<PaymentReversal, 'paymentType' | 'paymentId'>
-): { href: string; access: AccessConfig } | undefined {
+  reversal: Pick<PaymentReversal, 'paymentType' | 'paymentId' | 'billId'>
+): { href: string; access?: AccessConfig } | undefined {
   switch (reversal.paymentType) {
     case ReversiblePaymentType.customerReceipt: {
       return {
@@ -40,7 +42,11 @@ export function paymentLink(
       };
     }
     case ReversiblePaymentType.contractBillPayment: {
-      return undefined;
+      return reversal.billId
+        ? {
+            href: routes.inspections.billing.bills.detail(reversal.billId).href,
+          }
+        : undefined;
     }
   }
 }

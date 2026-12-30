@@ -5,8 +5,9 @@
  * approval sees it on a request waiting for one. Clicking a button hands the
  * row and the decision to the page.
  *
- * Contractor bill payments are used throughout because their rows carry no
- * link, so the table renders without the access queries a link reads.
+ * Contractor bill payments are used throughout because their rows link to
+ * the bill without a gate, so the table renders without the access queries a
+ * gated link reads.
  */
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
@@ -16,6 +17,7 @@ import {
   type PaymentReversal,
 } from '@tornotron/echno-core/payment-reversals/types';
 
+import { routes } from '@/nav';
 import { PaymentReversalTable } from './payment-reversal-table';
 import type { PaymentReversalReader } from '../lib';
 
@@ -162,6 +164,24 @@ describe('the actions on each row', () => {
     expect(text.includes('Ravi Kumar')).toBe(true);
     expect(text.includes('Paid to the wrong account')).toBe(true);
     expect(text.includes('Pending')).toBe(true);
+  });
+
+  test('a contractor bill payment links to the bill it pays', () => {
+    const billId = 'b1b2c3d4-0000-4000-8000-000000000009';
+    show([reversal({ billId })], { userId: FINANCE_MANAGER });
+    const link = document.body.querySelector('a');
+    expect(link?.textContent).toBe('BILL-0042 / UTR123');
+    expect(link?.getAttribute('href')).toBe(
+      routes.inspections.billing.bills.detail(billId).href
+    );
+  });
+
+  test('without a bill id the payment is named and not linked', () => {
+    show([reversal()], { userId: FINANCE_MANAGER });
+    expect(document.body.querySelector('a')).toBeNull();
+    expect(document.body.textContent?.includes('BILL-0042 / UTR123')).toBe(
+      true
+    );
   });
 
   test('an empty page says so', () => {

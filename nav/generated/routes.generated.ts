@@ -201,7 +201,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/finance/customer-payments',
         isDynamic: false,
         isCatchAll: false,
-        hasPage: false,
+        hasPage: true,
         children: [
             {
               id: 'finance-customer-payments-[id]',
