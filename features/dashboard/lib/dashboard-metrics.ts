@@ -3,6 +3,7 @@
  * actually holds. Every function here returns an empty result for an empty
  * input, so a new organization sees an empty state and never a sample figure.
  */
+import { isTaskComplete } from '@/lib/tasks/is-task-complete';
 import {
   getProjectStatusLabel,
   type Project,
@@ -163,7 +164,7 @@ export function itemsNeedingAttention(
   const overdue: AttentionItem[] = tasks
     .filter(
       (t) =>
-        t.status !== TaskStatus.completed &&
+        !isTaskComplete(t) &&
         t.endDate instanceof Date &&
         time(t.endDate) > 0 &&
         time(t.endDate) < todayStart

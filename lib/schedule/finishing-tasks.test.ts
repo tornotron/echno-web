@@ -5,7 +5,11 @@ import { markFinishingTasks } from './finishing-tasks';
 function task(
   id: number,
   end: string | undefined,
-  options: { start?: string | null; status?: TaskStatus } = {}
+  options: {
+    start?: string | null;
+    status?: TaskStatus;
+    progress?: number;
+  } = {}
 ): Task {
   const start = options.start === undefined ? '2026-03-01' : options.start;
   return {
@@ -13,7 +17,7 @@ function task(
     projectId: 1,
     title: `Task ${id}`,
     status: options.status ?? TaskStatus.upcoming,
-    progress: 0,
+    progress: options.progress ?? 0,
     startDate: start ? new Date(`${start}T00:00:00Z`) : undefined,
     endDate: end ? new Date(`${end}T00:00:00Z`) : undefined,
   } as Task;
@@ -40,6 +44,18 @@ describe('markFinishingTasks', () => {
     expect(result.tasks[0]!.setsFinish).toBe(false);
     expect(result.tasks[0]!.endsNearFinish).toBe(false);
     expect(result.tasks[1]!.endsNearFinish).toBe(true);
+  });
+
+  test('a task at 100% not marked Completed is never marked', () => {
+    const result = markFinishingTasks([
+      task(1, '2026-03-30', { progress: 100 }),
+      task(2, '2026-03-28', { progress: 100 }),
+      task(3, '2026-03-26'),
+    ]);
+    expect(result.finishCount).toBe(0);
+    expect(result.tasks[0]!.setsFinish).toBe(false);
+    expect(result.tasks[1]!.endsNearFinish).toBe(false);
+    expect(result.tasks[2]!.endsNearFinish).toBe(true);
   });
 
   test('a project with every task completed has nothing setting the finish', () => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { isTaskComplete } from '@/lib/tasks/is-task-complete';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import {
@@ -31,7 +32,7 @@ import Link from 'next/link';
 import { routes } from '@/nav';
 import { employeeFilterHref } from '@/hooks/use-employee-filter';
 import { differenceInCalendarDays, format } from 'date-fns';
-import { TaskStatus, type Task } from '@tornotron/echno-core/task/types';
+import { type Task } from '@tornotron/echno-core/task/types';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
 import {
   AttachmentType,
@@ -114,7 +115,7 @@ export function TaskOverviewTab({
     : undefined;
   // A completed task has nothing left to count down to.
   const daysLeft =
-    task.endDate && task.status !== TaskStatus.completed
+    task.endDate && !isTaskComplete(task)
       ? differenceInCalendarDays(task.endDate, new Date())
       : undefined;
 
@@ -216,7 +217,7 @@ export function TaskOverviewTab({
           label="Progress"
           icon={TrendingUp}
           value={`${task.progress}%`}
-          tone={task.status === TaskStatus.completed ? 'green' : 'blue'}
+          tone={isTaskComplete(task) ? 'green' : 'blue'}
           hint={
             <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
               <div

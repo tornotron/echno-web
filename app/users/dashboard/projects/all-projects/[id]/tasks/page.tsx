@@ -1,5 +1,9 @@
 'use client';
 
+import {
+  isOpenTaskWithStatus,
+  isTaskComplete,
+} from '@/lib/tasks/is-task-complete';
 import { useState, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { useProject } from '@tornotron/echno-core/project/hooks';
@@ -89,15 +93,13 @@ export default function ProjectTasksPage() {
   );
 
   const totalTasks = projectTasks.length;
-  const upcomingTasks = projectTasks.filter(
-    (t) => t.status === TaskStatus.upcoming
+  const upcomingTasks = projectTasks.filter((t) =>
+    isOpenTaskWithStatus(t, TaskStatus.upcoming)
   ).length;
-  const onGoingTasks = projectTasks.filter(
-    (t) => t.status === TaskStatus.onGoing
+  const onGoingTasks = projectTasks.filter((t) =>
+    isOpenTaskWithStatus(t, TaskStatus.onGoing)
   ).length;
-  const completedTasks = projectTasks.filter(
-    (t) => t.status === TaskStatus.completed
-  ).length;
+  const completedTasks = projectTasks.filter((t) => isTaskComplete(t)).length;
 
   const hasActiveFilters = Boolean(
     searchQuery || statusFilter !== 'all' || chip

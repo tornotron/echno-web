@@ -1,5 +1,6 @@
+import { isTaskComplete } from '@/lib/tasks/is-task-complete';
 import { addDays } from 'date-fns';
-import { TaskStatus, type Task } from '@tornotron/echno-core/task/types';
+import { type Task } from '@tornotron/echno-core/task/types';
 
 /** A task with the two finish marks the Schedule tab shows. */
 export type FinishMarkedTask = Task & {
@@ -56,7 +57,7 @@ export function markFinishingTasks(tasks: Task[]): FinishSummary {
 
   let finishCount = 0;
   const marked = tasks.map((task) => {
-    const open = isCharted(task) && task.status !== TaskStatus.completed;
+    const open = isCharted(task) && !isTaskComplete(task);
     const setsFinish = open && task.endDate! >= projectEnd;
     const endsNearFinish = open && !setsFinish && task.endDate! >= nearFinish;
     if (setsFinish) finishCount += 1;

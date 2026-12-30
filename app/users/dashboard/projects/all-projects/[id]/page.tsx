@@ -1,5 +1,9 @@
 'use client';
 
+import {
+  isOpenTaskWithStatus,
+  isTaskComplete,
+} from '@/lib/tasks/is-task-complete';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -318,12 +322,13 @@ export default function ProjectDashboardPage() {
 
   const taskStats = {
     total: resolvedTasks.length,
-    upcoming: resolvedTasks.filter((t) => t.status === TaskStatus.upcoming)
-      .length,
-    onGoing: resolvedTasks.filter((t) => t.status === TaskStatus.onGoing)
-      .length,
-    completed: resolvedTasks.filter((t) => t.status === TaskStatus.completed)
-      .length,
+    upcoming: resolvedTasks.filter((t) =>
+      isOpenTaskWithStatus(t, TaskStatus.upcoming)
+    ).length,
+    onGoing: resolvedTasks.filter((t) =>
+      isOpenTaskWithStatus(t, TaskStatus.onGoing)
+    ).length,
+    completed: resolvedTasks.filter((t) => isTaskComplete(t)).length,
   };
   const issueStats = {
     total: resolvedIssues.length,

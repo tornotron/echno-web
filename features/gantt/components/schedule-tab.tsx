@@ -1,5 +1,6 @@
 'use client';
 
+import { isTaskComplete } from '@/lib/tasks/is-task-complete';
 import { GanttChart as GanttIcon, AlertCircle } from 'lucide-react';
 import {
   Card,
@@ -12,7 +13,6 @@ import { useRescheduleTask } from '../hooks/use-reschedule-task';
 import { useCan } from '@/hooks/use-can';
 import { TASK_EDIT_ACCESS } from '@/nav/access/roles';
 import type { Project } from '@tornotron/echno-core/project/types';
-import { TaskStatus } from '@tornotron/echno-core/task/types';
 import { markFinishingTasks } from '@/lib/schedule/finishing-tasks';
 
 interface ScheduleTabProps {
@@ -83,8 +83,7 @@ export function ScheduleTab({ project }: ScheduleTabProps) {
             { label: 'With Dates', value: tasksWithDates.length },
             {
               label: 'Completed',
-              value: tasks.filter((t) => t.status === TaskStatus.completed)
-                .length,
+              value: tasks.filter((t) => isTaskComplete(t)).length,
             },
             { label: 'Set the Finish Date', value: finishCount },
           ].map((s) => (

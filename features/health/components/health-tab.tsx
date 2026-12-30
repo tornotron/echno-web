@@ -1,6 +1,10 @@
 'use client';
 
 import {
+  isOpenTaskWithStatus,
+  isTaskComplete,
+} from '@/lib/tasks/is-task-complete';
+import {
   Calendar,
   CheckCircle2,
   AlertTriangle,
@@ -90,11 +94,9 @@ interface HealthTabProps {
 export function HealthTab({ project }: HealthTabProps) {
   const tasks = project.tasks ?? [];
   const totalTasks = tasks.length;
-  const completedTasks = tasks.filter(
-    (t) => t.status === TaskStatus.completed
-  ).length;
-  const onHoldTasks = tasks.filter(
-    (t) => t.status === TaskStatus.onHold
+  const completedTasks = tasks.filter((t) => isTaskComplete(t)).length;
+  const onHoldTasks = tasks.filter((t) =>
+    isOpenTaskWithStatus(t, TaskStatus.onHold)
   ).length;
   const totalIssues = tasks.reduce((n, t) => n + (t.issues?.length ?? 0), 0);
   const completionRate =
@@ -299,7 +301,8 @@ export function HealthTab({ project }: HealthTabProps) {
             <DetailRow
               label="In progress"
               value={String(
-                tasks.filter((t) => t.status === TaskStatus.onGoing).length
+                tasks.filter((t) => isOpenTaskWithStatus(t, TaskStatus.onGoing))
+                  .length
               )}
               color="blue"
             />

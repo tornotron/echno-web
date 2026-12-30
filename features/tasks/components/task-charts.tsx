@@ -1,5 +1,6 @@
 'use client';
 
+import { isTaskComplete } from '@/lib/tasks/is-task-complete';
 import { useMemo, useState } from 'react';
 import {
   AreaChart,
@@ -33,7 +34,6 @@ import {
   SelectValue,
 } from '@/components/shadcn/select';
 import { cn } from '@/lib/utils/index';
-import { TaskStatus } from '@tornotron/echno-core/task/types';
 import type { Task } from '@tornotron/echno-core/task/types';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -132,7 +132,7 @@ function buildActivityTimeline(
       return d ? d >= start && d <= end : false;
     }).length,
     completed: tasks.filter((t) => {
-      if (t.status !== TaskStatus.completed) return false;
+      if (!isTaskComplete(t)) return false;
       const d = t.updatedAt ?? t.endDate;
       return d ? d >= start && d <= end : false;
     }).length,
@@ -157,7 +157,7 @@ function buildHealthRadar(tasks: Task[]) {
   const n = tasks.length;
 
   const completedPct = Math.round(
-    (tasks.filter((t) => t.status === TaskStatus.completed).length / n) * 100
+    (tasks.filter((t) => isTaskComplete(t)).length / n) * 100
   );
   const staffedPct = Math.round(
     (tasks.filter((t) => (t.assignees?.length ?? 0) > 0).length / n) * 100

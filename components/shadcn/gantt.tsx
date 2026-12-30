@@ -1,5 +1,6 @@
 'use client';
 
+import { isTaskComplete } from '@/lib/tasks/is-task-complete';
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import {
@@ -73,6 +74,7 @@ function markFinishingTasks(tasks: Task[]): ProjectGanttTask[] {
 function getTaskDisplayColor(task: ProjectGanttTask): string {
   if (task.setsFinish) return '#EF4444';
   if (task.endsNearFinish) return '#F59E0B';
+  if (isTaskComplete(task)) return STATUS_COLORS[TaskStatus.completed];
   return STATUS_COLORS[task.status] ?? '#94A3B8';
 }
 
@@ -193,7 +195,7 @@ function buildWbsGroups(
       const task = taskByGanttId.get(item.id);
       if (!task) continue;
       sumProgress += task.progress;
-      if (task.status === TaskStatus.completed) done += 1;
+      if (isTaskComplete(task)) done += 1;
     }
 
     groups.push({
