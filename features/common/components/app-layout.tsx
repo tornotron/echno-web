@@ -21,6 +21,7 @@ import { useRouter } from 'next/navigation';
 import { useUser } from '@tornotron/echno-core/user/hooks';
 import { useOrganizationSummaries } from '@tornotron/echno-core/organization/hooks';
 import { useBreadcrumbData } from '@/hooks/use-breadcrumb-data';
+import { useChatUnreadCount } from '@/hooks/chat/use-chat-rooms';
 import { inspectionListPath } from '@/lib/utils/breadcrumb-utils';
 import { Suspense, useEffect } from 'react';
 import { routes } from '@/nav';
@@ -49,6 +50,10 @@ function AppLayoutContent({ children, floatingChat }: AppLayoutProps) {
   // Fetch data for breadcrumbs using custom hook
   const breadcrumbData = useBreadcrumbData();
 
+  const chatUnreadCount = useChatUnreadCount(
+    organizations?.find((o) => o.id === user?.defaultOrganizationId)?.id
+  );
+
   // Route a user with zero organization memberships to first-run onboarding.
   // The check is strictly membership-based: a user who belongs to at least one
   // organization is unaffected (the OrganizationProvider selects and persists
@@ -66,6 +71,7 @@ function AppLayoutContent({ children, floatingChat }: AppLayoutProps) {
     <>
       <CommandPalette />
       <AppSidebar
+        chatUnreadCount={chatUnreadCount}
         activePathHint={inspectionListPath(breadcrumbData.inspectionCategory)}
       />
 
