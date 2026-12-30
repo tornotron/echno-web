@@ -83,10 +83,12 @@ export function BulkInvitationDialog({
   const [read, setRead] = useState<BulkMemberInvitationPreview | null>(null);
   const [result, setResult] = useState<BulkMemberInvitationResult | null>(null);
   const [downloading, setDownloading] = useState(false);
+  const [chosenName, setChosenName] = useState<string | null>(null);
 
   const reset = () => {
     setRead(null);
     setResult(null);
+    setChosenName(null);
     setManagerError(null);
     preview.reset?.();
     invite.reset?.();
@@ -114,6 +116,7 @@ export function BulkInvitationDialog({
   const choose = (file: File | null) => {
     setRead(null);
     setResult(null);
+    setChosenName(file?.name ?? null);
     if (!file) return;
     preview.mutate(file, {
       onSuccess: setRead,
@@ -275,9 +278,19 @@ export function BulkInvitationDialog({
               <Input
                 id="bulk-invitation-file"
                 type="file"
+                disabled={invite.isPending}
                 accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
-                onChange={(e) => choose(e.target.files?.[0] ?? null)}
+                onChange={(e) => {
+                  choose(e.target.files?.[0] ?? null);
+                  // Cleared so choosing the same file again (after a fix or a failed read) fires change.
+                  e.target.value = '';
+                }}
               />
+              {chosenName && (
+                <p className="text-muted-foreground text-sm">
+                  Selected: {chosenName}
+                </p>
+              )}
             </div>
 
             {preview.isPending && (
