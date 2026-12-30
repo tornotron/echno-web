@@ -191,8 +191,8 @@ export default function VendorDetailPage(
       config={VENDOR_READ_ACCESS}
       subject="view vendors"
       allowed="roles your organization has given this permission"
-      backHref={routes.thirdParty.href}
-      backLabel="Back to Third Party"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <VendorDetailPageContent {...props} />
     </AccessGate>

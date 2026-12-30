@@ -151,8 +151,8 @@ export default function EditStockAdjustmentPage(
       config={STOCK_ADJUSTMENT_EDIT_ACCESS}
       subject="edit stock adjustments"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <EditStockAdjustmentPageContent {...props} />
     </AccessGate>

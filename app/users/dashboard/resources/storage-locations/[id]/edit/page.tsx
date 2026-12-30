@@ -215,8 +215,8 @@ export default function EditLocationPage() {
       config={STORAGE_LOCATION_EDIT_ACCESS}
       subject="edit storage locations"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <EditLocationPageContent />
     </AccessGate>

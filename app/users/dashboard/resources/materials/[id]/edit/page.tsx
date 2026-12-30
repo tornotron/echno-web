@@ -128,8 +128,8 @@ export default function EditMaterialPage(
       config={MATERIALS_EDIT_ACCESS}
       subject="edit materials"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <EditMaterialPageContent {...props} />
     </AccessGate>

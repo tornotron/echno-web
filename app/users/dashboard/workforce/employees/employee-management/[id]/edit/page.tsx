@@ -70,8 +70,8 @@ export default function EditEmployeePage(props: EditEmployeePageProps) {
   const gate = {
     subject: 'edit this employee',
     allowed: 'roles your organization has given this permission',
-    backHref: routes.workforce.href,
-    backLabel: 'Back to Workforce',
+    backHref: routes.href,
+    backLabel: 'Back to Home',
   };
 
   // The form loads the record from the employee directory, so it asks for

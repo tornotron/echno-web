@@ -65,8 +65,8 @@ export default function VendorEditPage(
       config={VENDOR_EDIT_ACCESS}
       subject="edit vendors"
       allowed="roles your organization has given this permission"
-      backHref={routes.thirdParty.href}
-      backLabel="Back to Third Party"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <VendorEditPageContent {...props} />
     </AccessGate>

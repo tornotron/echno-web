@@ -281,8 +281,8 @@ export default function NewSiteTransferPage() {
       config={SITE_TRANSFER_CREATE_ACCESS}
       subject="raise site transfers"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <NewSiteTransferPageContent />
     </AccessGate>

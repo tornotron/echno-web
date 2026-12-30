@@ -255,8 +255,8 @@ export default function PurchaseOrderDetailPage(
       config={PURCHASE_ORDERS_READ_ACCESS}
       subject="view purchase orders"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <PurchaseOrderDetailPageContent {...props} />
     </AccessGate>

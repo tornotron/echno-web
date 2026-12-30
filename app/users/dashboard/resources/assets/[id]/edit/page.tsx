@@ -104,8 +104,8 @@ export default function EditAssetPage() {
       config={ASSET_EDIT_ACCESS}
       subject="edit assets"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <EditAssetPageContent />
     </AccessGate>

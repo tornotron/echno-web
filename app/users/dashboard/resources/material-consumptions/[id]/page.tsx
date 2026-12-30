@@ -211,8 +211,8 @@ export default function MaterialConsumptionDetailPage(
       config={MATERIAL_CONSUMPTION_READ_ACCESS}
       subject="view material consumption"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <MaterialConsumptionDetailPageContent {...props} />
     </AccessGate>

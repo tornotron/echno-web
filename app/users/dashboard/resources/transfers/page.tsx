@@ -246,8 +246,8 @@ export default function SiteTransfersPage() {
       config={SITE_TRANSFER_READ_ACCESS}
       subject="view site transfers"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <SiteTransfersPageContent />
     </AccessGate>

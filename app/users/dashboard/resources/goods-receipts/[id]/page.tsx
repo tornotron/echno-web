@@ -204,8 +204,8 @@ export default function GRNDetailPage(
       config={GOODS_RECEIPTS_READ_ACCESS}
       subject="view goods receipts"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <GRNDetailPageContent {...props} />
     </AccessGate>

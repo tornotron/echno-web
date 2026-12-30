@@ -309,8 +309,8 @@ export default function VendorNewPage() {
       config={VENDOR_CREATE_ACCESS}
       subject="create vendors"
       allowed="roles your organization has given this permission"
-      backHref={routes.thirdParty.href}
-      backLabel="Back to Third Party"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <VendorNewPageContent />
     </AccessGate>

@@ -207,8 +207,8 @@ export default function NewGRNPage() {
       config={GOODS_RECEIPTS_CREATE_ACCESS}
       subject="record goods receipts"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <NewGRNPageContent />
     </AccessGate>

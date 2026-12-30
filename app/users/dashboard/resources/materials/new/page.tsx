@@ -89,8 +89,8 @@ export default function NewMaterialPage() {
       config={MATERIALS_CREATE_ACCESS}
       subject="add materials"
       allowed="roles your organization has given this permission"
-      backHref={routes.resources.href}
-      backLabel="Back to Resources"
+      backHref={routes.href}
+      backLabel="Back to Home"
     >
       <NewMaterialPageContent />
     </AccessGate>
