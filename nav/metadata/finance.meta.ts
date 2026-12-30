@@ -11,6 +11,7 @@ import {
   Settings,
   BookOpen,
   Banknote,
+  Undo2,
 } from 'lucide-react';
 import type { MetadataRegistry, RouteMetadata } from '../types';
 import {
@@ -21,6 +22,7 @@ import {
   PAYABLES_ACCESS,
   EXPENSE_CREATE_ACCESS,
   EXPENSE_EDIT_ACCESS,
+  PAYMENT_REVERSALS_READ_ACCESS,
 } from '../access/roles';
 
 /**
@@ -87,6 +89,32 @@ export const financeMetadata = {
     hideWhenLocked: true,
     label: 'Edit',
     sidebarHidden: true,
+  },
+
+  // ── customer payments (receipts against customer invoices) ─────────────────
+  // No list page: the backend serves no list of these payments. A payment is
+  // opened from the journal entry it posted or from its reversal request.
+  'finance-customer-payments': {
+    label: 'Customer Payments',
+    sidebarHidden: true,
+    nonInteractive: true,
+  },
+  'finance-customer-payments-[id]': {
+    access: FINANCE_LEDGER_ACCESS,
+    hideWhenLocked: true,
+    label: 'Customer Payment',
+    sidebarHidden: true,
+  },
+
+  // ── payment reversals ─────────────────────────────────────────────────────
+  'finance-payment-reversals': {
+    label: 'Payment Reversals',
+    icon: Undo2,
+    description:
+      'Ask for a posted payment to be reversed, and approve or reject the requests.',
+    order: 12,
+    access: PAYMENT_REVERSALS_READ_ACCESS,
+    hideWhenLocked: true,
   },
 
   // ── invoices ──────────────────────────────────────────────────────────────

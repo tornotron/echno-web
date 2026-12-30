@@ -73,6 +73,18 @@ export function isPaymentCancelled(payment: PaymentLifecycleState): boolean {
 }
 
 /**
+ * Whether the voucher has been undone by an approved payment reversal. The
+ * backend refuses every edit, verification and cancellation of one; the
+ * reversal already set it aside.
+ *
+ * @param payment - The voucher.
+ * @returns True when its status is `REVERSED`.
+ */
+export function isPaymentReversed(payment: PaymentLifecycleState): boolean {
+  return payment.status === ConstructionPaymentVoucherStatus.REVERSED;
+}
+
+/**
  * Whether `PUT /finance/construction-payments/web/{id}` will accept an edit.
  *
  * Refused on a verified voucher (the freeze) and on a cancelled one (a voided
@@ -83,7 +95,11 @@ export function isPaymentCancelled(payment: PaymentLifecycleState): boolean {
  * @returns True when the voucher is still editable.
  */
 export function canEditPayment(payment: PaymentLifecycleState): boolean {
-  return !isPaymentVerified(payment) && !isPaymentCancelled(payment);
+  return (
+    !isPaymentVerified(payment) &&
+    !isPaymentCancelled(payment) &&
+    !isPaymentReversed(payment)
+  );
 }
 
 /**
@@ -99,7 +115,7 @@ export function canEditPayment(payment: PaymentLifecycleState): boolean {
  * @returns True when the voucher can still be voided.
  */
 export function canCancelPayment(payment: PaymentLifecycleState): boolean {
-  return !isPaymentCancelled(payment);
+  return !isPaymentCancelled(payment) && !isPaymentReversed(payment);
 }
 
 /**
@@ -118,7 +134,11 @@ export function canCancelPayment(payment: PaymentLifecycleState): boolean {
  * @returns True when verification is worth offering.
  */
 export function canVerifyPayment(payment: PaymentLifecycleState): boolean {
-  return !isPaymentCancelled(payment) && !isPaymentVerified(payment);
+  return (
+    !isPaymentCancelled(payment) &&
+    !isPaymentReversed(payment) &&
+    !isPaymentVerified(payment)
+  );
 }
 
 /**
@@ -133,6 +153,9 @@ export function editRefusalReason(
   if (isPaymentCancelled(payment)) {
     return 'This voucher was cancelled and can no longer be edited. Raise a replacement instead.';
   }
+  if (isPaymentReversed(payment)) {
+    return 'This voucher was reversed and can no longer be edited. Raise a replacement instead.';
+  }
   if (isPaymentVerified(payment)) {
     return 'This voucher has been verified and can no longer be edited, so the verification cannot end up attesting to figures nobody checked. Cancel it and raise a replacement.';
   }
@@ -142,9 +165,10 @@ export function editRefusalReason(
 /**
  * The statuses an edit form may offer.
  *
- * Every status except `CANCELLED`. The update endpoint refuses that one
- * outright, pointing at the cancel action instead, so a voucher cannot be
- * voided through a full replacement that also silently changes an amount. A
+ * Every status except `CANCELLED` and `REVERSED`. The update endpoint refuses
+ * both outright, pointing at the cancel action and the payment reversal
+ * request instead, so a voucher cannot be voided through a full replacement
+ * that also silently changes an amount. A
  * status dropdown built from the whole enum offers an option whose only outcome
  * is a 400.
  *
@@ -153,4 +177,8 @@ export function editRefusalReason(
  */
 export const settablePaymentStatuses = Object.values(
   ConstructionPaymentVoucherStatus
-).filter((status) => status !== ConstructionPaymentVoucherStatus.CANCELLED);
+).filter(
+  (status) =>
+    status !== ConstructionPaymentVoucherStatus.CANCELLED &&
+    status !== ConstructionPaymentVoucherStatus.REVERSED
+);

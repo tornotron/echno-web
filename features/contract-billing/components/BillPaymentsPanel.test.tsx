@@ -71,6 +71,9 @@ mock.module('@tornotron/echno-core/contract-billing/hooks', () => ({
 }));
 mock.module('@tornotron/echno-core/employee/hooks', () => ({
   ...originals.employeeHooks,
+  // The payment reversal control reads the reader's org roles beside the
+  // access matrix; no gate here names an org role.
+  useEmployeeRoles: () => ({ orgRoles: [], isLoading: false }),
   useEmployeeLookup: () => ({
     data: [
       {

@@ -17,7 +17,8 @@ export const PAYMENT_STATUS_LABELS: Record<BillPaymentStatus, string> = {
   [BillPaymentStatus.SETTLED]: 'Paid',
   [BillPaymentStatus.FAILED]: 'Failed',
   [BillPaymentStatus.REJECTED]: 'Rejected',
-  [BillPaymentStatus.REVERSED]: 'Returned by the bank',
+  // Returned by the bank, or undone by an approved payment reversal.
+  [BillPaymentStatus.REVERSED]: 'Reversed',
 };
 
 export const PAYMENT_STATUS_CLASSES: Record<BillPaymentStatus, string> = {

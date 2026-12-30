@@ -65,6 +65,8 @@ import {
   CONSTRUCTION_INVOICES_ACCESS,
 } from '@/nav/access/roles';
 import { Can, GatedLink } from '@/components/common/can';
+import { ReversiblePaymentType } from '@tornotron/echno-core/payment-reversals/types';
+import { RequestPaymentReversalButton } from '@/components/shared/payment-reversals';
 
 interface PaymentDetailPageProps {
   params: Promise<{
@@ -138,6 +140,12 @@ function PaymentDetailPageContent({ params }: PaymentDetailPageProps) {
               Download PDF
             </Button>
             <PaymentLifecycleActions paymentId={payment.id} payment={payment} />
+            <RequestPaymentReversalButton
+              paymentType={ReversiblePaymentType.constructionPayment}
+              paymentId={payment.id}
+              status={payment.status}
+              paymentLabel={`construction payment ${payment.paymentNumber}`}
+            />
             {/*
               Edit is withdrawn rather than left to fail. echno-backend#636
               refuses the PUT on a verified voucher and on a cancelled one, so

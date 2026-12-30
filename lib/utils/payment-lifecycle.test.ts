@@ -23,6 +23,7 @@ import {
   canVerifyPayment,
   editRefusalReason,
   isPaymentCancelled,
+  isPaymentReversed,
   isPaymentVerified,
   settablePaymentStatuses,
   type PaymentLifecycleState,
@@ -148,13 +149,36 @@ describe('a cancelled voucher', () => {
   });
 });
 
-describe('verification is refused on CANCELLED and on nothing else', () => {
+describe('a reversed voucher', () => {
+  const reversed = voucher({
+    status: ConstructionPaymentVoucherStatus.REVERSED,
+  });
+
+  test('reads as reversed', () => {
+    expect(isPaymentReversed(reversed)).toBe(true);
+  });
+
+  test('cannot be edited, cancelled or verified: the backend refuses all three', () => {
+    expect(canEditPayment(reversed)).toBe(false);
+    expect(canCancelPayment(reversed)).toBe(false);
+    expect(canVerifyPayment(reversed)).toBe(false);
+    expect(editRefusalReason(reversed)).toContain('reversed');
+  });
+});
+
+/** The two statuses that set a voucher aside: the backend refuses every lifecycle action on them. */
+const SET_ASIDE: ConstructionPaymentVoucherStatus[] = [
+  ConstructionPaymentVoucherStatus.CANCELLED,
+  ConstructionPaymentVoucherStatus.REVERSED,
+];
+
+describe('verification is refused on CANCELLED and REVERSED and on nothing else', () => {
   test('every other status can still be verified', () => {
     // The pin against gating the action on "completed", which would quietly
     // withdraw it from a failed or refunded voucher whose figures are exactly
     // the ones somebody wants checked.
     const verifiable = Object.values(ConstructionPaymentVoucherStatus).filter(
-      (status) => status !== ConstructionPaymentVoucherStatus.CANCELLED
+      (status) => !SET_ASIDE.includes(status)
     );
 
     expect(verifiable.length).toBe(5);
@@ -176,9 +200,9 @@ describe('verification is refused on CANCELLED and on nothing else', () => {
     ).toBe(true);
   });
 
-  test('every status other than CANCELLED is still editable', () => {
+  test('every status other than CANCELLED and REVERSED is still editable', () => {
     const editable = Object.values(ConstructionPaymentVoucherStatus).filter(
-      (status) => status !== ConstructionPaymentVoucherStatus.CANCELLED
+      (status) => !SET_ASIDE.includes(status)
     );
 
     for (const status of editable) {
@@ -197,6 +221,12 @@ describe('the statuses an edit form may offer', () => {
     );
   });
 
+  test('leaves REVERSED out: only an approved payment reversal sets it', () => {
+    expect(settablePaymentStatuses).not.toContain(
+      ConstructionPaymentVoucherStatus.REVERSED
+    );
+  });
+
   test('keeps every other status', () => {
     expect(settablePaymentStatuses).toEqual([
       ConstructionPaymentVoucherStatus.PENDING,
@@ -209,7 +239,7 @@ describe('the statuses an edit form may offer', () => {
 
   test('is derived from the enum, so a new status is offered without an edit here', () => {
     expect(settablePaymentStatuses.length).toBe(
-      Object.values(ConstructionPaymentVoucherStatus).length - 1
+      Object.values(ConstructionPaymentVoucherStatus).length - SET_ASIDE.length
     );
   });
 });

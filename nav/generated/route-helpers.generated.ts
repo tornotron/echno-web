@@ -5,7 +5,7 @@
  * Run `bun routes:generate` to regenerate from the filesystem.
  *
  * Source: app/users/dashboard (scanned recursively)
- * Generated: 2026-12-26
+ * Generated: 2026-12-30
  */
 
 const BASE = '/users/dashboard';
@@ -45,6 +45,10 @@ export const routes = {
     chartOfAccounts: b('/finance/chart-of-accounts'),
     costCategories: b('/finance/cost-categories'),
     customerInvoices: b('/finance/customer-invoices'),
+    customerPayments: {
+      href: b('/finance/customer-payments'),
+      detail: (id: string | number) => ({ href: b(`/finance/customer-payments/${id}`) }),
+    },
     expenses: {
       href: b('/finance/expenses'),
       new: b('/finance/expenses/new'),
@@ -63,6 +67,7 @@ export const routes = {
     },
     journalEntries: b('/finance/journal-entries'),
     payables: b('/finance/payables'),
+    paymentReversals: b('/finance/payment-reversals'),
     payments: {
       href: b('/finance/payments'),
       new: b('/finance/payments/new'),
