@@ -13,7 +13,23 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { addDays, differenceInCalendarDays } from 'date-fns';
 import { GanttFeatureItem, GanttProvider } from './index';
 
-afterEach(cleanup);
+/**
+ * When a drag ends, dnd-kit keeps a capturing click listener on the document
+ * that stops every click, and removes it on a 50 ms timer that unmounting does
+ * not clear. Bun runs all test files in one DOM, so a click fired by the next
+ * test or file inside that window never reaches React: a Radix Select did not
+ * open in the sub-category tests, which ran right after this file on CI.
+ * Waiting out the same delay, on a timer set after dnd-kit's, removes the
+ * listener before the next test starts.
+ */
+const DND_KIT_LISTENER_REMOVAL_MS = 50;
+
+afterEach(async () => {
+  cleanup();
+  await new Promise((resolve) =>
+    setTimeout(resolve, DND_KIT_LISTENER_REMOVAL_MS)
+  );
+});
 
 const today = new Date();
 const startAt = addDays(
