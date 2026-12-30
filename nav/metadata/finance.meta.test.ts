@@ -39,6 +39,16 @@ describe('finance menu items follow their list endpoint gate', () => {
     ['finance-cost-categories', '/finance/cost-categories/web', 'finance:read'],
     ['finance-settings', '/finance/settings/web', 'finance:read'],
     ['finance-payables', '/payables/web', 'payables:read'],
+    [
+      'finance-payment-reversals',
+      '/finance/payment-reversals/web',
+      'payment-reversals:read',
+    ],
+    [
+      'finance-customer-payments-[id]',
+      '/finance/payments/web/{id}',
+      'finance:read',
+    ],
   ];
 
   for (const [key, endpoint, permission] of rows) {
@@ -48,6 +58,14 @@ describe('finance menu items follow their list endpoint gate', () => {
       expect(access?.allowOrgRoles).toBeUndefined();
     });
   }
+
+  test('payment reversals are listed for the roles granted payment-reversals:read', () => {
+    const reversals = financeMetadata['finance-payment-reversals'].access!;
+    expect(reversals.matrixAnyProject).toBe(true);
+    expect(canAccess(reversals, ctx([OrgRole.PROJECT_MANAGER]))).toBe(true);
+    expect(canAccess(reversals, ctx([OrgRole.SYSTEM_ADMIN]))).toBe(true);
+    expect(canAccess(reversals, ctx([OrgRole.SITE_ENGINEER]))).toBe(false);
+  });
 
   test('the starting roles keep the screens they had', () => {
     const ledger = financeMetadata['finance-journal-entries'].access!;

@@ -68,6 +68,7 @@ export const paymentStatusLabels: Record<
   [ConstructionPaymentVoucherStatus.FAILED]: 'Failed',
   [ConstructionPaymentVoucherStatus.CANCELLED]: 'Cancelled',
   [ConstructionPaymentVoucherStatus.REFUNDED]: 'Refunded',
+  [ConstructionPaymentVoucherStatus.REVERSED]: 'Reversed',
 };
 
 export const paymentMethodLabels: Record<ConstructionPaymentMethod, string> = {
@@ -112,7 +113,8 @@ export const getPaymentStatusColor = (
     case ConstructionPaymentVoucherStatus.PENDING: {
       return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400';
     }
-    case ConstructionPaymentVoucherStatus.FAILED: {
+    case ConstructionPaymentVoucherStatus.FAILED:
+    case ConstructionPaymentVoucherStatus.REVERSED: {
       return 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400';
     }
     case ConstructionPaymentVoucherStatus.REFUNDED: {

@@ -776,6 +776,40 @@ export const REVERSAL_DECIDE_ACCESS: AccessConfig = {
   matrixPermission: 'document-reversals:approve',
 } as const;
 
+/**
+ * Payment reversals (`/finance/payment-reversals/web`). Every endpoint is
+ * guarded with `@access.canOnAnyProject`, so a grant on one project is
+ * enough. By default a project manager raises a request, a finance manager
+ * approves it, and the management director gives the second approval on a
+ * payment touching more than one bill; each organization can move these to
+ * other roles.
+ */
+export const PAYMENT_REVERSALS_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'payment-reversals:read',
+  matrixAnyProject: true,
+} as const;
+
+/** Raising a payment reversal request, and withdrawing one's own: `payment-reversals:create`. */
+export const PAYMENT_REVERSAL_CREATE_ACCESS: AccessConfig = {
+  matrixPermission: 'payment-reversals:create',
+  matrixAnyProject: true,
+} as const;
+
+/** The first approval, and rejecting a pending request: `payment-reversals:approve`. */
+export const PAYMENT_REVERSAL_APPROVE_ACCESS: AccessConfig = {
+  matrixPermission: 'payment-reversals:approve',
+  matrixAnyProject: true,
+} as const;
+
+/**
+ * The second approval on a payment touching more than one bill, and rejecting
+ * a request waiting for it: `payment-reversals:approve-multi-bill`.
+ */
+export const PAYMENT_REVERSAL_SECOND_APPROVAL_ACCESS: AccessConfig = {
+  matrixPermission: 'payment-reversals:approve-multi-bill',
+  matrixAnyProject: true,
+} as const;
+
 /** Uploading a BIM model and approving its proposed hierarchy: `bim:create`, `bim:approve`. */
 export const BIM_UPLOAD_ACCESS: AccessConfig = {
   matrixPermission: 'bim:create',

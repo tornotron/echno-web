@@ -61,6 +61,10 @@ const statusOptions = [
     value: ConstructionPaymentVoucherStatus.REFUNDED,
     label: paymentStatusLabels[ConstructionPaymentVoucherStatus.REFUNDED],
   },
+  {
+    value: ConstructionPaymentVoucherStatus.REVERSED,
+    label: paymentStatusLabels[ConstructionPaymentVoucherStatus.REVERSED],
+  },
 ];
 
 const typeOptions = [

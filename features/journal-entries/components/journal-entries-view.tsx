@@ -38,7 +38,16 @@ import { useCan } from '@/hooks/use-can';
 import { FINANCE_APPROVE_ACCESS } from '@/nav/access/roles';
 import { toast } from '@/lib/styles/toast-styles';
 import { journalEntryReversalGate } from '../reversal-gate';
+import Link from 'next/link';
+import { routes } from '@/nav';
 import { ReverseJournalEntryDialog } from './reverse-journal-entry-dialog';
+
+/**
+ * The source type a customer payment's receipt entry is posted under, with
+ * the payment's id as its source id. The entry links to the payment, which is
+ * where its reversal is requested; the backend serves no list of payments.
+ */
+const CUSTOMER_PAYMENT_SOURCE = 'PAYMENT';
 
 const PAGE_SIZE = 20;
 
@@ -231,7 +240,21 @@ export function JournalEntriesView() {
                       {entry.description ?? '—'}
                     </TableCell>
                     <TableCell className="text-zinc-500 dark:text-zinc-400">
-                      {entry.sourceType ?? '—'}
+                      {entry.sourceType === CUSTOMER_PAYMENT_SOURCE &&
+                      entry.sourceId ? (
+                        <Link
+                          href={
+                            routes.finance.customerPayments.detail(
+                              entry.sourceId
+                            ).href
+                          }
+                          className="underline-offset-2 hover:underline"
+                        >
+                          {entry.sourceType}
+                        </Link>
+                      ) : (
+                        (entry.sourceType ?? '—')
+                      )}
                     </TableCell>
                     <TableCell>{statusBadge(entry.status)}</TableCell>
                     <TableCell className="text-right tabular-nums">

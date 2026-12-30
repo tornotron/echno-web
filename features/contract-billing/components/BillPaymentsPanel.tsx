@@ -51,6 +51,8 @@ import {
 } from '../lib/payments';
 import { PaymentStateChip, PaymentStatusChip } from './chips';
 import { PaymentAuthorizerCard } from './PaymentAuthorizerCard';
+import { ReversiblePaymentType } from '@tornotron/echno-core/payment-reversals/types';
+import { RequestPaymentReversalButton } from '@/components/shared/payment-reversals';
 import { useBillingPermissions } from './use-billing-permissions';
 
 function failed(title: string) {
@@ -350,45 +352,57 @@ function PaymentRow({
             </p>
           )}
       </div>
-      {actions.length > 0 && (
-        <div className="flex shrink-0 flex-wrap gap-2">
-          {actions.includes('authorize') && (
-            <Button
-              size="sm"
-              onClick={() => onDialogue({ kind: 'authorize', payment })}
-            >
-              Authorize
-            </Button>
-          )}
-          {actions.includes('record') && (
-            <Button
-              size="sm"
-              onClick={() => onDialogue({ kind: 'record', payment })}
-            >
-              Record as paid
-            </Button>
-          )}
-          {actions.includes('sync') && (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={syncing}
-              onClick={onSync}
-            >
-              {syncing ? 'Checking...' : 'Check status'}
-            </Button>
-          )}
-          {actions.includes('reject') && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => onDialogue({ kind: 'reject', payment })}
-            >
-              Reject
-            </Button>
-          )}
-        </div>
-      )}
+      {/*
+        A settled payment can be asked to be reversed. The control hides itself
+        from anyone without payment-reversals:create and on any other status.
+      */}
+      <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
+        <RequestPaymentReversalButton
+          paymentType={ReversiblePaymentType.contractBillPayment}
+          paymentId={payment.id}
+          status={payment.status}
+          paymentLabel={`the ${formatInr(payment.amount)} payment${payment.bankReference ? ` with reference ${payment.bankReference}` : ''}`}
+        />
+        {actions.length > 0 && (
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {actions.includes('authorize') && (
+              <Button
+                size="sm"
+                onClick={() => onDialogue({ kind: 'authorize', payment })}
+              >
+                Authorize
+              </Button>
+            )}
+            {actions.includes('record') && (
+              <Button
+                size="sm"
+                onClick={() => onDialogue({ kind: 'record', payment })}
+              >
+                Record as paid
+              </Button>
+            )}
+            {actions.includes('sync') && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={syncing}
+                onClick={onSync}
+              >
+                {syncing ? 'Checking...' : 'Check status'}
+              </Button>
+            )}
+            {actions.includes('reject') && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onDialogue({ kind: 'reject', payment })}
+              >
+                Reject
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
     </li>
   );
 }
