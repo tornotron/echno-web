@@ -763,9 +763,17 @@ export const BILLING_PAY_ACCESS: AccessConfig = {
   allMatrixPermissions: ['org-admin:read', 'org-admin:approve'],
 } as const;
 
-/** Changing the organization's dataset consent: `org-admin:edit`. */
+/**
+ * Changing the organization's dataset consent or its document numbering:
+ * `org-admin:edit`.
+ */
 export const ORG_ADMIN_EDIT_ACCESS: AccessConfig = {
   matrixPermission: 'org-admin:edit',
+} as const;
+
+/** Reading the organization's document numbering: `org-admin:read`. */
+export const ORG_ADMIN_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'org-admin:read',
 } as const;
 
 /**

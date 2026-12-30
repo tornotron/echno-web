@@ -255,6 +255,15 @@ export const ROUTE_TREE: RouteNode = {
           ],
       },
       {
+        id: 'finance-gst-documents-issued',
+        segment: 'gst-documents-issued',
+        path: '/users/dashboard/finance/gst-documents-issued',
+        isDynamic: false,
+        isCatchAll: false,
+        hasPage: true,
+        children: [],
+      },
+      {
         id: 'finance-invoices',
         segment: 'invoices',
         path: '/users/dashboard/finance/invoices',
