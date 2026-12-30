@@ -42,6 +42,14 @@ import {
 import { routes } from '@/nav';
 import { Can } from '@/components/common/can';
 import { TASK_EDIT_ACCESS } from '@/nav/access/roles';
+import { useCan } from '@/hooks/use-can';
+import { ClientRemarkItemType } from '@tornotron/echno-core/client-remarks/types';
+import {
+  AddClientRemarkButton,
+  ClientRemarkBanner,
+  HeldActions,
+  useClientRemarkHold,
+} from '@/components/shared/client-remarks';
 
 // ---------------------------------------------------------------------------
 // Status colour helper
@@ -82,6 +90,11 @@ export default function TaskDetailPage({ params }: PageProps) {
   );
   const deleteAttachment = useDeleteAttachment();
   const [tab, setTab] = useState('overview');
+  const hold = useClientRemarkHold(
+    ClientRemarkItemType.task,
+    Number.isFinite(taskId) ? taskId : null
+  );
+  const { allowed: canEditTask } = useCan(TASK_EDIT_ACCESS);
 
   if (isLoading) {
     return (
@@ -136,21 +149,35 @@ export default function TaskDetailPage({ params }: PageProps) {
           ) : undefined
         }
         actions={
-          <Can config={TASK_EDIT_ACCESS}>
-            <Button variant="outline" size="sm" asChild>
-              <Link
-                href={
-                  routes.projects.allProjects
-                    .detail(projectId)
-                    .tasks.detail(task.id).edit
-                }
-              >
-                <Edit className="mr-2 h-4 w-4" />
-                Edit Task
-              </Link>
-            </Button>
-          </Can>
+          <>
+            <AddClientRemarkButton
+              itemType={ClientRemarkItemType.task}
+              itemId={task.id}
+            />
+            <Can config={TASK_EDIT_ACCESS}>
+              <HeldActions message={hold.message}>
+                <Button variant="outline" size="sm" asChild>
+                  <Link
+                    href={
+                      routes.projects.allProjects
+                        .detail(projectId)
+                        .tasks.detail(task.id).edit
+                    }
+                  >
+                    <Edit className="mr-2 h-4 w-4" />
+                    Edit Task
+                  </Link>
+                </Button>
+              </HeldActions>
+            </Can>
+          </>
         }
+      />
+
+      <ClientRemarkBanner
+        itemType={ClientRemarkItemType.task}
+        open={hold.open}
+        canEditItem={canEditTask}
       />
 
       {/* Tabs */}
@@ -174,15 +201,16 @@ export default function TaskDetailPage({ params }: PageProps) {
             taskId={taskId}
             onDeleteAttachment={setAttachmentToDelete}
             onOpenIssues={() => setTab('issues')}
+            holdMessage={hold.message}
           />
         </TabsContent>
 
         <TabsContent value="issues" className="mt-4">
-          <TaskIssuesTab task={task} />
+          <TaskIssuesTab task={task} holdMessage={hold.message} />
         </TabsContent>
 
         <TabsContent value="consumptions" className="mt-4">
-          <TaskConsumptionsTab task={task} />
+          <TaskConsumptionsTab task={task} holdMessage={hold.message} />
         </TabsContent>
       </Tabs>
 
