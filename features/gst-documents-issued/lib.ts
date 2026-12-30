@@ -49,6 +49,7 @@ export const DOCUMENTS_ISSUED_CSV_HEADER = [
   'Cancelled',
   'Net issued',
   'Not yet issued (drafts)',
+  'Raised from construction invoices (not counted)',
 ] as const;
 
 /** One CSV line for a row. */
@@ -62,6 +63,7 @@ function csvLine(row: DocumentsIssuedRow): string[] {
     String(row.cancelledCount),
     String(row.netIssued),
     String(row.draftCount),
+    String(row.excludedLinkedCount),
   ];
 }
 
@@ -84,18 +86,21 @@ export function documentsIssuedTotals(rows: readonly DocumentsIssuedRow[]): {
   cancelledCount: number;
   netIssued: number;
   draftCount: number;
+  excludedLinkedCount: number;
 } {
   const totals = {
     totalIssued: 0,
     cancelledCount: 0,
     netIssued: 0,
     draftCount: 0,
+    excludedLinkedCount: 0,
   };
   for (const row of rows) {
     totals.totalIssued += row.totalIssued;
     totals.cancelledCount += row.cancelledCount;
     totals.netIssued += row.netIssued;
     totals.draftCount += row.draftCount;
+    totals.excludedLinkedCount += row.excludedLinkedCount;
   }
   return totals;
 }

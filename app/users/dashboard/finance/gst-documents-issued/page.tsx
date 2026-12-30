@@ -34,7 +34,7 @@ function GstDocumentsIssuedContent() {
     <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="GST Documents Issued"
-        description="The invoice numbers issued in a period, for GSTR-1 Table 13: each series with its first and last number, how many were issued, how many were cancelled, and the net. Customer invoices and construction sales and service invoices are covered; purchase and expense bills are other parties' invoices and are left out. The dates are the invoice dates."
+        description="The invoice numbers issued in a period, for GSTR-1 Table 13: each series with its first and last number, how many were issued, how many were cancelled, and the net. Customer invoices and construction sales and service invoices are covered; purchase and expense bills are other parties' invoices and are left out. The customer invoice an approved construction invoice raises is only its receivable record, so it is shown as not counted. The dates are the invoice dates."
         actions={
           <Button
             variant="outline"

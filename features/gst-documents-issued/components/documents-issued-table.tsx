@@ -49,6 +49,7 @@ export function DocumentsIssuedTable({
 
   const totals = documentsIssuedTotals(rows);
   const anyDrafts = totals.draftCount > 0;
+  const anyLinked = totals.excludedLinkedCount > 0;
 
   return (
     <Table>
@@ -61,6 +62,11 @@ export function DocumentsIssuedTable({
           <TableHead className="text-right">Cancelled</TableHead>
           <TableHead className="text-right">Net issued</TableHead>
           {anyDrafts && <TableHead className="text-right">Drafts</TableHead>}
+          {anyLinked && (
+            <TableHead className="text-right">
+              Raised from construction invoices (not counted)
+            </TableHead>
+          )}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -72,8 +78,10 @@ export function DocumentsIssuedTable({
                 {row.numberShape}
               </div>
             </TableCell>
-            <TableCell className="font-mono">{row.firstNumber}</TableCell>
-            <TableCell className="font-mono">{row.lastNumber}</TableCell>
+            <TableCell className="font-mono">
+              {row.firstNumber || '–'}
+            </TableCell>
+            <TableCell className="font-mono">{row.lastNumber || '–'}</TableCell>
             <TableCell className="text-right tabular-nums">
               {row.totalIssued}
             </TableCell>
@@ -86,6 +94,11 @@ export function DocumentsIssuedTable({
             {anyDrafts && (
               <TableCell className="text-right tabular-nums">
                 {row.draftCount}
+              </TableCell>
+            )}
+            {anyLinked && (
+              <TableCell className="text-right tabular-nums">
+                {row.excludedLinkedCount}
               </TableCell>
             )}
           </TableRow>
@@ -108,6 +121,11 @@ export function DocumentsIssuedTable({
           {anyDrafts && (
             <TableCell className="text-right tabular-nums">
               {totals.draftCount}
+            </TableCell>
+          )}
+          {anyLinked && (
+            <TableCell className="text-right tabular-nums">
+              {totals.excludedLinkedCount}
             </TableCell>
           )}
         </TableRow>
