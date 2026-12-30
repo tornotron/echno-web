@@ -49,6 +49,11 @@ import {
   useCheckConflicts,
 } from '@/hooks/leave/use-leave-mutations';
 import {
+  useDeleteLeaveRequestDocument,
+  useLeaveRequestDocuments,
+  useUploadLeaveRequestDocuments,
+} from '@/hooks/leave/use-leave-request-documents';
+import {
   CalculateDaysResponse,
   HalfDayType,
   LeavePolicy,
@@ -56,6 +61,7 @@ import {
   LeaveStatus,
   WeekendHolidayTreatment,
   getWeekendHolidayTreatmentLabel,
+  requiresSupportingDocument,
 } from '@tornotron/echno-core/leave/types';
 import type { LeaveBalanceSummary } from '@tornotron/echno-core/leave/types';
 import { PageHeader } from '@/components/common';
@@ -74,6 +80,8 @@ import {
   reconcileHalfDaySelection,
 } from '@/features/leave/lib/leave-duration';
 import { formatDayCount, formatDays } from '@/features/leave/lib/leave-days';
+import { proofTag } from '@/features/leave/lib/leave-proof';
+import { LeaveProofField } from '@/features/leave/components/leave-proof-field';
 import { routes } from '@/nav';
 
 interface LeaveApplyFormProps {
@@ -163,6 +171,17 @@ export function LeaveApplyForm({
   const checkConflictsMutation = useCheckConflicts();
   const calculateDays = calculateDaysMutation.mutate;
   const checkConflicts = checkConflictsMutation.mutate;
+  const uploadDocumentsMutation = useUploadLeaveRequestDocuments();
+  const deleteDocumentMutation = useDeleteLeaveRequestDocument();
+  const editingId =
+    isEditMode && editRequestId ? Number.parseInt(editRequestId) : undefined;
+  // Only a draft whose type asks for proof has documents worth reading.
+  const editingNeedsProof = !!policies.find(
+    (p) => p.id === existingRequest?.leavePolicyId
+  )?.requiresAttachment;
+  const { data: attachedDocuments = [] } = useLeaveRequestDocuments(
+    editingNeedsProof ? editingId : undefined
+  );
 
   const [formData, setFormData] = useState(() =>
     !isEditMode && initialDate
@@ -174,6 +193,7 @@ export function LeaveApplyForm({
   const [calculatedDays, setCalculatedDays] = useState(0);
   const [charge, setCharge] = useState<CalculateDaysResponse | null>(null);
   const [conflictingDates, setConflictingDates] = useState<string[]>([]);
+  const [proofFiles, setProofFiles] = useState<File[]>([]);
 
   // Track which request has been used to initialize the form (React-recommended pattern)
   const [initializedRequestId, setInitializedRequestId] = useState<
@@ -210,6 +230,17 @@ export function LeaveApplyForm({
     (p) => p.id.toString() === formData.leavePolicyId
   );
 
+  // Proof is part of choosing a type that asks for it: the field appears with
+  // the type, and the request cannot be submitted until a file is attached.
+  // The day threshold, when a policy sets one, is read against the calendar
+  // span the backend reports, the figure its own check uses.
+  const proofRequired = requiresSupportingDocument(
+    selectedPolicy,
+    charge?.calendarDays
+  );
+  const missingProof =
+    proofRequired && proofFiles.length === 0 && attachedDocuments.length === 0;
+
   const selectedBalance = balanceSummary?.balances.find(
     (b) => b.leavePolicyId.toString() === formData.leavePolicyId
   );
@@ -242,6 +273,9 @@ export function LeaveApplyForm({
 
   const updatePolicy = (leavePolicyId: string) => {
     const policy = policies.find((p) => p.id.toString() === leavePolicyId);
+    // Files picked for a type that asks for proof do not travel to one that
+    // does not.
+    if (!policy?.requiresAttachment) setProofFiles([]);
     setFormData((current) => ({
       ...current,
       leavePolicyId,
@@ -371,6 +405,12 @@ export function LeaveApplyForm({
       toast.error('Conflicting Requests', { description: conflictMessage });
       return false;
     }
+    if (missingProof) {
+      toast.error('Proof Required', {
+        description: `${selectedPolicy?.leaveTypeName ?? 'This leave'} needs a supporting document. Attach it before submitting.`,
+      });
+      return false;
+    }
     return true;
   };
 
@@ -378,7 +418,34 @@ export function LeaveApplyForm({
     createMutation.isPending ||
     updateMutation.isPending ||
     submitMutation.isPending ||
-    cancelMutation.isPending;
+    cancelMutation.isPending ||
+    uploadDocumentsMutation.isPending ||
+    deleteDocumentMutation.isPending;
+
+  // Documents attach to a saved draft, so they go up between saving the draft
+  // and submitting it. A failed upload leaves the draft saved, and the message
+  // says so.
+  const attachProofThen = (requestId: number, next: () => void) => {
+    if (proofFiles.length === 0) {
+      next();
+      return;
+    }
+    uploadDocumentsMutation.mutate(
+      { requestId, files: proofFiles },
+      {
+        onSuccess: () => {
+          setProofFiles([]);
+          next();
+        },
+        onError: (error) => {
+          toast.error('Proof Not Attached', {
+            description: `${error.message || 'The document could not be uploaded'}. The request is saved as a draft: open it to attach the document, then submit.`,
+          });
+          router.push(routes.workforce.leaves.manage.requests.href);
+        },
+      }
+    );
+  };
 
   const handleSaveDraft = () => {
     if (!formData.leavePolicyId || !formData.startDate || !formData.endDate) {
@@ -405,12 +472,13 @@ export function LeaveApplyForm({
           },
         },
         {
-          onSuccess: () => {
-            toast.success('Draft Updated', {
-              description: 'Your leave request has been updated',
-            });
-            router.push(routes.workforce.leaves.manage.requests.href);
-          },
+          onSuccess: () =>
+            attachProofThen(Number.parseInt(editRequestId), () => {
+              toast.success('Draft Updated', {
+                description: 'Your leave request has been updated',
+              });
+              router.push(routes.workforce.leaves.manage.requests.href);
+            }),
           onError: (error) => {
             toast.error('Error', {
               description: error.message || 'Failed to update draft',
@@ -434,12 +502,13 @@ export function LeaveApplyForm({
           submitImmediately: false,
         },
         {
-          onSuccess: () => {
-            toast.success('Draft Saved', {
-              description: 'Your leave request has been saved as draft',
-            });
-            router.push(routes.workforce.leaves.manage.requests.href);
-          },
+          onSuccess: (createdRequest) =>
+            attachProofThen(createdRequest.id, () => {
+              toast.success('Draft Saved', {
+                description: 'Your leave request has been saved as draft',
+              });
+              router.push(routes.workforce.leaves.manage.requests.href);
+            }),
           onError: (error) => {
             toast.error('Error', {
               description: error.message || 'Failed to save draft',
@@ -471,24 +540,25 @@ export function LeaveApplyForm({
           },
         },
         {
-          onSuccess: () => {
-            submitMutation.mutate(
-              { employeeId, requestId: Number.parseInt(editRequestId) },
-              {
-                onSuccess: () => {
-                  toast.success('Leave Request Submitted', {
-                    description: `Your leave request for ${calculatedDays} day(s) has been submitted`,
-                  });
-                  router.push(routes.workforce.leaves.manage.requests.href);
-                },
-                onError: (error) => {
-                  toast.error('Error', {
-                    description: error.message || 'Failed to submit request',
-                  });
-                },
-              }
-            );
-          },
+          onSuccess: () =>
+            attachProofThen(Number.parseInt(editRequestId), () =>
+              submitMutation.mutate(
+                { employeeId, requestId: Number.parseInt(editRequestId) },
+                {
+                  onSuccess: () => {
+                    toast.success('Leave Request Submitted', {
+                      description: `Your leave request for ${calculatedDays} day(s) has been submitted`,
+                    });
+                    router.push(routes.workforce.leaves.manage.requests.href);
+                  },
+                  onError: (error) => {
+                    toast.error('Error', {
+                      description: error.message || 'Failed to submit request',
+                    });
+                  },
+                }
+              )
+            ),
           onError: (error) => {
             toast.error('Error', {
               description: error.message || 'Failed to update request',
@@ -512,24 +582,25 @@ export function LeaveApplyForm({
           submitImmediately: false,
         },
         {
-          onSuccess: (createdRequest) => {
-            submitMutation.mutate(
-              { employeeId, requestId: createdRequest.id },
-              {
-                onSuccess: () => {
-                  toast.success('Leave Request Submitted', {
-                    description: `Your leave request for ${calculatedDays} day(s) has been submitted`,
-                  });
-                  router.push(routes.workforce.leaves.manage.requests.href);
-                },
-                onError: (error) => {
-                  toast.error('Error', {
-                    description: error.message || 'Failed to submit request',
-                  });
-                },
-              }
-            );
-          },
+          onSuccess: (createdRequest) =>
+            attachProofThen(createdRequest.id, () =>
+              submitMutation.mutate(
+                { employeeId, requestId: createdRequest.id },
+                {
+                  onSuccess: () => {
+                    toast.success('Leave Request Submitted', {
+                      description: `Your leave request for ${calculatedDays} day(s) has been submitted`,
+                    });
+                    router.push(routes.workforce.leaves.manage.requests.href);
+                  },
+                  onError: (error) => {
+                    toast.error('Error', {
+                      description: error.message || 'Failed to submit request',
+                    });
+                  },
+                }
+              )
+            ),
           onError: (error) => {
             toast.error('Error', {
               description: error.message || 'Failed to create request',
@@ -617,6 +688,7 @@ export function LeaveApplyForm({
               disabled={
                 isMutating ||
                 hasConflict ||
+                missingProof ||
                 !!durationIssue ||
                 (selectedBalance
                   ? calculatedDays > selectedBalance.bookableBalance
@@ -679,12 +751,33 @@ export function LeaveApplyForm({
                             {policy.leaveTypeName} (
                             {formatDayCount(balance?.bookableBalance ?? 0)} days
                             available)
+                            {proofTag(policy) && ` · ${proofTag(policy)}`}
                           </SelectItem>
                         );
                       })}
                     </SelectContent>
                   </Select>
                 </div>
+
+                {selectedPolicy?.requiresAttachment && (
+                  <LeaveProofField
+                    policy={selectedPolicy}
+                    required={proofRequired}
+                    files={proofFiles}
+                    onFilesChange={setProofFiles}
+                    attached={attachedDocuments}
+                    onRemoveAttached={
+                      editingId
+                        ? (doc) =>
+                            deleteDocumentMutation.mutate({
+                              requestId: editingId,
+                              attachmentId: doc.id,
+                            })
+                        : undefined
+                    }
+                    disabled={isMutating}
+                  />
+                )}
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
@@ -946,6 +1039,19 @@ export function LeaveApplyForm({
                     </span>
                   </div>
                   <Separator />
+                  {selectedPolicy.requiresAttachment && (
+                    <>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Proof</span>
+                        <span className="font-medium">
+                          {selectedPolicy.attachmentRequiredAfterDays
+                            ? `Over ${selectedPolicy.attachmentRequiredAfterDays} days`
+                            : 'Required'}
+                        </span>
+                      </div>
+                      <Separator />
+                    </>
+                  )}
                   <div className="flex items-center gap-2">
                     {selectedPolicy.allowHalfDay ? (
                       <>
