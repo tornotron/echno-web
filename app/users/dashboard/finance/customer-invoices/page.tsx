@@ -8,7 +8,9 @@ import { PageHeader } from '@/components/common';
 import { routes } from '@/nav';
 import { useCan } from '@/hooks/use-can';
 import { FINANCE_LEDGER_ACCESS } from '@/nav/access/roles';
+import { InvoiceStatus } from '@tornotron/echno-core/finance/types';
 import { CustomerInvoicesView } from '@/features/customer-invoices';
+import { InvoicePayments } from '@/features/customer-payments';
 
 export default function CustomerInvoicesPage() {
   const router = useRouter();
@@ -48,7 +50,16 @@ export default function CustomerInvoicesPage() {
         title="Customer Invoices"
         description="Receivables raised to a customer. A draft posts nothing until it is issued; issuing debits Accounts Receivable, and cancelling an issued invoice reverses that entry. An invoice with a payment against it is corrected with a credit note instead."
       />
-      <CustomerInvoicesView />
+      <CustomerInvoicesView
+        renderInvoiceDetail={(invoice) =>
+          invoice.status !== InvoiceStatus.DRAFT && (
+            <InvoicePayments
+              invoiceId={invoice.id}
+              invoiceNumber={invoice.invoiceNumber}
+            />
+          )
+        }
+      />
     </div>
   );
 }

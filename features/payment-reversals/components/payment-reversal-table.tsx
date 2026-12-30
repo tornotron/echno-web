@@ -5,6 +5,7 @@
  * take on each row. Which buttons a row shows is decided in
  * {@link paymentReversalActions}, so the requester never sees an approval.
  */
+import Link from 'next/link';
 import { format } from 'date-fns';
 import { Ban, Check, CheckCheck, Undo2, X } from 'lucide-react';
 import {
@@ -123,7 +124,7 @@ export function PaymentReversalTable({
             <TableRow key={reversal.id} data-testid="payment-reversal-row">
               <TableCell>
                 <div className="flex flex-col gap-0.5">
-                  {link ? (
+                  {link?.access ? (
                     <GatedLink
                       config={link.access}
                       href={link.href}
@@ -131,6 +132,13 @@ export function PaymentReversalTable({
                     >
                       {reversal.paymentNumber}
                     </GatedLink>
+                  ) : link ? (
+                    <Link
+                      href={link.href}
+                      className="font-medium underline-offset-2 hover:underline"
+                    >
+                      {reversal.paymentNumber}
+                    </Link>
                   ) : (
                     <span className="font-medium">
                       {reversal.paymentNumber}

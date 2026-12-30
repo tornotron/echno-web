@@ -44,6 +44,7 @@ describe('finance menu items follow their list endpoint gate', () => {
       '/finance/payment-reversals/web',
       'payment-reversals:read',
     ],
+    ['finance-customer-payments', '/finance/payments/web', 'finance:read'],
     [
       'finance-customer-payments-[id]',
       '/finance/payments/web/{id}',

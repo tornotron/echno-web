@@ -5,8 +5,20 @@
  * only the requester withdraws.
  */
 import { describe, expect, test } from 'bun:test';
-import { PaymentReversalStatus } from '@tornotron/echno-core/payment-reversals/types';
-import { paymentReversalActions, type PaymentReversalReader } from './lib';
+import {
+  PaymentReversalStatus,
+  ReversiblePaymentType,
+} from '@tornotron/echno-core/payment-reversals/types';
+import { routes } from '@/nav';
+import {
+  CONSTRUCTION_INVOICES_ACCESS,
+  FINANCE_LEDGER_ACCESS,
+} from '@/nav/access/roles';
+import {
+  paymentLink,
+  paymentReversalActions,
+  type PaymentReversalReader,
+} from './lib';
 
 const REQUESTER = 7;
 const FINANCE_MANAGER = 3;
@@ -141,5 +153,53 @@ describe('a decided request', () => {
         reader({ userId: DIRECTOR, ...everything })
       )
     ).toEqual([]);
+  });
+});
+
+describe('where the payment a request names is opened', () => {
+  const paymentId = 'a1b2c3d4-0000-4000-8000-000000000002';
+
+  test('a customer receipt opens its payment page, gated on the ledger', () => {
+    expect(
+      paymentLink({
+        paymentType: ReversiblePaymentType.customerReceipt,
+        paymentId,
+      })
+    ).toEqual({
+      href: routes.finance.customerPayments.detail(paymentId).href,
+      access: FINANCE_LEDGER_ACCESS,
+    });
+  });
+
+  test('a construction payment opens its voucher', () => {
+    expect(
+      paymentLink({
+        paymentType: ReversiblePaymentType.constructionPayment,
+        paymentId,
+      })
+    ).toEqual({
+      href: routes.finance.payments.detail(paymentId).href,
+      access: CONSTRUCTION_INVOICES_ACCESS,
+    });
+  });
+
+  test('a contractor bill payment opens the bill it pays, with no gate', () => {
+    const billId = 'b1b2c3d4-0000-4000-8000-000000000009';
+    expect(
+      paymentLink({
+        paymentType: ReversiblePaymentType.contractBillPayment,
+        paymentId,
+        billId,
+      })
+    ).toEqual({ href: routes.inspections.billing.bills.detail(billId).href });
+  });
+
+  test('a contractor bill payment with no bill id has no link', () => {
+    expect(
+      paymentLink({
+        paymentType: ReversiblePaymentType.contractBillPayment,
+        paymentId,
+      })
+    ).toBeUndefined();
   });
 });

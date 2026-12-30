@@ -55,10 +55,8 @@ import {
   FINANCE_LEDGER_ACCESS,
   PAYMENT_REVERSALS_READ_ACCESS,
 } from '@/nav/access/roles';
-import {
-  RequestPaymentReversalButton,
-  ReversedPaymentBadge,
-} from '@/components/shared/payment-reversals';
+import { RequestPaymentReversalButton } from '@/components/shared/payment-reversals';
+import { CustomerPaymentStatusBadge } from '@/features/customer-payments';
 
 interface CustomerPaymentPageProps {
   params: Promise<{ id: string }>;
@@ -67,9 +65,9 @@ interface CustomerPaymentPageProps {
 /**
  * One payment received from a customer (`GET /finance/payments/web/{id}`):
  * what came in, where it landed and which invoices it settled, with the
- * reversal requests raised on it. Reached from the journal entry the receipt
- * posted and from the payment reversals list; the backend serves no list of
- * these payments.
+ * reversal requests raised on it. Reached from the customer payments list,
+ * from an invoice's payments, from the journal entry the receipt posted and
+ * from the payment reversals list.
  */
 function CustomerPaymentPageContent({ params }: CustomerPaymentPageProps) {
   const { id } = use(params);
@@ -104,8 +102,8 @@ function CustomerPaymentPageContent({ params }: CustomerPaymentPageProps) {
           </EmptyDescription>
         </EmptyHeader>
         <Button asChild>
-          <Link href={routes.finance.journalEntries}>
-            Back to Journal Entries
+          <Link href={routes.finance.customerPayments.href}>
+            Back to Customer Payments
           </Link>
         </Button>
       </Empty>
@@ -125,15 +123,7 @@ function CustomerPaymentPageContent({ params }: CustomerPaymentPageProps) {
         }
         actions={
           <>
-            {reversed ? (
-              <ReversedPaymentBadge />
-            ) : (
-              payment.status && (
-                <Badge className="bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
-                  Posted
-                </Badge>
-              )
-            )}
+            <CustomerPaymentStatusBadge status={payment.status} />
             <RequestPaymentReversalButton
               paymentType={ReversiblePaymentType.customerReceipt}
               paymentId={payment.id}
