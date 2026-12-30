@@ -42,19 +42,29 @@ function toCsv(rows: CsvRows): string {
 }
 
 /**
- * Triggers a download of `rows` as a CSV file.
+ * Serialises `rows` into a CSV file body.
  *
  * Prefixed with a UTF-8 BOM so Excel reads accented names and the `£`/`€`
  * signs correctly instead of mojibake. Without it, Excel assumes the legacy
  * system codepage.
  *
+ * @param rows - Grid to serialise, header row included.
+ */
+export function csvBlob(rows: CsvRows): Blob {
+  return new Blob(['﻿', toCsv(rows)], {
+    type: 'text/csv;charset=utf-8;',
+  });
+}
+
+/**
+ * Triggers a download of `rows` as a CSV file, BOM included (see
+ * {@link csvBlob}).
+ *
  * @param filename - Name offered to the browser, including the `.csv` suffix.
  * @param rows - Grid to serialise, header row included.
  */
 export function downloadCsv(filename: string, rows: CsvRows): void {
-  const blob = new Blob(['﻿', toCsv(rows)], {
-    type: 'text/csv;charset=utf-8;',
-  });
+  const blob = csvBlob(rows);
   const url = URL.createObjectURL(blob);
 
   const link = document.createElement('a');

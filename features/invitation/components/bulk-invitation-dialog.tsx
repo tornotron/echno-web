@@ -38,12 +38,20 @@ import {
   SelectValue,
 } from '@/components/shadcn/select';
 import { toast } from '@/lib/styles/toast-styles';
+import { csvBlob } from '@/lib/utils/csv-utils';
 import { triggerBlobDownload } from '@/lib/utils/download';
+import {
+  errorReport,
+  errorReportFileName,
+  previewErrorRows,
+  resultErrorRows,
+} from '../lib/bulk-invitation-error-report';
 import {
   managerFieldErrorFrom,
   managerRequirement,
 } from '../lib/reporting-manager-rule';
 import { BulkInvitationPreviewTable } from './bulk-invitation-preview-table';
+import { BulkInvitationRecentImports } from './bulk-invitation-recent-imports';
 import { BulkInvitationResultSummary } from './bulk-invitation-result-summary';
 
 // Sentinel Select values (shadcn Select forbids an empty-string item value).
@@ -62,7 +70,9 @@ interface BulkInvitationDialogProps {
  * server and shown row by row, with what is wrong with each row, before
  * anything is sent. One role and one reporting manager apply to everyone on
  * the list. Only the ready rows are invited, each exactly as a single
- * invitation is, and the result shows what happened to every row.
+ * invitation is, and the result shows what happened to every row. Both the
+ * preview and the result offer a CSV of the rows that will not be or were not
+ * sent, and the dialog opens on the organization's recent imports.
  */
 export function BulkInvitationDialog({
   open,
@@ -128,6 +138,33 @@ export function BulkInvitationDialog({
   };
 
   const ready = read ? readyBulkMemberInvitationRows(read) : [];
+  const problems = result
+    ? resultErrorRows(read, result)
+    : read
+      ? previewErrorRows(read)
+      : [];
+
+  const downloadErrors = () => {
+    triggerBlobDownload(
+      csvBlob(errorReport(problems)),
+      errorReportFileName(chosenName)
+    );
+  };
+
+  const errorReportButton = problems.length > 0 && (
+    <div className="flex justify-end">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={downloadErrors}
+        data-testid="bulk-invitation-error-report"
+      >
+        <Download className="size-4" />
+        Download error report
+      </Button>
+    </div>
+  );
   const canSend =
     read !== null && read.fileErrors.length === 0 && ready.length > 0;
 
@@ -142,6 +179,7 @@ export function BulkInvitationDialog({
             ? undefined
             : Number.parseInt(managerId, 10),
         rows: ready,
+        fileName: chosenName ?? undefined,
       },
       {
         onSuccess: (outcome) => {
@@ -180,7 +218,10 @@ export function BulkInvitationDialog({
         </DialogHeader>
 
         {result ? (
-          <BulkInvitationResultSummary result={result} />
+          <div className="space-y-3">
+            <BulkInvitationResultSummary result={result} />
+            {errorReportButton}
+          </div>
         ) : (
           <div className="space-y-5">
             <div className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
@@ -300,6 +341,11 @@ export function BulkInvitationDialog({
             )}
 
             {read && <BulkInvitationPreviewTable preview={read} />}
+            {read && errorReportButton}
+
+            {!read && !preview.isPending && (
+              <BulkInvitationRecentImports enabled={open} />
+            )}
           </div>
         )}
 

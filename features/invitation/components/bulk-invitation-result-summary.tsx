@@ -1,7 +1,4 @@
-import type {
-  BulkMemberInvitationOutcome,
-  BulkMemberInvitationResult,
-} from '@tornotron/echno-core/member-invitations/types';
+import type { BulkMemberInvitationResult } from '@tornotron/echno-core/member-invitations/types';
 import { Badge } from '@/components/shadcn/badge';
 import {
   Table,
@@ -11,14 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/shadcn/table';
-
-const OUTCOME_LABELS: Record<BulkMemberInvitationOutcome, string> = {
-  SENT: 'Sent',
-  ALREADY_MEMBER: 'Already an employee',
-  ALREADY_INVITED: 'Already invited',
-  FAILED: 'Failed',
-  UNKNOWN: 'Unknown',
-};
+import { OUTCOME_LABELS } from '../lib/bulk-invitation-error-report';
 
 /** What sending a list did, with every row's outcome. */
 export function BulkInvitationResultSummary({
