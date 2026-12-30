@@ -82,6 +82,7 @@ describe('the Inspections menu follows the access matrix', () => {
       'Checklist Builder',
       'NCR / Defects',
       'Observations',
+      'Overview',
       'QA/QC',
       'Reports',
       'Safety',
@@ -131,6 +132,7 @@ describe('a role on one project opens what the backend serves it', () => {
     expect(openRows(member)).toEqual([
       'Billing',
       'NCR / Defects',
+      'Overview',
       'QA/QC',
       'Reports',
       'Safety',

@@ -43,6 +43,7 @@ function composeNode(
     isDynamic: node.isDynamic,
     isCatchAll: node.isCatchAll,
     paramName: node.paramName,
+    hasPage: node.hasPage,
 
     // Metadata (with defaults)
     label,
@@ -57,6 +58,7 @@ function composeNode(
     lockWhenChildless: meta.lockWhenChildless,
     yieldsToOpenPages: meta.yieldsToOpenPages,
     access: meta.access ?? OPEN_ACCESS,
+    pageAccess: meta.pageAccess,
     moduleId: meta.moduleId,
 
     // Legacy compat: map access → roles/hideForRoles for existing consumers

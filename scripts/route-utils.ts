@@ -16,6 +16,8 @@ export interface ScannedRoute {
   isDynamic: boolean;
   isCatchAll: boolean;
   paramName?: string;
+  /** True when the folder has a page of its own, so its address opens. */
+  hasPage: boolean;
   children: ScannedRoute[];
 }
 
@@ -115,6 +117,7 @@ export function renderRouteNode(node: ScannedRoute, depth = 1): string {
   path: '${node.path}',
   isDynamic: ${node.isDynamic},
   isCatchAll: ${node.isCatchAll},${paramLine}
+  hasPage: ${node.hasPage},
   children: ${childrenStr},
 }`;
 }

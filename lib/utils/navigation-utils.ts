@@ -7,8 +7,8 @@
  * Consumers may migrate to '@/nav' directly when convenient.
  */
 
-import { flattenComposedNav, buildBreadcrumbLabelIndex } from '@/nav/indexes';
-import { navigation, hiddenSegments as _hiddenSegments } from '@/nav';
+import { flattenComposedNav } from '@/nav/indexes';
+import { navigation } from '@/nav';
 import type { NavItem } from '@/nav/types';
 
 // ---------------------------------------------------------------------------
@@ -35,49 +35,6 @@ export function findNavItemByPath(path: string): NavItem | undefined {
 /** Find the first NavItem whose segment matches. */
 export function findNavItemBySegment(segment: string): NavItem | undefined {
   return allNavItems.find((item) => item.segment === segment);
-}
-
-// ---------------------------------------------------------------------------
-// Breadcrumb helpers
-// ---------------------------------------------------------------------------
-
-/** Segment → label map. Covers nav tree + common action segments. */
-export const breadcrumbNameMap: Record<string, string> =
-  buildBreadcrumbLabelIndex(navigation, {
-    new: 'New',
-    edit: 'Edit',
-    mark: 'Mark Attendance',
-    join: 'Join Organization',
-    profile: 'Profile',
-    login: 'Login',
-    admin: 'Administrator',
-    'leave-requests': 'Leave Requests',
-    'employee-management': 'Employee Management',
-    invitations: 'Invitations',
-    manage: 'Leave Dashboard',
-    balance: 'Balance',
-    calendar: 'Calendar',
-    policies: 'Policies',
-    requests: 'Requests',
-  });
-
-/** Resolve a URL segment to its breadcrumb display label. */
-export function getBreadcrumbLabel(segment: string): string {
-  return (
-    breadcrumbNameMap[segment] ??
-    segment.charAt(0).toUpperCase() + segment.slice(1).replaceAll('-', ' ')
-  );
-}
-
-/** Returns true if the given segment should be hidden from breadcrumbs. */
-export function isHiddenSegment(segment: string): boolean {
-  return _hiddenSegments.has(segment);
-}
-
-/** Returns true if the segment should appear but NOT be clickable. */
-export function isNonInteractiveSegment(segment: string): boolean {
-  const item = findNavItemBySegment(segment);
-  return item?.nonInteractive === true;
 }
 
 // ---------------------------------------------------------------------------
@@ -127,10 +84,4 @@ export function isIdSegment(segment: string): boolean {
 // ---------------------------------------------------------------------------
 
 export type { NavItem } from '@/nav/types';
-export {
-  navigation,
-  hiddenSegments,
-  nonInteractiveSegments,
-  DASHBOARD_BASE,
-} from '@/nav';
-export { segmentLabels } from '@/config/nav.config';
+export { navigation, DASHBOARD_BASE } from '@/nav';

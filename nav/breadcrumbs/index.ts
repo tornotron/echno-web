@@ -1,86 +1,82 @@
 /**
  * nav/breadcrumbs/index.ts
  *
- * Breadcrumb-specific utilities built on top of the composed navigation.
- * Drop-in replacements for the functions in lib/utils/navigation-utils.ts.
+ * Turns an address into breadcrumb facts. Label, visibility and whether the
+ * crumb is a link all come from the route the address matches, never from the
+ * folder name alone: several folders share one (`projects` is both the main
+ * list and a step under Billing).
  */
 
 import type { ComposedNavItem } from '../types';
-import {
-  buildBreadcrumbLabelIndex,
-  buildNonInteractiveSet,
-  flattenComposedNav,
-} from '../indexes';
+import { flattenComposedNav } from '../indexes';
 
-// ---------------------------------------------------------------------------
-// Base hidden segments — never shown in breadcrumbs
-// ---------------------------------------------------------------------------
-
+/** Segments never shown in breadcrumbs. */
 export const BASE_HIDDEN_SEGMENTS: ReadonlySet<string> = new Set([
   'users',
   'dashboard',
 ]);
 
-// ---------------------------------------------------------------------------
-// Derived utilities (require a composed nav tree)
-// ---------------------------------------------------------------------------
+/** Words for segments that name an action or sit outside the nav tree. */
+const SEGMENT_LABELS: Record<string, string> = {
+  new: 'New',
+  edit: 'Edit',
+};
+
+export interface Crumb {
+  label: string;
+  hidden: boolean;
+  /** Shown as text: the address has no page, or is a section header. */
+  isNonInteractive: boolean;
+}
 
 /**
  * Create a breadcrumb utilities bundle from a composed nav tree.
  * Call once and memoize the result.
  */
 export function createBreadcrumbUtils(nav: ComposedNavItem[]) {
-  const labelMap = buildBreadcrumbLabelIndex(nav, {
-    new: 'New',
-    edit: 'Edit',
-    mark: 'Mark Attendance',
-    join: 'Join Organization',
-    profile: 'Profile',
-    login: 'Login',
-    admin: 'Administrator',
-    'leave-requests': 'Leave Requests',
-    'employee-management': 'Employee Management',
-    invitations: 'Invitations',
-    'email-changes': 'Email Changes',
-    manage: 'Leave Dashboard',
-    balance: 'Balance',
-    calendar: 'Calendar',
-    policies: 'Policies',
-    requests: 'Requests',
-  });
+  const routes = flattenComposedNav(nav).map((item) => ({
+    item,
+    pattern: item.path.split('/').filter(Boolean),
+  }));
 
-  const nonInteractiveSegments = buildNonInteractiveSet(nav);
-
-  const hiddenSegments: ReadonlySet<string> = new Set([
-    ...BASE_HIDDEN_SEGMENTS,
-    ...flattenComposedNav(nav)
-      .filter((item) => item.breadcrumbHidden)
-      .map((item) => item.segment),
-  ]);
-
-  function getBreadcrumbLabel(segment: string): string {
-    return (
-      labelMap[segment] ??
-      segment.charAt(0).toUpperCase() + segment.slice(1).replaceAll('-', ' ')
-    );
+  /** The route an address opens; a static folder wins over `[param]`. */
+  function matchRoute(path: string): ComposedNavItem | undefined {
+    const segments = path.split('/').filter(Boolean);
+    // '0' for a static folder and '1' for a dynamic one, so the lowest key is
+    // the match Next.js would pick.
+    let best: { item: ComposedNavItem; key: string } | undefined;
+    for (const { item, pattern } of routes) {
+      if (pattern.length !== segments.length) continue;
+      const matches = pattern.every(
+        (part, i) => part.startsWith('[') || part === segments[i]
+      );
+      if (!matches) continue;
+      const key = pattern.map((p) => (p.startsWith('[') ? '1' : '0')).join('');
+      if (!best || key < best.key) best = { item, key };
+    }
+    return best?.item;
   }
 
-  function isHiddenSegment(segment: string): boolean {
-    return hiddenSegments.has(segment);
+  /** The crumb for the last segment of `path`. */
+  function resolveCrumb(path: string): Crumb {
+    const segment = path.split('/').findLast(Boolean) ?? '';
+    const route = matchRoute(path);
+    // A dynamic route's label names the kind of record, not this record.
+    const named = route && !route.isDynamic ? route : undefined;
+
+    return {
+      label:
+        named?.breadcrumb ??
+        SEGMENT_LABELS[segment] ??
+        named?.label ??
+        segment.charAt(0).toUpperCase() + segment.slice(1).replaceAll('-', ' '),
+      hidden:
+        BASE_HIDDEN_SEGMENTS.has(segment) || (route?.breadcrumbHidden ?? false),
+      isNonInteractive: route ? !route.hasPage || route.nonInteractive : false,
+    };
   }
 
-  function isNonInteractiveSegment(segment: string): boolean {
-    return nonInteractiveSegments.has(segment);
-  }
-
-  return {
-    labelMap,
-    hiddenSegments,
-    nonInteractiveSegments,
-    getBreadcrumbLabel,
-    isHiddenSegment,
-    isNonInteractiveSegment,
-  };
+  return { matchRoute, resolveCrumb };
 }
 
 export type BreadcrumbUtils = ReturnType<typeof createBreadcrumbUtils>;

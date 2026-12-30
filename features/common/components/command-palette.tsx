@@ -8,9 +8,17 @@ import {
   SEARCH_MIN_TERM_LENGTH,
   type SearchHit,
 } from '@tornotron/echno-core/search/services';
-import { navigation, publicRoutes, type NavItem } from '@/config/nav.config';
 import { useDebounce } from '@/hooks/use-debounce';
-import { routes } from '@/nav';
+import {
+  canAccess,
+  navigation,
+  publicRoutes,
+  resolveSidebarAccess,
+  routes,
+  type AccessContext,
+  type ResolvedNavItem,
+} from '@/nav';
+import { useNavAccess } from '@/features/common/hooks/use-nav-access';
 import {
   CommandDialog,
   CommandEmpty,
@@ -29,50 +37,70 @@ type RouteEntry = {
   keywords: string;
 };
 
+function toRouteEntry(
+  label: string,
+  href: string,
+  section: string
+): RouteEntry {
+  return {
+    id: `${section}::${label}::${href}`,
+    label,
+    href,
+    section,
+    keywords: `${label} ${section} ${href}`.toLowerCase(),
+  };
+}
+
+/**
+ * The nav pages this reader can open. A locked group takes its sub-pages with
+ * it, as in the sidebar. A folder without a page and a `[param]` template are
+ * not addresses that can be visited.
+ */
 function collectNavEntries(
-  items: NavItem[],
+  items: ResolvedNavItem[],
+  context: AccessContext,
   sectionPath: string[],
-  out: RouteEntry[],
-  seen: Set<string>
+  out: RouteEntry[]
 ): void {
   for (const item of items) {
-    if (!item.path.includes(':') && !seen.has(item.path)) {
-      seen.add(item.path);
+    if (item.locked) continue;
+    if (
+      item.hasPage &&
+      !item.path.includes('[') &&
+      canAccess(item.pageAccess ?? item.access, context)
+    ) {
       const section = sectionPath.join(' › ') || 'Navigation';
-      out.push({
-        id: `${section}::${item.label}::${item.path}`,
-        label: item.label,
-        href: item.path,
-        section,
-        keywords: `${item.label} ${section} ${item.path}`.toLowerCase(),
-      });
+      out.push(toRouteEntry(item.label, item.path, section));
     }
-    if (item.children) {
-      collectNavEntries(item.children, [...sectionPath, item.label], out, seen);
-    }
+    collectNavEntries(
+      item.children,
+      context,
+      [...sectionPath, item.label],
+      out
+    );
   }
 }
 
-function getStaticRouteEntries(): RouteEntry[] {
+/** Pages outside the dashboard that are still worth jumping to. */
+const ACCOUNT_PAGES = [
+  { label: 'Profile', href: publicRoutes.profile },
+  { label: 'Profile Edit', href: publicRoutes.profileEdit },
+];
+
+/** Page rows for a reader, or none while their access is still unknown. */
+function getStaticRouteEntries(context: AccessContext | undefined) {
+  if (!context) return [];
   const out: RouteEntry[] = [];
-  const seen = new Set<string>();
-  collectNavEntries(navigation, [], out, seen);
-  for (const [key, path] of Object.entries(publicRoutes)) {
-    if (!seen.has(path)) {
-      seen.add(path);
-      const label = key.replaceAll(/([A-Z])/g, ' $1').trim();
-      const titled = label.charAt(0).toUpperCase() + label.slice(1);
-      out.push({
-        id: `Pages::${titled}::${path}`,
-        label: titled,
-        href: path,
-        section: 'Pages',
-        keywords: `${titled} pages ${path}`.toLowerCase(),
-      });
-    }
+  collectNavEntries(
+    resolveSidebarAccess(navigation, context),
+    context,
+    [],
+    out
+  );
+  for (const { label, href } of ACCOUNT_PAGES) {
+    out.push(toRouteEntry(label, href, 'Pages'));
   }
-  out.sort((a, b) => a.label.localeCompare(b.label));
-  return out;
+  return out.toSorted((a, b) => a.label.localeCompare(b.label));
 }
 
 type SearchEntry = {
@@ -203,7 +231,11 @@ function CommandPaletteBody({ onClose }: { onClose: () => void }) {
   const debouncedQuery = useDebounce(query, 250);
   const { data: hits = [], isFetching } = useSearch(debouncedQuery);
 
-  const routeEntries = React.useMemo(() => getStaticRouteEntries(), []);
+  const { context, pending } = useNavAccess();
+  const routeEntries = React.useMemo(
+    () => getStaticRouteEntries(pending ? undefined : context),
+    [context, pending]
+  );
 
   const trimmed = query.trim();
   const isSearching = trimmed.length > 0;

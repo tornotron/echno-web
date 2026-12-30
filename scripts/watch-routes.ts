@@ -133,8 +133,16 @@ const watcher = chokidar.watch(WATCH_DIR, {
 
 // In Next.js App Router, routes are directories.
 // We watch addDir/unlinkDir for route creation/deletion/rename.
-// File-level events are ignored — page.tsx existence is not tracked by the scanner.
+// The only files that matter are pages: a folder gaining or losing one changes
+// whether its address opens.
+const onPageFile = (event: string) => (p: string) => {
+  if (/^page\.(tsx|ts|jsx|js)$/.test(path.basename(p)))
+    scheduleRegeneration(event, p);
+};
+
 watcher
+  .on('add', onPageFile('add'))
+  .on('unlink', onPageFile('unlink'))
   .on('addDir', (p) => scheduleRegeneration('addDir', p))
   .on('unlinkDir', (p) => scheduleRegeneration('unlinkDir', p))
   .on('error', (err) => {

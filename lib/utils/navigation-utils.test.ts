@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  getBreadcrumbLabel,
-  isIdSegment,
-  isPathActive,
-} from './navigation-utils';
+import { isIdSegment, isPathActive } from './navigation-utils';
 
 describe('isIdSegment', () => {
   test('numeric segments are ids', () => {
@@ -37,17 +33,5 @@ describe('isPathActive', () => {
 
   test('an unrelated path is not active', () => {
     expect(isPathActive('/a', '/b')).toBe(false);
-  });
-});
-
-describe('getBreadcrumbLabel', () => {
-  test('returns the mapped label when the segment is known', () => {
-    expect(getBreadcrumbLabel('new')).toBe('New');
-    expect(getBreadcrumbLabel('edit')).toBe('Edit');
-  });
-
-  test('capitalizes and de-dashes an unknown segment', () => {
-    expect(getBreadcrumbLabel('some-thing')).toBe('Some thing');
-    expect(getBreadcrumbLabel('foo')).toBe('Foo');
   });
 });

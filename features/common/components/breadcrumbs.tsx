@@ -30,12 +30,7 @@ import {
 } from '@/components/shadcn/dropdown-menu';
 import { Project } from '@tornotron/echno-core/project/types';
 import { ChatRoom, ChatRoomType } from '@/types/chat';
-import {
-  breadcrumbNameMap,
-  isHiddenSegment,
-  isNonInteractiveSegment,
-  isIdSegment,
-} from '@/lib/utils/navigation-utils';
+import { isIdSegment } from '@/lib/utils/navigation-utils';
 import {
   getNameForId,
   truncateText,
@@ -51,7 +46,7 @@ import { Labour } from '@tornotron/echno-core/labour/types';
 import { PurchaseOrder } from '@tornotron/echno-core/purchase-orders/types';
 import { SiteTransfer } from '@tornotron/echno-core/site-transfers/types';
 import type { Asset } from '@/types/resource/asset';
-import { routes } from '@/nav';
+import { resolveCrumb, routes } from '@/nav';
 
 interface BreadcrumbsProps {
   employee?: Employee;
@@ -129,24 +124,19 @@ export function Breadcrumbs({
     );
   }
 
-  const filteredSegments = pathSegments.filter((segment) => {
-    if (isHiddenSegment(segment)) return false;
-    return true;
-  });
+  const crumbs = pathSegments
+    .map((segment, index) => ({
+      segment,
+      index,
+      href: '/' + pathSegments.slice(0, index + 1).join('/'),
+    }))
+    .map((entry) => ({ ...entry, ...resolveCrumb(entry.href) }))
+    .filter((crumb) => !crumb.hidden);
 
-  const breadcrumbItems = filteredSegments
-    .map((segment, index) => {
-      const actualIndex = pathSegments.findIndex((seg, idx) => {
-        const visibleUpToNow = pathSegments.slice(0, idx + 1).filter((s) => {
-          if (isHiddenSegment(s)) return false;
-          return true;
-        }).length;
-        return seg === segment && visibleUpToNow === index + 1;
-      });
-
-      const href = '/' + pathSegments.slice(0, actualIndex + 1).join('/');
-      const isLast = index === filteredSegments.length - 1;
-      const context = pathSegments.slice(0, actualIndex);
+  const breadcrumbItems = crumbs
+    .map((crumb, position) => {
+      const { segment, href } = crumb;
+      const context = pathSegments.slice(0, crumb.index);
 
       const fullName =
         recordNames?.[segment] ||
@@ -170,8 +160,7 @@ export function Breadcrumbs({
               labour,
               siteTransfer
             )
-          : (breadcrumbNameMap[segment] ??
-            segment.charAt(0).toUpperCase() + segment.slice(1)));
+          : crumb.label);
 
       const label = truncateText(fullName);
 
@@ -179,8 +168,8 @@ export function Breadcrumbs({
         href,
         label,
         fullName,
-        isLast,
-        isNonInteractive: isNonInteractiveSegment(segment),
+        isLast: position === crumbs.length - 1,
+        isNonInteractive: crumb.isNonInteractive,
         isTruncated: label !== fullName,
       };
     })
@@ -268,11 +257,17 @@ export function Breadcrumbs({
                     <span className="sr-only">Show more breadcrumbs</span>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start">
-                    {collapsedItems.map((item) => (
-                      <DropdownMenuItem key={item.href} asChild>
-                        <Link href={item.href}>{item.fullName}</Link>
-                      </DropdownMenuItem>
-                    ))}
+                    {collapsedItems.map((item) =>
+                      item.isNonInteractive ? (
+                        <DropdownMenuItem key={item.href} disabled>
+                          {item.fullName}
+                        </DropdownMenuItem>
+                      ) : (
+                        <DropdownMenuItem key={item.href} asChild>
+                          <Link href={item.href}>{item.fullName}</Link>
+                        </DropdownMenuItem>
+                      )
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </BreadcrumbItem>

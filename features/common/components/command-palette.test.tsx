@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  test,
+} from 'bun:test';
 import { createElement, type ReactNode } from 'react';
 import {
   act,
@@ -8,6 +16,8 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import * as realNavAccess from '@/features/common/hooks/use-nav-access';
+import type { AccessContext } from '@/nav';
 
 const push = mock((_href: string) => {});
 mock.module('next/navigation', () => ({
@@ -40,6 +50,27 @@ mock.module('@tornotron/echno-core/search/hooks', () => ({
 mock.module('@tornotron/echno-core/search/services', () => ({
   SEARCH_MIN_TERM_LENGTH: 2,
 }));
+
+// Copied before mocking, so afterAll can put the real module back for the
+// files that run after this one.
+const originalNavAccess = { ...realNavAccess };
+
+/** Who is looking: an employee with no grants unless a test says otherwise. */
+const reader: { context: AccessContext; pending: boolean } = {
+  context: { isAuthenticated: true, role: 'employee' },
+  pending: false,
+};
+
+mock.module('@/features/common/hooks/use-nav-access', () => ({
+  useNavAccess: () => reader,
+}));
+
+afterAll(() => {
+  mock.module(
+    '@/features/common/hooks/use-nav-access',
+    () => originalNavAccess
+  );
+});
 
 const { CommandPalette } = await import('./command-palette');
 
@@ -78,6 +109,8 @@ afterEach(cleanup);
 beforeEach(() => {
   searchState.terms = [];
   searchState.hits = [];
+  reader.context = { isAuthenticated: true, role: 'employee' };
+  reader.pending = false;
   push.mockReset();
 });
 
@@ -207,5 +240,82 @@ describe('CommandPalette: searching', () => {
     await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
     expect(push.mock.calls[0]?.[0]).toContain('/42/');
     expect(push.mock.calls[0]?.[0]).toContain('/8');
+  });
+});
+
+/** The `value` of every page row matching `term`, which ends in its href. */
+async function pagesMatching(term: string) {
+  const view = setup();
+  pressAltSpace();
+  const input = await view.findByPlaceholderText(/search pages/i);
+  fireEvent.change(input, { target: { value: term } });
+  const rows = [...document.querySelectorAll('[cmdk-item]')];
+  const hrefs = rows.map((row) =>
+    ((row as HTMLElement).dataset.value ?? '').replace(/^[^/]*/, '')
+  );
+  view.unmount();
+  return hrefs;
+}
+
+describe('CommandPalette: page entries', () => {
+  test('offers no [param] template', async () => {
+    const hrefs = await pagesMatching('edit');
+
+    expect(hrefs).toContain('/profile/edit');
+    expect(hrefs.filter((href) => href.includes('['))).toEqual([]);
+  });
+
+  test('offers no folder without a page', async () => {
+    const hrefs = await pagesMatching('users/dashboard');
+
+    for (const folder of [
+      'workforce',
+      'resources',
+      'third-party',
+      'inspections/billing/projects',
+      'inspections/billing/contracts',
+      'inspections/billing/bills',
+    ]) {
+      expect(hrefs).not.toContain(`/users/dashboard/${folder}`);
+    }
+  });
+
+  test('offers no sign-in, refusal or marketing page', async () => {
+    for (const [term, href] of [
+      ['login', '/login'],
+      ['access', '/access-denied'],
+      ['about', '/about'],
+      ['plans', '/plans'],
+    ] as const) {
+      expect(await pagesMatching(term)).not.toContain(href);
+    }
+  });
+
+  test('withholds a page the reader is not allowed to open', async () => {
+    const holidays = '/users/dashboard/workforce/leaves/manage';
+    expect(await pagesMatching('leave')).not.toContain(holidays);
+
+    reader.context = { isAuthenticated: true, role: 'manager' };
+
+    expect(await pagesMatching('leave')).toContain(holidays);
+  });
+
+  test('withholds the pages of a module the organization lacks', async () => {
+    const billing = '/users/dashboard/inspections/billing';
+    expect(await pagesMatching('billing')).toContain(billing);
+
+    reader.context = {
+      isAuthenticated: true,
+      role: 'employee',
+      enabledModules: new Set(),
+    };
+
+    expect(await pagesMatching('billing')).not.toContain(billing);
+  });
+
+  test('offers no page while access is still loading', async () => {
+    reader.pending = true;
+
+    expect(await pagesMatching('profile')).toEqual([]);
   });
 });

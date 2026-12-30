@@ -2,31 +2,19 @@
 
 import { useMemo, useState } from 'react';
 import { useAuthSession } from '@/lib/auth/client';
-import { useEmployeeRoles } from '@tornotron/echno-core/employee/hooks';
-import { useCurrentUserAccess } from '@tornotron/echno-core/access/hooks';
-import { useUser } from '@tornotron/echno-core/user/hooks';
-import { isNavAccessPending } from '@/lib/rbac/nav-readiness';
-import {
-  isAdmin as hasAdminRole,
-  isManagerOrAbove as hasManagerRole,
-} from '@tornotron/echno-core/employee/types';
 import { useAttendancePendingApprovalsCount } from '@tornotron/echno-core/attendance/hooks';
 import { usePendingApprovalsCount } from '@tornotron/echno-core/leave/hooks';
+import { isManagerOrAbove as hasManagerRole } from '@tornotron/echno-core/employee/types';
+import { useNavAccess } from '@/features/common/hooks/use-nav-access';
 import { handleSignOut } from '@/lib/auth/auth-utils';
 import { Badge } from '@/components/shadcn/badge';
 import {
   getSidebarItems,
-  getPermissionsForRole,
   groupBySection,
   isPathActive,
   resolveSidebarAccess,
   type ResolvedNavItem,
-  type Role,
 } from '@/nav';
-import {
-  useEnabledModuleIds,
-  shouldShowNavSkeleton,
-} from '@/hooks/use-enabled-module-ids';
 import { ChevronRight, Lock, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -67,25 +55,6 @@ import {
   AvatarFallback,
 } from '@/components/shadcn/avatar';
 import { Skeleton } from '@/components/shadcn/skeleton';
-
-// ---------------------------------------------------------------------------
-// Role bridge
-// ---------------------------------------------------------------------------
-
-/**
- * Collapse the backend's ~48 `OrgRole` values into the coarse tier that
- * `nav/access` evaluates (`admin | manager | employee`).
- *
- * The nav AccessConfig constants (ADMIN_ONLY, MANAGER_AND_ABOVE) are written
- * in terms of tiers, while `Employee.orgRoles` carries job-family roles like
- * SYSTEM_ADMIN or SITE_MANAGER. Without this mapping the two vocabularies
- * never intersect and every gated item reads as locked.
- */
-function toNavRole(orgRoles: string[]): Role {
-  if (hasAdminRole(orgRoles)) return 'admin';
-  if (hasManagerRole(orgRoles)) return 'manager';
-  return 'employee';
-}
 
 // ---------------------------------------------------------------------------
 // Active-path resolution
@@ -142,10 +111,18 @@ export function AppSidebar({
   const { data: session } = useAuthSession();
   const pathname = usePathname();
   const router = useRouter();
-  const { state } = useSidebar();
+  const { state, setOpenMobile } = useSidebar();
+  // On phones and tablets the sidebar is a drawer in the layout, which a route
+  // change does not remount, so choosing a page has to close it. Done on the
+  // choice itself, so picking the page already open closes it too.
+  const closeDrawer = () => setOpenMobile(false);
 
-  const { orgRoles, employee, isLoading: rolesLoading } = useEmployeeRoles();
-  const { isLoading: profileLoading } = useUser();
+  const {
+    context: navContext,
+    pending: navPending,
+    orgRoles,
+    employee,
+  } = useNavAccess();
 
   // Pending leave approvals drive a badge, and only managers/admins can approve.
   const canApproveLeaves = hasManagerRole(orgRoles as string[]);
@@ -172,40 +149,10 @@ export function AppSidebar({
     [chatUnreadCount, leavePendingCount, attendancePendingCount]
   );
 
-  const { moduleIds: enabledModules, isLoading: modulesLoading } =
-    useEnabledModuleIds();
-  const { access, isLoading: accessLoading } = useCurrentUserAccess();
-
-  // Skeleton rows until the modules, the role and the access are all known, so
-  // no entry is drawn locked and then unlocked a moment later.
-  const navPending =
-    shouldShowNavSkeleton({
-      isLoading: modulesLoading,
-      moduleIds: enabledModules,
-    }) ||
-    isNavAccessPending({
-      profileLoading,
-      rolesLoading,
-      hasEmployee: employee !== undefined,
-      accessLoading,
-    });
-
-  const sections = useMemo(() => {
-    const role = toNavRole(orgRoles as string[]);
-    const items = resolveSidebarAccess(getSidebarItems(), {
-      role,
-      // Passed alongside the collapsed tier so entries gated on a specific
-      // backend role (allowOrgRoles, e.g. the store documents) can resolve.
-      orgRoles,
-      // The caller's access on the matrix, for entries gated on one of its
-      // permissions (matrixPermission, e.g. the asset forms).
-      access,
-      permissions: getPermissionsForRole(role),
-      isAuthenticated: true,
-      enabledModules,
-    });
-    return groupBySection(items);
-  }, [orgRoles, access, enabledModules]);
+  const sections = useMemo(
+    () => groupBySection(resolveSidebarAccess(getSidebarItems(), navContext)),
+    [navContext]
+  );
 
   const activePath = useMemo(() => {
     const items = sections.flatMap((g) => g.items);
@@ -305,7 +252,7 @@ export function AppSidebar({
             isActive={item.path === activePath}
             tooltip={tooltipFor(item)}
           >
-            <Link href={item.path} className="relative">
+            <Link href={item.path} className="relative" onClick={closeDrawer}>
               {Icon && <Icon />}
               <span>{item.label}</span>
               {renderBadge(item.id, 'ml-auto h-5 min-w-5 px-1 text-xs')}
@@ -339,7 +286,10 @@ export function AppSidebar({
                   <DropdownMenuItem
                     key={child.id}
                     className="flex cursor-pointer items-center gap-2"
-                    onSelect={() => router.push(child.path)}
+                    onSelect={() => {
+                      closeDrawer();
+                      router.push(child.path);
+                    }}
                   >
                     {ChildIcon && <ChildIcon className="h-4 w-4" />}
                     <span>{child.label}</span>
@@ -378,9 +328,14 @@ export function AppSidebar({
                   <SidebarMenuSubItem key={child.id}>
                     <SidebarMenuSubButton
                       asChild
-                      isActive={child.path === activePath}
+                      // An overview row is the page itself: a record under the
+                      // group that no row names lights the group only.
+                      isActive={
+                        child.path === activePath &&
+                        (!child.isOverview || pathname === child.path)
+                      }
                     >
-                      <Link href={child.path}>
+                      <Link href={child.path} onClick={closeDrawer}>
                         {ChildIcon && <ChildIcon />}
                         <span>{child.label}</span>
                         {renderBadge(

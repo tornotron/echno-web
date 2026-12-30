@@ -11,11 +11,13 @@
  * The composer merges them into the final typed nav tree.
  */
 
+import { LayoutDashboard } from 'lucide-react';
 import { ROUTE_TREE } from './generated/routes.generated';
 import { metadataRegistry } from './metadata';
 import { composeNavigation } from './compose';
 import { createBreadcrumbUtils } from './breadcrumbs';
 import { buildIdIndex, buildPathIndex, flattenComposedNav } from './indexes';
+import type { ComposedNavItem } from './types';
 
 // ---------------------------------------------------------------------------
 // Core composed navigation tree
@@ -45,14 +47,7 @@ export const allNavItems = flattenComposedNav(navigation);
 
 export const breadcrumbUtils = createBreadcrumbUtils(navigation);
 
-export const {
-  labelMap: breadcrumbNameMap,
-  hiddenSegments,
-  nonInteractiveSegments,
-  getBreadcrumbLabel,
-  isHiddenSegment,
-  isNonInteractiveSegment,
-} = breadcrumbUtils;
+export const { matchRoute, resolveCrumb } = breadcrumbUtils;
 
 // ---------------------------------------------------------------------------
 // Re-exports for convenience
@@ -123,7 +118,29 @@ export { runValidation, logValidationResult } from './validators';
  * Return sidebar-visible navigation items (excludes sidebarHidden and dynamic routes).
  */
 export function getSidebarItems() {
-  return filterSidebarItems(navigation);
+  return filterSidebarItems(navigation).map((item) => withOverviewRow(item));
+}
+
+/**
+ * A group's row only opens and closes its list, so a group that has a page of
+ * its own gets a first row leading to it.
+ */
+function withOverviewRow(item: ComposedNavItem): ComposedNavItem {
+  if (!item.hasPage || item.children.length === 0) return item;
+
+  const overview: ComposedNavItem = {
+    ...item,
+    id: `${item.id}-overview`,
+    label: 'Overview',
+    icon: LayoutDashboard,
+    access: item.pageAccess ?? item.access,
+    hideWhenLocked: true,
+    lockWhenChildless: undefined,
+    yieldsToOpenPages: undefined,
+    isOverview: true,
+    children: [],
+  };
+  return { ...item, children: [overview, ...item.children] };
 }
 
 function filterSidebarItems(items: typeof navigation): typeof navigation {
