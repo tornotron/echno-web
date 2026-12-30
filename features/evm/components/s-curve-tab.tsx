@@ -35,7 +35,7 @@ import {
 } from 'date-fns';
 import type { Project } from '@tornotron/echno-core/project/types';
 
-function generateSCurveData(project: Project) {
+export function generateSCurveData(project: Project) {
   if (!project.startDate || !project.endDate) return [];
   const tasks = project.tasks ?? [];
   const projectStart = project.startDate;
@@ -93,7 +93,12 @@ function generateSCurveData(project: Project) {
     ) {
       const currentActual =
         tasks.length > 0
-          ? Math.round(tasks.reduce((s, t) => s + t.progress, 0) / tasks.length)
+          ? Math.round(
+              tasks.reduce(
+                (s, t) => s + (isTaskComplete(t) ? 100 : t.progress),
+                0
+              ) / tasks.length
+            )
           : 0;
       const daysFromNow = differenceInDays(cursor, today);
       const daysToEnd = differenceInDays(projectEnd, today);

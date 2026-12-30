@@ -116,6 +116,14 @@ export function useChatStream() {
         // nothing for an absent subscriber), so the whole of chat is refetched rather than
         // trusting a cache that may have missed a change.
         invalidateEverything();
+      } else {
+        // The room list may have been read before the stream subscribed, and a message
+        // sent in between was never delivered. A read still in flight is cancelled first,
+        // because a first fetch would otherwise be reused and could predate the message.
+        const roomList = { queryKey: ['chat-rooms', 'list'] };
+        void queryClient
+          .cancelQueries(roomList)
+          .then(() => queryClient.invalidateQueries(roomList));
       }
       hasConnectedBefore.current = true;
     }
@@ -216,7 +224,7 @@ export function useChatStream() {
       source?.close();
       setConnected(false);
     };
-  }, [applyEvent, invalidateEverything]);
+  }, [applyEvent, invalidateEverything, queryClient]);
 
   return { connected };
 }
