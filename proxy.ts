@@ -11,8 +11,11 @@ const MARKETING_PATHS = new Set([
   '/features',
   '/plans',
   '/contact',
-  '/journey',
 ]);
+
+// `/journey` is left out on purpose: it is a product demo that signed-in users
+// (the team, and people shown it in a meeting) open too, so it must not bounce
+// them to the dashboard. Anonymous visitors reach it through pass-through.
 
 /**
  * Auth middleware + Content-Security-Policy.
