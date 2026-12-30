@@ -26,7 +26,7 @@
         "@tanstack/react-query": "^5.108.10",
         "@thatopen/components": "3.4.8",
         "@thatopen/fragments": "3.4.7",
-        "@tornotron/echno-core": "^15.14.0",
+        "@tornotron/echno-core": "^15.15.0",
         "@workos-inc/authkit-nextjs": "4.6.3",
         "@workos-inc/node": "12.1.0",
         "camera-controls": "3.1.2",
@@ -492,7 +492,7 @@
 
     "@thatopen/fragments": ["@thatopen/fragments@3.4.7", "", { "dependencies": { "earcut": "^3.0.1", "flatbuffers": "25.2.10", "lru-cache": "11.1.0", "pako": "2.1.0" }, "peerDependencies": { "three": ">=0.182.0", "web-ifc": ">=0.0.77" } }, "sha512-tGuS7LVf0BkN5qQISG3VAGeMyqiZYwkvcHGYZ+eA5emr+v8aIjEKZvM/eYrGhJKUv/eZ+N5qeevEftfcmoBc+g=="],
 
-    "@tornotron/echno-core": ["@tornotron/echno-core@15.14.0", "https://npm.pkg.github.com/download/@tornotron/echno-core/15.14.0/26355e7fad695e6337d2af94d33670cc54965b76", { "dependencies": { "@tanstack/react-query": "^5.90.12", "zod": "^4.3.6" }, "peerDependencies": { "react": ">=18" } }, "sha512-RG5Ets5Lj7FExmo1qi8HDNCLTsJ0G70QtUT5HeoaXmT1f6HByMdA2e0nS1TukbYH3DtpTKs7HXAduM4DzUxVIQ=="],
+    "@tornotron/echno-core": ["@tornotron/echno-core@15.15.0", "https://npm.pkg.github.com/download/@tornotron/echno-core/15.15.0/ed576307635336b42845d92cb8cf2679fa80a037", { "dependencies": { "@tanstack/react-query": "^5.90.12", "zod": "^4.3.6" }, "peerDependencies": { "react": ">=18" } }, "sha512-J7i/cQXZb/NSIMDxWyazy8DXj+AYiX21R87DO6ypC8h+HQaY35AuErjtG6GfDNX0RSN+YgXSJ/htpoo16wV2hw=="],
 
     "@tweenjs/tween.js": ["@tweenjs/tween.js@23.1.3", "", {}, "sha512-vJmvvwFxYuGnF2axRtPYocag6Clbb5YS7kLL+SO/TeVFzHqDIWrNKYtcsPMibjDx9O+bu+psAy9NKfWklassUA=="],
 
