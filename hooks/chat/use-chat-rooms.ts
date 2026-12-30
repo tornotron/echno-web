@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { chatService } from '@/services/chat-service';
+import { useChatStreamStatus } from '@/features/chat/components/chat-stream-provider';
 import { useEmployeeLookup } from '@tornotron/echno-core/employee/hooks';
 import { employeeKeys } from '@tornotron/echno-core/employee/hooks/keys';
 import { employeeService } from '@tornotron/echno-core/employee/services';
@@ -52,18 +53,49 @@ function sortRooms(rooms: ChatRoom[]): ChatRoom[] {
   });
 }
 
+/** How often the unread total is refetched while the chat stream is not delivering. */
+const UNREAD_POLL_WITHOUT_STREAM_MS = 60 * 1000;
+
+/** The one room-list query, shared so every reader of it is a single cache entry. */
+function roomListQuery(organizationId?: number) {
+  return {
+    queryKey: ['chat-rooms', 'list', organizationId],
+    queryFn: () => chatService.getRooms(organizationId),
+    staleTime: 30 * 1000, // 30 seconds — chat is more real-time
+    retry: shouldRetry,
+    retryDelay: (attemptIndex: number) =>
+      Math.min(1000 * 2 ** attemptIndex, 30_000),
+  };
+}
+
+function sumUnread(rooms: ChatRoom[]): number {
+  return rooms.reduce((total, room) => total + room.unreadCount, 0);
+}
+
+/**
+ * Unread messages across all of the caller's rooms, for the application shell.
+ *
+ * The shell is on every page, so this reads the room list alone and never the employee or
+ * project directories that `useChatRooms` resolves names from. The chat stream invalidates
+ * the list, which keeps the total live; while the stream is down it is polled.
+ */
+export function useChatUnreadCount(organizationId?: number): number {
+  const { connected } = useChatStreamStatus();
+  const { data } = useQuery({
+    ...roomListQuery(organizationId),
+    select: sumUnread,
+    enabled: organizationId !== undefined,
+    refetchInterval: connected ? false : UNREAD_POLL_WITHOUT_STREAM_MS,
+  });
+  return data ?? 0;
+}
+
 /**
  * Hook to fetch all chat rooms for the current user, sorted:
  * project groups → direct messages → AI room.
  */
 export function useChatRooms(organizationId?: number) {
-  const roomsQuery = useQuery({
-    queryKey: ['chat-rooms', 'list', organizationId],
-    queryFn: () => chatService.getRooms(organizationId),
-    staleTime: 30 * 1000, // 30 seconds — chat is more real-time
-    retry: shouldRetry,
-    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30_000),
-  });
+  const roomsQuery = useQuery(roomListQuery(organizationId));
 
   const { data: allEmployees = [] } = useEmployeeLookup();
   const { data: userEmployees = [] } = useUserEmployees();

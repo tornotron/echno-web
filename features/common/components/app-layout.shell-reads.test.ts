@@ -16,7 +16,10 @@ import path from 'node:path';
 
 const shellFiles = {
   'app-layout.tsx': path.join(import.meta.dir, 'app-layout.tsx'),
-  'use-breadcrumb-data.ts': path.join(import.meta.dir, '../../../hooks/use-breadcrumb-data.ts'),
+  'use-breadcrumb-data.ts': path.join(
+    import.meta.dir,
+    '../../../hooks/use-breadcrumb-data.ts'
+  ),
   // The palette is mounted by the shell and was the reason three of these were read at all. It
   // finds records by asking the server now, so it must not reach for a collection either.
   'command-palette.tsx': path.join(import.meta.dir, 'command-palette.tsx'),
@@ -49,5 +52,13 @@ describe('the application shell reads nothing collection-sized', () => {
   test('the command palette finds records by asking the server', () => {
     const source = readFileSync(shellFiles['command-palette.tsx'], 'utf8');
     expect(source).toInclude('useSearch(');
+  });
+});
+
+describe('the application shell feeds the sidebar badge', () => {
+  test('the unread chat total is passed to the sidebar', () => {
+    const source = readFileSync(shellFiles['app-layout.tsx'], 'utf8');
+    expect(source).toInclude('useChatUnreadCount(');
+    expect(source).toInclude('chatUnreadCount={chatUnreadCount}');
   });
 });
