@@ -26,6 +26,7 @@ export function MarketingNav({ currentPage }: MarketingNavProps) {
     { name: 'Home', href: '/' },
     { name: 'Features', href: '/features' },
     { name: 'Plans', href: '/plans' },
+    { name: 'Journey', href: '/journey' },
     { name: 'Contact', href: '/contact' },
   ];
 

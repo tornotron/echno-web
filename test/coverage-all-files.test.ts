@@ -9,6 +9,10 @@ const root = path.join(import.meta.dir, '..');
 
 // Next's guard against server modules in client bundles; meaningless here.
 mock.module('server-only', () => ({}));
+// `next/font` is compiled away by Next, so the package exports nothing here.
+mock.module('next/font/google', () => ({
+  Archivo: () => ({ className: '' }),
+}));
 
 test('every source module loads, so coverage counts all of them', async () => {
   const glob = new Bun.Glob(

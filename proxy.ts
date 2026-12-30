@@ -11,6 +11,7 @@ const MARKETING_PATHS = new Set([
   '/features',
   '/plans',
   '/contact',
+  '/journey',
 ]);
 
 /**
