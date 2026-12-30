@@ -9,3 +9,5 @@ export { InvitationFetchError } from './components/invitation-fetch-error';
 export { InvitationForm } from './components/invitation-form';
 export { InvitationActions } from './components/invitation-actions';
 export { InvitationErrorState } from './components/invitation-error-state';
+export { BulkInvitationButton } from './components/bulk-invitation-button';
+export { BulkInvitationDialog } from './components/bulk-invitation-dialog';

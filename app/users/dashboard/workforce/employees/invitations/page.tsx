@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react';
 import { useMemberInvitations } from '@tornotron/echno-core/member-invitations/hooks';
 import { useUser } from '@tornotron/echno-core/user/hooks';
 import {
+  BulkInvitationButton,
   InvitationTable,
   InvitationEmptyState,
   InvitationOverview,
@@ -70,12 +71,15 @@ function InvitationsPageContent() {
             title="Employee Invitations"
             description="Invite people by email and follow each invitation"
             actions={
-              <Button asChild>
-                <Link href={routes.workforce.employees.invitations.new}>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Invite Person
-                </Link>
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <BulkInvitationButton />
+                <Button asChild>
+                  <Link href={routes.workforce.employees.invitations.new}>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Invite Person
+                  </Link>
+                </Button>
+              </div>
             }
           />
 
