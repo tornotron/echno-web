@@ -15,7 +15,8 @@ import {
   AvatarImage,
   AvatarFallback,
 } from '@/components/shadcn/avatar';
-import { User, LogOut } from 'lucide-react';
+import { Building, User, LogOut } from 'lucide-react';
+import { routes } from '@/nav';
 import { handleSignOut } from '@/lib/auth/auth-utils';
 import { useUser } from '@tornotron/echno-core/user/hooks';
 import Link from 'next/link';
@@ -62,6 +63,16 @@ export function UserMenu() {
           <Link href="/profile" className="flex cursor-pointer items-center">
             <User className="mr-2 h-4 w-4" />
             <span>Profile</span>
+          </Link>
+        </DropdownMenuItem>
+        {/* The header's Organizations button is hidden on phones. */}
+        <DropdownMenuItem asChild className="sm:hidden">
+          <Link
+            href={routes.organizations.href}
+            className="flex cursor-pointer items-center"
+          >
+            <Building className="mr-2 h-4 w-4" />
+            <span>Organizations</span>
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />

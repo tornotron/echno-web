@@ -32,6 +32,7 @@ export const inspectionsMetadata = {
     breadcrumb: 'Inspections',
     moduleId: 'inspections',
     lockWhenChildless: true,
+    pageAccess: INSPECTION_READ_ACCESS,
   },
 
   // ── module sections ───────────────────────────────────────────────────────

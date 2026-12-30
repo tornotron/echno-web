@@ -14,34 +14,4 @@
 
 export type { NavItem } from '@/nav/types';
 
-export {
-  DASHBOARD_BASE,
-  navigation,
-  publicRoutes,
-  hiddenSegments,
-  nonInteractiveSegments,
-} from '@/nav';
-
-// ---------------------------------------------------------------------------
-// segmentLabels — legacy flat map for breadcrumbs
-// Maintained here for any direct consumer that imports it.
-// The new system uses breadcrumbUtils.labelMap from @/nav instead.
-// ---------------------------------------------------------------------------
-
-export const segmentLabels: Record<string, string> = {
-  new: 'New',
-  edit: 'Edit',
-  'all-task': 'All Tasks',
-  'all-tasks': 'All Tasks',
-  'all-issue': 'All Issues',
-  'all-issues': 'All Issues',
-  'all-projects': 'All Projects',
-  mark: 'Mark Attendance',
-  join: 'Join Organization',
-  profile: 'Profile',
-  login: 'Login',
-  admin: 'Administrator',
-  'leave-requests': 'Leave Requests',
-  'employee-management': 'Employee Management',
-  invitations: 'Invitations',
-};
+export { DASHBOARD_BASE, navigation, publicRoutes } from '@/nav';

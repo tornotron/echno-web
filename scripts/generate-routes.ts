@@ -69,6 +69,19 @@ function isRouteGroup(name: string): boolean {
   return name.startsWith('(') && name.endsWith(')');
 }
 
+const PAGE_FILE = /^page\.(tsx|ts|jsx|js)$/;
+
+/** Whether a folder has a page, its own or one inside a route group. */
+function hasPageFile(dir: string): boolean {
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .some((entry) =>
+      entry.isDirectory()
+        ? isRouteGroup(entry.name) && hasPageFile(path.join(dir, entry.name))
+        : PAGE_FILE.test(entry.name)
+    );
+}
+
 function scanDirectory(
   dir: string,
   relativeSegments: string[]
@@ -103,6 +116,7 @@ function scanDirectory(
       isDynamic: isDynamic(name),
       isCatchAll: isCatchAll(name),
       paramName: extractParamName(name),
+      hasPage: hasPageFile(path.join(dir, name)),
       children: sortRoutes(children),
     });
   }
@@ -134,6 +148,7 @@ function generateRoutesFile(routes: ScannedRoute[], date: string): string {
     path: DASHBOARD_BASE,
     isDynamic: false,
     isCatchAll: false,
+    hasPage: hasPageFile(ROOT_DIR),
     children: routes,
   };
 

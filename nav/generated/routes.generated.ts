@@ -5,7 +5,7 @@
  * Run `bun routes:generate` to regenerate from the filesystem.
  *
  * Source: app/users/dashboard (scanned recursively)
- * Generated: 2026-12-26
+ * Generated: 2026-12-30
  */
 
 import type { RouteNode } from '../types';
@@ -16,6 +16,7 @@ export const ROUTE_TREE: RouteNode = {
   path: '/users/dashboard',
   isDynamic: false,
   isCatchAll: false,
+  hasPage: true,
   children: [
   {
     id: 'attendance',
@@ -23,6 +24,7 @@ export const ROUTE_TREE: RouteNode = {
     path: '/users/dashboard/attendance',
     isDynamic: false,
     isCatchAll: false,
+    hasPage: true,
     children: [
       {
         id: 'attendance-approvals',
@@ -30,6 +32,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/attendance/approvals',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -38,6 +41,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/attendance/history',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -46,6 +50,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/attendance/mark',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -54,6 +59,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/attendance/my-leaves',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'attendance-my-leaves-apply',
@@ -61,6 +67,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/attendance/my-leaves/apply',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
           ],
@@ -71,6 +78,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/attendance/regularizations',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -79,6 +87,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/attendance/settings',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -88,6 +97,7 @@ export const ROUTE_TREE: RouteNode = {
         isDynamic: true,
         isCatchAll: false,
         paramName: 'id',
+        hasPage: true,
         children: [],
       },
     ],
@@ -98,6 +108,7 @@ export const ROUTE_TREE: RouteNode = {
     path: '/users/dashboard/chat',
     isDynamic: false,
     isCatchAll: false,
+    hasPage: true,
     children: [
       {
         id: 'chat-[roomId]',
@@ -106,6 +117,7 @@ export const ROUTE_TREE: RouteNode = {
         isDynamic: true,
         isCatchAll: false,
         paramName: 'roomId',
+        hasPage: true,
         children: [],
       },
     ],
@@ -116,6 +128,7 @@ export const ROUTE_TREE: RouteNode = {
     path: '/users/dashboard/document-ingestion',
     isDynamic: false,
     isCatchAll: false,
+    hasPage: true,
     children: [
       {
         id: 'document-ingestion-company-profile',
@@ -123,6 +136,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/document-ingestion/company-profile',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -132,6 +146,7 @@ export const ROUTE_TREE: RouteNode = {
         isDynamic: true,
         isCatchAll: false,
         paramName: 'id',
+        hasPage: true,
         children: [],
       },
     ],
@@ -142,6 +157,7 @@ export const ROUTE_TREE: RouteNode = {
     path: '/users/dashboard/finance',
     isDynamic: false,
     isCatchAll: false,
+    hasPage: true,
     children: [
       {
         id: 'finance-budgets',
@@ -149,6 +165,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/finance/budgets',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -157,6 +174,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/finance/chart-of-accounts',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -165,6 +183,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/finance/cost-categories',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -173,6 +192,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/finance/customer-invoices',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -181,6 +201,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/finance/expenses',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'finance-expenses-new',
@@ -188,6 +209,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/finance/expenses/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -197,6 +219,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [
                     {
                       id: 'finance-expenses-[id]-edit',
@@ -204,6 +227,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/finance/expenses/[id]/edit',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -216,6 +240,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/finance/invoices',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'finance-invoices-new',
@@ -223,6 +248,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/finance/invoices/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -232,6 +258,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [
                     {
                       id: 'finance-invoices-[id]-edit',
@@ -239,6 +266,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/finance/invoices/[id]/edit',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -251,6 +279,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/finance/journal-entries',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -259,6 +288,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/finance/payables',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -267,6 +297,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/finance/payments',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'finance-payments-new',
@@ -274,6 +305,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/finance/payments/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -283,6 +315,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [
                     {
                       id: 'finance-payments-[id]-edit',
@@ -290,6 +323,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/finance/payments/[id]/edit',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -302,6 +336,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/finance/receipts',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'finance-receipts-new',
@@ -309,6 +344,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/finance/receipts/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -318,6 +354,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [
                     {
                       id: 'finance-receipts-[id]-edit',
@@ -325,6 +362,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/finance/receipts/[id]/edit',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -337,6 +375,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/finance/settings',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
     ],
@@ -347,6 +386,7 @@ export const ROUTE_TREE: RouteNode = {
     path: '/users/dashboard/inspections',
     isDynamic: false,
     isCatchAll: false,
+    hasPage: true,
     children: [
       {
         id: 'inspections-billing',
@@ -354,6 +394,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/inspections/billing',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'inspections-billing-bills',
@@ -361,6 +402,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/inspections/billing/bills',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: false,
               children: [
                     {
                       id: 'inspections-billing-bills-[id]',
@@ -369,6 +411,7 @@ export const ROUTE_TREE: RouteNode = {
                       isDynamic: true,
                       isCatchAll: false,
                       paramName: 'id',
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -379,6 +422,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/inspections/billing/contracts',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: false,
               children: [
                     {
                       id: 'inspections-billing-contracts-[id]',
@@ -387,6 +431,7 @@ export const ROUTE_TREE: RouteNode = {
                       isDynamic: true,
                       isCatchAll: false,
                       paramName: 'id',
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -397,6 +442,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/inspections/billing/projects',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: false,
               children: [
                     {
                       id: 'inspections-billing-projects-[id]',
@@ -405,6 +451,7 @@ export const ROUTE_TREE: RouteNode = {
                       isDynamic: true,
                       isCatchAll: false,
                       paramName: 'id',
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -417,6 +464,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/inspections/checklists',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'inspections-checklists-[id]',
@@ -425,6 +473,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [],
             },
           ],
@@ -435,6 +484,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/inspections/ncr',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'inspections-ncr-[id]',
@@ -443,6 +493,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [],
             },
           ],
@@ -453,6 +504,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/inspections/new',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -461,6 +513,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/inspections/observations',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -469,6 +522,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/inspections/qa-qc',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -477,6 +531,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/inspections/reports',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -485,6 +540,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/inspections/safety',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -494,6 +550,7 @@ export const ROUTE_TREE: RouteNode = {
         isDynamic: true,
         isCatchAll: false,
         paramName: 'id',
+        hasPage: true,
         children: [
             {
               id: 'inspections-[id]-edit',
@@ -501,6 +558,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/inspections/[id]/edit',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -509,6 +567,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/inspections/[id]/run',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
           ],
@@ -521,6 +580,7 @@ export const ROUTE_TREE: RouteNode = {
     path: '/users/dashboard/organizations',
     isDynamic: false,
     isCatchAll: false,
+    hasPage: true,
     children: [
       {
         id: 'organizations-new',
@@ -528,6 +588,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/organizations/new',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -537,6 +598,7 @@ export const ROUTE_TREE: RouteNode = {
         isDynamic: true,
         isCatchAll: false,
         paramName: 'id',
+        hasPage: true,
         children: [
             {
               id: 'organizations-[id]-edit',
@@ -544,6 +606,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/organizations/[id]/edit',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
           ],
@@ -556,6 +619,7 @@ export const ROUTE_TREE: RouteNode = {
     path: '/users/dashboard/projects',
     isDynamic: false,
     isCatchAll: false,
+    hasPage: true,
     children: [
       {
         id: 'projects-all-issues',
@@ -563,6 +627,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/projects/all-issues',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -571,6 +636,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/projects/all-projects',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'projects-all-projects-new',
@@ -578,6 +644,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/projects/all-projects/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -587,6 +654,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [
                     {
                       id: 'projects-all-projects-[id]-bim',
@@ -594,6 +662,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/projects/all-projects/[id]/bim',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                     {
@@ -602,6 +671,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/projects/all-projects/[id]/compliance',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                     {
@@ -610,6 +680,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/projects/all-projects/[id]/edit',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                     {
@@ -618,6 +689,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/projects/all-projects/[id]/issues',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [
                               {
                                 id: 'projects-all-projects-[id]-issues-new',
@@ -625,6 +697,7 @@ export const ROUTE_TREE: RouteNode = {
                                 path: '/users/dashboard/projects/all-projects/[id]/issues/new',
                                 isDynamic: false,
                                 isCatchAll: false,
+                                hasPage: true,
                                 children: [],
                               },
                               {
@@ -634,6 +707,7 @@ export const ROUTE_TREE: RouteNode = {
                                 isDynamic: true,
                                 isCatchAll: false,
                                 paramName: 'issueId',
+                                hasPage: true,
                                 children: [
                                           {
                                             id: 'projects-all-projects-[id]-issues-[issueId]-edit',
@@ -641,6 +715,7 @@ export const ROUTE_TREE: RouteNode = {
                                             path: '/users/dashboard/projects/all-projects/[id]/issues/[issueId]/edit',
                                             isDynamic: false,
                                             isCatchAll: false,
+                                            hasPage: true,
                                             children: [],
                                           },
                                         ],
@@ -653,6 +728,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/projects/all-projects/[id]/tasks',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [
                               {
                                 id: 'projects-all-projects-[id]-tasks-new',
@@ -660,6 +736,7 @@ export const ROUTE_TREE: RouteNode = {
                                 path: '/users/dashboard/projects/all-projects/[id]/tasks/new',
                                 isDynamic: false,
                                 isCatchAll: false,
+                                hasPage: true,
                                 children: [],
                               },
                               {
@@ -669,6 +746,7 @@ export const ROUTE_TREE: RouteNode = {
                                 isDynamic: true,
                                 isCatchAll: false,
                                 paramName: 'taskId',
+                                hasPage: true,
                                 children: [
                                           {
                                             id: 'projects-all-projects-[id]-tasks-[taskId]-edit',
@@ -676,6 +754,7 @@ export const ROUTE_TREE: RouteNode = {
                                             path: '/users/dashboard/projects/all-projects/[id]/tasks/[taskId]/edit',
                                             isDynamic: false,
                                             isCatchAll: false,
+                                            hasPage: true,
                                             children: [],
                                           },
                                         ],
@@ -692,6 +771,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/projects/all-tasks',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
     ],
@@ -702,6 +782,7 @@ export const ROUTE_TREE: RouteNode = {
     path: '/users/dashboard/resources',
     isDynamic: false,
     isCatchAll: false,
+    hasPage: false,
     children: [
       {
         id: 'resources-assets',
@@ -709,6 +790,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/resources/assets',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'resources-assets-new',
@@ -716,6 +798,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/resources/assets/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -725,6 +808,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [
                     {
                       id: 'resources-assets-[id]-edit',
@@ -732,6 +816,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/resources/assets/[id]/edit',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -744,6 +829,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/resources/goods-receipts',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'resources-goods-receipts-new',
@@ -751,6 +837,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/resources/goods-receipts/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -760,6 +847,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [],
             },
           ],
@@ -770,6 +858,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/resources/indents',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'resources-indents-new',
@@ -777,6 +866,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/resources/indents/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -786,6 +876,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [],
             },
           ],
@@ -796,6 +887,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/resources/material-consumptions',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'resources-material-consumptions-new',
@@ -803,6 +895,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/resources/material-consumptions/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -812,6 +905,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [],
             },
           ],
@@ -822,6 +916,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/resources/materials',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'resources-materials-all-materials',
@@ -829,6 +924,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/resources/materials/all-materials',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -837,6 +933,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/resources/materials/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -846,6 +943,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [
                     {
                       id: 'resources-materials-[id]-edit',
@@ -853,6 +951,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/resources/materials/[id]/edit',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -865,6 +964,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/resources/purchase-orders',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'resources-purchase-orders-new',
@@ -872,6 +972,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/resources/purchase-orders/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -881,6 +982,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [],
             },
           ],
@@ -891,6 +993,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/resources/reversals',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'resources-reversals-[id]',
@@ -899,6 +1002,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [],
             },
           ],
@@ -909,6 +1013,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/resources/stock-adjustments',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'resources-stock-adjustments-new',
@@ -916,6 +1021,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/resources/stock-adjustments/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -925,6 +1031,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [
                     {
                       id: 'resources-stock-adjustments-[id]-edit',
@@ -932,6 +1039,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/resources/stock-adjustments/[id]/edit',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -944,6 +1052,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/resources/storage-locations',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'resources-storage-locations-new',
@@ -951,6 +1060,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/resources/storage-locations/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -960,6 +1070,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [
                     {
                       id: 'resources-storage-locations-[id]-edit',
@@ -967,6 +1078,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/resources/storage-locations/[id]/edit',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -979,6 +1091,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/resources/transfers',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'resources-transfers-new',
@@ -986,6 +1099,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/resources/transfers/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -995,6 +1109,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [
                     {
                       id: 'resources-transfers-[id]-edit',
@@ -1002,6 +1117,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/resources/transfers/[id]/edit',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -1016,6 +1132,7 @@ export const ROUTE_TREE: RouteNode = {
     path: '/users/dashboard/settings',
     isDynamic: false,
     isCatchAll: false,
+    hasPage: true,
     children: [
       {
         id: 'settings-billing',
@@ -1023,6 +1140,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/settings/billing',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -1031,6 +1149,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/settings/vision',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
     ],
@@ -1041,6 +1160,7 @@ export const ROUTE_TREE: RouteNode = {
     path: '/users/dashboard/third-party',
     isDynamic: false,
     isCatchAll: false,
+    hasPage: false,
     children: [
       {
         id: 'third-party-labour',
@@ -1048,6 +1168,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/third-party/labour',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'third-party-labour-new',
@@ -1055,6 +1176,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/third-party/labour/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -1064,6 +1186,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [
                     {
                       id: 'third-party-labour-[id]-edit',
@@ -1071,6 +1194,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/third-party/labour/[id]/edit',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -1083,6 +1207,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/third-party/sub-contracts',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'third-party-sub-contracts-new',
@@ -1090,6 +1215,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/third-party/sub-contracts/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -1099,6 +1225,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [
                     {
                       id: 'third-party-sub-contracts-[id]-edit',
@@ -1106,6 +1233,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/third-party/sub-contracts/[id]/edit',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -1118,6 +1246,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/third-party/vendors',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'third-party-vendors-new',
@@ -1125,6 +1254,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/third-party/vendors/new',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -1134,6 +1264,7 @@ export const ROUTE_TREE: RouteNode = {
               isDynamic: true,
               isCatchAll: false,
               paramName: 'id',
+              hasPage: true,
               children: [
                     {
                       id: 'third-party-vendors-[id]-edit',
@@ -1141,6 +1272,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/third-party/vendors/[id]/edit',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -1155,6 +1287,7 @@ export const ROUTE_TREE: RouteNode = {
     path: '/users/dashboard/toolbox-talks',
     isDynamic: false,
     isCatchAll: false,
+    hasPage: true,
     children: [
       {
         id: 'toolbox-talks-new',
@@ -1162,6 +1295,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/toolbox-talks/new',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [],
       },
       {
@@ -1171,6 +1305,7 @@ export const ROUTE_TREE: RouteNode = {
         isDynamic: true,
         isCatchAll: false,
         paramName: 'id',
+        hasPage: true,
         children: [
             {
               id: 'toolbox-talks-[id]-edit',
@@ -1178,6 +1313,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/toolbox-talks/[id]/edit',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
           ],
@@ -1190,6 +1326,7 @@ export const ROUTE_TREE: RouteNode = {
     path: '/users/dashboard/workforce',
     isDynamic: false,
     isCatchAll: false,
+    hasPage: false,
     children: [
       {
         id: 'workforce-employees',
@@ -1197,6 +1334,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/workforce/employees',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'workforce-employees-email-changes',
@@ -1204,6 +1342,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/workforce/employees/email-changes',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [],
             },
             {
@@ -1212,6 +1351,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/workforce/employees/employee-management',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [
                     {
                       id: 'workforce-employees-employee-management-[id]',
@@ -1220,6 +1360,7 @@ export const ROUTE_TREE: RouteNode = {
                       isDynamic: true,
                       isCatchAll: false,
                       paramName: 'id',
+                      hasPage: true,
                       children: [
                               {
                                 id: 'workforce-employees-employee-management-[id]-edit',
@@ -1227,6 +1368,7 @@ export const ROUTE_TREE: RouteNode = {
                                 path: '/users/dashboard/workforce/employees/employee-management/[id]/edit',
                                 isDynamic: false,
                                 isCatchAll: false,
+                                hasPage: true,
                                 children: [],
                               },
                             ],
@@ -1239,6 +1381,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/workforce/employees/invitations',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [
                     {
                       id: 'workforce-employees-invitations-new',
@@ -1246,6 +1389,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/workforce/employees/invitations/new',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                     {
@@ -1255,6 +1399,7 @@ export const ROUTE_TREE: RouteNode = {
                       isDynamic: true,
                       isCatchAll: false,
                       paramName: 'id',
+                      hasPage: true,
                       children: [],
                     },
                   ],
@@ -1267,6 +1412,7 @@ export const ROUTE_TREE: RouteNode = {
         path: '/users/dashboard/workforce/leaves',
         isDynamic: false,
         isCatchAll: false,
+        hasPage: true,
         children: [
             {
               id: 'workforce-leaves-manage',
@@ -1274,6 +1420,7 @@ export const ROUTE_TREE: RouteNode = {
               path: '/users/dashboard/workforce/leaves/manage',
               isDynamic: false,
               isCatchAll: false,
+              hasPage: true,
               children: [
                     {
                       id: 'workforce-leaves-manage-balance',
@@ -1281,6 +1428,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/workforce/leaves/manage/balance',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                     {
@@ -1289,6 +1437,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/workforce/leaves/manage/calendar',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                     {
@@ -1297,6 +1446,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/workforce/leaves/manage/holidays',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                     {
@@ -1305,6 +1455,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/workforce/leaves/manage/policies',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [],
                     },
                     {
@@ -1313,6 +1464,7 @@ export const ROUTE_TREE: RouteNode = {
                       path: '/users/dashboard/workforce/leaves/manage/requests',
                       isDynamic: false,
                       isCatchAll: false,
+                      hasPage: true,
                       children: [
                               {
                                 id: 'workforce-leaves-manage-requests-[id]',
@@ -1321,6 +1473,7 @@ export const ROUTE_TREE: RouteNode = {
                                 isDynamic: true,
                                 isCatchAll: false,
                                 paramName: 'id',
+                                hasPage: true,
                                 children: [],
                               },
                             ],

@@ -32,6 +32,8 @@ export interface RouteNode {
   isCatchAll: boolean;
   /** Param name extracted from dynamic segments, e.g. 'id' from [id]. */
   paramName?: string;
+  /** True when the folder has a page; without one its address is a 404. */
+  hasPage: boolean;
   /** Immediate child route nodes. */
   children: RouteNode[];
 }
@@ -79,6 +81,12 @@ export interface RouteMetadata {
   /** Access control config for this route. */
   access?: AccessConfig;
   /**
+   * The gate of this route's own page, where `access` does not carry it: a
+   * group row is often left open because its sub-pages are gated differently.
+   * Used wherever the page itself is offered.
+   */
+  pageAccess?: AccessConfig;
+  /**
    * The pluggable module this route belongs to, if any. When set, the item
    * (and its whole subtree) is dropped from the nav entirely unless the id
    * is present in the enabled-module set — see `nav/access/evaluate.ts`.
@@ -102,6 +110,7 @@ export interface ComposedNavItem {
   isDynamic: boolean;
   isCatchAll: boolean;
   paramName?: string;
+  hasPage: boolean;
 
   // ── Metadata fields ────────────────────────────────────────────────────────
   label: string;
@@ -119,7 +128,11 @@ export interface ComposedNavItem {
   /** See {@link RouteMetadata.yieldsToOpenPages}. */
   yieldsToOpenPages?: boolean;
   access: AccessConfig;
+  /** See {@link RouteMetadata.pageAccess}. */
+  pageAccess?: AccessConfig;
   moduleId?: ModuleId;
+  /** True on the sidebar row that opens its group's own page. */
+  isOverview?: boolean;
 
   /** Composed children (ordered by metadata.order). */
   children: ComposedNavItem[];
