@@ -32,16 +32,21 @@ mock.module('@tornotron/echno-core/project/hooks', () => ({
   useProjects: () => ({ data: [] }),
 }));
 
-const listCalls: Array<Record<string, unknown>> = [];
+const pageCalls: Array<Record<string, unknown>> = [];
+/** The list's own reads; the Needs Attention card reads scheduled rows too. */
+const listCalls = {
+  at: (index: number) => pageCalls.filter((c) => c.size === 10).at(index),
+};
 
 mock.module('@/hooks/inspection', () => ({
   ...realInspectionHooks,
   useInspectionStatsRows: () => ({ data: undefined, isLoading: false }),
   useInspectionStats: () => ({ data: undefined, isLoading: false }),
   useInspectionPage: (params: Record<string, unknown>) => {
-    listCalls.push(params);
+    pageCalls.push(params);
     return { data: undefined, isLoading: false };
   },
+  useNcrPage: () => ({ data: undefined, isLoading: false }),
 }));
 
 mock.module('@/features/inspections/components/inspection-table', () => ({
@@ -54,7 +59,7 @@ const { default: InspectionsPage } = await import('./page');
 
 afterEach(() => {
   cleanup();
-  listCalls.length = 0;
+  pageCalls.length = 0;
   search = '';
 });
 

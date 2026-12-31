@@ -6,11 +6,16 @@ import type {
 } from '@tornotron/echno-core/finance/types';
 import { invoiceKeys } from './invoice-keys';
 
-/** Fetches all construction invoices for the current organization. */
-export const useInvoices = () =>
+/**
+ * Fetches all construction invoices for the current organization. Pass
+ * `enabled: false` where the reader may not read invoices, so a summary that
+ * sits on another page sends no request bound to fail.
+ */
+export const useInvoices = ({ enabled = true }: { enabled?: boolean } = {}) =>
   useQuery({
     queryKey: invoiceKeys.lists(),
     queryFn: () => invoicesService.getAll(),
+    enabled,
   });
 
 /**

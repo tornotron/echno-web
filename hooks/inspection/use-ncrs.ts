@@ -35,11 +35,15 @@ export const useNcrs = (params?: NcrListParams) =>
  * One server page of the NCR register with its totals. Search, filters and
  * paging run on the server; the previous page stays up while the next loads.
  */
-export const useNcrPage = (params: NcrListParams) =>
+export const useNcrPage = (
+  params: NcrListParams,
+  { enabled = true }: { enabled?: boolean } = {}
+) =>
   useQuery({
     queryKey: ncrKeys.page(params),
     queryFn: () => ncrService.getPage(params),
     placeholderData: keepPreviousData,
+    enabled,
   });
 
 export const useNcrsByInspection = (inspectionId?: string) => {
