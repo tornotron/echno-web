@@ -115,6 +115,8 @@ import {
   DetailSummary,
 } from '@/components/shared/detail-summary';
 import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
+import { ActionRibbon } from '@/components/shared/action-ribbon';
+import { ProjectAttentionCard } from '@/features/projects/components/project-attention-card';
 import {
   Empty,
   EmptyErrorMedia,
@@ -189,6 +191,9 @@ function scrollToSection(id: string) {
 
 export default function ProjectDashboardPage() {
   const { allowed: canWriteIssues } = useCan(ISSUE_CREATE_ACCESS);
+  const { allowed: canCreateTasks } = useCan(TASK_CREATE_ACCESS);
+  const { allowed: canScheduleInspections } = useCan(INSPECTION_CREATE_ACCESS);
+  const { allowed: canRequestMaterials } = useCan(INDENTS_CREATE_ACCESS);
   // Adding a team member also needs the employee directory the add dialog
   // offers, or it would only ever show an empty list (echno-web#505).
   const { allowed: canAddMembers } = useCan(PROJECT_TEAM_ADD_ACCESS);
@@ -370,6 +375,36 @@ export default function ProjectDashboardPage() {
             </Button>
           </Can>
         }
+      />
+
+      <ActionRibbon
+        label="Project actions"
+        actions={[
+          {
+            label: 'Create Task',
+            icon: ListTodo,
+            href: routes.projects.allProjects.detail(project.id).tasks.new,
+            hidden: !canCreateTasks,
+          },
+          {
+            label: 'Schedule Inspection',
+            icon: ClipboardCheck,
+            href: routes.inspections.new,
+            hidden: !canScheduleInspections,
+          },
+          {
+            label: 'Report Issue',
+            icon: AlertCircle,
+            href: routes.projects.allProjects.detail(project.id).issues.new,
+            hidden: !canWriteIssues,
+          },
+          {
+            label: 'Material Request',
+            icon: Briefcase,
+            href: routes.resources.indents.new,
+            hidden: !canRequestMaterials,
+          },
+        ]}
       />
 
       {/* Tabs */}
@@ -913,75 +948,14 @@ export default function ProjectDashboardPage() {
               </Card>
             </div>
 
-            {/* Sidebar */}
+            {/* Information column: operations live on the action ribbon. */}
             <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm font-semibold">
-                    Quick Actions
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <Can config={TASK_CREATE_ACCESS}>
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start"
-                      asChild
-                    >
-                      <Link
-                        href={
-                          routes.projects.allProjects.detail(project.id).tasks
-                            .new
-                        }
-                      >
-                        <ListTodo className="mr-2 h-4 w-4" />
-                        Create Task
-                      </Link>
-                    </Button>
-                  </Can>
-                  <Can config={INSPECTION_CREATE_ACCESS}>
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start"
-                      asChild
-                    >
-                      <Link href={routes.inspections.new}>
-                        <ClipboardCheck className="mr-2 h-4 w-4" />
-                        Schedule Inspection
-                      </Link>
-                    </Button>
-                  </Can>
-                  {canWriteIssues && (
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start"
-                      asChild
-                    >
-                      <Link
-                        href={
-                          routes.projects.allProjects.detail(project.id).issues
-                            .new
-                        }
-                      >
-                        <AlertCircle className="mr-2 h-4 w-4" />
-                        Report Issue
-                      </Link>
-                    </Button>
-                  )}
-                  <Can config={INDENTS_CREATE_ACCESS}>
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start"
-                      asChild
-                    >
-                      <Link href={routes.resources.indents.new}>
-                        <Briefcase className="mr-2 h-4 w-4" />
-                        Material Request
-                      </Link>
-                    </Button>
-                  </Can>
-                </CardContent>
-              </Card>
+              <ProjectAttentionCard
+                projectId={project.id}
+                tasks={resolvedTasks}
+                issues={resolvedIssues}
+                now={now}
+              />
             </div>
           </div>
         </TabsContent>

@@ -1,4 +1,4 @@
-import { FolderKanban } from 'lucide-react';
+import { AlertCircle, FolderKanban, ListTodo } from 'lucide-react';
 import type { MetadataRegistry } from '../types';
 import {
   ISSUE_CREATE_ACCESS,
@@ -11,6 +11,10 @@ import {
 
 // Raising and editing an issue are `issues:create` and `issues:edit` on the
 // access matrix. The lists and the detail stay open to any member.
+//
+// The group opens on the Projects overview, then lists the three
+// organisation-wide lists the overview links to, so they are one click away
+// from anywhere in the app.
 
 export const projectsMetadata = {
   // ── module root ───────────────────────────────────────────────────────────
@@ -23,8 +27,9 @@ export const projectsMetadata = {
   },
   'projects-all-projects': {
     label: 'All Projects',
+    icon: FolderKanban,
     breadcrumb: 'All Projects',
-    sidebarHidden: true,
+    order: 1,
   },
   'projects-all-projects-new': {
     access: PROJECT_CREATE_ACCESS,
@@ -32,8 +37,18 @@ export const projectsMetadata = {
     label: 'New Project',
     sidebarHidden: true,
   },
-  'projects-all-tasks': { label: 'Tasks', sidebarHidden: true },
-  'projects-all-issues': { label: 'Issues', sidebarHidden: true },
+  'projects-all-tasks': {
+    label: 'All Tasks',
+    icon: ListTodo,
+    breadcrumb: 'Tasks',
+    order: 2,
+  },
+  'projects-all-issues': {
+    label: 'All Issues',
+    icon: AlertCircle,
+    breadcrumb: 'Issues',
+    order: 3,
+  },
 
   // ── project detail ────────────────────────────────────────────────────────
   'projects-all-projects-[id]': {

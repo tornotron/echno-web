@@ -9,7 +9,7 @@ const overviewOf = (id: string) =>
 
 describe('sidebar overview rows', () => {
   test('groups with a page of their own open it from the first row', () => {
-    for (const id of ['inspections', 'attendance', 'finance']) {
+    for (const id of ['projects', 'inspections', 'attendance', 'finance']) {
       const group = items.find((item) => item.id === id)!;
       expect(group.children[0]).toMatchObject({
         label: 'Overview',
@@ -33,6 +33,18 @@ describe('sidebar overview rows', () => {
         !existsSync(path.join(import.meta.dir, '../app', row.path, 'page.tsx'))
     );
     expect(missing.map((row) => row.path)).toEqual([]);
+  });
+
+  test('Projects lists its three organisation-wide lists under the overview', () => {
+    const projects = items.find((item) => item.id === 'projects')!;
+    expect(
+      projects.children.map((c) => ({ label: c.label, path: c.path }))
+    ).toEqual([
+      { label: 'Overview', path: '/users/dashboard/projects' },
+      { label: 'All Projects', path: '/users/dashboard/projects/all-projects' },
+      { label: 'All Tasks', path: '/users/dashboard/projects/all-tasks' },
+      { label: 'All Issues', path: '/users/dashboard/projects/all-issues' },
+    ]);
   });
 
   test('the Inspections overview is withheld without inspections:read', () => {
