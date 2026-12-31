@@ -2,7 +2,8 @@
 
 import { Card } from '@/components/shadcn/card';
 import { Building2, TrendingUp, DollarSign, ShoppingCart } from 'lucide-react';
-import { VendorStatus } from '@tornotron/echno-core/vendor/types';
+import { useVendorStats } from '@tornotron/echno-core/vendor/hooks';
+import { figureText } from '@/lib/utils/server-figure';
 import type { Vendor } from '@tornotron/echno-core/vendor/types';
 import { VendorTable } from './vendor-table';
 
@@ -48,16 +49,22 @@ export function VendorListView({
     );
   });
 
+  // The header figures are the server's: every vendor of the organization,
+  // and the money on the orders and payables the caller can see.
+  const figures = useVendorStats();
+  const failed = figures.isError;
   const stats = {
-    total: vendors.length,
-    active: vendors.filter((v) => v.status === VendorStatus.ACTIVE).length,
-    totalPurchase: vendors.reduce(
-      (sum, v) => sum + (v.totalPurchaseValue ?? 0),
-      0
+    total: figureText(figures.data?.total, failed),
+    active: figureText(figures.data?.active, failed),
+    totalPurchase: figureText(
+      figures.data ? figures.data.purchaseValue : undefined,
+      failed,
+      (n) => `₹${(n / 1_000_000).toFixed(1)}M`
     ),
-    totalOutstanding: vendors.reduce(
-      (sum, v) => sum + (v.totalOutstanding ?? 0),
-      0
+    totalOutstanding: figureText(
+      figures.data ? figures.data.outstanding : undefined,
+      failed,
+      (n) => `₹${(n / 100_000).toFixed(1)}L`
     ),
   };
 
@@ -101,7 +108,7 @@ export function VendorListView({
             </p>
             <div className="flex items-center justify-between">
               <p className="text-2xl font-bold tracking-tight">
-                ₹{(stats.totalPurchase / 1_000_000).toFixed(1)}M
+                {stats.totalPurchase}
               </p>
               <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950/30">
                 <ShoppingCart className="size-4 text-purple-600 dark:text-purple-400" />
@@ -117,7 +124,7 @@ export function VendorListView({
             </p>
             <div className="flex items-center justify-between">
               <p className="text-2xl font-bold tracking-tight">
-                ₹{(stats.totalOutstanding / 100_000).toFixed(1)}L
+                {stats.totalOutstanding}
               </p>
               <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-950/30">
                 <DollarSign className="size-4 text-orange-600 dark:text-orange-400" />

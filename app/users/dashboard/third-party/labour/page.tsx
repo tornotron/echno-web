@@ -14,8 +14,8 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { routes } from '@/nav';
-import { useLabour } from '@tornotron/echno-core/labour/hooks';
-import { LabourStatus } from '@tornotron/echno-core/labour/types';
+import { useLabour, useLabourStats } from '@tornotron/echno-core/labour/hooks';
+import { figureText } from '@/lib/utils/server-figure';
 import { LabourTable } from '@/features/labour';
 import { LABOUR_CREATE_ACCESS, LABOUR_READ_ACCESS } from '@/nav/access/roles';
 import { useCan } from '@/hooks/use-can';
@@ -66,11 +66,14 @@ function LabourPageContent() {
     startIndex + itemsPerPage
   );
 
+  // Head counts are the server's, over every labour record of the
+  // organization.
+  const figures = useLabourStats();
   const stats = {
-    total: labour.length,
-    active: labour.filter((l) => l.status === LabourStatus.ACTIVE).length,
+    total: figureText(figures.data?.total, figures.isError),
+    active: figureText(figures.data?.active, figures.isError),
     totalDue: labour.reduce((sum, l) => sum + (l.totalDue ?? 0), 0),
-    onLeave: labour.filter((l) => l.status === LabourStatus.ON_LEAVE).length,
+    onLeave: figureText(figures.data?.onLeave, figures.isError),
   };
 
   return (

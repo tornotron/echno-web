@@ -10,6 +10,7 @@ import {
 } from '@/types/third-party/sub-contract';
 import type { SubContractFormValues } from '@/features/sub-contracts/components/sub-contract-form';
 import { readAllPages } from '@tornotron/echno-core';
+import { z } from 'zod';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -310,8 +311,67 @@ export function toPayload(
 
 const BASE = '/sub-contracts/web';
 
+/**
+ * Sub-contract figures as the backend counts them (`GET /sub-contracts/web/stats`,
+ * echno-backend#1130): every sub-contract of the organization, over every row.
+ */
+export interface SubContractStats {
+  /** Every matching sub-contract. */
+  total: number;
+  /** Count per status wire value (`active`, `onHold`, ...); every status is present. */
+  byStatus: Record<string, number>;
+  /** Count per contract type wire value; every type is present. */
+  byType: Record<string, number>;
+  /** Status `active`. */
+  active: number;
+  /** Contract value of the active, on hold, completed or expired sub-contracts. */
+  committedValue: number;
+  /** Amounts paid, over every matching sub-contract. */
+  totalPaid: number;
+  /** Amounts still due, over every matching sub-contract. */
+  totalDue: number;
+}
+
+const figure = z.number();
+
+const SubContractStatsSchema = z.object({
+  total: figure,
+  byStatus: z.record(z.string(), figure),
+  byType: z.record(z.string(), figure),
+  active: figure,
+  committedValue: figure,
+  totalPaid: figure,
+  totalDue: figure,
+});
+
+/** Filters of the sub-contract figures. */
+export interface SubContractStatsParams {
+  projectId?: number;
+}
+
 /** Backend-backed sub-contracts (`/api/v1/sub-contracts/web`). */
 export const subContractsService = {
+  /**
+   * The figures of the organization's sub-contracts, counted on the server.
+   * A body missing a figure is an error, so a broken read never shows as zero.
+   */
+  async getStats(
+    params: SubContractStatsParams = {}
+  ): Promise<SubContractStats> {
+    const query: Record<string, number> = {};
+    if (params.projectId !== undefined) query.projectId = params.projectId;
+    const raw = await api.get<Raw>(`${BASE}/stats`, query);
+    const parsed = SubContractStatsSchema.safeParse(raw);
+    if (!parsed.success) {
+      logger.error('Failed to parse sub-contract figures:', parsed.error);
+      throw new ApiError(
+        'Failed to process sub-contract figures. Please try again.',
+        422
+      );
+    }
+    return parsed.data;
+  },
+
   async getAll(): Promise<SubContract[]> {
     const data: Raw = await readAllPages((pageNo, pageSize) =>
       api.get<Raw>(`${BASE}/paginated`, { pageNo, pageSize })

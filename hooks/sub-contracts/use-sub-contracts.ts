@@ -1,5 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { subContractsService } from '@/services/sub-contracts-service';
+import {
+  subContractsService,
+  type SubContractStatsParams,
+} from '@/services/sub-contracts-service';
 import type { SubContractFormValues } from '@/features/sub-contracts/components/sub-contract-form';
 import { subContractKeys } from './sub-contract-keys';
 
@@ -8,6 +11,17 @@ export const useSubContracts = () =>
   useQuery({
     queryKey: subContractKeys.lists(),
     queryFn: () => subContractsService.getAll(),
+  });
+
+/**
+ * The figures of the organization's sub-contracts, counted on the server
+ * over every row (`GET /sub-contracts/web/stats`).
+ */
+export const useSubContractStats = (params: SubContractStatsParams = {}) =>
+  useQuery({
+    queryKey: subContractKeys.stats(params),
+    queryFn: () => subContractsService.getStats(params),
+    staleTime: 60 * 1000,
   });
 
 /**
@@ -32,6 +46,7 @@ export const useCreateSubContract = () => {
       subContractsService.create(values),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: subContractKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: subContractKeys.figures() });
     },
   });
 };
@@ -43,10 +58,16 @@ export const useCreateSubContract = () => {
 export const useUpdateSubContract = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, values }: { id: number; values: SubContractFormValues }) =>
-      subContractsService.update(id, values),
+    mutationFn: ({
+      id,
+      values,
+    }: {
+      id: number;
+      values: SubContractFormValues;
+    }) => subContractsService.update(id, values),
     onSuccess: (_result, { id }) => {
       queryClient.invalidateQueries({ queryKey: subContractKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: subContractKeys.figures() });
       queryClient.invalidateQueries({ queryKey: subContractKeys.detail(id) });
     },
   });
@@ -62,6 +83,7 @@ export const useDeleteSubContract = () => {
     mutationFn: (id: number) => subContractsService.remove(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: subContractKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: subContractKeys.figures() });
     },
   });
 };

@@ -15,7 +15,11 @@ import {
   CheckCircle2,
   Truck,
 } from 'lucide-react';
-import { usePurchaseOrders } from '@tornotron/echno-core/purchase-orders/hooks';
+import {
+  usePurchaseOrders,
+  usePurchaseOrderStats,
+} from '@tornotron/echno-core/purchase-orders/hooks';
+import { figureText } from '@/lib/utils/server-figure';
 import { PurchaseOrderTable } from '@/features/purchase-orders/components';
 import { PurchaseOrderStatus } from '@tornotron/echno-core/purchase-orders/types';
 import { AccessGate } from '@/components/common/access-gate';
@@ -73,15 +77,21 @@ function PurchaseOrdersPageContent() {
   const startIndex = (safePage - 1) * itemsPerPage;
   const paginated = filtered.slice(startIndex, startIndex + itemsPerPage);
 
+  // The header figures are the server's counts over every order the caller
+  // can see.
+  const figures = usePurchaseOrderStats();
+  const byStatus = figures.data?.byStatus;
   const stats = {
-    total: orders.length,
-    draft: orders.filter((po) => po.status === PurchaseOrderStatus.draft)
-      .length,
-    approved: orders.filter((po) => po.status === PurchaseOrderStatus.approved)
-      .length,
-    sentToVendor: orders.filter(
-      (po) => po.status === PurchaseOrderStatus.sentToVendor
-    ).length,
+    total: figureText(figures.data?.total, figures.isError),
+    draft: figureText(byStatus?.[PurchaseOrderStatus.draft], figures.isError),
+    approved: figureText(
+      byStatus?.[PurchaseOrderStatus.approved],
+      figures.isError
+    ),
+    sentToVendor: figureText(
+      byStatus?.[PurchaseOrderStatus.sentToVendor],
+      figures.isError
+    ),
   };
 
   const hasActiveFilters =
