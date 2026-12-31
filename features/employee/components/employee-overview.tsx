@@ -1,15 +1,6 @@
 'use client';
 
 import { useMemo } from 'react';
-import Link from 'next/link';
-import { routes } from '@/nav';
-import {
-  EMAIL_CHANGE_ACCESS,
-  INVITATION_ACCESS,
-  EMPLOYEE_LIST_ACCESS,
-} from '@/nav/access/roles';
-import { useCan } from '@/hooks/use-can';
-import { Users, Mail, MailCheck, ChevronRight } from 'lucide-react';
 import { Label, Pie, PieChart } from 'recharts';
 import {
   Avatar,
@@ -68,26 +59,6 @@ function formatDate(date: Date | null | undefined) {
   });
 }
 
-/** Shown only to readers who can decide sign-in email change requests. */
-const EMAIL_CHANGE_ACTION = {
-  icon: MailCheck,
-  label: 'Email Change Requests',
-  href: routes.workforce.employees.emailChanges,
-};
-
-const QUICK_ACTIONS = [
-  {
-    icon: Mail,
-    label: 'View Invitations',
-    href: routes.workforce.employees.invitations.href,
-  },
-  {
-    icon: Users,
-    label: 'View Employees',
-    href: routes.workforce.employees.employeeManagement.href,
-  },
-];
-
 const EMPLOYEE_STATUS_COLORS: Record<EmployeeStatus, string> = {
   [EmployeeStatus.active]: '#22c55e',
   [EmployeeStatus.inactive]: '#fca5a5',
@@ -106,15 +77,6 @@ const ACTIVE_CHART_CONFIG: ChartConfig = Object.fromEntries(
 );
 
 export function EmployeeOverview({ employees }: EmployeeOverviewProps) {
-  const { allowed: canReviewEmailChanges } = useCan(EMAIL_CHANGE_ACCESS);
-  const { allowed: canInvite } = useCan(INVITATION_ACCESS);
-  const { allowed: canList } = useCan(EMPLOYEE_LIST_ACCESS);
-  const [invitations, directory] = QUICK_ACTIONS;
-  const quickActions = [
-    ...(canInvite ? [invitations] : []),
-    ...(canReviewEmailChanges ? [EMAIL_CHANGE_ACTION] : []),
-    ...(canList ? [directory] : []),
-  ];
   const total = employees.length;
   const activeCount = useMemo(
     () => employees.filter((e) => e.status === EmployeeStatus.active).length,
@@ -145,7 +107,7 @@ export function EmployeeOverview({ employees }: EmployeeOverviewProps) {
 
   return (
     <Card className="gap-0 p-6">
-      <div className="divide-border grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div className="divide-border grid grid-cols-1 divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
         {/* Donut chart */}
         <div className="flex items-center justify-center gap-4 py-6 sm:py-0 sm:pr-8">
           <ChartContainer
@@ -201,7 +163,7 @@ export function EmployeeOverview({ employees }: EmployeeOverviewProps) {
         </div>
 
         {/* Recently Joined */}
-        <div className="py-6 sm:px-8 sm:py-0">
+        <div className="py-6 sm:py-0 sm:pl-8">
           <p className="mb-4 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             Recent Recruits
           </p>
@@ -237,28 +199,6 @@ export function EmployeeOverview({ employees }: EmployeeOverviewProps) {
               ))}
             </div>
           )}
-        </div>
-
-        {/* Quick Actions */}
-        <div className="py-6 sm:py-0 sm:pl-8">
-          <p className="mb-4 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            Quick Actions
-          </p>
-          <div className="space-y-1">
-            {quickActions.map((action) => (
-              <Link
-                key={action.label}
-                href={action.href}
-                className="group hover:bg-muted/60 flex items-center gap-2.5 rounded-md px-3 py-2.5 transition-colors"
-              >
-                <action.icon className="size-4 shrink-0 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
-                <span className="flex-1 text-sm text-zinc-700 dark:text-zinc-300">
-                  {action.label}
-                </span>
-                <ChevronRight className="size-3.5 text-zinc-400" />
-              </Link>
-            ))}
-          </div>
         </div>
       </div>
     </Card>

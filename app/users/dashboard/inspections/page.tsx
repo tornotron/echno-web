@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import {
   AlertTriangle,
   Calendar,
@@ -9,7 +8,6 @@ import {
   Clock,
   Plus,
 } from 'lucide-react';
-import { Button } from '@/components/shadcn/button';
 import {
   ActiveFilterChip,
   PageHeader,
@@ -23,7 +21,11 @@ import {
   InspectionType,
   InspectionResult,
 } from '@/types/inspection';
-import { useInspectionPage, useInspectionStats } from '@/hooks/inspection';
+import {
+  useInspectionPage,
+  useInspectionStats,
+  useNcrPage,
+} from '@/hooks/inspection';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
 import { InspectionStats } from '@/features/inspections/components/inspection-stats';
 import { InspectionTable } from '@/features/inspections/components/inspection-table';
@@ -32,8 +34,15 @@ import { AccessGate } from '@/components/common/access-gate';
 import {
   INSPECTION_READ_ACCESS,
   INSPECTION_CREATE_ACCESS,
+  NCR_READ_ACCESS,
 } from '@/nav/access/roles';
-import { Can } from '@/components/common/can';
+import { useCan } from '@/hooks/use-can';
+import { ActionRibbon } from '@/components/shared/action-ribbon';
+import { AttentionCard } from '@/components/shared/attention-card';
+import { selectInspectionAttention } from '@/lib/dashboard/attention';
+
+/** Scheduled inspections read for the Needs Attention card. */
+const ATTENTION_READ_SIZE = 100;
 
 /** Rows per page, as on the QA/QC, Safety and NCR lists. */
 const PAGE_SIZE = 10;
@@ -93,6 +102,26 @@ function InspectionsPageContent() {
 
   const hasActiveFilters = Object.keys(listParams).length > 0;
 
+  const { allowed: canCreate } = useCan(INSPECTION_CREATE_ACCESS);
+  const { allowed: canReadNcrs } = useCan(NCR_READ_ACCESS);
+  const scheduledQuery = useInspectionPage({
+    status: InspectionStatus.SCHEDULED,
+    page: 0,
+    size: ATTENTION_READ_SIZE,
+  });
+  const openNcrQuery = useNcrPage(
+    { status: 'open', page: 0, size: 20 },
+    { enabled: canReadNcrs }
+  );
+  const attention = selectInspectionAttention(
+    scheduledQuery.data?.content ?? [],
+    canReadNcrs ? (openNcrQuery.data?.content ?? []) : [],
+    new Date(),
+    {
+      openNcrTotal: canReadNcrs ? openNcrQuery.data?.totalElements : 0,
+    }
+  );
+
   const clearFilters = () => {
     setSearchQuery('');
     setStatusFilter('all');
@@ -108,16 +137,18 @@ function InspectionsPageContent() {
       <PageHeader
         title="Work Inspection Reports"
         description="Track and manage construction site inspections"
-        actions={
-          <Can config={INSPECTION_CREATE_ACCESS}>
-            <Button asChild className="w-full sm:w-auto">
-              <Link href={routes.inspections.new}>
-                <Plus className="mr-2 h-4 w-4" />
-                New Inspection
-              </Link>
-            </Button>
-          </Can>
-        }
+      />
+
+      <ActionRibbon
+        label="Inspection actions"
+        actions={[
+          {
+            label: 'New Inspection',
+            icon: Plus,
+            href: routes.inspections.new,
+            hidden: !canCreate,
+          },
+        ]}
       />
 
       <InspectionStats
@@ -159,123 +190,139 @@ function InspectionsPageContent() {
         ]}
       />
 
-      {chip && (
-        <ActiveFilterChip
-          {...chip}
-          onDismiss={() => {
-            setCurrentPage(1);
-            chip.onDismiss();
-          }}
-        />
-      )}
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-3">
+        <div className="min-w-0 space-y-4 sm:space-y-6 xl:col-span-2">
+          {chip && (
+            <ActiveFilterChip
+              {...chip}
+              onDismiss={() => {
+                setCurrentPage(1);
+                chip.onDismiss();
+              }}
+            />
+          )}
 
-      <SearchAndFilter
-        variant="card"
-        searchValue={searchQuery}
-        onSearchChange={(value: string) => {
-          setSearchQuery(value);
-          setCurrentPage(1);
-        }}
-        searchPlaceholder="Search by number, title or location..."
-        hasActiveFilters={hasActiveFilters}
-        onClearFilters={clearFilters}
-        filters={[
-          {
-            placeholder: 'Status',
-            options: [
-              { value: 'all', label: 'All Statuses' },
-              { value: InspectionStatus.SCHEDULED, label: 'Scheduled' },
-              { value: InspectionStatus.IN_PROGRESS, label: 'In Progress' },
-              { value: InspectionStatus.COMPLETED, label: 'Completed' },
-              { value: InspectionStatus.PASSED, label: 'Passed' },
-              { value: InspectionStatus.FAILED, label: 'Failed' },
+          <SearchAndFilter
+            variant="card"
+            searchValue={searchQuery}
+            onSearchChange={(value: string) => {
+              setSearchQuery(value);
+              setCurrentPage(1);
+            }}
+            searchPlaceholder="Search by number, title or location..."
+            hasActiveFilters={hasActiveFilters}
+            onClearFilters={clearFilters}
+            filters={[
               {
-                value: InspectionStatus.PASSED_WITH_REMARKS,
-                label: 'Passed with Remarks',
+                placeholder: 'Status',
+                options: [
+                  { value: 'all', label: 'All Statuses' },
+                  { value: InspectionStatus.SCHEDULED, label: 'Scheduled' },
+                  { value: InspectionStatus.IN_PROGRESS, label: 'In Progress' },
+                  { value: InspectionStatus.COMPLETED, label: 'Completed' },
+                  { value: InspectionStatus.PASSED, label: 'Passed' },
+                  { value: InspectionStatus.FAILED, label: 'Failed' },
+                  {
+                    value: InspectionStatus.PASSED_WITH_REMARKS,
+                    label: 'Passed with Remarks',
+                  },
+                  { value: InspectionStatus.CANCELLED, label: 'Cancelled' },
+                ],
+                value: statusFilter,
+                onChange: (value) => {
+                  setStatusFilter(value as InspectionStatus | 'all');
+                  setCurrentPage(1);
+                },
               },
-              { value: InspectionStatus.CANCELLED, label: 'Cancelled' },
-            ],
-            value: statusFilter,
-            onChange: (value) => {
-              setStatusFilter(value as InspectionStatus | 'all');
-              setCurrentPage(1);
-            },
-          },
-          {
-            placeholder: 'Type',
-            options: [
-              { value: 'all', label: 'All Types' },
-              { value: InspectionType.SAFETY, label: 'Safety' },
-              { value: InspectionType.QUALITY, label: 'Quality' },
-              { value: InspectionType.PROGRESS, label: 'Progress' },
-              { value: InspectionType.FINAL, label: 'Final' },
-              { value: InspectionType.STRUCTURAL, label: 'Structural' },
-              { value: InspectionType.ELECTRICAL, label: 'Electrical' },
-              { value: InspectionType.PLUMBING, label: 'Plumbing' },
-              { value: InspectionType.FINISHING, label: 'Finishing' },
-              { value: InspectionType.COMPLIANCE, label: 'Compliance' },
-            ],
-            value: typeFilter,
-            onChange: (value) => {
-              setTypeFilter(value as InspectionType | 'all');
-              setCurrentPage(1);
-            },
-          },
-          {
-            placeholder: 'Result',
-            options: [
-              { value: 'all', label: 'All Results' },
-              { value: InspectionResult.PASSED, label: 'Passed' },
-              { value: InspectionResult.FAILED, label: 'Failed' },
               {
-                value: InspectionResult.PASSED_WITH_REMARKS,
-                label: 'Passed with Remarks',
+                placeholder: 'Type',
+                options: [
+                  { value: 'all', label: 'All Types' },
+                  { value: InspectionType.SAFETY, label: 'Safety' },
+                  { value: InspectionType.QUALITY, label: 'Quality' },
+                  { value: InspectionType.PROGRESS, label: 'Progress' },
+                  { value: InspectionType.FINAL, label: 'Final' },
+                  { value: InspectionType.STRUCTURAL, label: 'Structural' },
+                  { value: InspectionType.ELECTRICAL, label: 'Electrical' },
+                  { value: InspectionType.PLUMBING, label: 'Plumbing' },
+                  { value: InspectionType.FINISHING, label: 'Finishing' },
+                  { value: InspectionType.COMPLIANCE, label: 'Compliance' },
+                ],
+                value: typeFilter,
+                onChange: (value) => {
+                  setTypeFilter(value as InspectionType | 'all');
+                  setCurrentPage(1);
+                },
               },
-              { value: InspectionResult.PENDING, label: 'Pending' },
-            ],
-            value: resultFilter,
-            onChange: (value) => {
-              setResultFilter(value as InspectionResult | 'all');
-              setCurrentPage(1);
-            },
-          },
-          {
-            placeholder: 'Project',
-            options: [
-              { value: 'all', label: 'All Projects' },
-              ...projects.map((project) => ({
-                value: project.id.toString(),
-                label: project.projectName,
-              })),
-            ],
-            value: projectFilter.toString(),
-            onChange: (value) => {
-              setProjectFilter(
-                value === 'all' ? 'all' : Number.parseInt(value)
-              );
-              setCurrentPage(1);
-            },
-          },
-        ]}
-      />
+              {
+                placeholder: 'Result',
+                options: [
+                  { value: 'all', label: 'All Results' },
+                  { value: InspectionResult.PASSED, label: 'Passed' },
+                  { value: InspectionResult.FAILED, label: 'Failed' },
+                  {
+                    value: InspectionResult.PASSED_WITH_REMARKS,
+                    label: 'Passed with Remarks',
+                  },
+                  { value: InspectionResult.PENDING, label: 'Pending' },
+                ],
+                value: resultFilter,
+                onChange: (value) => {
+                  setResultFilter(value as InspectionResult | 'all');
+                  setCurrentPage(1);
+                },
+              },
+              {
+                placeholder: 'Project',
+                options: [
+                  { value: 'all', label: 'All Projects' },
+                  ...projects.map((project) => ({
+                    value: project.id.toString(),
+                    label: project.projectName,
+                  })),
+                ],
+                value: projectFilter.toString(),
+                onChange: (value) => {
+                  setProjectFilter(
+                    value === 'all' ? 'all' : Number.parseInt(value)
+                  );
+                  setCurrentPage(1);
+                },
+              },
+            ]}
+          />
 
-      <InspectionTable
-        inspections={inspections}
-        isLoading={isLoading}
-        emptyMessage={
-          hasActiveFilters
-            ? "Try adjusting your filters to find what you're looking for."
-            : 'Schedule your first inspection to get started.'
-        }
-      />
+          <InspectionTable
+            inspections={inspections}
+            isLoading={isLoading}
+            emptyMessage={
+              hasActiveFilters
+                ? "Try adjusting your filters to find what you're looking for."
+                : 'Schedule your first inspection to get started.'
+            }
+          />
 
-      {(pageData?.totalPages ?? 0) > 1 && (
-        <Pagination
-          currentPage={currentPage}
-          totalPages={pageData?.totalPages ?? 0}
-          onPageChange={setCurrentPage}
-        />
-      )}
+          {(pageData?.totalPages ?? 0) > 1 && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={pageData?.totalPages ?? 0}
+              onPageChange={setCurrentPage}
+            />
+          )}
+        </div>
+
+        {/* Information column: operations live on the action ribbon. */}
+        <div className="space-y-6">
+          <AttentionCard
+            data-testid="inspections-attention"
+            description="Inspections past their date and open NCRs"
+            items={attention.items}
+            total={attention.total}
+            isLoading={scheduledQuery.isLoading}
+            emptyText="Nothing overdue or open"
+          />
+        </div>
+      </div>
     </div>
   );
 }
