@@ -56,6 +56,7 @@ const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
   [TransactionType.REVERSAL]: 'Reversal',
   [TransactionType.ADJUSTMENT]: 'Adjustment',
   [TransactionType.EXPIRY]: 'Expiry',
+  [TransactionType.ENCASHMENT]: 'Encashment',
 };
 
 const getTransactionIcon = (type: TransactionType) => {
@@ -68,7 +69,8 @@ const getTransactionIcon = (type: TransactionType) => {
       return <TrendingUp className="h-4 w-4 text-green-600" />;
     }
     case TransactionType.DEDUCTION:
-    case TransactionType.EXPIRY: {
+    case TransactionType.EXPIRY:
+    case TransactionType.ENCASHMENT: {
       return <TrendingDown className="h-4 w-4 text-red-600" />;
     }
     default: {
@@ -86,7 +88,8 @@ const getAmountColor = (type: TransactionType) => {
       return 'text-green-600 dark:text-green-400';
     }
     case TransactionType.DEDUCTION:
-    case TransactionType.EXPIRY: {
+    case TransactionType.EXPIRY:
+    case TransactionType.ENCASHMENT: {
       return 'text-red-600 dark:text-red-400';
     }
     case TransactionType.ADJUSTMENT: {

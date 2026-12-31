@@ -38,6 +38,7 @@ import {
 } from '@/features/leave/lib/leave-days';
 import { leaveUsedPercent } from '@/features/leave/lib/leave-balance-figures';
 import { BalanceAdjustmentDialog } from './balance-adjustment-dialog';
+import { EarnedLeavePanel } from './earned-leave/earned-leave-panel';
 
 interface EmployeeLeaveSectionProps {
   employeeId: number;
@@ -52,7 +53,8 @@ const getTransactionColor = (type: TransactionType) => {
       return 'text-green-600';
     }
     case TransactionType.DEDUCTION:
-    case TransactionType.EXPIRY: {
+    case TransactionType.EXPIRY:
+    case TransactionType.ENCASHMENT: {
       return 'text-red-600';
     }
     case TransactionType.ADJUSTMENT: {
@@ -77,7 +79,8 @@ const getTransactionBadgeVariant = (
       return 'default';
     }
     case TransactionType.DEDUCTION:
-    case TransactionType.EXPIRY: {
+    case TransactionType.EXPIRY:
+    case TransactionType.ENCASHMENT: {
       return 'destructive';
     }
     case TransactionType.ADJUSTMENT: {
@@ -410,6 +413,8 @@ export function EmployeeLeaveSection({
           )}
         </CardContent>
       </Card>
+
+      <EarnedLeavePanel employeeId={employeeId} mode="hr" />
 
       {/* Balance Adjustment Dialog */}
       {balances && (
