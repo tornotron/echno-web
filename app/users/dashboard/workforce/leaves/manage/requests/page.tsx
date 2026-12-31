@@ -25,7 +25,11 @@ import { useQuery } from '@tanstack/react-query';
 import { leaveKeys } from '@tornotron/echno-core/leave/hooks/keys';
 import { leaveService } from '@tornotron/echno-core/leave/services';
 import { useCan } from '@/hooks/use-can';
-import { LEAVE_ORG_ACCESS } from '@/nav/access/roles';
+import {
+  LEAVE_ADJUST_BALANCES_ACCESS,
+  LEAVE_ORG_ACCESS,
+} from '@/nav/access/roles';
+import { EncashmentQueue } from '@/features/leave/components/earned-leave/encashment-queue';
 import { useLeaveRole } from '@/hooks/leave/use-leave-role';
 import { shouldOfferApprovalQueue } from '@/features/leave/lib/approval-gate';
 import { useCurrentUserEmployee } from '@tornotron/echno-core/employee/hooks';
@@ -40,6 +44,10 @@ export default function RequestsPage() {
   const searchParams = useSearchParams();
   const { canApprove } = useLeaveRole();
   const { allowed: canViewAllRequests } = useCan(LEAVE_ORG_ACCESS);
+  // The encashment queue reads every employee's requests and its buttons
+  // adjust balances, so it needs both grants.
+  const { allowed: canAdjustBalances } = useCan(LEAVE_ADJUST_BALANCES_ACCESS);
+  const showEncashments = canViewAllRequests && canAdjustBalances;
   const { data: employee, isLoading: employeeLoading } =
     useCurrentUserEmployee();
   const employeeId = employee?.id || 0;
@@ -183,6 +191,9 @@ export default function RequestsPage() {
             {canViewAllRequests && (
               <TabsTrigger value="all">All Requests</TabsTrigger>
             )}
+            {showEncashments && (
+              <TabsTrigger value="encashment">Encashment</TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="my" className="mt-4">
@@ -198,6 +209,12 @@ export default function RequestsPage() {
           {canViewAllRequests && (
             <TabsContent value="all" className="mt-4">
               <AllRequestsTab />
+            </TabsContent>
+          )}
+
+          {showEncashments && (
+            <TabsContent value="encashment" className="mt-4">
+              <EncashmentQueue />
             </TabsContent>
           )}
         </Tabs>

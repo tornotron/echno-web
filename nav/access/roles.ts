@@ -636,6 +636,22 @@ export const LEAVE_POLICY_CREATE_ACCESS: AccessConfig = {
 } as const;
 
 /**
+ * Reading leave at any scope: `leave:read`. What `GET /earned-leave/web/settings`
+ * asks.
+ */
+export const LEAVE_READ_ACCESS: AccessConfig = {
+  matrixPermission: 'leave:read',
+} as const;
+
+/**
+ * Adjusting leave balances: `leave:adjust-balances`. What approving or
+ * rejecting an Earned Leave encashment and running the accrual ask.
+ */
+export const LEAVE_ADJUST_BALANCES_ACCESS: AccessConfig = {
+  matrixPermission: 'leave:adjust-balances',
+} as const;
+
+/**
  * Changing attendance settings and shift timings: `working-time:edit` on
  * `AttendanceSettingsControllerWeb` and `ShiftTimingControllerWeb`.
  */

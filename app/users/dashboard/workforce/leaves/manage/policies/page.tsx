@@ -28,6 +28,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { LeavePoliciesManager } from '@/features/leave/components/leave-policies-manager';
+import { EarnedLeaveSettingsCard } from '@/features/leave/components/earned-leave/earned-leave-settings-card';
 import { TableSkeleton } from '@/features/leave/components/skeletons';
 import { useCan } from '@/hooks/use-can';
 import { LEAVE_POLICIES_READ_ACCESS } from '@/nav/access/roles';
@@ -193,6 +194,8 @@ export default function LeavePoliciesPage() {
           )}
         </CardContent>
       </Card>
+
+      <EarnedLeaveSettingsCard />
 
       {/* Usage Statistics (Placeholder) */}
       <Card>

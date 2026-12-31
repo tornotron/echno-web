@@ -44,6 +44,7 @@ import {
 } from '@tornotron/echno-core/leave/hooks';
 import { summariseLeaveByType } from '@/features/leave/lib/leave-summary';
 import { MyLeaveCalendar } from '@/features/leave/components/calendar/my-leave-calendar';
+import { EarnedLeavePanel } from '@/features/leave/components/earned-leave/earned-leave-panel';
 import { useEmployeeBalanceSummary } from '@tornotron/echno-core/leave/hooks';
 import { LeaveStatus } from '@tornotron/echno-core/leave/types';
 import { formatDayCount } from '@/features/leave/lib/leave-days';
@@ -492,6 +493,8 @@ export function EmployeeDashboard() {
       </div>
 
       <MyLeaveCalendar requests={allRequests ?? NO_REQUESTS} />
+
+      <EarnedLeavePanel employeeId={employeeId} mode="self" />
     </div>
   );
 }
