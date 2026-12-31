@@ -14,10 +14,14 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { routes } from '@/nav';
-import { useSubContracts } from '@/hooks/sub-contracts';
+import { useSubContracts, useSubContractStats } from '@/hooks/sub-contracts';
+import { figureText } from '@/lib/utils/server-figure';
 import { SubContractTable } from '@/features/sub-contracts';
 import { useCan } from '@/hooks/use-can';
 import { SUB_CONTRACT_CREATE_ACCESS } from '@/nav/access/roles';
+
+/** A rupee amount in crore, to one decimal place. */
+const crore = (n: number) => `₹${(n / 10_000_000).toFixed(1)}Cr`;
 
 export default function SubContractsPage() {
   // Creating a sub-contract is the project pair's (echno-backend #853); any
@@ -61,11 +65,23 @@ export default function SubContractsPage() {
     startIndex + itemsPerPage
   );
 
+  // The header figures are the server's, over every sub-contract of the
+  // organization. Total value is what is committed: drafts and terminated
+  // contracts do not count towards it.
+  const figures = useSubContractStats();
   const stats = {
-    total: contracts.length,
-    active: contracts.filter((c) => c.status === 'active').length,
-    totalValue: contracts.reduce((sum, c) => sum + (c.contractValue ?? 0), 0),
-    totalOutstanding: contracts.reduce((sum, c) => sum + (c.totalDue ?? 0), 0),
+    total: figureText(figures.data?.total, figures.isError),
+    active: figureText(figures.data?.active, figures.isError),
+    totalValue: figureText(
+      figures.data?.committedValue,
+      figures.isError,
+      crore
+    ),
+    totalOutstanding: figureText(
+      figures.data?.totalDue,
+      figures.isError,
+      crore
+    ),
   };
 
   return (
@@ -129,7 +145,7 @@ export default function SubContractsPage() {
             </p>
             <div className="flex items-center justify-between">
               <p className="text-2xl font-bold tracking-tight">
-                ₹{(stats.totalValue / 10_000_000).toFixed(1)}Cr
+                {stats.totalValue}
               </p>
               <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950/30">
                 <TrendingUp className="size-4 text-purple-600 dark:text-purple-400" />
@@ -145,7 +161,7 @@ export default function SubContractsPage() {
             </p>
             <div className="flex items-center justify-between">
               <p className="text-2xl font-bold tracking-tight">
-                ₹{(stats.totalOutstanding / 10_000_000).toFixed(1)}Cr
+                {stats.totalOutstanding}
               </p>
               <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-950/30">
                 <DollarSign className="size-4 text-orange-600 dark:text-orange-400" />

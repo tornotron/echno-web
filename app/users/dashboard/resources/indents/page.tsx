@@ -22,7 +22,11 @@ import {
   EmptyTitle,
   EmptyDescription,
 } from '@/components/shadcn/empty';
-import { useAllIndentSummaries } from '@tornotron/echno-core/indents/hooks';
+import {
+  useAllIndentSummaries,
+  useIndentStats,
+} from '@tornotron/echno-core/indents/hooks';
+import { figureText } from '@/lib/utils/server-figure';
 import { IndentTable } from '@/features/indents/components';
 import { IndentStatus } from '@tornotron/echno-core/indents/types';
 import { AccessGate } from '@/components/common/access-gate';
@@ -86,11 +90,15 @@ function IndentsPageContent() {
   const startIndex = (safePage - 1) * itemsPerPage;
   const paginated = filtered.slice(startIndex, startIndex + itemsPerPage);
 
+  // The header figures are the server's counts over every indent the caller
+  // can see.
+  const figures = useIndentStats();
+  const byStatus = figures.data?.byStatus;
   const stats = {
-    total: indents.length,
-    pending: indents.filter((i) => i.status === IndentStatus.pending).length,
-    ordered: indents.filter((i) => i.status === IndentStatus.ordered).length,
-    onSite: indents.filter((i) => i.status === IndentStatus.onSite).length,
+    total: figureText(figures.data?.total, figures.isError),
+    pending: figureText(byStatus?.[IndentStatus.pending], figures.isError),
+    ordered: figureText(byStatus?.[IndentStatus.ordered], figures.isError),
+    onSite: figureText(byStatus?.[IndentStatus.onSite], figures.isError),
   };
 
   const hasActiveFilters =
