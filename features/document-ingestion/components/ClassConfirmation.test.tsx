@@ -3,6 +3,7 @@
  * class and page ranges sent as one confirmation, a range problem caught
  * before anything is sent, and one "confirm all".
  */
+import { pickSelectOption } from '@/test/pick-select-option';
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { cleanup, fireEvent, waitFor } from '@testing-library/react';
@@ -96,9 +97,7 @@ describe('ClassConfirmation', () => {
   test('confirms the class with its page ranges', async () => {
     const screen = open();
     await screen.findByTestId('class-doc-nit');
-    fireEvent.change(screen.getByLabelText('Range 2 class'), {
-      target: { value: 'SCC' },
-    });
+    pickSelectOption(screen.getByLabelText('Range 2 class'), 'SCC');
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(ingest.classifyDocument).toHaveBeenCalled());
     expect(ingest.classifyDocument.mock.calls[0]).toEqual([

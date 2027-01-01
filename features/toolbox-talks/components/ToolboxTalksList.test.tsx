@@ -4,6 +4,7 @@
  * imports it, and the rows it returns are what the table shows. The filter
  * state reaches the hook as the backend's own query parameters.
  */
+import { pickSelectOption } from '@/test/pick-select-option';
 import { afterEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { cleanup, fireEvent, render } from '@testing-library/react';
@@ -94,8 +95,8 @@ describe('ToolboxTalksList', () => {
       pageNo: 0,
       pageSize: 20,
     });
-    fireEvent.change(getByLabelText('Project'), { target: { value: '7' } });
-    fireEvent.change(getByLabelText('Status'), { target: { value: 'DRAFT' } });
+    pickSelectOption(getByLabelText('Project'), '7');
+    pickSelectOption(getByLabelText('Status'), 'DRAFT');
     fireEvent.change(getByLabelText('From'), {
       target: { value: '2026-09-01' },
     });

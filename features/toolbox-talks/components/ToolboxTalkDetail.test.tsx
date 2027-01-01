@@ -3,6 +3,7 @@
  * hooks: Record posts the talk id, attendance changes send the batch and
  * the single removal, and a recorded talk offers none of them.
  */
+import { pickSelectOption } from '@/test/pick-select-option';
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { cleanup, fireEvent, render } from '@testing-library/react';
@@ -69,9 +70,7 @@ describe('ToolboxTalkDetail', () => {
     const { getByLabelText, getByRole } = render(
       createElement(ToolboxTalkDetail, { talkId: TALK_ID })
     );
-    fireEvent.change(getByLabelText('Add attendee'), {
-      target: { value: '12' },
-    });
+    pickSelectOption(getByLabelText('Add attendee'), '12');
     fireEvent.click(getByRole('button', { name: 'Add' }));
     expect(add.mutate.mock.calls[0]?.[0]).toEqual({
       id: TALK_ID,

@@ -3,6 +3,7 @@
  * row and one column per field, letters from the cell references) and sends
  * the confirmed mapping as 1-based column numbers.
  */
+import { pickSelectOption } from '@/test/pick-select-option';
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { cleanup, fireEvent, waitFor } from '@testing-library/react';
@@ -36,6 +37,7 @@ describe('BoqSheetMapping', () => {
     expect(screen.getByLabelText('Rate')).toHaveValue('5');
     // Not detected: the person picks it or leaves it out.
     expect(screen.getByLabelText('Amount')).toHaveValue('');
+    fireEvent.click(screen.getByLabelText('Amount'));
     // Each column is offered by its letter and its heading in the header row.
     expect(
       screen.getAllByRole('option', { name: 'F: Amount' }).length
@@ -46,9 +48,7 @@ describe('BoqSheetMapping', () => {
 
   test('submits the confirmed mapping as column numbers', async () => {
     const screen = open();
-    fireEvent.change(screen.getByLabelText('Amount'), {
-      target: { value: '6' },
-    });
+    pickSelectOption(screen.getByLabelText('Amount'), '6');
     fireEvent.change(screen.getByLabelText('Code prefix (optional)'), {
       target: { value: ' CIV- ' },
     });
@@ -74,9 +74,7 @@ describe('BoqSheetMapping', () => {
 
   test('a sheet cannot be read without a description column', () => {
     const screen = open();
-    fireEvent.change(screen.getByLabelText('Description (required)'), {
-      target: { value: '' },
-    });
+    pickSelectOption(screen.getByLabelText('Description (required)'), '');
     expect(screen.getByRole('button', { name: 'Read sheet' })).toBeDisabled();
     expect(
       screen.getByText('Pick the description column to read this sheet.')

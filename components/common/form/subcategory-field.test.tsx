@@ -23,7 +23,6 @@ async function choose(
   name: string
 ) {
   const trigger = getByRole('combobox');
-  fireEvent.pointerDown(trigger, { button: 0 });
   fireEvent.click(trigger);
   // A role query with a name is slow to compute, and the default one second
   // wait has run out on a loaded CI runner.

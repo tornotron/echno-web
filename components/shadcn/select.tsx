@@ -3,11 +3,17 @@
 import { Check, ChevronDown, Search } from 'lucide-react';
 import { Popover } from 'radix-ui';
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 
 import { Input, inputVariants } from '@/components/shadcn/input';
 import { cn } from '@/lib/utils/index';
 
-type Option = { value: string; label: string; disabled: boolean };
+type Option = {
+  value: string;
+  label: string;
+  disabled: boolean;
+  searchText?: string;
+};
 type RootProps = {
   children: React.ReactNode;
   value?: string;
@@ -41,10 +47,46 @@ function useSelect() {
 
 const normalize = (text: string) => text.trim().toLocaleLowerCase();
 
+function collectInitialOptions(children: React.ReactNode) {
+  const options: Option[] = [];
+  function readText(nodes: React.ReactNode): string {
+    let label = '';
+    React.Children.forEach(nodes, (node) => {
+      if (typeof node === 'string' || typeof node === 'number') label += node;
+      else if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+        label += readText(node.props.children);
+      }
+    });
+    return label;
+  }
+
+  function visit(nodes: React.ReactNode) {
+    React.Children.forEach(nodes, (node) => {
+      if (!React.isValidElement<React.ComponentProps<typeof SelectItem>>(node))
+        return;
+      if (node.type === SelectItem) {
+        options.push({
+          disabled: Boolean(node.props.disabled),
+          label: readText(node.props.children).trim(),
+          searchText: node.props.textValue,
+          value: node.props.value,
+        });
+      } else {
+        visit(node.props.children);
+      }
+    });
+  }
+
+  visit(children);
+  return options;
+}
+
 function useSelectState(props: RootProps) {
   const [localValue, setValue] = React.useState(props.defaultValue ?? '');
   const [localOpen, setOpen] = React.useState(props.defaultOpen ?? false);
-  const [options, setOptions] = React.useState<Option[]>([]);
+  const [options, setOptions] = React.useState(() =>
+    collectInitialOptions(props.children)
+  );
   const trigger = React.useRef<HTMLButtonElement>(null);
   const [openingEdge, setOpeningEdge] = React.useState<'first' | 'last'>(
     'first'
@@ -94,6 +136,7 @@ function useSelectState(props: RootProps) {
   return {
     changeOpen,
     choose,
+    dir: props.dir,
     disabled: props.disabled,
     findByKey,
     listId,
@@ -205,6 +248,7 @@ function SelectTrigger({
         className={selectTriggerClassName(size, className)}
         data-size={size}
         data-slot="select-trigger"
+        dir={state.dir}
         disabled={disabled || state.disabled}
         onKeyDown={(event) => {
           onKeyDown?.(event);
@@ -237,6 +281,7 @@ function SelectTrigger({
         ref={buttonRef}
         role="combobox"
         type="button"
+        value={state.selected?.value ?? ''}
       >
         {children}
         <ChevronDown
@@ -282,6 +327,11 @@ function SelectContent({
   position?: 'item-aligned' | 'popper';
 }) {
   const { open, setOptions } = useSelect();
+  const [detached] = React.useState(() =>
+    typeof document === 'undefined'
+      ? undefined
+      : document.createDocumentFragment()
+  );
   const listRef = React.useCallback(
     (node: HTMLDivElement | null) => {
       if (!node) return;
@@ -295,6 +345,7 @@ function SelectContent({
           label:
             item.querySelector('[data-select-label]')?.textContent?.trim() ??
             '',
+          searchText: item.dataset.selectSearch,
           value: item.dataset.selectOption ?? '',
         }));
         setOptions((previous) =>
@@ -303,6 +354,7 @@ function SelectContent({
             (option, index) =>
               option.value === next[index].value &&
               option.label === next[index].label &&
+              option.searchText === next[index].searchText &&
               option.disabled === next[index].disabled
           )
             ? previous
@@ -312,7 +364,11 @@ function SelectContent({
       collect();
       const observer = new MutationObserver(collect);
       observer.observe(node, {
-        attributeFilter: ['data-select-option', 'aria-disabled'],
+        attributeFilter: [
+          'data-select-option',
+          'data-select-search',
+          'aria-disabled',
+        ],
         characterData: true,
         childList: true,
         subtree: true,
@@ -323,11 +379,9 @@ function SelectContent({
   );
 
   if (!open)
-    return (
-      <div hidden ref={listRef}>
-        {children}
-      </div>
-    );
+    return detached
+      ? createPortal(<div ref={listRef}>{children}</div>, detached)
+      : null;
   return (
     <OpenSelectContent {...props} className={className} listRef={listRef}>
       {children}
@@ -359,7 +413,7 @@ function OpenSelectContent({
   const visible = React.useMemo(
     () =>
       state.options.filter((option) =>
-        normalize(option.label).includes(queryText)
+        normalize(option.searchText ?? option.label).includes(queryText)
       ),
     [queryText, state.options]
   );
@@ -408,6 +462,7 @@ function OpenSelectContent({
         )}
         collisionPadding={collisionPadding}
         data-slot="select-content"
+        dir={state.dir}
         onCloseAutoFocus={(event) => {
           onCloseAutoFocus?.(event);
           if (tabbing.current) event.preventDefault();
@@ -435,7 +490,6 @@ function OpenSelectContent({
             }
             case 'Home':
             case 'End': {
-              if (state.searchable) return;
               next = event.key === 'Home' ? enabled[0] : enabled.at(-1);
               break;
             }
@@ -550,6 +604,7 @@ function SelectItem({
       )}
       data-active={active === value || undefined}
       data-select-option={value}
+      data-select-search={textValue}
       data-slot="select-item"
       hidden={matches && !matches.has(value)}
       id={state.open ? optionId(state.listId, value) : undefined}
@@ -562,7 +617,6 @@ function SelectItem({
       <span className="min-w-0 flex-1 truncate" data-select-label>
         {children}
       </span>
-      {textValue && <span hidden>{textValue}</span>}
       <span
         className="text-primary flex size-4 shrink-0 items-center"
         aria-hidden="true"

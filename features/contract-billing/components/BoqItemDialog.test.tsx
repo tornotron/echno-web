@@ -6,6 +6,7 @@
  *
  * Assertions are on strings, counts and booleans, never on a rendered node.
  */
+import { pickSelectOption } from '@/test/pick-select-option';
 import { afterAll, afterEach, describe, expect, mock, test } from 'bun:test';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import * as realHooks from '@tornotron/echno-core/contract-billing/hooks';
@@ -128,9 +129,12 @@ describe('BoqItemDialog', () => {
       />
     );
     expect(scheduleProject).toBe(7);
+    const activity = field(container, 'boq-activity');
+    fireEvent.click(activity);
     const options = [
-      ...(field(container, 'boq-activity') as HTMLSelectElement).options,
+      ...container.ownerDocument.querySelectorAll('[role=option]'),
     ].map((o) => o.textContent);
+    fireEvent.click(activity);
     expect(options).toEqual(['None', '1.1 Footings', '1.2 Column casting']);
 
     fill(container, 'boq-code', 'CP-02');
@@ -138,7 +142,7 @@ describe('BoqItemDialog', () => {
     fill(container, 'boq-description', 'Column concrete');
     fill(container, 'boq-qty', '25');
     fill(container, 'boq-rate', '8500');
-    fill(container, 'boq-activity', '3');
+    pickSelectOption(field(container, 'boq-activity'), '3');
     fill(container, 'boq-position', '2');
     fireEvent.click(saveButton(container));
 
@@ -166,7 +170,7 @@ describe('BoqItemDialog', () => {
     expect((field(container, 'boq-activity') as HTMLSelectElement).value).toBe(
       '2'
     );
-    fill(container, 'boq-activity', '');
+    pickSelectOption(field(container, 'boq-activity'), '');
     fireEvent.click(saveButton(container));
 
     expect(update.mutate).toHaveBeenCalledTimes(1);

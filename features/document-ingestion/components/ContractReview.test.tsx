@@ -4,6 +4,7 @@
  * and only by a role that manages risks, and bulk accept leaves flagged rows
  * and rows whose quote was not found.
  */
+import { pickSelectOption } from '@/test/pick-select-option';
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { cleanup, fireEvent, waitFor } from '@testing-library/react';
@@ -134,9 +135,7 @@ describe('ContractTermsRegister', () => {
     fireEvent.change(await screen.findByLabelText('Title'), {
       target: { value: 'LD on late handover' },
     });
-    fireEvent.change(screen.getByLabelText('Impact'), {
-      target: { value: 'major' },
-    });
+    pickSelectOption(screen.getByLabelText('Impact'), 'major');
     fireEvent.change(screen.getByLabelText('Owner'), {
       target: { value: 'Site manager' },
     });

@@ -1,9 +1,4 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  waitFor,
-} from '@testing-library/react';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 import { Check } from 'lucide-react';
 
@@ -88,7 +83,9 @@ describe('Select', () => {
 
   test('navigates with the keyboard, skips disabled options and restores focus', async () => {
     const onValueChange = mock();
-    const view = render(<Picker label="Central library" onValueChange={onValueChange} />);
+    const view = render(
+      <Picker label="Central library" onValueChange={onValueChange} />
+    );
     const trigger = view.getByRole('combobox');
     fireEvent.keyDown(trigger, { key: 'ArrowDown' });
     const list = await view.findByRole('listbox');
@@ -99,6 +96,16 @@ describe('Select', () => {
     await waitFor(() => expect(document.activeElement).toBe(trigger));
     fireEvent.keyDown(trigger, { key: 'f' });
     expect(onValueChange).toHaveBeenLastCalledWith('first');
+  });
+
+  test('Escape closes the list and returns focus to the trigger', async () => {
+    const view = render(<Picker count={8} />);
+    const trigger = view.getByRole('combobox');
+    fireEvent.click(trigger);
+    const search = await view.findByRole('searchbox');
+    fireEvent.keyDown(search, { key: 'Escape' });
+    expect(view.queryByRole('listbox')).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 
   test('supports a search override and a disabled trigger', async () => {
