@@ -98,8 +98,8 @@ function useSelectState(props: RootProps) {
   const listId = React.useId();
   const value = props.value ?? localValue;
   const open = !props.disabled && (props.open ?? localOpen);
-  const selected =
-    value === '' ? undefined : options.find((option) => option.value === value);
+  // An empty value can have a row of its own, such as "All trades".
+  const selected = options.find((option) => option.value === value);
 
   function changeOpen(next: boolean) {
     if (next === open || (next && props.disabled)) return;
@@ -327,11 +327,13 @@ function SelectContent({
   position?: 'item-aligned' | 'popper';
 }) {
   const { open, setOptions } = useSelect();
-  const [detached] = React.useState(() =>
-    typeof document === 'undefined'
-      ? undefined
-      : document.createDocumentFragment()
-  );
+  // Made after hydration: the server renders no portal, so neither may the
+  // first client render.
+  const [detached, setDetached] = React.useState<DocumentFragment>();
+  React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDetached(document.createDocumentFragment());
+  }, []);
   const listRef = React.useCallback(
     (node: HTMLDivElement | null) => {
       if (!node) return;

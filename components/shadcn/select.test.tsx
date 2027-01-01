@@ -117,3 +117,42 @@ describe('Select', () => {
     expect(await view.findByRole('searchbox')).toBeTruthy();
   });
 });
+
+test('an empty value shows the row that stands for it', () => {
+  const view = render(
+    <Select value="" onValueChange={() => {}}>
+      <SelectTrigger aria-label="Trade">
+        <SelectValue placeholder="Choose" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="">All trades</SelectItem>
+        <SelectItem value="1">Masonry</SelectItem>
+      </SelectContent>
+    </Select>
+  );
+  expect(view.getByRole('combobox').textContent).toBe('All trades');
+});
+
+test('the first client render matches the server markup', async () => {
+  const errors: unknown[] = [];
+  const element = (
+    <Select value="1" onValueChange={() => {}}>
+      <SelectTrigger aria-label="Trade">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="1">Masonry</SelectItem>
+      </SelectContent>
+    </Select>
+  );
+  const container = document.createElement('div');
+  const { renderToString } = await import('react-dom/server');
+  container.innerHTML = renderToString(element);
+  document.body.append(container);
+  render(element, {
+    container,
+    hydrate: true,
+    onRecoverableError: (error) => errors.push(error),
+  });
+  expect(errors).toEqual([]);
+});
