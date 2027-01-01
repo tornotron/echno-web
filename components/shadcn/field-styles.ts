@@ -20,3 +20,7 @@ export const FIELD_BOX_STATES =
 /** A control inside a field box: the box draws the edge, this draws the text. */
 export const FIELD_INNER =
   'h-full min-w-0 flex-1 bg-transparent text-inherit outline-none [font-size:inherit] [text-align:inherit] disabled:cursor-not-allowed';
+
+/** A checkbox or radio: the same edge, hover and focus as a field. */
+export const MARK_STATES =
+  'size-4.5 cursor-pointer bg-card shadow-well transition-[color,background-color,border-color,box-shadow] duration-150 enabled:hover:border-primary focus-visible:ring-ring/25 motion-reduce:transition-none dark:bg-background';

@@ -11,6 +11,8 @@ export interface FormFieldProps {
   htmlFor?: string;
   /** Renders the red required asterisk after the label. */
   required?: boolean;
+  /** A line under the control that says what to enter. Hidden by an error. */
+  hint?: ReactNode;
   /** Error message shown below the control, in red. */
   error?: string;
   /**
@@ -34,6 +36,7 @@ export function FormField({
   label,
   htmlFor,
   required,
+  hint,
   error,
   className,
   children,
@@ -42,10 +45,15 @@ export function FormField({
     <div className={cn('space-y-2', className)}>
       <Label htmlFor={htmlFor}>
         {label}
-        {required && <span className="text-red-500"> *</span>}
+        {required && <span className="text-destructive"> *</span>}
       </Label>
       {children}
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {hint && !error && (
+        <p className="text-muted-foreground text-xs leading-snug">{hint}</p>
+      )}
+      {error && (
+        <p className="text-destructive text-sm leading-snug">{error}</p>
+      )}
     </div>
   );
 }
