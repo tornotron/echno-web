@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDateMedium } from '@/lib/utils/date-utils';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Megaphone, Plus } from 'lucide-react';
@@ -154,7 +155,7 @@ export function ToolboxTalksList() {
                       </Link>
                     </TableCell>
                     <TableCell>
-                      {talk.talkDate}
+                      {formatDateMedium(talk.talkDate)}
                       {talk.talkTime && (
                         <span className="text-muted-foreground">
                           {' '}

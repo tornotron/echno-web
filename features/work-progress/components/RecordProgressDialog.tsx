@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDateMedium } from '@/lib/utils/date-utils';
 import {
   Select,
   SelectContent,
@@ -132,8 +133,10 @@ export function RecordProgressDialog({
           <DialogTitle>Record progress</DialogTitle>
           <DialogDescription>
             {activity.wbsCode} {activity.title}
-            {activity.endDate ? `, planned finish ${activity.endDate}` : ''}. A
-            saved record cannot be edited.
+            {activity.endDate
+              ? `, planned finish ${formatDateMedium(activity.endDate)}`
+              : ''}
+            . A saved record cannot be edited.
           </DialogDescription>
         </DialogHeader>
 

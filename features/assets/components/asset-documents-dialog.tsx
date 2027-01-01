@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDateMedium } from '@/lib/utils/date-utils';
 import { Download, FileText } from 'lucide-react';
 import { formatFileSize } from '@tornotron/echno-core/attachment/types';
 import { useDownloadAttachment } from '@tornotron/echno-core/attachment/hooks';
@@ -80,7 +81,8 @@ export function AssetDocumentsDialog({
                     {[
                       doc.documentType && documentTypeLabel(doc.documentType),
                       doc.fileSize > 0 && formatFileSize(doc.fileSize),
-                      doc.expiresOn && `Expires ${doc.expiresOn}`,
+                      doc.expiresOn &&
+                        `Expires ${formatDateMedium(doc.expiresOn)}`,
                     ]
                       .filter(Boolean)
                       .join(' · ')}

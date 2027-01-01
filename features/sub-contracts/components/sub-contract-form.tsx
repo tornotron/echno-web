@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDateMedium } from '@/lib/utils/date-utils';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/nav';
@@ -925,7 +926,9 @@ export function SubContractForm({
                                 >
                                   {a.scheduleId ? `${a.scheduleId} · ` : ''}
                                   {a.wbsCode} {a.title}
-                                  {a.endDate ? ` (${a.endDate})` : ''}
+                                  {a.endDate
+                                    ? ` (${formatDateMedium(a.endDate)})`
+                                    : ''}
                                 </SelectItem>
                               ))}
                             </SelectContent>

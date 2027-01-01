@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDateMedium } from '@/lib/utils/date-utils';
 import {
   Select,
   SelectContent,
@@ -107,7 +108,7 @@ export function ToolboxTalkDetail({ talkId }: ToolboxTalkDetailProps) {
         : null;
 
   const projectName = project?.projectName ?? `#${talk.projectId}`;
-  const heldOn = `${talk.talkDate}${
+  const heldOn = `${formatDateMedium(talk.talkDate)}${
     talk.talkTime ? ` at ${talk.talkTime.slice(0, 5)}` : ''
   }`;
 

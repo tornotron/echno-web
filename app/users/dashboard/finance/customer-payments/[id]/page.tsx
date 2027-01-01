@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDateMedium } from '@/lib/utils/date-utils';
 import { use } from 'react';
 import Link from 'next/link';
 import {
@@ -142,7 +143,7 @@ function CustomerPaymentPageContent({ params }: CustomerPaymentPageProps) {
               </DetailField>
             )}
             <DetailField label="Payment date" icon={Calendar}>
-              {payment.paymentDate ?? '—'}
+              {formatDateMedium(payment.paymentDate, '—')}
             </DetailField>
             {payment.bankName && (
               <DetailField label="Received into" icon={Building}>

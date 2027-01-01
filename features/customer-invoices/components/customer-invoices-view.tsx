@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDateMedium } from '@/lib/utils/date-utils';
 import { Fragment, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -369,8 +370,12 @@ export function CustomerInvoicesView({
                         {invoice.invoiceNumber}
                       </TableCell>
                       <TableCell>{invoice.customerName ?? '—'}</TableCell>
-                      <TableCell>{invoice.invoiceDate ?? '—'}</TableCell>
-                      <TableCell>{invoice.dueDate ?? '—'}</TableCell>
+                      <TableCell>
+                        {formatDateMedium(invoice.invoiceDate, '—')}
+                      </TableCell>
+                      <TableCell>
+                        {formatDateMedium(invoice.dueDate, '—')}
+                      </TableCell>
                       <TableCell>{statusBadge(invoice.status)}</TableCell>
                       <TableCell className="text-right tabular-nums">
                         {formatAmount(invoice.total)}

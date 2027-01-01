@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDateMedium } from '@/lib/utils/date-utils';
 import { enumLabel } from '@/lib/utils/enum-label';
 import { Fragment, useState } from 'react';
 import {
@@ -225,7 +226,9 @@ export function JournalEntriesView() {
                     <TableCell className="font-medium">
                       {entry.entryNumber}
                     </TableCell>
-                    <TableCell>{entry.entryDate ?? '—'}</TableCell>
+                    <TableCell>
+                      {formatDateMedium(entry.entryDate, '—')}
+                    </TableCell>
                     <TableCell className="max-w-xs truncate">
                       {entry.description ?? '—'}
                     </TableCell>
@@ -242,8 +245,10 @@ export function JournalEntriesView() {
                         >
                           {entry.sourceType && enumLabel(entry.sourceType)}
                         </Link>
+                      ) : entry.sourceType ? (
+                        enumLabel(entry.sourceType)
                       ) : (
-                        (entry.sourceType ?? '—')
+                        '—'
                       )}
                     </TableCell>
                     <TableCell>{statusBadge(entry.status)}</TableCell>
