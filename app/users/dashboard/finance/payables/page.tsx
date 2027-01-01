@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowLeft } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/shadcn/alert';
 import { Button } from '@/components/shadcn/button';
-import { PageHeader } from '@/components/common';
 import { routes } from '@/nav';
 import { useCan } from '@/hooks/use-can';
 import { PAYABLES_ACCESS } from '@/nav/access/roles';
@@ -44,13 +43,5 @@ export default function PayablesPage() {
     );
   }
 
-  return (
-    <div className="space-y-4 sm:space-y-6">
-      <PageHeader
-        title="Payables"
-        description="Amounts owed to contractors and vendors. A payable is raised for what is owed, and payments are recorded against it until it is settled; a payment can never take one past the amount it was raised for."
-      />
-      <PayablesView />
-    </div>
-  );
+  return <PayablesView />;
 }

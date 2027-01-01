@@ -16,6 +16,7 @@ import {
   DetailSummary,
 } from '@/components/shared/detail-summary';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import { formatDate, formatDateTime } from '../lib/format';
@@ -148,7 +149,7 @@ export function BillOverview({
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       onHeaderChange({ ...header, [field]: e.target.value });
   const setM =
-    (field: 'measurementDate' | 'measuredBy' | 'clientRepresentative') =>
+    (field: 'measuredBy' | 'clientRepresentative') =>
     (e: React.ChangeEvent<HTMLInputElement>) =>
       onMeasurementChange({ ...measurement, [field]: e.target.value });
 
@@ -164,20 +165,22 @@ export function BillOverview({
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
                   <Label htmlFor="ov-from">Period from</Label>
-                  <Input
+                  <DatePicker
                     id="ov-from"
-                    type="date"
                     value={header.periodFrom}
-                    onChange={set('periodFrom')}
+                    onChange={(next) =>
+                      onHeaderChange({ ...header, periodFrom: next })
+                    }
                   />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="ov-to">Period to</Label>
-                  <Input
+                  <DatePicker
                     id="ov-to"
-                    type="date"
                     value={header.periodTo}
-                    onChange={set('periodTo')}
+                    onChange={(next) =>
+                      onHeaderChange({ ...header, periodTo: next })
+                    }
                   />
                 </div>
               </div>
@@ -219,11 +222,12 @@ export function BillOverview({
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="space-y-1">
               <Label htmlFor="jm-date">Measurement date</Label>
-              <Input
+              <DatePicker
                 id="jm-date"
-                type="date"
                 value={measurement.measurementDate}
-                onChange={setM('measurementDate')}
+                onChange={(next) =>
+                  onMeasurementChange({ ...measurement, measurementDate: next })
+                }
               />
             </div>
             <div className="space-y-1">

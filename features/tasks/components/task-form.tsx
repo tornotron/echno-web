@@ -10,6 +10,7 @@ import {
 } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import { Badge } from '@/components/shadcn/badge';
@@ -543,14 +544,13 @@ export function TaskForm(props: TaskFormProps) {
                     <Label htmlFor="startDate">
                       Start Date <span className="text-red-500">*</span>
                     </Label>
-                    <Input
+                    <DatePicker
                       id="startDate"
-                      type="date"
                       value={form.startDate}
-                      onChange={(e) => {
+                      onChange={(next) => {
                         setForm((prev) => ({
                           ...prev,
-                          startDate: e.target.value,
+                          startDate: next,
                         }));
                         clearError('startDate');
                         clearError('endDate');
@@ -566,14 +566,13 @@ export function TaskForm(props: TaskFormProps) {
                     <Label htmlFor="endDate">
                       End Date <span className="text-red-500">*</span>
                     </Label>
-                    <Input
+                    <DatePicker
                       id="endDate"
-                      type="date"
                       value={form.endDate}
-                      onChange={(e) => {
+                      onChange={(next) => {
                         setForm((prev) => ({
                           ...prev,
-                          endDate: e.target.value,
+                          endDate: next,
                         }));
                         clearError('endDate');
                       }}
@@ -694,6 +693,8 @@ export function TaskForm(props: TaskFormProps) {
                       <Input
                         aria-label="Progress"
                         type="number"
+                        blankZero={!isEdit}
+                        suffix="%"
                         min="0"
                         max="100"
                         value={form.progress}

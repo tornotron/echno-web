@@ -3,7 +3,7 @@
 import { useState, use } from 'react';
 import { useRouter } from 'next/navigation';
 import { logger } from '@/lib/logger';
-import { AlertCircle, Loader2 } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { Button } from '@/components/shadcn/button';
 import {
   Empty,
@@ -39,6 +39,7 @@ import { useDirectAttachmentUpload } from '@/hooks/use-direct-attachment-upload'
 import { AttachmentEntityType } from '@/lib/attachments/entity-types';
 import { AccessGate } from '@/components/common/access-gate';
 import { TASK_EDIT_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 interface PageProps {
   params: Promise<{ id: string; taskId: string }>;
@@ -176,11 +177,7 @@ function EditTaskPageContent({ params }: PageProps) {
   }
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="form" />;
   }
 
   if (isError || !taskToEdit) {

@@ -14,6 +14,9 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
+import { fromIsoDate } from '@/lib/utils/picker-utils';
+import { currencySymbol } from '@/lib/utils/currency';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -161,15 +164,12 @@ function NewExpensePageContent() {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="expenseDate">Expense Date</Label>
-                <Input
+                <DatePicker
+                  clearable={false}
                   id="expenseDate"
-                  type="date"
                   value={getDateString(formData.expenseDate || new Date())}
-                  onChange={(e) =>
-                    handleInputChange(
-                      'expenseDate',
-                      new Date(e.target.value) as never
-                    )
+                  onChange={(next) =>
+                    handleInputChange('expenseDate', fromIsoDate(next) as never)
                   }
                 />
               </div>
@@ -250,6 +250,8 @@ function NewExpensePageContent() {
                 <Input
                   id="amount"
                   type="number"
+                  blankZero
+                  prefix={currencySymbol(formData.currency)}
                   placeholder="0"
                   value={formData.amount || 0}
                   onChange={(e) =>
@@ -267,6 +269,8 @@ function NewExpensePageContent() {
                 <Input
                   id="taxRate"
                   type="number"
+                  suffix="%"
+                  blankZero
                   placeholder="0"
                   step="0.01"
                   value={formData.taxRate || 0}

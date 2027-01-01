@@ -16,6 +16,8 @@ import {
   SaveProfileDialog,
 } from './user-alert-dialogs';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
+import { todayForDateInput } from '@/lib/utils/date-utils';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -36,7 +38,6 @@ import {
   Loader2,
   Save,
   X,
-  Calendar,
   Upload,
   FileText,
   Download,
@@ -342,18 +343,13 @@ export function ProfileEditForm({
                 <Label htmlFor="dateOfBirth">
                   Date of Birth <span className="text-red-500">*</span>
                 </Label>
-                <div className="relative">
-                  <Calendar className="absolute top-3 left-3 h-4 w-4 text-zinc-400" />
-                  <Input
-                    id="dateOfBirth"
-                    name="dateOfBirth"
-                    type="date"
-                    className="pl-9"
-                    value={formData.dateOfBirth}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
+                <DatePicker
+                  id="dateOfBirth"
+                  max={todayForDateInput()}
+                  value={formData.dateOfBirth}
+                  onChange={(next) => handleSelectChange('dateOfBirth', next)}
+                  required
+                />
               </div>
 
               <div className="space-y-2">

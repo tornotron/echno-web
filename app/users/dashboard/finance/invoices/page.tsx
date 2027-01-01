@@ -19,6 +19,7 @@ import {
   FINANCE_CREATE_ACCESS,
 } from '@/nav/access/roles';
 import { Can } from '@/components/common/can';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 function InvoicesPageContent() {
   const { data: invoices = [], isLoading, isError } = useInvoices();
@@ -101,7 +102,7 @@ function InvoicesPageContent() {
         />
         <StatTile
           label="Total Value"
-          value={`₹${(totalAmount / 1_000_000).toFixed(1)}M`}
+          value={formatRupeesShort(totalAmount)}
           icon={DollarSign}
           hint="all invoices"
         />

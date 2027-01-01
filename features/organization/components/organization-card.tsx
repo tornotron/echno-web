@@ -60,8 +60,8 @@ export function OrganizationCard({ organization }: OrganizationCardProps) {
                   />
                 </div>
               ) : (
-                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-linear-to-br from-blue-500 to-blue-600">
-                  <Building className="h-6 w-6 text-white" />
+                <div className="bg-accent text-accent-foreground flex h-12 w-12 items-center justify-center rounded-lg">
+                  <Building className="h-6 w-6" />
                 </div>
               )}
               <div>

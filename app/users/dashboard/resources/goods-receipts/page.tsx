@@ -9,7 +9,6 @@ import { PageHeader, ActiveFilterChip } from '@/components/common';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
 import {
   Plus,
-  Loader2,
   Receipt,
   CalendarDays,
   IndianRupee,
@@ -23,6 +22,7 @@ import {
   GOODS_RECEIPTS_CREATE_ACCESS,
 } from '@/nav/access/roles';
 import { Can } from '@/components/common/can';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 function GoodsReceiptsPageContent() {
   const { data: grns = [], isLoading } = useGRNs();
@@ -79,11 +79,7 @@ function GoodsReceiptsPageContent() {
   const hasActiveFilters = !!searchQuery || projectFilter !== 'all';
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   return (

@@ -75,6 +75,8 @@ import {
   carryForwardLimitError,
   formatCarryForwardLimit,
 } from '@/features/leave/lib/carry-forward';
+import { EmptyState } from '@/components/common';
+import { FileText } from 'lucide-react';
 
 /**
  * Who a leave type is offered to.
@@ -522,10 +524,11 @@ export function LeavePoliciesManager({
             </div>
           </>
         ) : (
-          <div className="text-muted-foreground py-8 text-center">
-            <p>No leave policies defined yet.</p>
-            <p className="text-sm">Create your first policy to get started.</p>
-          </div>
+          <EmptyState
+            icon={FileText}
+            title="No leave policies yet"
+            description="A policy sets how many days of each leave type people get. Create the first one to let them apply."
+          />
         )}
 
         {/* Deactivation Confirmation Dialog */}

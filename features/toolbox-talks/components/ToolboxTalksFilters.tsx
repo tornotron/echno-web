@@ -7,12 +7,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/shadcn/select';
-import { X } from 'lucide-react';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
 import { ToolboxTalkStatus } from '@tornotron/echno-core/toolbox-talks/types';
-import { Button } from '@/components/shadcn/button';
-import { Input } from '@/components/shadcn/input';
-import { Label } from '@/components/shadcn/label';
+import { FilterBar, FilterField } from '@/components/common/filter-bar';
+import { DateRangePicker } from '@/components/shadcn/date-picker';
 import { toolboxTalkStatusLabels } from '../lib/labels';
 
 export const ALL = 'ALL';
@@ -54,93 +52,56 @@ export function ToolboxTalksFilters({
     onChange({ ...filters, ...changes });
 
   return (
-    <div
-      className="flex flex-wrap items-end gap-3"
-      data-testid="toolbox-talks-filters"
+    <FilterBar
+      onClear={
+        hasActiveFilters(filters) ? () => onChange(EMPTY_FILTERS) : undefined
+      }
     >
-      <Field label="Project" htmlFor="filter-project">
+      <FilterField label="Project" htmlFor="filter-project" className="sm:w-64">
         <Select
-          value={String(filters.projectId ?? '')}
-          onValueChange={(nextValue) => patch({ projectId: nextValue })}
+          value={filters.projectId}
+          onValueChange={(next) => patch({ projectId: next })}
         >
           <SelectTrigger id="filter-project" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={String(ALL)}>All projects</SelectItem>
+            <SelectItem value={ALL}>All projects</SelectItem>
             {projects.map((project) => (
-              <SelectItem key={project.id} value={String(String(project.id))}>
+              <SelectItem key={project.id} value={String(project.id)}>
                 {project.projectName}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-      </Field>
-      <Field label="Status" htmlFor="filter-status">
+      </FilterField>
+      <FilterField label="Status" htmlFor="filter-status">
         <Select
-          value={String(filters.status ?? '')}
-          onValueChange={(nextValue) => patch({ status: nextValue })}
+          value={filters.status}
+          onValueChange={(next) => patch({ status: next })}
         >
           <SelectTrigger id="filter-status" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={String(ALL)}>All statuses</SelectItem>
+            <SelectItem value={ALL}>All statuses</SelectItem>
             {Object.values(ToolboxTalkStatus).map((status) => (
-              <SelectItem key={status} value={String(status)}>
+              <SelectItem key={status} value={status}>
                 {toolboxTalkStatusLabels[status]}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-      </Field>
-      <Field label="From" htmlFor="filter-from">
-        <Input
-          id="filter-from"
-          type="date"
-          className="w-full sm:w-40"
-          value={filters.fromDate}
-          onChange={(event) => patch({ fromDate: event.target.value })}
+      </FilterField>
+      <FilterField label="Dates" htmlFor="filter-from" className="sm:w-64">
+        <DateRangePicker
+          fromId="filter-from"
+          className="w-full"
+          from={filters.fromDate}
+          to={filters.toDate}
+          onChange={({ from, to }) => patch({ fromDate: from, toDate: to })}
         />
-      </Field>
-      <Field label="To" htmlFor="filter-to">
-        <Input
-          id="filter-to"
-          type="date"
-          className="w-full sm:w-40"
-          value={filters.toDate}
-          onChange={(event) => patch({ toDate: event.target.value })}
-        />
-      </Field>
-      {hasActiveFilters(filters) && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => onChange(EMPTY_FILTERS)}
-        >
-          <X className="size-4" />
-          Clear
-        </Button>
-      )}
-    </div>
-  );
-}
-
-function Field({
-  label,
-  htmlFor,
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={htmlFor} className="text-muted-foreground text-xs">
-        {label}
-      </Label>
-      {children}
-    </div>
+      </FilterField>
+    </FilterBar>
   );
 }

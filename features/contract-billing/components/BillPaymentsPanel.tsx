@@ -35,6 +35,7 @@ import {
   DialogTitle,
 } from '@/components/shadcn/dialog';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Skeleton } from '@/components/shadcn/skeleton';
 import { Textarea } from '@/components/shadcn/textarea';
@@ -537,11 +538,10 @@ function RecordDialog({
           </div>
           <div className="space-y-1">
             <Label htmlFor="payment-date">Paid on</Label>
-            <Input
+            <DatePicker
               id="payment-date"
-              type="date"
               value={paidOn}
-              onChange={(e) => setPaidOn(e.target.value)}
+              onChange={(next) => setPaidOn(next)}
             />
           </div>
         </div>

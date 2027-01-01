@@ -15,19 +15,12 @@ import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Card } from '@/components/shadcn/card';
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from '@/components/shadcn/empty';
-import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/shadcn/select';
-import { Skeleton } from '@/components/shadcn/skeleton';
 import {
   Table,
   TableBody,
@@ -54,6 +47,14 @@ import { payablePaymentGate } from '../payable-action-gates';
 import { clampPageNo } from '@/lib/paging';
 import { CreatePayableDialog } from './create-payable-dialog';
 import { RecordPaymentDialog } from './record-payment-dialog';
+import {
+  EmptyState,
+  ErrorState,
+  FilterBar,
+  FilterField,
+  ListSkeleton,
+  PageHeader,
+} from '@/components/common';
 
 const amountFormat = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -171,7 +172,7 @@ export function PayablesView() {
     ...(paged ? { pageNo, pageSize: PAYABLE_PAGE_SIZE } : {}),
     ...filterToParams(filter),
   };
-  const { data, isLoading, isError } = usePayables(params);
+  const { data, isLoading, isError, refetch } = usePayables(params);
   const createPayable = useCreatePayable();
   const recordPayment = useRecordPayablePayment();
 
@@ -225,7 +226,7 @@ export function PayablesView() {
         setPageNo(0);
       }}
     >
-      <SelectTrigger className="w-[240px]" aria-label="Filter payables">
+      <SelectTrigger className="w-full" aria-label="Filter payables">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -241,39 +242,11 @@ export function PayablesView() {
   );
 
   const raiseButton = canRaise ? (
-    <Button size="sm" onClick={() => setCreating(true)}>
+    <Button onClick={() => setCreating(true)}>
       <Plus className="mr-2 h-4 w-4" />
       Raise payable
     </Button>
   ) : null;
-
-  if (isLoading) {
-    return (
-      <Card className="p-5">
-        <div className="space-y-3">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Skeleton key={i} className="h-10 w-full" />
-          ))}
-        </div>
-      </Card>
-    );
-  }
-
-  if (isError) {
-    return (
-      <Card className="p-5">
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>Payables could not be loaded</EmptyTitle>
-            <EmptyDescription>
-              The payables ledger did not respond. Refresh the page to try
-              again.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      </Card>
-    );
-  }
 
   const totalDue = rows.reduce(
     (running, row) => running + Math.max(row.amountDue, 0),
@@ -281,32 +254,65 @@ export function PayablesView() {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        {filterControl}
-        <span className="text-sm text-zinc-500 dark:text-zinc-400">
-          {formatAmount(totalDue)} owed across the payables shown
-        </span>
-        <div className="ml-auto">{raiseButton}</div>
-      </div>
+    <div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        title="Payables"
+        description="Amounts owed to contractors and vendors, and what has been paid."
+        help={
+          <p>
+            A payable is raised for what is owed, and payments are recorded
+            against it until it is settled. A payment can never take one past
+            the amount it was raised for.
+          </p>
+        }
+        actions={raiseButton}
+      />
 
-      {rows.length === 0 ? (
-        <Card className="p-5">
-          <Empty>
-            <EmptyHeader>
-              <Wallet className="h-8 w-8 text-zinc-400" />
-              <EmptyTitle>
-                {filter === ALL
-                  ? 'No payables yet'
-                  : 'No payables match this filter'}
-              </EmptyTitle>
-              <EmptyDescription>
-                {filter === ALL
-                  ? 'Amounts owed to contractors and vendors appear here once they are raised.'
-                  : 'Change the filter to see the payables that are there.'}
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+      <FilterBar
+        summary={
+          data && `${formatAmount(totalDue)} owed across the payables shown`
+        }
+        onClear={
+          filter === ALL
+            ? undefined
+            : () => {
+                setFilter(ALL);
+                setPageNo(0);
+              }
+        }
+      >
+        <FilterField label="Show" className="sm:w-64">
+          {filterControl}
+        </FilterField>
+      </FilterBar>
+
+      {isLoading ? (
+        <Card className="py-0">
+          <ListSkeleton label="Loading payables" />
+        </Card>
+      ) : isError ? (
+        <Card className="py-0">
+          <ErrorState
+            title="Payables could not be loaded"
+            onRetry={() => void refetch()}
+          />
+        </Card>
+      ) : rows.length === 0 ? (
+        <Card className="py-0">
+          <EmptyState
+            icon={Wallet}
+            title={
+              filter === ALL
+                ? 'No payables yet'
+                : 'No payables match this filter'
+            }
+            description={
+              filter === ALL
+                ? 'Amounts owed to contractors and vendors appear here once they are raised.'
+                : 'Change the filter to see the payables that are there.'
+            }
+            action={filter === ALL ? raiseButton : undefined}
+          />
         </Card>
       ) : (
         <Card className="overflow-x-auto p-0">

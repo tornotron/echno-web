@@ -93,6 +93,7 @@ import { PageHeader } from '@/components/common';
 import { routes } from '@/nav';
 import Link from 'next/link';
 import { employeeFilterHref } from '@/hooks/use-employee-filter';
+import { EmptyState } from '@/components/common';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -319,18 +320,21 @@ export default function LeaveRequestDetailsPage({ params }: PageProps) {
 
   if (!request) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <div className="text-center">
-          <p className="text-red-500">Leave request not found</p>
-          <Button
-            variant="outline"
-            className="mt-4"
-            onClick={() => (backUrl ? router.push(backUrl) : router.back())}
-          >
-            Go Back
-          </Button>
-        </div>
-      </div>
+      <Card className="py-0">
+        <EmptyState
+          title="Leave request not found"
+          description="It may have been withdrawn or removed."
+          action={
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => (backUrl ? router.push(backUrl) : router.back())}
+            >
+              Go back
+            </Button>
+          }
+        />
+      </Card>
     );
   }
 

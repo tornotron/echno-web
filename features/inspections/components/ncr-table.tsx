@@ -1,18 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { FolderKanban, ShieldAlert } from 'lucide-react';
 import { useEmployeeLookup } from '@tornotron/echno-core/employee/hooks';
 import { Badge } from '@/components/shadcn/badge';
+import { EmptyState, ErrorState } from '@/components/common';
 import { Card } from '@/components/shadcn/card';
 import { Skeleton } from '@/components/shadcn/skeleton';
-import {
-  Empty,
-  EmptyDescription,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/shadcn/empty';
 import {
   Table,
   TableBody,
@@ -34,6 +29,12 @@ import { NcrDetailSheet } from './ncr-detail-sheet';
 interface NcrTableProps {
   ncrs: Ncr[];
   isLoading?: boolean;
+  /** A filter is set, so an empty list means no match. */
+  filtered?: boolean;
+  /** Offered when there is no NCR at all. */
+  emptyAction?: ReactNode;
+  /** Set when the list failed to load; runs the request again. */
+  onRetry?: () => void;
 }
 
 /**
@@ -43,7 +44,13 @@ interface NcrTableProps {
  * the step is recorded together with the remarks explaining it. A bare
  * "Advance" control here would have moved an NCR with no such record.
  */
-export function NcrTable({ ncrs, isLoading = false }: NcrTableProps) {
+export function NcrTable({
+  ncrs,
+  isLoading = false,
+  filtered = true,
+  emptyAction,
+  onRetry,
+}: NcrTableProps) {
   const [triaged, setTriaged] = useState<Ncr | undefined>();
   const engineerName = useEngineerNames();
 
@@ -61,19 +68,27 @@ export function NcrTable({ ncrs, isLoading = false }: NcrTableProps) {
     );
   }
 
+  if (onRetry) {
+    return (
+      <Card className="py-0">
+        <ErrorState title="The NCRs could not be loaded" onRetry={onRetry} />
+      </Card>
+    );
+  }
+
   if (ncrs.length === 0) {
     return (
-      <Card variant="panel" className="p-5">
-        <Empty>
-          <EmptyMedia variant="icon">
-            <ShieldAlert />
-          </EmptyMedia>
-          <EmptyTitle>No NCRs</EmptyTitle>
-          <EmptyDescription>
-            Nothing matches the current filters. NCRs raised against an
-            inspection appear here.
-          </EmptyDescription>
-        </Empty>
+      <Card className="py-0">
+        <EmptyState
+          icon={ShieldAlert}
+          title={filtered ? 'No NCRs match these filters' : 'No NCRs yet'}
+          description={
+            filtered
+              ? 'Widen the filters to see more.'
+              : 'A report raised against an inspection is followed here, from the finding to its sign-off.'
+          }
+          action={filtered ? undefined : emptyAction}
+        />
       </Card>
     );
   }

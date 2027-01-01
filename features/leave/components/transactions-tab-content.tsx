@@ -34,6 +34,8 @@ import {
   SelectValue,
 } from '@/components/shadcn/select';
 import { Input } from '@/components/shadcn/input';
+import { DateRangePicker } from '@/components/shadcn/date-picker';
+import type { DateRangeValue } from '@/lib/utils/picker-utils';
 import { Badge } from '@/components/shadcn/badge';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Loader2 } from 'lucide-react';
@@ -186,13 +188,9 @@ export function TransactionsTabContent({
     setCurrentPage(1);
   };
 
-  const handleDateFrom = (value: string) => {
-    setDateFrom(value);
-    setCurrentPage(1);
-  };
-
-  const handleDateTo = (value: string) => {
-    setDateTo(value);
+  const handleDates = (range: DateRangeValue) => {
+    setDateFrom(range.from);
+    setDateTo(range.to);
     setCurrentPage(1);
   };
 
@@ -279,19 +277,11 @@ export function TransactionsTabContent({
           </SelectContent>
         </Select>
 
-        <Input
-          type="date"
-          value={dateFrom}
-          onChange={(e) => handleDateFrom(e.target.value)}
-          className="h-8 w-[140px] text-xs"
-          aria-label="From date"
-        />
-        <Input
-          type="date"
-          value={dateTo}
-          onChange={(e) => handleDateTo(e.target.value)}
-          className="h-8 w-[140px] text-xs"
-          aria-label="To date"
+        <DateRangePicker
+          className="h-8 w-60 text-xs md:text-xs"
+          from={dateFrom}
+          to={dateTo}
+          onChange={handleDates}
         />
 
         <div className="ml-auto flex items-center gap-2 border-l pl-3">

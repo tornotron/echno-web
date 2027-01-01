@@ -11,6 +11,7 @@ import {
 } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -475,11 +476,10 @@ export function SiteTransferForm({
               <Label htmlFor="issueDate">
                 Issue Date <span className="text-red-500">*</span>
               </Label>
-              <Input
+              <DatePicker
                 id="issueDate"
-                type="date"
                 value={form.issueDate}
-                onChange={(e) => setField('issueDate', e.target.value)}
+                onChange={(next) => setField('issueDate', next)}
                 className={errors.issueDate ? 'border-red-500' : ''}
               />
               {errors.issueDate && (

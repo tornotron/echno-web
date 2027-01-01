@@ -41,6 +41,7 @@ import {
 } from '@tornotron/echno-core/inventory-transactions/types';
 import type { MaterialMovementHistoryEntry } from '@tornotron/echno-core/inventory-transactions/types';
 import { ApiError } from '@/lib/api/api-client';
+import { ListSkeleton } from '@/components/common/page-skeleton';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -125,9 +126,9 @@ export function MaterialMovementTimelineTab({
   // ── Loading ────────────────────────────────────────────────────────────────
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
-      </div>
+      <Card className="py-0">
+        <ListSkeleton />
+      </Card>
     );
   }
 

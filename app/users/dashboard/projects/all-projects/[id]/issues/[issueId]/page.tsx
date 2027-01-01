@@ -16,7 +16,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@/components/shadcn/tabs';
-import { AlertCircle, ArrowLeft, Edit, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Edit } from 'lucide-react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/common/page-header';
 import {
@@ -41,6 +41,7 @@ import {
 import { routes } from '@/nav';
 import { useCan } from '@/hooks/use-can';
 import { ISSUE_EDIT_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 // ---------------------------------------------------------------------------
 // Status helpers
@@ -120,11 +121,7 @@ export default function IssueDetailPage({ params }: PageProps) {
   const commentCount = issue?.comments?.length ?? 0;
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="detail" />;
   }
 
   if (!issue) {

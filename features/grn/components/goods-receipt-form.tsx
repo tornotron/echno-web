@@ -11,6 +11,7 @@ import {
 } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -352,11 +353,10 @@ export function GoodsReceiptForm({
               <Label htmlFor="receivedOn">
                 Received On <span className="text-red-500">*</span>
               </Label>
-              <Input
+              <DatePicker
                 id="receivedOn"
-                type="date"
                 value={form.receivedOn}
-                onChange={(e) => setField('receivedOn', e.target.value)}
+                onChange={(next) => setField('receivedOn', next)}
                 className={errors.receivedOn ? 'border-red-500' : ''}
               />
               {errors.receivedOn && (
@@ -518,6 +518,7 @@ export function GoodsReceiptForm({
               <Input
                 id="invoiceAmount"
                 type="number"
+                prefix="₹"
                 min="0"
                 step="0.01"
                 value={form.invoiceAmount}
@@ -720,6 +721,7 @@ export function GoodsReceiptForm({
                         <Input
                           aria-label={`Unit cost, row ${index + 1}`}
                           type="number"
+                          prefix="₹"
                           min="0"
                           step="0.01"
                           value={item.unitCost || ''}

@@ -4,7 +4,7 @@ import { use, useState, useMemo } from 'react';
 import { useProject } from '@tornotron/echno-core/project/hooks';
 import { useIssuesByProject } from '@tornotron/echno-core/issue/hooks';
 import { Button } from '@/components/shadcn/button';
-import { Plus, Loader2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { PageHeader } from '@/components/common/page-header';
 import Link from 'next/link';
 import { IssueStatus } from '@tornotron/echno-core/issue/types';
@@ -12,6 +12,7 @@ import { IssueTable, IssueStatsCard } from '@/features/issues/components';
 import { routes } from '@/nav';
 import { useCan } from '@/hooks/use-can';
 import { ISSUE_CREATE_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -69,11 +70,7 @@ export default function IssuesPage({ params }: PageProps) {
     !!searchQuery || statusFilter !== 'all' || typeFilter !== 'all';
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   return (

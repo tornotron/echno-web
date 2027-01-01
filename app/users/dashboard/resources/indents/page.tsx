@@ -7,14 +7,7 @@ import { routes } from '@/nav';
 import { Button } from '@/components/shadcn/button';
 import { PageHeader, ActiveFilterChip } from '@/components/common';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
-import {
-  Plus,
-  Loader2,
-  ClipboardList,
-  Clock,
-  TruckIcon,
-  Package,
-} from 'lucide-react';
+import { Plus, ClipboardList, Clock, TruckIcon, Package } from 'lucide-react';
 import {
   Empty,
   EmptyErrorMedia,
@@ -32,6 +25,7 @@ import { IndentStatus } from '@tornotron/echno-core/indents/types';
 import { AccessGate } from '@/components/common/access-gate';
 import { INDENTS_READ_ACCESS, INDENTS_CREATE_ACCESS } from '@/nav/access/roles';
 import { Can } from '@/components/common/can';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 function IndentsPageContent() {
   // The list searches, filters and counts in the browser and the summary
@@ -105,11 +99,7 @@ function IndentsPageContent() {
     !!searchQuery || statusFilter !== 'all' || projectFilter !== 'all';
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   if (isError) {

@@ -10,6 +10,7 @@ import {
 } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -631,11 +632,10 @@ export function ProjectForm(props: ProjectFormProps) {
                   (optional)
                 </span>
               </Label>
-              <Input
+              <DatePicker
                 id="startDate"
-                type="date"
                 value={form.startDate}
-                onChange={(e) => setField('startDate', e.target.value)}
+                onChange={(next) => setField('startDate', next)}
               />
             </div>
             <div className="space-y-2">
@@ -645,11 +645,10 @@ export function ProjectForm(props: ProjectFormProps) {
                   (optional)
                 </span>
               </Label>
-              <Input
+              <DatePicker
                 id="endDate"
-                type="date"
                 value={form.endDate}
-                onChange={(e) => setField('endDate', e.target.value)}
+                onChange={(next) => setField('endDate', next)}
               />
             </div>
           </div>
@@ -693,6 +692,7 @@ export function ProjectForm(props: ProjectFormProps) {
                 <Input
                   id="projectLatitude"
                   type="number"
+                  allowSigned
                   step="any"
                   value={form.projectLatitude}
                   onChange={(e) => setField('projectLatitude', e.target.value)}
@@ -710,6 +710,7 @@ export function ProjectForm(props: ProjectFormProps) {
                 <Input
                   id="projectLongitude"
                   type="number"
+                  allowSigned
                   step="any"
                   value={form.projectLongitude}
                   onChange={(e) => setField('projectLongitude', e.target.value)}

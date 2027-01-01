@@ -36,6 +36,8 @@ import {
 import { employeeInitials } from '@/components/shared/employee-avatar';
 import { getAvatarColor } from '@/lib/utils/user-profile-utils';
 import { ScrollArea } from '@/components/shadcn/scroll-area';
+import { EmptyState } from '@/components/common';
+import { Card } from '@/components/shadcn/card';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -443,16 +445,20 @@ export function WBSTree({ tasks }: WBSTreeProps) {
 
   if (tasks.length === 0) {
     return (
-      <div className="py-12 text-center text-zinc-500 dark:text-zinc-400">
-        No tasks found. Create tasks to build the WBS.
-      </div>
+      <Card className="py-0">
+        <EmptyState
+          icon={FolderOpen}
+          title="No tasks yet"
+          description="Tasks are grouped here by category once the project has some."
+        />
+      </Card>
     );
   }
 
   return (
     <div className="space-y-4">
       {/* Summary row */}
-      <div className="flex items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="bg-card flex items-center justify-between rounded-lg border px-4 py-3">
         <div>
           <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             Project WBS

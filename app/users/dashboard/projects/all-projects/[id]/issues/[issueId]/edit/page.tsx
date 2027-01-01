@@ -3,7 +3,7 @@
 import { use, useState } from 'react';
 import { ConfirmDialog } from '@/features/access/components/confirm-dialog';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, Loader2 } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { Button } from '@/components/shadcn/button';
 import {
   Empty,
@@ -36,6 +36,7 @@ import {
 import { buildUpdateIssuePayload } from '@/features/issues/issue-payload';
 import { useCan } from '@/hooks/use-can';
 import { ISSUE_DELETE_ACCESS, ISSUE_EDIT_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 interface PageProps {
   params: Promise<{ id: string; issueId: string }>;
@@ -129,11 +130,7 @@ function EditIssuePageContent({ params }: PageProps) {
   }
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="form" />;
   }
 
   if (!issue) {

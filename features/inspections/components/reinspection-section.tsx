@@ -29,7 +29,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/shadcn/dialog';
-import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -307,11 +307,10 @@ export function ScheduleReinspectionDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="reinspection-target">Due date</Label>
-            <Input
+            <DatePicker
               id="reinspection-target"
-              type="date"
               value={targetDate}
-              onChange={(event) => setTargetDate(event.target.value)}
+              onChange={(next) => setTargetDate(next)}
             />
           </div>
 

@@ -7,25 +7,8 @@
  * Two screens show the same figures: the dashboard KPI strip and the All
  * Materials page. They read the same endpoint through
  * `useMaterialsSummary`, so the wording and the rounding live here rather
- * than being written twice. The All Materials page had its own
- * `(v / 100_000).toFixed(1)` before this, which printed a crore of stock
- * as "₹501.5L".
+ * than being written twice.
  */
-
-/**
- * A rupee figure in the Indian scale the site staff read in: crore above a
- * crore, lakh above a lakh, thousand above a thousand, and the plain
- * grouped number below that.
- *
- * @param v - The value in rupees.
- * @returns The figure with its unit, ready to render.
- */
-export function formatStockValue(v: number): string {
-  if (v >= 10_000_000) return `₹${(v / 10_000_000).toFixed(1)}Cr`;
-  if (v >= 100_000) return `₹${(v / 100_000).toFixed(1)}L`;
-  if (v >= 1000) return `₹${(v / 1000).toFixed(1)}K`;
-  return `₹${v.toLocaleString('en-IN')}`;
-}
 
 /**
  * The sentence a tile shows in place of a figure the server has not given.

@@ -99,6 +99,7 @@ export function ApprovalThresholdPanel() {
             <Input
               id="approval-threshold"
               type="number"
+              prefix="₹"
               min="0"
               step="0.01"
               inputMode="decimal"

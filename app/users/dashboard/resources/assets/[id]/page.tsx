@@ -72,6 +72,7 @@ import {
   ASSET_READ_ACCESS,
   SITE_TRANSFER_CREATE_ACCESS,
 } from '@/nav/access/roles';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 // The original getStatusColor function was not used.
 // The instruction implies using a helper from outside, and getAssetStatusBadgeColor is already imported.
@@ -384,9 +385,7 @@ export default function AssetDetailPage() {
           label="Current Value"
           icon={TrendingDown}
           value={
-            currentValue === undefined
-              ? '—'
-              : `₹${(currentValue / 100_000).toFixed(2)}L`
+            currentValue === undefined ? '—' : formatRupeesShort(currentValue)
           }
           hint={`${asset.depreciationRate}% annual depreciation`}
         />
@@ -396,7 +395,7 @@ export default function AssetDetailPage() {
           value={
             asset.purchasePrice === undefined
               ? '—'
-              : `₹${(asset.purchasePrice / 100_000).toFixed(2)}L`
+              : formatRupeesShort(asset.purchasePrice)
           }
           hint={format(asset.purchaseDate, 'MMM d, yyyy')}
         />

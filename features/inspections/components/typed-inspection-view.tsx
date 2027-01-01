@@ -18,7 +18,6 @@ import { useMemo, useState } from 'react';
 import { CheckCircle2, ClipboardCheck, Clock, Percent } from 'lucide-react';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
 import { PageHeader, Pagination } from '@/components/common';
-import { Card } from '@/components/shadcn/card';
 import { useInspectionPage, useInspectionStats } from '@/hooks/inspection';
 import {
   type InspectionCategory,
@@ -71,7 +70,12 @@ export function TypedInspectionView({
     () => ({ category, ...filtersToListParams(filters) }),
     [category, filters]
   );
-  const { data: pageData, isLoading } = useInspectionPage({
+  const {
+    data: pageData,
+    isLoading,
+    isError,
+    refetch,
+  } = useInspectionPage({
     ...listParams,
     page: page - 1,
     size: PAGE_SIZE,
@@ -156,28 +160,24 @@ export function TypedInspectionView({
         ]}
       />
 
-      <Card className="p-5">
-        <InspectionFilters
-          filters={filters}
-          onChange={changeFilters}
-          showTypeFilter={false}
-          showTradeFilter={showTradeFilter}
-          projects={projects.map((project) => ({
-            id: project.id,
-            name: project.projectName,
-          }))}
-        />
-      </Card>
+      <InspectionFilters
+        filters={filters}
+        onChange={changeFilters}
+        showTypeFilter={false}
+        showTradeFilter={showTradeFilter}
+        projects={projects.map((project) => ({
+          id: project.id,
+          name: project.projectName,
+        }))}
+      />
 
       <InspectionTable
         inspections={inspections}
         isLoading={isLoading}
+        onRetry={isError ? () => void refetch() : undefined}
         showType={spansSeveralTypes}
-        emptyMessage={
-          Object.keys(listParams).length > 1
-            ? 'No inspections match the current filters.'
-            : `No ${title.toLowerCase()} inspections yet. Create one to get started.`
-        }
+        filtered={Object.keys(listParams).length > 1}
+        emptyAction={<CreateInspectionDialog type={createType} />}
       />
 
       {totalPages > 1 && (

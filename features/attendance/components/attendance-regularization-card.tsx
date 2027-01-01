@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
 import { Checkbox } from '@/components/shadcn/checkbox';
-import { Input } from '@/components/shadcn/input';
+import { TimePicker } from '@/components/shadcn/time-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -419,16 +419,15 @@ export function AttendanceRegularizationCard({ attendance }: Props) {
                       {getClockEventLabel(evt)}
                     </Label>
                     {checked && (
-                      <Input
+                      <TimePicker
                         aria-label="Corrected time"
-                        type="time"
                         className="w-32"
                         placeholder="Corrected time"
                         value={regCorrectedTimes[evt] ?? ''}
-                        onChange={(e) =>
+                        onChange={(next) =>
                           setRegCorrectedTimes((prev) => ({
                             ...prev,
-                            [evt]: e.target.value,
+                            [evt]: next,
                           }))
                         }
                       />

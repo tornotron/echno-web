@@ -38,6 +38,7 @@ import {
   DialogTitle,
 } from '@/components/shadcn/dialog';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import { toast } from '@/lib/styles/toast-styles';
@@ -619,11 +620,10 @@ export function RequirementDialog({
             </Select>
           </Field>
           <Field id="req-due" label="Due date (optional)">
-            <Input
+            <DatePicker
               id="req-due"
-              type="date"
               value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
+              onChange={(next) => setDueDate(next)}
             />
           </Field>
           <label className="flex items-center gap-2 self-end pb-2 text-sm">

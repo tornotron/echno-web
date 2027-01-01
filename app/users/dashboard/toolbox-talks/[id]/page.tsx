@@ -27,9 +27,7 @@ export default function ToolboxTalkPage({
           </Button>
         }
       />
-      <div className="max-w-3xl">
-        <ToolboxTalkDetail talkId={id} />
-      </div>
+      <ToolboxTalkDetail talkId={id} />
     </div>
   );
 }

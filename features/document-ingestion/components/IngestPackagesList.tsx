@@ -11,7 +11,7 @@ import { formatDateForInput, parseUTCDate } from '@/lib/utils/date-utils';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Loader2, Plus } from 'lucide-react';
+import { FileInput, Loader2, Plus } from 'lucide-react';
 import { getErrorMessage } from '@tornotron/echno-core';
 import {
   useCreateIngestPackage,
@@ -36,13 +36,19 @@ import {
   TableRow,
 } from '@/components/shadcn/table';
 import { routes } from '@/nav';
+import {
+  EmptyState,
+  ErrorState,
+  ListSkeleton,
+  Pagination,
+} from '@/components/common';
 
 const PAGE_SIZE = 20;
 
 /** The packages of the organization, newest first, with a form to start one. */
 export function IngestPackagesList() {
   const [page, setPage] = useState(0);
-  const { data, isLoading, isError, error } = useIngestPackages({
+  const { data, isLoading, isError, error, refetch } = useIngestPackages({
     page,
     size: PAGE_SIZE,
   });
@@ -54,88 +60,73 @@ export function IngestPackagesList() {
   }, [projects]);
 
   return (
-    <div className="flex flex-col gap-6" data-testid="ingest-packages">
+    <div className="space-y-4 sm:space-y-6" data-testid="ingest-packages">
       <NewPackageForm />
-      {isLoading && (
-        <div className="text-muted-foreground flex items-center gap-2 text-sm">
-          <Loader2 className="size-4 animate-spin" />
-          Loading
-        </div>
-      )}
-      {isError && (
-        <p role="alert" className="text-destructive text-sm">
-          {getErrorMessage(error)}
-        </p>
-      )}
-      {data && (
-        <>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Package</TableHead>
-                <TableHead>Project</TableHead>
-                <TableHead className="text-right">Files</TableHead>
-                <TableHead>Created</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.content.length === 0 && (
+      <Card className="gap-0 overflow-hidden py-0">
+        <CardHeader className="border-b py-3">
+          <CardTitle className="text-base">Packages</CardTitle>
+        </CardHeader>
+        {isLoading ? (
+          <ListSkeleton label="Loading packages" />
+        ) : isError ? (
+          <ErrorState
+            title="Packages could not be loaded"
+            description={getErrorMessage(error)}
+            onRetry={() => void refetch()}
+          />
+        ) : !data || data.content.length === 0 ? (
+          <EmptyState
+            icon={FileInput}
+            title="No packages yet"
+            description="A package holds the files of one tender. Name one above, then upload its files."
+          />
+        ) : (
+          <>
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={4} className="text-muted-foreground">
-                    No packages yet. Start one above to upload tender files.
-                  </TableCell>
+                  <TableHead>Package</TableHead>
+                  <TableHead>Project</TableHead>
+                  <TableHead className="text-right">Files</TableHead>
+                  <TableHead>Created</TableHead>
                 </TableRow>
-              )}
-              {data.content.map((pkg) => (
-                <TableRow key={pkg.id}>
-                  <TableCell>
-                    <Link
-                      href={routes.documentIngestion.detail(pkg.id).href}
-                      className="font-medium hover:underline"
-                    >
-                      {pkg.name}
-                    </Link>
-                  </TableCell>
-                  <TableCell>{projectName(pkg.projectId)}</TableCell>
-                  <TableCell className="text-right">
-                    {pkg.documentCount}
-                  </TableCell>
-                  <TableCell>
-                    {formatDateForInput(
-                      parseUTCDate(pkg.createdAt) ?? undefined
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          {data.totalPages > 1 && (
-            <div className="flex items-center justify-between text-sm">
-              <span>
-                Page {data.page + 1} of {data.totalPages}
-              </span>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={page === 0}
-                  onClick={() => setPage((current) => current - 1)}
-                >
-                  Previous
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={page + 1 >= data.totalPages}
-                  onClick={() => setPage((current) => current + 1)}
-                >
-                  Next
-                </Button>
+              </TableHeader>
+              <TableBody>
+                {data.content.map((pkg) => (
+                  <TableRow key={pkg.id}>
+                    <TableCell>
+                      <Link
+                        href={routes.documentIngestion.detail(pkg.id).href}
+                        className="font-medium hover:underline"
+                      >
+                        {pkg.name}
+                      </Link>
+                    </TableCell>
+                    <TableCell>{projectName(pkg.projectId)}</TableCell>
+                    <TableCell className="text-right">
+                      {pkg.documentCount}
+                    </TableCell>
+                    <TableCell>
+                      {formatDateForInput(
+                        parseUTCDate(pkg.createdAt) ?? undefined
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            {data.totalPages > 1 && (
+              <div className="border-t px-5 py-3">
+                <Pagination
+                  currentPage={data.page + 1}
+                  totalPages={data.totalPages}
+                  onPageChange={(next) => setPage(next - 1)}
+                />
               </div>
-            </div>
-          )}
-        </>
-      )}
+            )}
+          </>
+        )}
+      </Card>
     </div>
   );
 }
@@ -167,29 +158,28 @@ function NewPackageForm() {
       </CardHeader>
       <CardContent>
         <form
-          className="flex flex-wrap items-end gap-3"
+          className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
           onSubmit={(event) => {
             submit(event).catch(() => {});
           }}
         >
-          <div className="flex flex-col gap-1.5">
+          <div className="flex min-w-0 flex-col gap-1.5 sm:max-w-xl sm:flex-1">
             <Label htmlFor="package-name">Name</Label>
             <Input
               id="package-name"
               value={name}
               placeholder="Tower C civil works tender"
               onChange={(event) => setName(event.target.value)}
-              className="w-72"
             />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="package-project">Project (optional)</Label>
             <Select
-              value={String(projectId ?? '')}
-              onValueChange={(nextValue) => setProjectId(nextValue)}
+              value={projectId}
+              onValueChange={(next) => setProjectId(next)}
             >
               <SelectTrigger id="package-project" className="w-full">
-                <SelectValue placeholder={<>No project yet</>} />
+                <SelectValue placeholder="No project yet" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="">No project yet</SelectItem>

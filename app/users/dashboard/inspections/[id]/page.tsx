@@ -92,6 +92,7 @@ import {
   HeldActions,
   useClientRemarkHold,
 } from '@/components/shared/client-remarks';
+import { EmptyState, PageSkeleton } from '@/components/common';
 
 /** States in which outcomes and photos can still be recorded on the run sheet. */
 const RECORDABLE_STATUSES = new Set<InspectionStatus>([
@@ -227,20 +228,23 @@ function InspectionDetailsPageContent() {
   );
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-indigo-500"></div>
-          <p className="text-zinc-600 dark:text-zinc-400">
-            Loading inspection details...
-          </p>
-        </div>
-      </div>
-    );
+    return <PageSkeleton variant="detail" label="Loading inspection" />;
   }
 
   if (!inspection) {
-    return null;
+    return (
+      <Card className="py-0">
+        <EmptyState
+          title="Inspection not found"
+          description="It may have been deleted, or you may not have access to it."
+          action={
+            <Button asChild variant="outline" size="sm">
+              <Link href={routes.inspections.href}>All inspections</Link>
+            </Button>
+          }
+        />
+      </Card>
+    );
   }
 
   const project = projects.find((p) => p.id === inspection.projectId);
@@ -352,22 +356,11 @@ function InspectionDetailsPageContent() {
         </TabsList>
 
         <TabsContent value="observations">
-          <Card>
-            <CardHeader>
-              <CardTitle>Observations</CardTitle>
-              <CardDescription>
-                What was recorded on this inspection, by a person or a device,
-                and what each became.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ObservationQueue
-                projectId={inspection.projectId}
-                inspectionId={inspection.id}
-                initialStatus="ALL"
-              />
-            </CardContent>
-          </Card>
+          <ObservationQueue
+            projectId={inspection.projectId}
+            inspectionId={inspection.id}
+            initialStatus="ALL"
+          />
         </TabsContent>
 
         <TabsContent value="overview" className="space-y-4 sm:space-y-6">

@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -208,13 +209,10 @@ export function IndentInfoCard({ indent }: IndentInfoCardProps) {
               </div>
               <div className="space-y-1">
                 <Label className="text-xs">Expected On</Label>
-                <Input
+                <DatePicker
                   aria-label="Expected On"
-                  type="date"
                   value={form.expectedOn}
-                  onChange={(e) =>
-                    setForm({ ...form, expectedOn: e.target.value })
-                  }
+                  onChange={(next) => setForm({ ...form, expectedOn: next })}
                 />
               </div>
               <div className="space-y-1">

@@ -24,7 +24,7 @@ import { useEmployeeLookup } from '@tornotron/echno-core/employee/hooks';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Card } from '@/components/shadcn/card';
-import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Separator } from '@/components/shadcn/separator';
 import { Skeleton } from '@/components/shadcn/skeleton';
@@ -523,11 +523,10 @@ function AssignDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="ncr-assign-target">Target date</Label>
-            <Input
+            <DatePicker
               id="ncr-assign-target"
-              type="date"
               value={targetDate}
-              onChange={(event) => setTargetDate(event.target.value)}
+              onChange={(next) => setTargetDate(next)}
             />
           </div>
         </div>

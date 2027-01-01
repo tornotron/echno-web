@@ -6,6 +6,7 @@ import { useVendorStats } from '@tornotron/echno-core/vendor/hooks';
 import { figureText } from '@/lib/utils/server-figure';
 import type { Vendor } from '@tornotron/echno-core/vendor/types';
 import { VendorTable } from './vendor-table';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 interface VendorListViewProps {
   vendors: Vendor[];
@@ -59,12 +60,12 @@ export function VendorListView({
     totalPurchase: figureText(
       figures.data ? figures.data.purchaseValue : undefined,
       failed,
-      (n) => `₹${(n / 1_000_000).toFixed(1)}M`
+      formatRupeesShort
     ),
     totalOutstanding: figureText(
       figures.data ? figures.data.outstanding : undefined,
       failed,
-      (n) => `₹${(n / 100_000).toFixed(1)}L`
+      formatRupeesShort
     ),
   };
 

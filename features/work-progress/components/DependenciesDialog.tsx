@@ -187,6 +187,8 @@ export function DependenciesDialog({
             <Input
               id="dep-lag"
               type="number"
+              allowSigned
+              suffix="days"
               min={-365}
               max={365}
               value={lag}

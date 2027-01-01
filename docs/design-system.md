@@ -58,6 +58,10 @@ Nothing is near black or near white, and colours are pastel rather than vivid.
 
 A card inside a card is flat.
 
+Every card, tile and header inside the app is plain: `bg-card` with a border,
+no gradient, no pattern and no colour fill. Status shows in an icon chip, a
+badge or the figure itself, so a page of cards reads as one set.
+
 ## Spacing
 
 One step is used for each job, on every page.
@@ -93,13 +97,53 @@ One step is used for each job, on every page.
 
 1. `PageHeader`, with the page's buttons in `actions`. Never place a button
    beside the header; it squeezes the panel. It finds the section's icon from
-   the sidebar entry, so pass `avatar` only for a person or a logo.
+   the sidebar entry, so pass `avatar` only for a person or a logo. The
+   description is one short sentence; longer rules go in `help` as a `HelpNote`.
 2. `ActionRibbon` for frequent operations, where there are several.
-3. `StatTileGrid` for headline figures.
-4. Cards, tables or a form.
+3. Tabs, where the page has them. Never above the header.
+4. `StatTileGrid` for headline figures.
+5. `FilterBar`, a card holding one labelled `FilterField` per filter. Filters
+   never sit on the page background. Pass `onClear` only while one is set.
+6. Cards, tables or a form. A form uses the page's full width, with its fields
+   in a grid, rather than a narrow column beside a blank strip.
 
-Loading uses `PageSkeleton`; an empty list says what will appear there; a
-failed request says so and never shows a zero.
+Every list has the same four states, each inside the list's own card:
+
+| State             | Component                           | Says                                       |
+| ----------------- | ----------------------------------- | ------------------------------------------ |
+| Loading           | `ListSkeleton`                      | `PageSkeleton` if the whole page waits     |
+| Failed            | `ErrorState`                        | What failed, and offers to try again       |
+| Nothing yet       | `EmptyState`                        | What will appear here, and the next action |
+| Filtered to empty | `EmptyState` with a button to clear | That the filters are the reason            |
+
+A failed request never shows a zero or reads as an empty list. Use
+`size="compact"` for an empty panel inside a larger card.
+
+A page that reads one project at a time opens on a project; it never asks for
+one first. `useSelectedProject` takes the project in the URL, then the one last
+worked in, then the first with work under way. `ProjectFilter` changes it.
+
+## Fields
+
+One look comes from `components/shadcn/field-styles.ts`: a 36px well with the
+`input` edge, an action-coloured edge on hover, a soft ring on focus, a red edge
+when `aria-invalid`, and a flat muted fill when disabled or read-only.
+
+- **Numbers.** `<Input type="number">`. It can be emptied, selects itself on
+  focus, and steps with the arrow keys (Shift for ten) or its own buttons. Pass
+  the real `step`, `min` and `max`. Add `blankZero` on a new record, where 0 is
+  only a starting value; never on an edit form, where a stored 0 is an answer.
+  Add `allowSigned` only where the value can go below zero.
+- **Units.** `prefix="₹"`, `suffix="%"`. Do not lay an icon over the field.
+- **Dates and times.** `DatePicker`, `DateRangePicker` and `MonthPicker` from
+  `components/shadcn/date-picker`, `TimePicker` and `DateTimePicker` from
+  `components/shadcn/time-picker`. They hold the strings the native inputs held
+  (`yyyy-MM-dd`, `HH:mm`, `yyyy-MM-ddTHH:mm`, `yyyy-MM`) and call
+  `onChange(value)`. Use `DateRangePicker` for a From and To filter, and
+  `clearable={false}` where the form cannot hold an empty date. Never use a
+  native date or time input, and never read the day with `toISOString()`.
+- **Label, hint, error.** `FormField` spaces them: label, control, then a hint or
+  the error in its place.
 
 ## Rules for new code
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import { Button } from '@/components/shadcn/button';
@@ -44,6 +45,12 @@ export function ProjectEditForm({
   onLocationUpdate,
 }: ProjectEditFormProps) {
   const { isLoading, getCurrentLocation } = useGeolocation();
+
+  /** The form is updated by field name, as its text inputs do it. */
+  const setDate = (name: 'startDate' | 'endDate', value: string) =>
+    onInputChange({
+      target: { name, value },
+    } as React.ChangeEvent<HTMLInputElement>);
 
   const handleGetLocation = useCallback(() => {
     getCurrentLocation((lat, lng) => {
@@ -121,22 +128,20 @@ export function ProjectEditForm({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="startDate">Start Date</Label>
-          <Input
+          <DatePicker
             id="startDate"
-            name="startDate"
-            type="date"
+
             value={formData.startDate}
-            onChange={onInputChange}
+            onChange={(next) => setDate('startDate', next)}
           />
         </div>
         <div className="space-y-2">
           <Label htmlFor="endDate">End Date</Label>
-          <Input
+          <DatePicker
             id="endDate"
-            name="endDate"
-            type="date"
+
             value={formData.endDate}
-            onChange={onInputChange}
+            onChange={(next) => setDate('endDate', next)}
           />
         </div>
       </div>
@@ -172,6 +177,7 @@ export function ProjectEditForm({
               id="projectLatitude"
               name="projectLatitude"
               type="number"
+              allowSigned
               step="any"
               value={formData.projectLatitude}
               onChange={onInputChange}
@@ -184,6 +190,7 @@ export function ProjectEditForm({
               id="projectLongitude"
               name="projectLongitude"
               type="number"
+              allowSigned
               step="any"
               value={formData.projectLongitude}
               onChange={onInputChange}

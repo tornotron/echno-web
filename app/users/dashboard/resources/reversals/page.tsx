@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
 import { Card } from '@/components/shadcn/card';
 import {
   Tabs,
@@ -20,6 +19,7 @@ import {
   ReversalTable,
 } from '@/features/document-reversals/components';
 import { useReversalDecision } from '@/features/document-reversals/hooks';
+import { ErrorState, HelpNote, ListSkeleton } from '@/components/common';
 
 const PAGE_SIZE = 20;
 
@@ -47,7 +47,16 @@ export default function ReversalsPage() {
     <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Reversals"
-        description="Requests to undo a site transfer, purchase order or goods receipt. A document is never deleted: its creator asks, an administrator or project manager decides, and on approval the stock goes back where it was."
+        description="Requests to undo a site transfer, purchase order or goods receipt."
+        help={
+          <HelpNote subject="reversals">
+            <p>
+              A document is never deleted. Its creator asks for it to be
+              reversed, an administrator or project manager decides, and on
+              approval the stock goes back where it was.
+            </p>
+          </HelpNote>
+        }
       />
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as 'pending' | 'all')}>
@@ -64,9 +73,14 @@ export default function ReversalsPage() {
         </TabsList>
 
         <TabsContent value="pending">
-          <Card className="p-0">
+          <Card className="overflow-hidden py-0">
             {pending.isLoading ? (
-              <Loading />
+              <ListSkeleton label="Loading requests" />
+            ) : pending.isError ? (
+              <ErrorState
+                title="Requests could not be loaded"
+                onRetry={() => void pending.refetch()}
+              />
             ) : (
               <ReversalTable
                 reversals={pending.data?.content ?? []}
@@ -90,9 +104,14 @@ export default function ReversalsPage() {
         </TabsContent>
 
         <TabsContent value="all">
-          <Card className="p-0">
+          <Card className="overflow-hidden py-0">
             {all.isLoading ? (
-              <Loading />
+              <ListSkeleton label="Loading requests" />
+            ) : all.isError ? (
+              <ErrorState
+                title="Requests could not be loaded"
+                onRetry={() => void all.refetch()}
+              />
             ) : (
               <ReversalTable
                 reversals={all.data?.content ?? []}
@@ -126,14 +145,6 @@ export default function ReversalsPage() {
         onReject={decision.onReject}
         isPending={decision.isPending}
       />
-    </div>
-  );
-}
-
-function Loading() {
-  return (
-    <div className="flex items-center justify-center p-12">
-      <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
     </div>
   );
 }

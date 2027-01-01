@@ -8,6 +8,7 @@ import { Button } from '@/components/shadcn/button';
 import { useRowSelection } from '@/hooks/use-row-selection';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input } from '@/components/shadcn/input';
+import { DateRangePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Pagination } from '@/components/common';
 import {
@@ -81,6 +82,7 @@ import type {
 } from '@tornotron/echno-core/materials/types';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
 import { toast } from '@/lib/styles/toast-styles';
+import { ListSkeleton } from '@/components/common/page-skeleton';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -402,9 +404,9 @@ export function MaterialStockByLocationTab({
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
-      </div>
+      <Card className="py-0">
+        <ListSkeleton />
+      </Card>
     );
   }
 
@@ -762,25 +764,15 @@ export function MaterialStockByLocationTab({
                     ))}
                   </SelectContent>
                 </Select>
-                <Input
-                  aria-label="From date"
-                  type="date"
-                  value={txDateFrom}
-                  onChange={(e) => {
-                    setTxDateFrom(e.target.value);
+                <DateRangePicker
+                  className="h-8 w-60 text-xs md:text-xs"
+                  from={txDateFrom}
+                  to={txDateTo}
+                  onChange={(range) => {
+                    setTxDateFrom(range.from);
+                    setTxDateTo(range.to);
                     setTxPage(1);
                   }}
-                  className="h-8 w-36 text-xs"
-                />
-                <Input
-                  aria-label="To date"
-                  type="date"
-                  value={txDateTo}
-                  onChange={(e) => {
-                    setTxDateTo(e.target.value);
-                    setTxPage(1);
-                  }}
-                  className="h-8 w-36 text-xs"
                 />
                 {hasTxActiveFilters && (
                   <Button

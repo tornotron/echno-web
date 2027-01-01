@@ -10,6 +10,7 @@ import {
 } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -435,13 +436,10 @@ export function PurchaseOrderForm({
                   (optional)
                 </span>
               </Label>
-              <Input
+              <DatePicker
                 id="expectedDeliveryDate"
-                type="date"
                 value={form.expectedDeliveryDate}
-                onChange={(e) =>
-                  setField('expectedDeliveryDate', e.target.value)
-                }
+                onChange={(next) => setField('expectedDeliveryDate', next)}
               />
             </div>
 
@@ -576,6 +574,7 @@ export function PurchaseOrderForm({
                         <Input
                           aria-label={`Unit price, row ${index + 1}`}
                           type="number"
+                          prefix="₹"
                           min="0"
                           step="0.01"
                           value={item.unitPrice || ''}

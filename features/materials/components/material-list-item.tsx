@@ -18,8 +18,8 @@ export function MaterialListItem({ material }: MaterialListItemProps) {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
           <div className="min-w-0 flex-1">
             <div className="flex items-start gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-blue-500 to-blue-600">
-                <Package className="h-6 w-6 text-white" />
+              <div className="bg-accent text-accent-foreground flex h-12 w-12 shrink-0 items-center justify-center rounded-lg">
+                <Package className="h-6 w-6" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">

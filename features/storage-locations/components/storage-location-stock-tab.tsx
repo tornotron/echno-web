@@ -43,6 +43,7 @@ import { useProjects } from '@tornotron/echno-core/project/hooks';
 import type { LocationMaterialStock } from '@tornotron/echno-core/inventory-transactions/types';
 import { useCan } from '@/hooks/use-can';
 import { MATERIALS_READ_ACCESS } from '@/nav/access/roles';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
 
@@ -155,7 +156,7 @@ export function StorageLocationStockTab({
         />
         <StatTile
           label="Total Value"
-          value={`₹${(locationStock.totalStockValue / 1000).toFixed(1)}K`}
+          value={formatRupeesShort(locationStock.totalStockValue)}
           icon={BarChart3}
           tone="blue"
           hint="stock value"

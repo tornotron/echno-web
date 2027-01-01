@@ -36,6 +36,7 @@ import {
   getAttendanceStatusColor,
 } from '@tornotron/echno-core/attendance/types';
 import { format, subDays } from 'date-fns';
+import { EmptyState } from '@/components/common';
 
 // ─── Status badge helper ──────────────────────────────────────────────────────
 
@@ -272,16 +273,18 @@ export function EmployeeDashboard() {
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center py-6 text-center">
-                  <Clock className="text-muted-foreground mb-3 h-10 w-10" />
-                  <p className="text-muted-foreground mb-4 text-sm">
-                    No attendance record for today
-                  </p>
-                  <Button onClick={() => setMarkDialogOpen(true)}>
-                    <UserCheck className="mr-2 h-4 w-4" />
-                    Mark Attendance
-                  </Button>
-                </div>
+                <EmptyState
+                  size="compact"
+                  icon={Clock}
+                  title="Not marked yet today"
+                  description="Mark your attendance when you reach the site."
+                  action={
+                    <Button onClick={() => setMarkDialogOpen(true)}>
+                      <UserCheck className="h-4 w-4" />
+                      Mark Attendance
+                    </Button>
+                  }
+                />
               )}
             </CardContent>
           </Card>

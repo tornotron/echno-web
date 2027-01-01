@@ -12,6 +12,7 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { PhoneInput } from '@/components/shadcn/phone-input';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
@@ -416,13 +417,10 @@ export function LabourEditForm({ initialData, isEdit }: LabourEditFormProps) {
                     <Label htmlFor="joiningDate">
                       Joining Date <span className="text-red-500">*</span>
                     </Label>
-                    <Input
+                    <DatePicker
                       id="joiningDate"
-                      type="date"
                       value={formData.joiningDate}
-                      onChange={(e) =>
-                        handleChange('joiningDate', e.target.value)
-                      }
+                      onChange={(next) => handleChange('joiningDate', next)}
                       className={errors.joiningDate ? 'border-red-500' : ''}
                     />
                     {errors.joiningDate && (
@@ -504,6 +502,7 @@ export function LabourEditForm({ initialData, isEdit }: LabourEditFormProps) {
                       <Input
                         id="dailyRate"
                         type="number"
+                        prefix="₹"
                         value={formData.dailyRate}
                         onChange={(e) =>
                           handleChange('dailyRate', e.target.value)
@@ -518,6 +517,7 @@ export function LabourEditForm({ initialData, isEdit }: LabourEditFormProps) {
                       <Input
                         id="monthlyRate"
                         type="number"
+                        prefix="₹"
                         value={formData.monthlyRate}
                         onChange={(e) =>
                           handleChange('monthlyRate', e.target.value)
@@ -531,6 +531,7 @@ export function LabourEditForm({ initialData, isEdit }: LabourEditFormProps) {
                     <Input
                       id="overTimeRate"
                       type="number"
+                      prefix="₹"
                       value={formData.overTimeRate}
                       onChange={(e) =>
                         handleChange('overTimeRate', e.target.value)

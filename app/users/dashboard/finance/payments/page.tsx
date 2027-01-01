@@ -22,6 +22,7 @@ import {
   FINANCE_CREATE_ACCESS,
 } from '@/nav/access/roles';
 import { Can } from '@/components/common/can';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 function PaymentsPageContent() {
   const { data: vendors = [] } = useVendors();
@@ -147,7 +148,7 @@ function PaymentsPageContent() {
           />
           <StatTile
             label="Total Amount"
-            value={`₹${(totalAmount / 1_000_000).toFixed(1)}M`}
+            value={formatRupeesShort(totalAmount)}
             icon={DollarSign}
             hint="completed"
           />

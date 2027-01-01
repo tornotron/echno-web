@@ -38,21 +38,14 @@ export function HeadlineMetric({
   className?: string;
 }) {
   return (
-    <Card
-      className={cn(
-        'justify-between gap-4 p-5',
-        tone === 'alert' &&
-          'not-dark:bg-signal not-dark:text-signal-foreground dark:border-signal/40 dark:bg-signal/12 not-dark:border-transparent not-dark:shadow-md not-dark:[--card-foreground:var(--signal-foreground)] not-dark:[--muted-foreground:var(--signal-foreground)]',
-        className
-      )}
-    >
+    <Card className={cn('justify-between gap-4 p-5', className)}>
       <div className="flex items-center gap-2.5">
         <span
           className={cn(
             'flex size-9 shrink-0 items-center justify-center rounded-lg',
             tone === 'plain'
               ? 'bg-accent text-accent-foreground'
-              : 'dark:bg-signal/20 dark:text-signal bg-current/15'
+              : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
           )}
         >
           <Icon aria-hidden="true" className="size-[1.125rem]" />
@@ -69,7 +62,12 @@ export function HeadlineMetric({
       ) : (
         <div>
           <div
-            className="text-3xl leading-none font-bold tracking-tight tabular-nums"
+            className={cn(
+              'text-3xl leading-none font-bold tracking-tight tabular-nums',
+              tone === 'alert' &&
+                !failed &&
+                'text-amber-700 dark:text-amber-400'
+            )}
             data-testid={testId}
           >
             {failed ? '—' : value}

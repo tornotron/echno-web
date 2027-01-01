@@ -71,6 +71,7 @@ import {
   FINANCE_EDIT_ACCESS,
 } from '@/nav/access/roles';
 import { Can } from '@/components/common/can';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 interface InvoiceDetailPageProps {
   params: Promise<{
@@ -113,12 +114,7 @@ function InvoiceDetailPageContent({ params }: InvoiceDetailPageProps) {
     return vendor?.name || `Vendor #${vendorId}`;
   };
 
-  if (isLoading)
-    return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+  if (isLoading) return <PageSkeleton variant="detail" />;
   if (isError)
     return (
       <Empty variant="default">

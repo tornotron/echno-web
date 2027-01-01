@@ -23,6 +23,7 @@ import { useProjectCostControl } from '@tornotron/echno-core/finance/hooks';
 import type { ProjectCostControlLine } from '@tornotron/echno-core/finance/types';
 import { cn } from '@/lib/utils/index';
 import { formatBudgetAmount } from '../utils/format';
+import { EmptyState, ErrorState } from '@/components/common';
 
 interface CostControlTableProps {
   projectId: number;
@@ -38,6 +39,7 @@ export function CostControlTable({ projectId }: CostControlTableProps) {
     data: costControl,
     isLoading,
     isError,
+    refetch,
   } = useProjectCostControl(projectId);
 
   return (
@@ -61,19 +63,23 @@ export function CostControlTable({ projectId }: CostControlTableProps) {
         )}
 
         {isError && (
-          <p className="text-destructive text-sm">
-            Failed to load the cost-control report. Please try again.
-          </p>
+          <ErrorState
+            title="The cost report could not be loaded"
+            onRetry={() => void refetch()}
+            className="py-6"
+          />
         )}
 
         {!isLoading &&
           !isError &&
           costControl &&
           costControl.categories.length === 0 && (
-            <p className="text-muted-foreground py-6 text-center text-sm">
-              No cost data yet. Allocate a budget and tag invoice lines with
-              cost categories to populate this report.
-            </p>
+            <EmptyState
+              size="compact"
+              icon={BarChart3}
+              title="No cost data yet"
+              description="Allocate a budget below and tag invoice lines with cost categories to fill this report."
+            />
           )}
 
         {!isLoading &&

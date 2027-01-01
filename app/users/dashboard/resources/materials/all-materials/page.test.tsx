@@ -179,7 +179,7 @@ describe('Stock Value', () => {
 
     const text = page(rows(3, 100_000));
 
-    expect(text).toContain('₹5.0Cr');
+    expect(text).toContain('₹5.01Cr');
     expect(text).not.toContain('₹3.0L');
   });
 
@@ -190,7 +190,7 @@ describe('Stock Value', () => {
 
     const text = page(rows(500, 100_000));
 
-    expect(text).toContain('₹5.0Cr');
+    expect(text).toContain('₹5.01Cr');
     expect(text).not.toContain('₹501.5L');
   });
 
@@ -220,7 +220,7 @@ describe('Stock Value', () => {
 
     const text = page(rows(500, 100_000));
 
-    expect(text).toContain('₹5.0Cr');
+    expect(text).toContain('₹5.01Cr');
     expect(text).toContain('excludes 4 unpriced holdings');
     expect(text).not.toContain('inventory value');
   });

@@ -75,7 +75,7 @@ describe('ToolboxTalksList', () => {
       totalElements: 0,
     });
     const { getByText } = render(createElement(ToolboxTalksList));
-    expect(getByText('No talks recorded yet.')).toBeInTheDocument();
+    expect(getByText('No talks recorded yet')).toBeInTheDocument();
   });
 
   test('the filters reach the hook as the backend query and reset the page', () => {
@@ -97,10 +97,12 @@ describe('ToolboxTalksList', () => {
     });
     pickSelectOption(getByLabelText('Project'), '7');
     pickSelectOption(getByLabelText('Status'), 'DRAFT');
-    fireEvent.change(getByLabelText('From'), {
+    fireEvent.change(getByLabelText('From date'), {
       target: { value: '2026-09-01' },
     });
-    fireEvent.change(getByLabelText('To'), { target: { value: '2026-09-30' } });
+    fireEvent.change(getByLabelText('To date'), {
+      target: { value: '2026-09-30' },
+    });
     expect(useToolboxTalks.mock.calls.at(-1)?.[0]).toEqual({
       projectId: 7,
       status: 'DRAFT',

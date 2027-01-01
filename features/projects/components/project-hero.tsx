@@ -26,9 +26,9 @@ export function ProjectHero({ project, now }: { project: Project; now: Date }) {
       aria-label="Project progress"
       className="bg-card text-card-foreground grid overflow-hidden rounded-xl border shadow-sm md:grid-cols-[2fr_3fr]"
     >
-      <div className="from-accent/40 to-accent relative flex items-end bg-linear-to-b px-5 pt-10">
+      <div className="relative flex items-end border-b px-5 pt-10 md:border-r md:border-b-0">
         {project.projectType && (
-          <span className="text-accent-foreground absolute top-4 left-5 text-xs">
+          <span className="text-muted-foreground absolute top-4 left-5 text-xs">
             {PROJECT_TYPE_LABELS[project.projectType]}
           </span>
         )}

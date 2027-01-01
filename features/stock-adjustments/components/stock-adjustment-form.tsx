@@ -13,6 +13,7 @@ import {
 import { Button } from '@/components/shadcn/button';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -601,11 +602,10 @@ export function StockAdjustmentForm({
                   <Label htmlFor="adjustmentDate">
                     Adjustment Date <span className="text-red-500">*</span>
                   </Label>
-                  <Input
+                  <DatePicker
                     id="adjustmentDate"
-                    type="date"
                     value={form.adjustmentDate}
-                    onChange={(e) => setField('adjustmentDate', e.target.value)}
+                    onChange={(next) => setField('adjustmentDate', next)}
                   />
                 </div>
 
@@ -933,6 +933,7 @@ export function StockAdjustmentForm({
                         <Input
                           aria-label="Unit Cost (₹)"
                           type="number"
+                          prefix="₹"
                           value={item.unitCost || ''}
                           onChange={(e) =>
                             updateItem(

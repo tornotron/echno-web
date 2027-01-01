@@ -22,7 +22,8 @@ import {
 } from '@/components/shadcn/card';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Label } from '@/components/shadcn/label';
-import { Skeleton } from '@/components/shadcn/skeleton';
+import { ScanEye } from 'lucide-react';
+import { EmptyState, ErrorState, ListSkeleton } from '@/components/common';
 import { Switch } from '@/components/shadcn/switch';
 import { useCan } from '@/hooks/use-can';
 import { VISION_SETTINGS_ACCESS } from '@/nav/access/roles';
@@ -63,7 +64,11 @@ export function VisionSettingsView() {
   const [draft, setDraft] = useState<UpdateVisionSettingsRequest | null>(null);
 
   if (authLoading || !visionEnabled) {
-    return <Skeleton className="h-48 w-full" />;
+    return (
+      <Card className="py-0">
+        <ListSkeleton label="Loading settings" />
+      </Card>
+    );
   }
   if (!mayManage) {
     return (
@@ -76,13 +81,20 @@ export function VisionSettingsView() {
     );
   }
   if (settings.isLoading || models.isLoading) {
-    return <Skeleton className="h-48 w-full" />;
+    return (
+      <Card className="py-0">
+        <ListSkeleton label="Loading settings" />
+      </Card>
+    );
   }
   if (settings.isError || !settings.data) {
     return (
-      <p className="text-destructive text-sm">
-        The computer vision settings could not be loaded.
-      </p>
+      <Card className="py-0">
+        <ErrorState
+          title="The computer vision settings could not be loaded."
+          onRetry={() => void settings.refetch()}
+        />
+      </Card>
     );
   }
 
@@ -105,7 +117,7 @@ export function VisionSettingsView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>Automatic inference</CardTitle>
@@ -140,9 +152,12 @@ export function VisionSettingsView() {
         </CardHeader>
         <CardContent className="space-y-3">
           {families.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              No models are registered yet.
-            </p>
+            <EmptyState
+              size="compact"
+              icon={ScanEye}
+              title="No models are registered yet"
+              description="Model families appear here once one is registered for your organization."
+            />
           ) : (
             families.map((model) => {
               const active = activeCvModelVersion(model);

@@ -9,7 +9,6 @@ import { PageHeader, ActiveFilterChip } from '@/components/common';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
 import {
   Plus,
-  Loader2,
   FlameKindling,
   CalendarDays,
   Package,
@@ -24,6 +23,7 @@ import {
   MATERIAL_CONSUMPTION_CREATE_ACCESS,
 } from '@/nav/access/roles';
 import { Can } from '@/components/common/can';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 function MaterialConsumptionsPageContent() {
   const { data: consumptions = [], isLoading } = useAllMaterialConsumptions();
@@ -92,11 +92,7 @@ function MaterialConsumptionsPageContent() {
     !!searchQuery || typeFilter !== 'all' || projectFilter !== 'all';
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   return (

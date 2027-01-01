@@ -12,11 +12,11 @@ import {
   useCurrentUserEmployee,
   useEmployees,
 } from '@tornotron/echno-core/employee/hooks';
-import { Loader2 } from 'lucide-react';
 import { EditEmployeeForm } from '@/features/employee/components/edit-employee-form';
 import { EmployeeErrorState } from '@/features/employee/components/employee-error-state';
 import { PageHeader } from '@/components/common';
 import { EmployeeAvatar } from '@/components/shared/employee-avatar';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 interface EditEmployeePageProps {
   params: Promise<{
@@ -32,11 +32,7 @@ function EditEmployeePageContent({ params }: EditEmployeePageProps) {
 
   // Show loading state
   if (isLoading) {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />
-      </div>
-    );
+    return <PageSkeleton variant="form" />;
   }
 
   // Show error state

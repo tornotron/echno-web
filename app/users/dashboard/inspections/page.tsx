@@ -40,6 +40,8 @@ import { useCan } from '@/hooks/use-can';
 import { ActionRibbon } from '@/components/shared/action-ribbon';
 import { AttentionCard } from '@/components/shared/attention-card';
 import { selectInspectionAttention } from '@/lib/dashboard/attention';
+import Link from 'next/link';
+import { Button } from '@/components/shadcn/button';
 
 /** Scheduled inspections read for the Needs Attention card. */
 const ATTENTION_READ_SIZE = 100;
@@ -88,7 +90,12 @@ function InspectionsPageContent() {
     }),
     [search, statusFilter, typeFilter, resultFilter, projectFilter, inspectorId]
   );
-  const { data: pageData, isLoading } = useInspectionPage({
+  const {
+    data: pageData,
+    isLoading,
+    isError,
+    refetch,
+  } = useInspectionPage({
     ...listParams,
     page: currentPage - 1,
     size: PAGE_SIZE,
@@ -203,7 +210,6 @@ function InspectionsPageContent() {
           )}
 
           <SearchAndFilter
-            variant="card"
             searchValue={searchQuery}
             onSearchChange={(value: string) => {
               setSearchQuery(value);
@@ -295,10 +301,14 @@ function InspectionsPageContent() {
           <InspectionTable
             inspections={inspections}
             isLoading={isLoading}
-            emptyMessage={
-              hasActiveFilters
-                ? "Try adjusting your filters to find what you're looking for."
-                : 'Schedule your first inspection to get started.'
+            onRetry={isError ? () => void refetch() : undefined}
+            filtered={hasActiveFilters}
+            emptyAction={
+              canCreate && (
+                <Button asChild size="sm">
+                  <Link href={routes.inspections.new}>New Inspection</Link>
+                </Button>
+              )
             }
           />
 

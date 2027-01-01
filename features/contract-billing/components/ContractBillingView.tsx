@@ -2,7 +2,16 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, FileCheck2, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  FileCheck2,
+  Flag,
+  ListChecks,
+  Pencil,
+  Percent,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
 import {
   useContractBilling,
@@ -20,7 +29,7 @@ import {
   type DeductionRule,
   type MilestoneRequirement,
 } from '@tornotron/echno-core/contract-billing/types';
-import { PageHeader } from '@/components/common';
+import { EmptyState, PageHeader } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
 import {
   Card,
@@ -69,6 +78,7 @@ import {
   RequirementDialog,
 } from './SetupDialogs';
 import { useBillingPermissions } from './use-billing-permissions';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 
 type Dialog =
   | { kind: 'newBill' }
@@ -175,25 +185,26 @@ export function ContractBillingView({
         <p className="text-muted-foreground text-sm">{action.reason}</p>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        <Figure
+      <StatTileGrid>
+        <StatTile
           label="Billing"
           value={<ModelChip model={summary.billingModel} />}
         />
-        <Figure
+        <StatTile
           label="Contract value"
           value={formatInr(summary.contractValue)}
         />
-        <Figure label="BOQ total" value={formatInr(data.boqTotal)} />
-        <Figure
+        <StatTile label="BOQ total" value={formatInr(data.boqTotal)} />
+        <StatTile
           label="Certified to date"
-          value={`${formatInr(summary.certifiedToDate)} (${formatPercent(summary.billedPercent)})`}
+          value={formatInr(summary.certifiedToDate)}
+          hint={`${formatPercent(summary.billedPercent)} of the contract`}
         />
-        <Figure
+        <StatTile
           label="Net approved"
           value={formatInr(summary.netApprovedToDate)}
         />
-      </div>
+      </StatTileGrid>
 
       <Tabs
         defaultValue={
@@ -277,17 +288,6 @@ export function ContractBillingView({
   );
 }
 
-function Figure({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <Card className="gap-1">
-      <CardContent>
-        <p className="text-muted-foreground text-xs">{label}</p>
-        <div className="text-sm font-semibold">{value}</div>
-      </CardContent>
-    </Card>
-  );
-}
-
 function BoqTab({
   data,
   canEdit,
@@ -314,11 +314,12 @@ function BoqTab({
       </CardHeader>
       <CardContent>
         {data.boqItems.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            No BOQ items yet. A running account bill lists every BOQ item of the
-            contract, so enter the BOQ before opening the first RA bill.
-            {canEdit ? '' : ' A project manager or admin enters it.'}
-          </p>
+          <EmptyState
+            size="compact"
+            icon={ListChecks}
+            title="No BOQ items yet"
+            description={`A running account bill lists every BOQ item of the contract, so enter the BOQ before opening the first RA bill.${canEdit ? '' : ' A project manager or admin enters it.'}`}
+          />
         ) : (
           <Table>
             <TableHeader>
@@ -466,10 +467,12 @@ function RulesTab({
             </p>
           )}
         {data.deductionRules.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            No rules yet. Add retention, advance recovery, TDS, GST or a
-            penalty, and each certified bill applies them.
-          </p>
+          <EmptyState
+            size="compact"
+            icon={Percent}
+            title="No rules yet"
+            description="Add retention, advance recovery, TDS, GST or a penalty, and each certified bill applies them."
+          />
         ) : (
           <Table>
             <TableHeader>
@@ -573,9 +576,13 @@ function MilestonesTab({
   if (data.milestones.length === 0) {
     return (
       <Card>
-        <CardContent className="text-muted-foreground text-sm">
-          This contract has no milestones. Milestones, with their amount or
-          payment percentage, are entered on the sub-contract itself.
+        <CardContent>
+          <EmptyState
+            size="compact"
+            icon={Flag}
+            title="This contract has no milestones"
+            description="Milestones, with their amount or payment percentage, are entered on the sub-contract itself."
+          />
         </CardContent>
       </Card>
     );
@@ -640,10 +647,12 @@ function MilestoneCard({
       </CardHeader>
       <CardContent>
         {milestone.requirements.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            No requirements yet. Add the scope, tests, QA/QC checks and
-            documents this milestone needs before it is certified for payment.
-          </p>
+          <EmptyState
+            size="compact"
+            icon={ListChecks}
+            title="No requirements yet"
+            description="Add the scope, tests, QA/QC checks and documents this milestone needs before it is certified for payment."
+          />
         ) : (
           <Table>
             <TableHeader>
@@ -716,9 +725,13 @@ export function BillsTable({ bills }: { bills: BillSummary[] }) {
   if (bills.length === 0) {
     return (
       <Card>
-        <CardContent className="text-muted-foreground text-sm">
-          No bills on this contract yet. Open the first one with the button at
-          the top.
+        <CardContent>
+          <EmptyState
+            size="compact"
+            icon={FileCheck2}
+            title="No bills on this contract yet"
+            description="Open the first one with the button at the top."
+          />
         </CardContent>
       </Card>
     );

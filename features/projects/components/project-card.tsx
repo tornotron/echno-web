@@ -109,7 +109,7 @@ export function ProjectCard({
       onFocus={onIntent}
       className="group bg-card text-card-foreground hover:border-primary/50 focus-visible:ring-ring flex h-full flex-col overflow-hidden rounded-xl border shadow-sm transition-[box-shadow,border-color] duration-200 hover:shadow-md focus-visible:ring-2 focus-visible:outline-none"
     >
-      <div className="from-accent/40 to-accent relative bg-linear-to-b px-5 pt-11">
+      <div className="relative border-b px-5 pt-11">
         <span
           className={cn(
             'absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium',
@@ -120,7 +120,7 @@ export function ProjectCard({
           {getProjectStatusLabel(project.status)}
         </span>
         {project.projectType && (
-          <span className="text-accent-foreground absolute top-4 right-5 text-xs">
+          <span className="text-muted-foreground absolute top-4 right-5 text-xs">
             {PROJECT_TYPE_LABELS[project.projectType]}
           </span>
         )}

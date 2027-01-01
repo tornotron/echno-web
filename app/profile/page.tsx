@@ -9,6 +9,7 @@ import { toast } from '@/lib/styles/toast-styles';
 import { AppLayout } from '@/features/common/components/app-layout';
 import { FloatingChat } from '@/features/chat/components/floating';
 import { EmailChangeCard } from '@/features/email-change';
+import { ErrorState } from '@/components/common';
 
 /**
  * Loading skeleton for profile page
@@ -61,7 +62,7 @@ export default function ProfilePage() {
   const loginToastShown = useRef(false);
 
   // Get user data (including attachments) from React Query cache (prefetched on login)
-  const { data: user, isLoading, error } = useUser();
+  const { data: user, isLoading, error, refetch } = useUser();
 
   // Show login success toast if redirected from login (client-side only)
   useEffect(() => {
@@ -107,12 +108,11 @@ export default function ProfilePage() {
     return (
       <AppLayout floatingChat={<FloatingChat />}>
         <div className="px-4 py-8">
-          <Card>
-            <CardContent className="py-8 text-center">
-              <p className="text-muted-foreground">
-                Failed to load profile. Please try refreshing the page.
-              </p>
-            </CardContent>
+          <Card className="py-0">
+            <ErrorState
+              title="Your profile could not be loaded"
+              onRetry={() => void refetch()}
+            />
           </Card>
         </div>
       </AppLayout>
