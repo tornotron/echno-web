@@ -1,3 +1,4 @@
+import { HelpNote } from '@/components/common/help-note';
 import { SectionIcon } from '@/components/common/section-icon';
 import { cn } from '@/lib/utils';
 
@@ -6,6 +7,11 @@ interface PageHeaderProps {
   description?: React.ReactNode;
   /** Alias for description */
   subtitle?: React.ReactNode;
+  /**
+   * The longer rules behind the page, opened from a button beside the title.
+   * The description stays one sentence.
+   */
+  help?: React.ReactNode;
   /** Shown left of the title in place of the section's icon */
   avatar?: React.ReactNode;
   /** Optional badge rendered next to the title */
@@ -25,6 +31,7 @@ export function PageHeader({
   title,
   description,
   subtitle,
+  help,
   avatar,
   badge,
   actions,
@@ -50,6 +57,7 @@ export function PageHeader({
               {title}
             </h1>
             {badge}
+            {help && <HelpNote subject={title}>{help}</HelpNote>}
           </div>
           {desc && (
             <div

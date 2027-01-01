@@ -14,3 +14,4 @@ export * from './access-gate';
 export * from './page-skeleton';
 export * from './empty-state';
 export * from './filter-bar';
+export * from './help-note';
