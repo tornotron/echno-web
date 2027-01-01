@@ -44,6 +44,9 @@ let uploadResult: () => Promise<{
   errors: { filename: string; message: string }[];
 }>;
 
+const nameOf = (id?: number | null) =>
+  id === 12 ? 'Site engineer' : undefined;
+
 mock.module('@/hooks/inspection', () => ({
   ...realInspectionHooks,
   useObservations: (params: Record<string, unknown>) => {
@@ -83,8 +86,7 @@ mock.module('@/hooks/inspection', () => ({
     );
   },
   useInspectionById: () => ({ data: undefined }),
-  useResponsibleName: () => (id?: number | null) =>
-    id === 12 ? 'Site engineer' : undefined,
+  useResponsibleName: () => nameOf,
   useReviewObservation: () => ({
     isPending: false,
     mutateAsync: (args: { id: string; req: Record<string, unknown> }) => {
@@ -326,9 +328,9 @@ describe('ObservationQueue, redesigned', () => {
         b.textContent?.startsWith('Rejected')
       )!
     );
-    expect(
-      listCalls.filter((call) => call.size !== 1).at(-1)?.reviewStatus
-    ).toBe('rejected');
+    expect(listCalls.findLast((call) => call.size !== 1)?.reviewStatus).toBe(
+      'rejected'
+    );
   });
 });
 

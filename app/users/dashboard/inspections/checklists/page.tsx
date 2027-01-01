@@ -12,7 +12,13 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { ApiError, getErrorMessage } from '@tornotron/echno-core';
-import { PageHeader } from '@/components/common';
+import {
+  EmptyState,
+  ErrorState,
+  FilterBar,
+  FilterField,
+  PageHeader,
+} from '@/components/common';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Card } from '@/components/shadcn/card';
@@ -20,12 +26,6 @@ import { Input } from '@/components/shadcn/input';
 import { Label } from '@/components/shadcn/label';
 import { Skeleton } from '@/components/shadcn/skeleton';
 import { Textarea } from '@/components/shadcn/textarea';
-import {
-  Empty,
-  EmptyDescription,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/shadcn/empty';
 import {
   Dialog,
   DialogContent,
@@ -84,10 +84,47 @@ import { Can, GatedLink } from '@/components/common/can';
 const builderHref = (id: string) =>
   routes.inspections.checklists.detail(id).href;
 
+const TABS = {
+  checklists: {
+    title: 'Checklists',
+    description:
+      'One reusable checklist per trade, used by the inspections on site',
+  },
+  trades: {
+    title: 'Trades',
+    description:
+      'The trades inspections and checklists are filed under: the product catalogue plus your own',
+  },
+  'element-types': {
+    title: 'Element types',
+    description:
+      'What a site structure element can be typed as, and what a checklist can declare itself for',
+  },
+} as const;
+
 function ChecklistTemplatesPageContent() {
+  const [tab, setTab] = useState<keyof typeof TABS>('checklists');
+  const { data: templates = [] } = useChecklistTemplates();
+
   return (
     <div className="space-y-4 sm:space-y-6">
-      <Tabs defaultValue="checklists">
+      <PageHeader
+        title={TABS[tab].title}
+        description={TABS[tab].description}
+        actions={
+          tab === 'checklists' && (
+            <Can config={CHECKLIST_CREATE_ACCESS}>
+              <StarterTemplatesDialog existing={templates} />
+              <CreateChecklistDialog existing={templates} />
+            </Can>
+          )
+        }
+      />
+      <Tabs
+        value={tab}
+        onValueChange={(value) => setTab(value as keyof typeof TABS)}
+        className="gap-4 sm:gap-6"
+      >
         <TabsList>
           <TabsTrigger value="checklists">Checklists</TabsTrigger>
           <TabsTrigger value="trades">Trades</TabsTrigger>
@@ -96,18 +133,10 @@ function ChecklistTemplatesPageContent() {
         <TabsContent value="checklists" className="space-y-4 sm:space-y-6">
           <ChecklistsTab />
         </TabsContent>
-        <TabsContent value="trades" className="space-y-4">
-          <PageHeader
-            title="Trades"
-            description="The trades inspections and checklists are filed under: the product catalogue plus your own"
-          />
+        <TabsContent value="trades">
           <TradeSettingsTab />
         </TabsContent>
-        <TabsContent value="element-types" className="space-y-4">
-          <PageHeader
-            title="Element types"
-            description="What a site structure element can be typed as, and what a checklist can declare itself for"
-          />
+        <TabsContent value="element-types">
           <ElementTypeSettingsTab />
         </TabsContent>
       </Tabs>
@@ -116,7 +145,12 @@ function ChecklistTemplatesPageContent() {
 }
 
 function ChecklistsTab() {
-  const { data: templates = [], isLoading } = useChecklistTemplates();
+  const {
+    data: templates = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useChecklistTemplates();
   const [trade, setTrade] = useState('');
   const [elementType, setElementType] = useState('');
 
@@ -124,58 +158,60 @@ function ChecklistsTab() {
     () => filterTemplates(templates, { trade, elementType }),
     [templates, trade, elementType]
   );
+  const narrowed = trade !== '' || elementType !== '';
+  const clearFilters = () => {
+    setTrade('');
+    setElementType('');
+  };
 
   return (
     <>
-      <PageHeader
-        title="Checklists"
-        description="One reusable checklist per trade, used by the inspections on site"
-        actions={
-          <div className="flex items-center gap-2">
-            <Can config={CHECKLIST_CREATE_ACCESS}>
-              <StarterTemplatesDialog existing={templates} />
-            </Can>
-            <Can config={CHECKLIST_CREATE_ACCESS}>
-              <CreateChecklistDialog existing={templates} />
-            </Can>
-          </div>
+      <FilterBar
+        onClear={narrowed ? clearFilters : undefined}
+        summary={
+          !isLoading &&
+          !isError &&
+          `${filtered.length} ${filtered.length === 1 ? 'checklist' : 'checklists'}`
         }
-      />
-
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="flex items-center gap-2">
-          <Label
-            htmlFor="trade-filter"
-            className="text-muted-foreground text-sm"
-          >
-            Trade
-          </Label>
+      >
+        <FilterField label="Trade" htmlFor="trade-filter" className="sm:w-64">
           <TradePicker
             id="trade-filter"
-            className="w-64"
+            className="w-full"
             value={trade}
             emptyLabel="All trades"
             onChange={(code) => setTrade(code)}
           />
-        </div>
-        <div className="flex items-center gap-2">
-          <Label
-            htmlFor="element-type-filter"
-            className="text-muted-foreground text-sm"
-          >
-            Suits element
-          </Label>
+        </FilterField>
+        <FilterField
+          label="Suits element"
+          htmlFor="element-type-filter"
+          className="sm:w-64"
+        >
           <ElementTypeSelect
             id="element-type-filter"
-            className="w-64"
+            className="w-full"
             value={elementType}
             emptyLabel="Any element type"
             onChange={setElementType}
           />
-        </div>
-      </div>
+        </FilterField>
+      </FilterBar>
 
-      <TemplateGrid templates={filtered} isLoading={isLoading} />
+      {isError ? (
+        <Card className="py-0">
+          <ErrorState
+            title="The checklists could not be loaded"
+            onRetry={() => void refetch()}
+          />
+        </Card>
+      ) : (
+        <TemplateGrid
+          templates={filtered}
+          all={templates}
+          isLoading={isLoading}
+        />
+      )}
     </>
   );
 }
@@ -186,9 +222,12 @@ function ChecklistsTab() {
 
 function TemplateGrid({
   templates,
+  all,
   isLoading,
 }: {
   templates: ChecklistTemplate[];
+  /** Every checklist, before the filters. */
+  all: ChecklistTemplate[];
   isLoading: boolean;
 }) {
   if (isLoading) {
@@ -203,17 +242,28 @@ function TemplateGrid({
 
   if (templates.length === 0) {
     return (
-      <Card variant="panel" className="p-5">
-        <Empty>
-          <EmptyMedia variant="icon">
-            <ClipboardList />
-          </EmptyMedia>
-          <EmptyTitle>No checklists yet</EmptyTitle>
-          <EmptyDescription>
-            Create a checklist to define what inspectors fill in on site, or
-            adopt one of the starter checklists.
-          </EmptyDescription>
-        </Empty>
+      <Card className="py-0">
+        {all.length > 0 ? (
+          <EmptyState
+            icon={ClipboardList}
+            title="No checklists match these filters"
+            description="Choose another trade or element type to see more."
+          />
+        ) : (
+          <EmptyState
+            icon={ClipboardList}
+            title="No checklists yet"
+            description="A checklist is what an inspector fills in on site. Write your own, or adopt a starter checklist and edit it."
+            action={
+              <Can config={CHECKLIST_CREATE_ACCESS}>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <StarterTemplatesDialog existing={all} />
+                  <CreateChecklistDialog existing={all} />
+                </div>
+              </Can>
+            }
+          />
+        )}
       </Card>
     );
   }

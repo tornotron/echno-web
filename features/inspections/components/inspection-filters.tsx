@@ -11,10 +11,8 @@
  */
 
 import type { InspectionListParams } from '@/services/inspection-service';
-import { X } from 'lucide-react';
-import { Button } from '@/components/shadcn/button';
+import { FilterBar, FilterField } from '@/components/common';
 import { DateRangePicker } from '@/components/shadcn/date-picker';
-import { Label } from '@/components/shadcn/label';
 import { TradePicker } from '@/components/shared/trade-picker';
 import {
   Select,
@@ -126,13 +124,17 @@ export function InspectionFilters({
     onChange({ ...filters, ...next });
 
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <Field label="Project" htmlFor="filter-project">
+    <FilterBar
+      onClear={
+        hasActiveFilters(filters) ? () => onChange(EMPTY_FILTERS) : undefined
+      }
+    >
+      <FilterField label="Project" htmlFor="filter-project" className="sm:w-52">
         <Select
           value={filters.projectId}
           onValueChange={(value) => patch({ projectId: value })}
         >
-          <SelectTrigger id="filter-project" className="w-full sm:w-52">
+          <SelectTrigger id="filter-project" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -144,15 +146,15 @@ export function InspectionFilters({
             ))}
           </SelectContent>
         </Select>
-      </Field>
+      </FilterField>
 
       {showTypeFilter && (
-        <Field label="Type" htmlFor="filter-type">
+        <FilterField label="Type" htmlFor="filter-type" className="sm:w-44">
           <Select
             value={filters.type}
             onValueChange={(value) => patch({ type: value })}
           >
-            <SelectTrigger id="filter-type" className="w-full sm:w-44">
+            <SelectTrigger id="filter-type" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -164,15 +166,15 @@ export function InspectionFilters({
               ))}
             </SelectContent>
           </Select>
-        </Field>
+        </FilterField>
       )}
 
-      <Field label="Status" htmlFor="filter-status">
+      <FilterField label="Status" htmlFor="filter-status" className="sm:w-44">
         <Select
           value={filters.status}
           onValueChange={(value) => patch({ status: value })}
         >
-          <SelectTrigger id="filter-status" className="w-full sm:w-44">
+          <SelectTrigger id="filter-status" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -184,14 +186,14 @@ export function InspectionFilters({
             ))}
           </SelectContent>
         </Select>
-      </Field>
+      </FilterField>
 
-      <Field label="Result" htmlFor="filter-result">
+      <FilterField label="Result" htmlFor="filter-result" className="sm:w-44">
         <Select
           value={filters.result}
           onValueChange={(value) => patch({ result: value })}
         >
-          <SelectTrigger id="filter-result" className="w-full sm:w-44">
+          <SelectTrigger id="filter-result" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -203,22 +205,22 @@ export function InspectionFilters({
             ))}
           </SelectContent>
         </Select>
-      </Field>
+      </FilterField>
 
       {showTradeFilter && (
-        <Field label="Trade" htmlFor="filter-trade">
+        <FilterField label="Trade" htmlFor="filter-trade" className="sm:w-56">
           <TradePicker
             id="filter-trade"
-            className="w-full sm:w-56"
+            className="w-full"
             value={filters.trade === ALL ? '' : filters.trade}
             emptyLabel="All trades"
             onChange={(code) => patch({ trade: code === '' ? ALL : code })}
           />
-        </Field>
+        </FilterField>
       )}
 
       {showDateRange && (
-        <Field label="Dates" htmlFor="filter-from">
+        <FilterField label="Dates" htmlFor="filter-from">
           <DateRangePicker
             fromId="filter-from"
             className="sm:w-64"
@@ -226,39 +228,9 @@ export function InspectionFilters({
             to={filters.toDate}
             onChange={({ from, to }) => patch({ fromDate: from, toDate: to })}
           />
-        </Field>
+        </FilterField>
       )}
-
-      {hasActiveFilters(filters) && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => onChange(EMPTY_FILTERS)}
-        >
-          <X className="size-4" />
-          Clear
-        </Button>
-      )}
-    </div>
-  );
-}
-
-function Field({
-  label,
-  htmlFor,
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={htmlFor} className="text-muted-foreground text-xs">
-        {label}
-      </Label>
-      {children}
-    </div>
+    </FilterBar>
   );
 }
 
