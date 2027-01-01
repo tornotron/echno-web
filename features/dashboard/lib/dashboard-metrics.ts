@@ -297,20 +297,6 @@ const inr = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 0,
 });
 
-const inrCompact = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  notation: 'compact',
-  maximumFractionDigits: 1,
-});
-
-/** A rupee amount, compact (₹6.2L, ₹1.5Cr) from a lakh upward. */
-export function formatRupeesShort(amount: number): string {
-  return Math.abs(amount) >= 100_000
-    ? inrCompact.format(amount)
-    : inr.format(amount);
-}
-
 export function formatRupeesFull(amount: number): string {
   return inr.format(amount);
 }

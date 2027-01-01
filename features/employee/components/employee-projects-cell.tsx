@@ -48,7 +48,7 @@ export function EmployeeProjectsCell({
       {projects.slice(0, 2).map((proj) => (
         <div
           key={proj.id}
-          className="flex items-center gap-1.5 rounded-md bg-blue-50 px-2 py-1 dark:bg-blue-900/20"
+          className="flex items-center gap-1.5 rounded-lg bg-blue-50 px-2 py-1 dark:bg-blue-900/20"
         >
           <FolderKanban className="h-3 w-3 shrink-0 text-blue-600 dark:text-blue-400" />
           <span className="max-w-[180px] truncate text-xs font-medium text-blue-700 dark:text-blue-300">
@@ -57,7 +57,7 @@ export function EmployeeProjectsCell({
         </div>
       ))}
       {projects.length > 2 && (
-        <div className="flex items-center gap-1.5 rounded-md bg-zinc-100 px-2 py-1 dark:bg-zinc-800">
+        <div className="flex items-center gap-1.5 rounded-lg bg-zinc-100 px-2 py-1 dark:bg-zinc-800">
           <FolderKanban className="h-3 w-3 shrink-0 text-zinc-500 dark:text-zinc-400" />
           <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
             +{projects.length - 2} more

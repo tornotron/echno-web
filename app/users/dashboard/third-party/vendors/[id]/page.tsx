@@ -11,7 +11,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@/components/shadcn/tabs';
-import { Edit, Building2, Loader2 } from 'lucide-react';
+import { Edit, Building2 } from 'lucide-react';
 import { PageHeader, AccessGate } from '@/components/common';
 import {
   Empty,
@@ -39,6 +39,7 @@ import {
   VENDOR_FINANCIALS_ACCESS,
   VENDOR_READ_ACCESS,
 } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -84,11 +85,7 @@ function VendorDetailPageContent({ params }: PageProps) {
   }
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="detail" />;
   }
 
   if (isError || !vendor) {

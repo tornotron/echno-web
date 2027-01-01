@@ -41,7 +41,8 @@ export function tileErrorStatus(error: unknown): number | undefined {
   if (!error || typeof error !== 'object') return undefined;
   const own = (error as { status?: unknown }).status;
   if (typeof own === 'number') return own;
-  const nested = (error as { response?: { status?: unknown } }).response?.status;
+  const nested = (error as { response?: { status?: unknown } }).response
+    ?.status;
   return typeof nested === 'number' ? nested : undefined;
 }
 
@@ -53,7 +54,8 @@ export function isForbidden(error: unknown): boolean {
 /** One line for the storey row: the status when known, else the error's message. */
 export function describeTileError(error: unknown): string {
   const status = tileErrorStatus(error);
-  if (status === 403) return 'The tile link expired and could not be refreshed.';
+  if (status === 403)
+    return 'The tile link expired and could not be refreshed.';
   if (status !== undefined) return `The tile could not be fetched (${status}).`;
   if (error instanceof Error && error.message) return error.message;
   return 'The tile could not be loaded.';
@@ -78,7 +80,12 @@ export function BimViewerShell({
   // Why the engine could not be mounted (a failed chunk load, no WebGL);
   // shown in the canvas instead of an overlay that never clears.
   const [engineError, setEngineError] = useState<string | undefined>();
-  const { data: manifest, isLoading, error, refetch } = useBimTiles(modelId, versionId);
+  const {
+    data: manifest,
+    isLoading,
+    error,
+    refetch,
+  } = useBimTiles(modelId, versionId);
   // Tiles whose load failed, keyed like the selection, with the message to
   // show next to the storey row. A retry clears the entry first.
   const [failed, setFailed] = useState<Map<string, string>>(new Map());
@@ -88,17 +95,24 @@ export function BimViewerShell({
   // Bumped when a manifest refetch came back with the same object, so the
   // reconcile effect still runs the retry.
   const [retryTick, setRetryTick] = useState(0);
-  const [selection, setSelection] = useState<{ manifestId?: string; keys: Set<string> }>({
+  const [selection, setSelection] = useState<{
+    manifestId?: string;
+    keys: Set<string>;
+  }>({
     keys: new Set(initialStorey ? [initialStorey] : []),
   });
   const [picked, setPicked] = useState<string | undefined>(initialElement);
-  const [pickedStorey, setPickedStorey] = useState<string | undefined>(initialStorey);
+  const [pickedStorey, setPickedStorey] = useState<string | undefined>(
+    initialStorey
+  );
   const pendingFocus = useRef<string | undefined>(initialElement);
 
   // Initial storey: the focus target's storey when known, else the lowest
   // storey (the first the manifest lists). Derived during render, keyed on
   // the manifest, so a later manifest refresh does not reset the user's pick.
-  const manifestId = manifest ? `${manifest.modelId}/${manifest.versionId}` : undefined;
+  const manifestId = manifest
+    ? `${manifest.modelId}/${manifest.versionId}`
+    : undefined;
   const selected = useMemo(() => {
     if (selection.manifestId === manifestId || !manifest) return selection.keys;
     if (selection.keys.size > 0) return selection.keys;
@@ -109,15 +123,19 @@ export function BimViewerShell({
     (update: Set<string> | ((prev: Set<string>) => Set<string>)) =>
       setSelection((prev) => ({
         manifestId,
-        keys: typeof update === 'function' ? update(prev.keys.size > 0 ? prev.keys : selected) : update,
+        keys:
+          typeof update === 'function'
+            ? update(prev.keys.size > 0 ? prev.keys : selected)
+            : update,
       })),
     [manifestId, selected]
   );
 
-  const {
-    data: element,
-    isLoading: elementLoading,
-  } = useBimElementByGlobalId(modelId, picked, pickedStorey);
+  const { data: element, isLoading: elementLoading } = useBimElementByGlobalId(
+    modelId,
+    picked,
+    pickedStorey
+  );
 
   // Mount the engine once the container exists.
   useEffect(() => {
@@ -167,7 +185,9 @@ export function BimViewerShell({
     if (!pendingFocus.current || !element) return;
     const storey = element.storeyGlobalId ?? UNASSIGNED_KEY;
     setPickedStorey(element.storeyGlobalId);
-    setSelected((prev) => (prev.has(storey) ? prev : new Set([...prev, storey])));
+    setSelected((prev) =>
+      prev.has(storey) ? prev : new Set([...prev, storey])
+    );
   }, [element, setSelected]);
 
   const urlFor = useCallback(
@@ -208,7 +228,9 @@ export function BimViewerShell({
             refreshManifest = true;
             continue;
           }
-          setFailed((prev) => new Map(prev).set(key, describeTileError(loadError)));
+          setFailed((prev) =>
+            new Map(prev).set(key, describeTileError(loadError))
+          );
           // The failed map is an effect dependency, so the effect restarts and
           // picks up the remaining keys; carrying on here would load them twice.
           return;
@@ -242,15 +264,21 @@ export function BimViewerShell({
     });
   }, []);
 
-  const toggle = useCallback((key: string, on: boolean) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (on) next.add(key);
-      else next.delete(key);
-      return next;
-    });
-  }, [setSelected]);
-  const only = useCallback((key: string) => setSelected(new Set([key])), [setSelected]);
+  const toggle = useCallback(
+    (key: string, on: boolean) => {
+      setSelected((prev) => {
+        const next = new Set(prev);
+        if (on) next.add(key);
+        else next.delete(key);
+        return next;
+      });
+    },
+    [setSelected]
+  );
+  const only = useCallback(
+    (key: string) => setSelected(new Set([key])),
+    [setSelected]
+  );
 
   const closePanel = useCallback(() => {
     setPicked(undefined);
@@ -264,7 +292,7 @@ export function BimViewerShell({
       className="grid grid-cols-1 gap-3 md:h-[calc(100vh-14rem)] md:min-h-[480px] md:grid-cols-[14rem_1fr] lg:grid-cols-[14rem_1fr_22rem]"
       data-testid="bim-viewer"
     >
-      <aside className="max-h-64 min-h-0 overflow-y-auto rounded-md border bg-white md:max-h-none dark:bg-zinc-900">
+      <aside className="max-h-64 min-h-0 overflow-y-auto rounded-lg border bg-white md:max-h-none dark:bg-zinc-900">
         {isLoading ? (
           <div className="space-y-2 p-3">
             <Skeleton className="h-5 w-24" />
@@ -285,8 +313,12 @@ export function BimViewerShell({
         )}
       </aside>
 
-      <div className="relative h-[60vh] min-h-[320px] overflow-hidden rounded-md border bg-zinc-50 md:h-auto md:min-h-0 dark:bg-zinc-950">
-        <div ref={containerRef} className="absolute inset-0" data-testid="bim-canvas" />
+      <div className="relative h-[60vh] min-h-[320px] overflow-hidden rounded-lg border bg-zinc-50 md:h-auto md:min-h-0 dark:bg-zinc-950">
+        <div
+          ref={containerRef}
+          className="absolute inset-0"
+          data-testid="bim-canvas"
+        />
         {!engineReady && !error && !engineError && (
           <div
             className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-zinc-500"
@@ -310,7 +342,7 @@ export function BimViewerShell({
             Could not load the tile manifest. {error.message}
           </div>
         )}
-        <div className="absolute right-2 top-2 flex gap-1">
+        <div className="absolute top-2 right-2 flex gap-1">
           <Button
             variant="outline"
             size="icon"
@@ -331,7 +363,7 @@ export function BimViewerShell({
         </div>
       </div>
 
-      <aside className="max-h-[70vh] min-h-0 overflow-y-auto rounded-md border bg-white md:col-span-2 md:max-h-none md:overflow-hidden lg:col-span-1 dark:bg-zinc-900">
+      <aside className="max-h-[70vh] min-h-0 overflow-y-auto rounded-lg border bg-white md:col-span-2 md:max-h-none md:overflow-hidden lg:col-span-1 dark:bg-zinc-900">
         {picked ? (
           <ElementPanel
             projectId={projectId}
@@ -342,7 +374,8 @@ export function BimViewerShell({
           />
         ) : (
           <div className="p-3 text-sm text-zinc-500">
-            Click an element to see its properties, site structure link and inspections.
+            Click an element to see its properties, site structure link and
+            inspections.
           </div>
         )}
       </aside>

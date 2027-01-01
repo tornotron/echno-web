@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Card } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
-import { Skeleton } from '@/components/shadcn/skeleton';
 import {
   Table,
   TableBody,
@@ -25,6 +24,12 @@ import { useAuthorization } from '@/hooks/use-authorization';
 import { toast } from '@/lib/styles/toast-styles';
 import { CostCategoryFormDialog } from './cost-category-form-dialog';
 import { DeactivateCostCategoryDialog } from './deactivate-cost-category-dialog';
+import {
+  EmptyState,
+  ErrorState,
+  ListSkeleton,
+  PageHeader,
+} from '@/components/common';
 
 export function CostCategoriesView() {
   const { isSystemAdmin } = useAuthorization();
@@ -33,6 +38,7 @@ export function CostCategoriesView() {
     data: categories = [],
     isLoading,
     isError,
+    refetch,
   } = useCostCategories(false);
 
   const deactivateCategory = useDeactivateCostCategory();
@@ -99,59 +105,12 @@ export function CostCategoriesView() {
   const isEmpty = !isLoading && !isError && categories.length === 0;
 
   return (
-    <div className="space-y-4">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={openCreate}>
-          <Plus className="mr-2 h-4 w-4" />
-          New category
-        </Button>
-        {isSystemAdmin && (
-          <Button
-            variant="outline"
-            onClick={handleSeedDefaults}
-            disabled={seedDefaults.isPending}
-          >
-            {seedDefaults.isPending ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="mr-2 h-4 w-4" />
-            )}
-            Seed defaults
-          </Button>
-        )}
-      </div>
-
-      {isLoading && (
-        <Card className="p-6">
-          <div className="space-y-3">
-            <Skeleton className="h-8 w-full" />
-            <Skeleton className="h-8 w-full" />
-            <Skeleton className="h-8 w-full" />
-          </div>
-        </Card>
-      )}
-
-      {isError && (
-        <Card className="p-6">
-          <p className="text-destructive text-sm">
-            Failed to load cost categories. Please try again.
-          </p>
-        </Card>
-      )}
-
-      {isEmpty && (
-        <Card className="flex flex-col items-center justify-center gap-3 p-10 text-center">
-          <Tags className="text-muted-foreground h-10 w-10" />
-          <div>
-            <p className="font-medium">No cost categories yet</p>
-            <p className="text-muted-foreground text-sm">
-              {isSystemAdmin
-                ? 'Seed the default cost categories to get started, or add them manually.'
-                : 'Add your first budget head to get started.'}
-            </p>
-          </div>
-          <div className="flex gap-2">
+    <div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        title="Cost Categories"
+        description="Manage the budget heads used to allocate project budgets and tag invoice costs for cost control."
+        actions={
+          <>
             {isSystemAdmin && (
               <Button
                 variant="outline"
@@ -170,12 +129,63 @@ export function CostCategoriesView() {
               <Plus className="mr-2 h-4 w-4" />
               New category
             </Button>
-          </div>
+          </>
+        }
+      />
+
+      {isLoading && (
+        <Card className="py-0">
+          <ListSkeleton label="Loading cost categories" />
+        </Card>
+      )}
+
+      {isError && (
+        <Card className="py-0">
+          <ErrorState
+            title="The cost categories could not be loaded"
+            onRetry={() => void refetch()}
+          />
+        </Card>
+      )}
+
+      {isEmpty && (
+        <Card className="py-0">
+          <EmptyState
+            icon={Tags}
+            title="No cost categories yet"
+            description={
+              isSystemAdmin
+                ? 'Seed the default cost categories to get started, or add them manually.'
+                : 'Add your first budget head to get started.'
+            }
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                {isSystemAdmin && (
+                  <Button
+                    variant="outline"
+                    onClick={handleSeedDefaults}
+                    disabled={seedDefaults.isPending}
+                  >
+                    {seedDefaults.isPending ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Sparkles className="mr-2 h-4 w-4" />
+                    )}
+                    Seed defaults
+                  </Button>
+                )}
+                <Button onClick={openCreate}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  New category
+                </Button>
+              </div>
+            }
+          />
         </Card>
       )}
 
       {!isLoading && !isError && categories.length > 0 && (
-        <Card className="overflow-hidden">
+        <Card className="gap-0 overflow-hidden py-0">
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>

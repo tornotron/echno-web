@@ -22,7 +22,7 @@ export function TrustedBySection() {
 
   return (
     <section className="relative overflow-hidden border-y border-stone-200 bg-white py-10 dark:border-white/5 dark:bg-zinc-900">
-      <p className="mb-7 text-center text-xs font-semibold tracking-[0.25em] text-zinc-400 uppercase dark:text-zinc-600">
+      <p className="dark:text-muted-foreground mb-7 text-center text-xs font-semibold tracking-[0.25em] text-zinc-400 uppercase">
         Trusted by India&apos;s leading construction firms
       </p>
 

@@ -47,10 +47,10 @@ export function PropertiesPanel({
 
   return (
     <ScrollArea className="h-full">
-      <div className="flex items-center gap-2 border-b px-4 py-3">
+      <div className="flex items-center gap-2 border-b px-5 py-3">
         <definition.icon className="text-muted-foreground size-4" />
         <span className="text-sm font-medium">{definition.label}</span>
-        <Badge variant="outline" className="ml-auto text-[10px]">
+        <Badge variant="outline" className="ml-auto text-xs">
           {element.type}
         </Badge>
       </div>
@@ -70,7 +70,7 @@ function ChecklistProperties({
 >) {
   return (
     <>
-      <div className="text-muted-foreground flex items-center gap-2 border-b px-4 py-3">
+      <div className="text-muted-foreground flex items-center gap-2 border-b px-5 py-3">
         <MousePointerClick className="size-4" />
         <span className="text-sm">Select an element to edit it</span>
       </div>

@@ -1,12 +1,13 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useCallback, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
 import { PageHeader, ActiveFilterChip } from '@/components/common';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import {
   Empty,
   EmptyDescription,
@@ -23,6 +24,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
 } from '@/components/shadcn/table';
 import {
   Dialog,
@@ -207,7 +209,7 @@ export function RegularizationManagement({
       <div className="space-y-6">
         {!hideHeader && <Header />}
         <Card>
-          <CardContent className="flex items-center justify-center py-16">
+          <CardContent className="flex items-center justify-center py-8">
             <Loader2 className="mr-2 h-5 w-5 animate-spin text-zinc-400" />
             <p className="text-zinc-600 dark:text-zinc-400">
               Loading regularization requests…
@@ -223,71 +225,41 @@ export function RegularizationManagement({
       {!hideHeader && <Header />}
 
       {/* Statistics */}
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Pending Requests
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
-                {regularizations.length}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                <Clock className="size-4 text-yellow-600 dark:text-yellow-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              awaiting review
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Employees
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-                {
-                  // Normalize each row to a single string key so numeric
-                  // employeeIds and string requestedBy handles don't collide
-                  // (e.g. employeeId 42 vs requestedBy "42").
-                  new Set(
-                    regularizations.map((r) =>
-                      r.employeeId === undefined
-                        ? `name:${r.requestedBy}`
-                        : `id:${r.employeeId}`
-                    )
-                  ).size
-                }
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <User className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              with open requests
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Projects</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-purple-600 dark:text-purple-400">
-                {
-                  new Set(
-                    regularizations
-                      .filter((r) => r.projectId)
-                      .map((r) => r.projectId)
-                  ).size
-                }
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950/30">
-                <Building className="size-4 text-purple-600 dark:text-purple-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">affected</p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Pending Requests"
+          value={regularizations.length}
+          icon={Clock}
+          tone="amber"
+          hint="awaiting review"
+        />
+        <StatTile
+          label="Employees"
+          value={
+            new Set(
+              regularizations.map((r) =>
+                r.employeeId === undefined
+                  ? `name:${r.requestedBy}`
+                  : `id:${r.employeeId}`
+              )
+            ).size
+          }
+          icon={User}
+          tone="blue"
+          hint="with open requests"
+        />
+        <StatTile
+          label="Projects"
+          value={
+            new Set(
+              regularizations.filter((r) => r.projectId).map((r) => r.projectId)
+            ).size
+          }
+          icon={Building}
+          tone="violet"
+          hint="affected"
+        />
+      </StatTileGrid>
 
       {chip && <ActiveFilterChip {...chip} />}
 
@@ -317,12 +289,13 @@ export function RegularizationManagement({
           }
         />
       ) : (
-        <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-1">
+        <Card className="gap-0 overflow-hidden py-0">
+          <ListToolbar>
             <div className="relative w-full max-w-xs">
               <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
               <Input
                 placeholder="Search by employee, project…"
+                aria-label="Search by employee, project"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="h-8 pl-8 text-sm"
@@ -331,10 +304,10 @@ export function RegularizationManagement({
             <span className="ml-auto text-xs text-zinc-500">
               {filtered.length} pending
             </span>
-          </CardHeader>
+          </ListToolbar>
 
           {filtered.length === 0 ? (
-            <CardContent>
+            <CardContent className="py-5">
               <Empty variant="inline">
                 <EmptyMedia variant="icon">
                   <CheckCircle className="size-6 text-green-500" />
@@ -474,6 +447,7 @@ export function RegularizationManagement({
                                 <Tooltip>
                                   <TooltipTrigger asChild>
                                     <Button
+                                      aria-label="View attendance"
                                       size="icon"
                                       variant="ghost"
                                       className="h-8 w-8"
@@ -577,6 +551,7 @@ export function RegularizationManagement({
                 <span className="text-zinc-400">(optional)</span>
               </label>
               <Textarea
+                aria-label="Rejection reason"
                 placeholder="Explain why this request is being rejected…"
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}

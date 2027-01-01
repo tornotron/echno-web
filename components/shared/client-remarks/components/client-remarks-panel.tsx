@@ -125,7 +125,7 @@ export function ClientRemarksPanel({ projectId }: { projectId: number }) {
                 : 'No client remarks.'}
             </p>
           ) : (
-            <ul className="divide-y rounded-md border">
+            <ul className="divide-y rounded-lg border">
               {rows.map((remark) => {
                 const href = itemHref(remark);
                 return (

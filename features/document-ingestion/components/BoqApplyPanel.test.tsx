@@ -70,16 +70,15 @@ describe('BoqApplyPanel', () => {
 
   test('the contract list is the package project, and picking one sets the target', async () => {
     const screen = open();
-    await screen.findByRole('option', {
+    fireEvent.click(await screen.findByLabelText('Contract'));
+    const contract = await screen.findByRole('option', {
       name: 'SC-031 Civil works, Sample Builders',
     });
     expect(billing.listContracts.mock.calls[0]?.[0]).toEqual({
       projectId: 7,
       pageSize: 200,
     });
-    fireEvent.change(screen.getByLabelText('Contract'), {
-      target: { value: '31' },
-    });
+    fireEvent.click(contract);
     await waitFor(() => expect(ingest.setBoqTarget).toHaveBeenCalled());
     expect(ingest.setBoqTarget.mock.calls[0]).toEqual([
       'pkg-1',

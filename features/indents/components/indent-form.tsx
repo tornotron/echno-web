@@ -11,6 +11,7 @@ import {
 } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -264,14 +265,14 @@ export function IndentForm({ onSubmit }: IndentFormProps) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="status">Status</Label>
               <Select
                 value={form.status}
                 onValueChange={(v) => setField('status', v as IndentStatus)}
               >
-                <SelectTrigger id="status">
+                <SelectTrigger id="status" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -295,7 +296,7 @@ export function IndentForm({ onSubmit }: IndentFormProps) {
                 value={form.projectId}
                 onValueChange={(v) => setField('projectId', v)}
               >
-                <SelectTrigger id="projectId">
+                <SelectTrigger id="projectId" className="w-full">
                   <SelectValue placeholder="Select project" />
                 </SelectTrigger>
                 <SelectContent>
@@ -315,11 +316,10 @@ export function IndentForm({ onSubmit }: IndentFormProps) {
                   (optional)
                 </span>
               </Label>
-              <Input
+              <DatePicker
                 id="expectedOn"
-                type="date"
                 value={form.expectedOn}
-                onChange={(e) => setField('expectedOn', e.target.value)}
+                onChange={(next) => setField('expectedOn', next)}
               />
             </div>
 
@@ -344,7 +344,7 @@ export function IndentForm({ onSubmit }: IndentFormProps) {
       </Card>
 
       {/* Requested Items */}
-      <Card>
+      <Card className="pb-0">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Package className="h-5 w-5" />
@@ -412,6 +412,7 @@ export function IndentForm({ onSubmit }: IndentFormProps) {
 
                       <TableCell>
                         <Input
+                          aria-label={`Requested quantity, row ${index + 1}`}
                           type="number"
                           min="1"
                           step="1"
@@ -434,6 +435,7 @@ export function IndentForm({ onSubmit }: IndentFormProps) {
 
                       <TableCell>
                         <Input
+                          aria-label={`Additional specifications, row ${index + 1}`}
                           value={item.additionalSpecifications}
                           onChange={(e) =>
                             updateItem(
@@ -448,6 +450,7 @@ export function IndentForm({ onSubmit }: IndentFormProps) {
 
                       <TableCell>
                         <Input
+                          aria-label={`Remarks, row ${index + 1}`}
                           value={item.remarks}
                           onChange={(e) =>
                             updateItem(index, 'remarks', e.target.value)
@@ -460,6 +463,7 @@ export function IndentForm({ onSubmit }: IndentFormProps) {
                         <div className="flex items-center gap-1">
                           {index === items.length - 1 && (
                             <Button
+                              aria-label="Add item"
                               type="button"
                               variant="ghost"
                               size="sm"
@@ -470,6 +474,7 @@ export function IndentForm({ onSubmit }: IndentFormProps) {
                             </Button>
                           )}
                           <Button
+                            aria-label="Remove item"
                             type="button"
                             variant="ghost"
                             size="sm"

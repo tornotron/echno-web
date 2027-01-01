@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useRef, useState } from 'react';
 import { FileText, Trash2, Upload } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -27,7 +34,6 @@ import { toast } from '@/lib/styles/toast-styles';
 import { uploadBillDocuments } from '../lib/documents';
 import { formatDateTime } from '../lib/format';
 import { DOCUMENT_TYPE_LABELS } from '../lib/labels';
-import { SELECT_CLASS } from './chips';
 
 /** Groups a bill's documents by type, in the order the mockup lists them; an unknown type files under others. */
 export function groupDocuments(
@@ -100,18 +106,23 @@ export function BillDocuments({
         <CardTitle>Supporting documents ({data.length})</CardTitle>
         {editable && (
           <div className="flex gap-2">
-            <select
-              aria-label="Document type"
-              className={`${SELECT_CLASS} w-44`}
-              value={type}
-              onChange={(e) => setType(e.target.value as BillDocumentType)}
+            <Select
+              value={String(type ?? '')}
+              onValueChange={(nextValue) =>
+                setType(nextValue as BillDocumentType)
+              }
             >
-              {BILL_DOCUMENT_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {DOCUMENT_TYPE_LABELS[t]}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger aria-label="Document type" className="w-44">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {BILL_DOCUMENT_TYPES.map((t) => (
+                  <SelectItem key={t} value={String(t)}>
+                    {DOCUMENT_TYPE_LABELS[t]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <input
               ref={input}
               type="file"
@@ -148,7 +159,7 @@ export function BillDocuments({
             <p className="text-sm font-medium">
               {DOCUMENT_TYPE_LABELS[t]} ({groups[t].length})
             </p>
-            <ul className="divide-y rounded-md border">
+            <ul className="divide-y rounded-lg border">
               {groups[t].map((doc) => (
                 <li
                   key={doc.id}

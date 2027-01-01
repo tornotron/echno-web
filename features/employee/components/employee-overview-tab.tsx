@@ -160,7 +160,7 @@ export function EmployeeOverviewTab({
         </DetailFieldGrid>
       </DetailSummary>
 
-      <StatTileGrid className="xl:grid-cols-4">
+      <StatTileGrid>
         <StatTile
           label="Projects"
           icon={Briefcase}
@@ -185,7 +185,7 @@ export function EmployeeOverviewTab({
         />
       </StatTileGrid>
 
-      <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
         {/* Reporting Manager */}
         <Card>
           <CardHeader>

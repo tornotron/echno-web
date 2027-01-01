@@ -81,7 +81,7 @@ export function IssueCommentsTab({ issue }: IssueCommentsTabProps) {
           Discussion and updates about this issue
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-0 px-6 pb-6">
+      <CardContent className="space-y-0">
         {/* Comment list */}
         {comments.length > 0 ? (
           <div className="mb-6 space-y-1">
@@ -158,7 +158,7 @@ export function IssueCommentsTab({ issue }: IssueCommentsTabProps) {
           </div>
         ) : (
           <div className="mb-6 rounded-lg border border-dashed border-zinc-300 py-10 text-center dark:border-zinc-700">
-            <MessageSquare className="mx-auto mb-3 h-9 w-9 text-zinc-300 dark:text-zinc-600" />
+            <MessageSquare className="dark:text-muted-foreground mx-auto mb-3 h-9 w-9 text-zinc-300" />
             <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
               No comments yet
             </p>
@@ -193,6 +193,7 @@ export function IssueCommentsTab({ issue }: IssueCommentsTabProps) {
               </p>
             )}
             <Textarea
+              aria-label="Comment"
               placeholder="Leave a comment…"
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
@@ -203,11 +204,11 @@ export function IssueCommentsTab({ issue }: IssueCommentsTabProps) {
             />
             <div className="flex items-center justify-between">
               <span className="text-xs text-zinc-400 dark:text-zinc-500">
-                <kbd className="rounded border border-zinc-300 px-1 py-0.5 font-mono text-[10px] dark:border-zinc-700">
+                <kbd className="rounded-sm border border-zinc-300 px-1 py-0.5 font-mono text-xs dark:border-zinc-700">
                   Ctrl
                 </kbd>
                 {' + '}
-                <kbd className="rounded border border-zinc-300 px-1 py-0.5 font-mono text-[10px] dark:border-zinc-700">
+                <kbd className="rounded-sm border border-zinc-300 px-1 py-0.5 font-mono text-xs dark:border-zinc-700">
                   Enter
                 </kbd>
                 {' to submit'}

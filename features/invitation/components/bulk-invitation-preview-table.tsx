@@ -44,7 +44,7 @@ export function BulkInvitationPreviewTable({
         </ul>
       )}
       {preview.rows.length > 0 && (
-        <div className="max-h-[45vh] overflow-auto rounded-md border">
+        <div className="max-h-[45vh] overflow-auto rounded-lg border">
           <Table>
             <TableHeader>
               <TableRow>

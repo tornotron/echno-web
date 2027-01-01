@@ -2,7 +2,7 @@
 
 import { use, useState } from 'react';
 import { AssignManagerDialog } from '@/features/employee/components/employee-alert-dialogs';
-import { User, Loader2, CalendarDays } from 'lucide-react';
+import { User, CalendarDays } from 'lucide-react';
 import {
   useCurrentUserEmployee,
   useEmployees,
@@ -20,6 +20,7 @@ import { EmployeeDetailsHeader } from '@/features/employee/components/employee-d
 import { toast } from '@/lib/styles/toast-styles';
 import { AccessGate } from '@/components/common/access-gate';
 import { EMPLOYEE_LIST_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 interface EmployeeDetailPageProps {
   params: Promise<{
@@ -50,11 +51,7 @@ function EmployeeDetailPageContent({ params }: EmployeeDetailPageProps) {
   const { access } = useCurrentUserAccess();
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />
-      </div>
-    );
+    return <PageSkeleton variant="detail" />;
   }
 
   if (error) {

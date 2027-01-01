@@ -9,6 +9,7 @@ import { toast } from '@/lib/styles/toast-styles';
 import { AppLayout } from '@/features/common/components/app-layout';
 import { FloatingChat } from '@/features/chat/components/floating';
 import { EmailChangeCard } from '@/features/email-change';
+import { ErrorState } from '@/components/common';
 
 /**
  * Loading skeleton for profile page
@@ -17,29 +18,29 @@ function ProfileSkeleton() {
   return (
     <>
       <Card className="mb-6">
-        <CardContent className="pt-6">
+        <CardContent>
           <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
             <div className="bg-muted h-32 w-32 animate-pulse rounded-full" />
             <div className="flex-1 space-y-4">
-              <div className="bg-muted h-8 w-48 animate-pulse rounded" />
-              <div className="bg-muted h-4 w-64 animate-pulse rounded" />
+              <div className="bg-muted h-8 w-48 animate-pulse rounded-sm" />
+              <div className="bg-muted h-4 w-64 animate-pulse rounded-sm" />
               <div className="flex gap-2">
-                <div className="bg-muted h-6 w-20 animate-pulse rounded" />
-                <div className="bg-muted h-6 w-32 animate-pulse rounded" />
+                <div className="bg-muted h-6 w-20 animate-pulse rounded-sm" />
+                <div className="bg-muted h-6 w-32 animate-pulse rounded-sm" />
               </div>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         {[1, 2, 3, 4].map((i) => (
           <Card key={i}>
-            <CardContent className="pt-6">
-              <div className="bg-muted mb-4 h-6 w-32 animate-pulse rounded" />
+            <CardContent>
+              <div className="bg-muted mb-4 h-6 w-32 animate-pulse rounded-sm" />
               <div className="space-y-3">
-                <div className="bg-muted h-4 w-full animate-pulse rounded" />
-                <div className="bg-muted h-4 w-3/4 animate-pulse rounded" />
+                <div className="bg-muted h-4 w-full animate-pulse rounded-sm" />
+                <div className="bg-muted h-4 w-3/4 animate-pulse rounded-sm" />
               </div>
             </CardContent>
           </Card>
@@ -61,7 +62,7 @@ export default function ProfilePage() {
   const loginToastShown = useRef(false);
 
   // Get user data (including attachments) from React Query cache (prefetched on login)
-  const { data: user, isLoading, error } = useUser();
+  const { data: user, isLoading, error, refetch } = useUser();
 
   // Show login success toast if redirected from login (client-side only)
   useEffect(() => {
@@ -107,12 +108,11 @@ export default function ProfilePage() {
     return (
       <AppLayout floatingChat={<FloatingChat />}>
         <div className="px-4 py-8">
-          <Card>
-            <CardContent className="py-8 text-center">
-              <p className="text-muted-foreground">
-                Failed to load profile. Please try refreshing the page.
-              </p>
-            </CardContent>
+          <Card className="py-0">
+            <ErrorState
+              title="Your profile could not be loaded"
+              onRetry={() => void refetch()}
+            />
           </Card>
         </div>
       </AppLayout>

@@ -30,9 +30,7 @@ function NcrDetailPageContent({ params }: { params: Promise<{ id: string }> }) {
         }
       />
 
-      <div className="max-w-3xl">
-        <NcrDetail ncrId={id} />
-      </div>
+      <NcrDetail ncrId={id} />
     </div>
   );
 }

@@ -22,12 +22,12 @@ export function InvitationStats({
   onFilterChange,
 }: InvitationStatsProps) {
   return (
-    <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
+    <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
       <Card
         className="cursor-pointer transition-all hover:border-indigo-300 hover:shadow-md dark:hover:border-indigo-500/40"
         onClick={() => onFilterChange?.('all')}
       >
-        <CardHeader className="pb-3">
+        <CardHeader>
           <CardDescription>Total Invitations</CardDescription>
         </CardHeader>
         <CardContent>
@@ -46,7 +46,7 @@ export function InvitationStats({
         className="cursor-pointer transition-all hover:border-indigo-300 hover:shadow-md dark:hover:border-indigo-500/40"
         onClick={() => onFilterChange?.('pending')}
       >
-        <CardHeader className="pb-3">
+        <CardHeader>
           <CardDescription>Pending</CardDescription>
         </CardHeader>
         <CardContent>
@@ -65,7 +65,7 @@ export function InvitationStats({
         className="cursor-pointer transition-all hover:border-indigo-300 hover:shadow-md dark:hover:border-indigo-500/40"
         onClick={() => onFilterChange?.('accepted')}
       >
-        <CardHeader className="pb-3">
+        <CardHeader>
           <CardDescription>Accepted</CardDescription>
         </CardHeader>
         <CardContent>
@@ -84,7 +84,7 @@ export function InvitationStats({
         className="cursor-pointer transition-all hover:border-indigo-300 hover:shadow-md dark:hover:border-indigo-500/40"
         onClick={() => onFilterChange?.('expired')}
       >
-        <CardHeader className="pb-3">
+        <CardHeader>
           <CardDescription>Expired</CardDescription>
         </CardHeader>
         <CardContent>

@@ -40,18 +40,12 @@ import { Textarea } from '@/components/shadcn/textarea';
 import { userFacingErrorMessage } from '@/lib/utils/api-utils';
 import { cn } from '@/lib/utils/index';
 import {
-  EMPTY_SELECTION,
   applyBatchResults,
   chunkIds,
   moveFocusIndex,
-  pageCheckState,
-  selectRange,
-  selectedOnPage,
-  setPageSelection,
   summariseOutcome,
-  toggleSelection,
 } from '../lib/grid-selection';
-import type { GridSelection } from '../lib/grid-selection';
+import { useRowSelection } from '@/hooks/use-row-selection';
 import { tileCrop } from '../lib/region-geometry';
 import { classLabel, regionColour } from '../lib/region-taxonomy';
 import { regionsOf } from './observation-evidence';
@@ -98,7 +92,6 @@ export function ObservationGrid({
   onOpen,
 }: ObservationGridProps) {
   const batch = useReviewObservationBatch();
-  const [selection, setSelection] = useState<GridSelection>(EMPTY_SELECTION);
   const [failures, setFailures] = useState<Map<string, string>>(new Map());
   const [focus, setFocus] = useState(0);
   const [rejectOpen, setRejectOpen] = useState(false);
@@ -110,8 +103,8 @@ export function ObservationGrid({
   const tileRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const pageIds = rows.map((row) => row.id);
-  const selectedIds = selectedOnPage(selection, pageIds);
-  const headerState = pageCheckState(selection, pageIds);
+  const selection = useRowSelection(pageIds);
+  const selectedIds = selection.selected;
   const busy = batch.isPending;
 
   const targets = (): string[] => {
@@ -147,13 +140,12 @@ export function ObservationGrid({
       }
     }
     const outcome = applyBatchResults(ids, results, {
-      selected: new Set([...selection.selected, ...ids]),
-      anchor: selection.anchor,
+      selected: new Set([...selectedIds, ...ids]),
     });
     if (failed) {
       for (const id of failed.ids) outcome.failures.set(id, failed.message);
     }
-    setSelection(outcome.selection);
+    selection.replace([...outcome.selection.selected]);
     setFailures(outcome.failures);
     const summary = summariseOutcome(outcome);
     if (outcome.failures.size > 0) toast.error(summary);
@@ -204,11 +196,7 @@ export function ObservationGrid({
         const row = rows[focus];
         if (!row) break;
         event.preventDefault();
-        setSelection((current) =>
-          event.shiftKey
-            ? selectRange(current, pageIds, row.id)
-            : toggleSelection(current, row.id)
-        );
+        selection.toggle(row.id, event.shiftKey || event.altKey);
         break;
       }
       case 'Enter': {
@@ -223,7 +211,11 @@ export function ObservationGrid({
       case 'ArrowUp':
       case 'ArrowDown': {
         event.preventDefault();
-        focusTile(moveFocusIndex(focus, event.key, columns(), rows.length));
+        const next = moveFocusIndex(focus, event.key, columns(), rows.length);
+        if (event.shiftKey && rows[focus] && rows[next] && next !== focus) {
+          selection.extendFrom(rows[focus].id, rows[next].id);
+        }
+        focusTile(next);
         break;
       }
       default: {
@@ -234,16 +226,11 @@ export function ObservationGrid({
 
   return (
     <div className="space-y-3" data-testid="observation-grid">
-      <div className="bg-background sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-md border p-2">
+      <div className="bg-card sticky top-16 z-10 flex flex-wrap items-center gap-3 rounded-lg border p-2">
         <div className="flex items-center gap-2">
           <Checkbox
             id="grid-select-page"
-            checked={headerState}
-            onCheckedChange={(checked) =>
-              setSelection((current) =>
-                setPageSelection(current, pageIds, checked === true)
-              )
-            }
+            {...selection.headerProps}
             aria-label="Select every tile on this page"
           />
           <Label htmlFor="grid-select-page" className="text-sm">
@@ -307,7 +294,7 @@ export function ObservationGrid({
                 height: region.imageHeight,
               })
             : undefined;
-          const checked = selection.selected.has(observation.id);
+          const checked = selectedIds.includes(observation.id);
           const failure = failures.get(observation.id);
           const classKey = region?.classKey ?? observation.category ?? '';
           const score = region?.score ?? observation.confidence;
@@ -327,15 +314,14 @@ export function ObservationGrid({
               onFocus={() => setFocus(index)}
               onClick={(event) => {
                 setFocus(index);
-                setSelection((current) =>
-                  event.shiftKey
-                    ? selectRange(current, pageIds, observation.id)
-                    : toggleSelection(current, observation.id)
+                selection.toggle(
+                  observation.id,
+                  event.shiftKey || event.altKey
                 );
               }}
               className={cn(
-                'relative flex cursor-pointer flex-col items-center gap-1 rounded-md border p-2 outline-none select-none focus-visible:ring-2 focus-visible:ring-blue-500',
-                checked && 'border-blue-500 bg-blue-50 dark:bg-blue-950',
+                'focus-visible:ring-ring relative flex cursor-pointer flex-col items-center gap-1 rounded-lg border p-2 outline-none select-none focus-visible:ring-2',
+                checked && 'border-primary bg-accent',
                 failure && 'border-destructive'
               )}
             >
@@ -433,7 +419,7 @@ export function ObservationGrid({
                 value={reason}
                 onValueChange={(value) => setReason(value as RejectReason)}
               >
-                <SelectTrigger id="grid-reject-reason">
+                <SelectTrigger id="grid-reject-reason" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

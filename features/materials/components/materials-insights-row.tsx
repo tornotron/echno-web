@@ -39,7 +39,7 @@ export function StockValueByMaterial({ materials }: { materials: Material[] }) {
 
   return (
     <Card>
-      <div className="flex items-center justify-between border-b px-4 py-3">
+      <div className="flex items-center justify-between border-b px-5 py-3">
         <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           Stock Value by Material
         </p>
@@ -51,7 +51,7 @@ export function StockValueByMaterial({ materials }: { materials: Material[] }) {
           <ArrowUpRight className="h-3 w-3" />
         </Link>
       </div>
-      <CardContent className="p-4">
+      <CardContent>
         {stockValueData.length === 0 ? (
           <p className="py-4 text-center text-sm text-zinc-500 dark:text-zinc-400">
             No stock value data.
@@ -98,7 +98,7 @@ export function LowStockAlert() {
 
   return (
     <Card>
-      <div className="flex items-center justify-between border-b px-4 py-3">
+      <div className="flex items-center justify-between border-b px-5 py-3">
         <div className="flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 text-orange-500 dark:text-orange-400" />
           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
@@ -112,7 +112,7 @@ export function LowStockAlert() {
           View all
         </Link>
       </div>
-      <CardContent className="p-4">
+      <CardContent>
         {isLoading && (
           <p className="py-3 text-center text-sm text-zinc-500 dark:text-zinc-400">
             Checking stock levels...
@@ -140,7 +140,7 @@ export function LowStockAlert() {
         {!isLoading && !isError && total !== undefined && total > 0 && (
           <div className="space-y-3">
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold tracking-tight text-orange-600 tabular-nums dark:text-orange-400">
+              <span className="min-w-0 text-lg font-bold tracking-tight [overflow-wrap:anywhere] text-orange-600 tabular-nums sm:text-2xl dark:text-orange-400">
                 {total}
               </span>
               <span className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -228,7 +228,7 @@ export function TopProjectsConsuming({
 
   return (
     <Card>
-      <div className="flex items-center justify-between border-b px-4 py-3">
+      <div className="flex items-center justify-between border-b px-5 py-3">
         <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           Top Projects Consuming
         </p>
@@ -238,7 +238,7 @@ export function TopProjectsConsuming({
             setProjectPeriod(v as 'thisMonth' | 'lastMonth' | 'thisYear')
           }
         >
-          <SelectTrigger className="h-7 w-32 text-xs">
+          <SelectTrigger size="sm" className="w-32">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -248,7 +248,7 @@ export function TopProjectsConsuming({
           </SelectContent>
         </Select>
       </div>
-      <CardContent className="p-4">
+      <CardContent>
         {projectData.length === 0 ? (
           <p className="py-2 text-center text-sm text-zinc-500 dark:text-zinc-400">
             No consumption data for this period.

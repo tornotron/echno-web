@@ -195,7 +195,7 @@ function DocumentNumberingForm({
 
   return (
     <div className="mt-4 space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1">
           <Label htmlFor="document-number-prefix">Prefix</Label>
           <Input
@@ -220,7 +220,7 @@ function DocumentNumberingForm({
               '2 to 5 characters, uppercase letters A to Z and digits 0 to 9.'}
           </p>
         </div>
-        <div className="flex items-center justify-between gap-4 rounded-md border border-zinc-200 p-3 dark:border-zinc-800">
+        <div className="flex items-center justify-between gap-4 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
           <Label htmlFor="document-number-include-month">
             Include the month
           </Label>
@@ -240,7 +240,7 @@ function DocumentNumberingForm({
         </p>
         <dl
           data-testid="document-number-preview"
-          className="divide-y divide-zinc-200 rounded-md border border-zinc-200 text-sm dark:divide-zinc-800 dark:border-zinc-800"
+          className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 text-sm dark:divide-zinc-800 dark:border-zinc-800"
         >
           {preview.map((row) => (
             <div

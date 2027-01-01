@@ -1,5 +1,5 @@
 import { Badge } from '@/components/shadcn/badge';
-import { formatLakhs } from '@/lib/utils/currency';
+import { formatRupeesShort } from '@/lib/utils/currency';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { TableCell, TableRow } from '@/components/shadcn/table';
 import { AlertCircle, Clock, User } from 'lucide-react';
@@ -57,15 +57,13 @@ const getProgressColor = (percentage: number) => {
 interface SubContractRowProps {
   contract: SubContract;
   onClick: () => void;
-  isSelected: boolean;
-  onSelect: (checked: boolean) => void;
+  selectionProps: React.ComponentProps<typeof Checkbox>;
 }
 
 export function SubContractRow({
   contract,
   onClick,
-  isSelected,
-  onSelect,
+  selectionProps,
 }: SubContractRowProps) {
   const daysRemaining = differenceInDays(contract.endDate, new Date());
   const isNearDeadline = daysRemaining > 0 && daysRemaining <= 30;
@@ -85,8 +83,7 @@ export function SubContractRow({
     >
       <TableCell onClick={(e) => e.stopPropagation()}>
         <Checkbox
-          checked={isSelected}
-          onCheckedChange={(checked) => onSelect(checked as boolean)}
+          {...selectionProps}
           aria-label={`Select ${contract.contractId}`}
         />
       </TableCell>
@@ -105,8 +102,8 @@ export function SubContractRow({
       </TableCell>
       <TableCell>
         <div className="flex items-center space-x-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-blue-600">
-            <User className="h-5 w-5 text-white" />
+          <div className="bg-accent text-accent-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
+            <User className="h-5 w-5" />
           </div>
           <div>
             <p className="font-medium text-zinc-900 dark:text-zinc-100">
@@ -138,16 +135,16 @@ export function SubContractRow({
       </TableCell>
       <TableCell>
         <div className="font-semibold text-blue-600 dark:text-blue-400">
-          {formatLakhs(contract.contractValue)}
+          {formatRupeesShort(contract.contractValue)}
         </div>
         <div className="text-xs text-zinc-500">
-          Paid: {formatLakhs(contract.totalPaid)}
+          Paid: {formatRupeesShort(contract.totalPaid)}
         </div>
       </TableCell>
       <TableCell>
         {(contract.totalDue ?? 0) > 0 ? (
           <span className="font-semibold text-orange-600 dark:text-orange-400">
-            {formatLakhs(contract.totalDue)}
+            {formatRupeesShort(contract.totalDue)}
           </span>
         ) : (
           <span className="text-green-600 dark:text-green-400">Paid</span>

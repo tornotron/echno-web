@@ -15,6 +15,7 @@
 
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -93,58 +94,33 @@ export function EmployeeDashboard() {
   return (
     <div className="space-y-6">
       {/* Personal Stats */}
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-3 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Available Balance
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-                {formatDayCount(summary?.total.available ?? 0)}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <Calendar className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              days remaining
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Pending</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
-                {pendingRequests.length}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                <Clock className="size-4 text-yellow-600 dark:text-yellow-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              awaiting approval
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Upcoming Leave
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-indigo-600 dark:text-indigo-400">
-                {upcomingLeave.length}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <CheckCircle className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              scheduled {upcomingLeave.length === 1 ? 'request' : 'requests'}
-            </p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Available Balance"
+          value={formatDayCount(summary?.total.available ?? 0)}
+          icon={Calendar}
+          tone="green"
+          hint="days remaining"
+        />
+        <StatTile
+          label="Pending"
+          value={pendingRequests.length}
+          icon={Clock}
+          tone="amber"
+          hint="awaiting approval"
+        />
+        <StatTile
+          label="Upcoming Leave"
+          value={upcomingLeave.length}
+          icon={CheckCircle}
+          tone="blue"
+          hint={
+            <>scheduled {upcomingLeave.length === 1 ? 'request' : 'requests'}</>
+          }
+        />
+      </StatTileGrid>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Main Column - Balances & Requests */}
         <div className="space-y-6 lg:col-span-2">
           {/* Leave Balances */}
@@ -168,10 +144,10 @@ export function EmployeeDashboard() {
             </div>
 
             {isLoading ? (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <Card key={i}>
-                    <CardContent className="p-4">
+                    <CardContent>
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 space-y-2">
                           <Skeleton className="h-4 w-28" />
@@ -188,14 +164,14 @@ export function EmployeeDashboard() {
                 ))}
               </div>
             ) : balanceSummary && balanceSummary.balances.length > 0 ? (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {balanceSummary.balances.map((balance) => (
                   <BalanceCard key={balance.id} balance={balance} compact />
                 ))}
               </div>
             ) : (
               <Card>
-                <CardContent className="flex flex-col items-center justify-center py-12">
+                <CardContent className="flex flex-col items-center justify-center py-8">
                   <Calendar className="text-muted-foreground mb-4 h-12 w-12" />
                   <p className="text-muted-foreground">
                     No leave balance found
@@ -226,10 +202,10 @@ export function EmployeeDashboard() {
             </div>
 
             {isLoading ? (
-              <Card>
+              <Card className="gap-0 overflow-hidden py-0">
                 <CardContent className="divide-y p-0">
                   {Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="flex items-center gap-3 px-4 py-3">
+                    <div key={i} className="flex items-center gap-3 px-5 py-3">
                       <div className="flex-1 space-y-1.5">
                         <Skeleton className="h-3.5 w-28" />
                         <Skeleton className="h-3 w-40" />
@@ -240,12 +216,12 @@ export function EmployeeDashboard() {
                 </CardContent>
               </Card>
             ) : recentRequests && recentRequests.length > 0 ? (
-              <Card>
+              <Card className="gap-0 overflow-hidden py-0">
                 <CardContent className="divide-y p-0">
                   {recentRequests.map((request) => (
                     <div
                       key={request.id}
-                      className="hover:bg-muted/50 flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors"
+                      className="hover:bg-muted/50 flex cursor-pointer items-center gap-3 px-5 py-3 transition-colors"
                       onClick={() =>
                         router.push(
                           `${routes.workforce.leaves.manage.requests.detail(request.id).href}?from=employee-dashboard`
@@ -274,7 +250,7 @@ export function EmployeeDashboard() {
               </Card>
             ) : (
               <Card>
-                <CardContent className="flex flex-col items-center justify-center py-12">
+                <CardContent className="flex flex-col items-center justify-center py-8">
                   <FileText className="text-muted-foreground mb-4 h-12 w-12" />
                   <p className="text-muted-foreground mb-2">
                     No leave requests yet

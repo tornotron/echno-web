@@ -37,6 +37,7 @@ import {
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
 import { toast } from '@/lib/styles/toast-styles';
 import { formatBudgetAmount } from '../utils/format';
+import { EmptyState, ErrorState } from '@/components/common';
 
 interface BudgetAllocationPanelProps {
   projectId: number;
@@ -53,6 +54,7 @@ export function BudgetAllocationPanel({
     data: allocations = [],
     isLoading,
     isError,
+    refetch,
   } = useProjectBudget(projectId);
   const { data: categories = [] } = useCostCategories(true);
   const upsertAllocation = useUpsertBudgetAllocation();
@@ -152,7 +154,7 @@ export function BudgetAllocationPanel({
           <div className="flex-1 space-y-2">
             <Label htmlFor="allocation-category">Cost category</Label>
             <Select value={categoryId} onValueChange={setCategoryId}>
-              <SelectTrigger id="allocation-category">
+              <SelectTrigger id="allocation-category" className="w-full">
                 <SelectValue placeholder="Select a category" />
               </SelectTrigger>
               <SelectContent>
@@ -169,6 +171,7 @@ export function BudgetAllocationPanel({
             <Input
               id="allocation-amount"
               type="number"
+              prefix="₹"
               min="0"
               step="0.01"
               inputMode="decimal"
@@ -205,15 +208,20 @@ export function BudgetAllocationPanel({
         )}
 
         {isError && (
-          <p className="text-destructive text-sm">
-            Failed to load budget allocations. Please try again.
-          </p>
+          <ErrorState
+            title="Budget allocations could not be loaded"
+            onRetry={() => void refetch()}
+            className="py-6"
+          />
         )}
 
         {!isLoading && !isError && allocations.length === 0 && (
-          <p className="text-muted-foreground py-4 text-center text-sm">
-            No budget allocated yet.
-          </p>
+          <EmptyState
+            size="compact"
+            icon={Wallet}
+            title="No budget allocated yet"
+            description="Choose a cost category above and enter its amount."
+          />
         )}
 
         {!isLoading && !isError && allocations.length > 0 && (

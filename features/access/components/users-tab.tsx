@@ -90,7 +90,7 @@ export function UsersTab({
       )}
     >
       <div className="flex min-w-0 flex-col">
-        <div className="flex flex-wrap items-center gap-3 border-b px-4 py-2">
+        <div className="flex flex-wrap items-center gap-3 border-b px-5 py-3">
           <div className="relative w-full max-w-xs">
             <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
             <Input
@@ -103,7 +103,8 @@ export function UsersTab({
           </div>
           <Select value={roleFilter} onValueChange={setRoleFilter}>
             <SelectTrigger
-              className="h-8 w-44 text-xs"
+              size="sm"
+              className="w-44"
               aria-label="Filter by role"
             >
               <SelectValue placeholder="Role" />

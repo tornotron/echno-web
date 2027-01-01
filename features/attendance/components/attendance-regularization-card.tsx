@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
 import { Checkbox } from '@/components/shadcn/checkbox';
-import { Input } from '@/components/shadcn/input';
+import { TimePicker } from '@/components/shadcn/time-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -192,7 +192,7 @@ export function AttendanceRegularizationCard({ attendance }: Props) {
       {/* Request Regularization prompt */}
       {canRequestRegularization && (
         <Card className="border-orange-200 dark:border-orange-800">
-          <CardContent className="flex items-center justify-between py-5">
+          <CardContent className="flex items-center justify-between">
             <div>
               <p className="font-medium text-zinc-900 dark:text-zinc-100">
                 Missing clock events detected
@@ -300,9 +300,7 @@ export function AttendanceRegularizationCard({ attendance }: Props) {
                       rejected: 'destructive',
                       pending: 'outline',
                     }[attendance.regularization.status] || 'outline') as
-                      | 'default'
-                      | 'destructive'
-                      | 'outline'
+                      'default' | 'destructive' | 'outline'
                   }
                 >
                   {attendance.regularization.status.charAt(0).toUpperCase() +
@@ -421,15 +419,15 @@ export function AttendanceRegularizationCard({ attendance }: Props) {
                       {getClockEventLabel(evt)}
                     </Label>
                     {checked && (
-                      <Input
-                        type="time"
+                      <TimePicker
+                        aria-label="Corrected time"
                         className="w-32"
                         placeholder="Corrected time"
                         value={regCorrectedTimes[evt] ?? ''}
-                        onChange={(e) =>
+                        onChange={(next) =>
                           setRegCorrectedTimes((prev) => ({
                             ...prev,
-                            [evt]: e.target.value,
+                            [evt]: next,
                           }))
                         }
                       />
@@ -468,6 +466,7 @@ export function AttendanceRegularizationCard({ attendance }: Props) {
           </DialogHeader>
           <div className="space-y-3 py-2">
             <Textarea
+              aria-label="Rejection reason"
               placeholder="Rejection reason (optional)…"
               rows={3}
               value={rejectReason}

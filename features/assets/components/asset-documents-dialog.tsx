@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDateMedium } from '@/lib/utils/date-utils';
 import { Download, FileText } from 'lucide-react';
 import { formatFileSize } from '@tornotron/echno-core/attachment/types';
 import { useDownloadAttachment } from '@tornotron/echno-core/attachment/hooks';
@@ -70,7 +71,7 @@ export function AssetDocumentsDialog({
           </p>
         )}
         {!isPending && !isError && data.length > 0 && (
-          <ul className="divide-y rounded-md border">
+          <ul className="divide-y rounded-lg border">
             {data.map((doc) => (
               <li key={doc.id} className="flex items-center gap-3 p-2 text-sm">
                 <FileText className="text-muted-foreground size-4 shrink-0" />
@@ -80,7 +81,8 @@ export function AssetDocumentsDialog({
                     {[
                       doc.documentType && documentTypeLabel(doc.documentType),
                       doc.fileSize > 0 && formatFileSize(doc.fileSize),
-                      doc.expiresOn && `Expires ${doc.expiresOn}`,
+                      doc.expiresOn &&
+                        `Expires ${formatDateMedium(doc.expiresOn)}`,
                     ]
                       .filter(Boolean)
                       .join(' · ')}

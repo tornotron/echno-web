@@ -279,7 +279,7 @@ function LabourDetailPageContent({ params }: PageProps) {
         </DetailFieldGrid>
       </DetailSummary>
 
-      <StatTileGrid className="xl:grid-cols-4">
+      <StatTileGrid>
         <StatTile
           label="Outstanding"
           icon={DollarSign}

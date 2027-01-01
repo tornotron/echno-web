@@ -163,7 +163,7 @@ export function OrganizationSettingsTab({
         </CardContent>
       </Card>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Leave Policies</CardTitle>

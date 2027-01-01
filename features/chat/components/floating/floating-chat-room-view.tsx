@@ -90,7 +90,7 @@ export function FloatingChatRoomView({
   if (roomLoading) {
     return (
       <div className="flex h-full items-center justify-center">
-        <p className="text-muted-foreground text-[10px]">Loading…</p>
+        <p className="text-muted-foreground text-xs">Loading…</p>
       </div>
     );
   }
@@ -98,7 +98,7 @@ export function FloatingChatRoomView({
   if (!room) {
     return (
       <div className="flex h-full items-center justify-center">
-        <p className="text-muted-foreground text-[10px]">Room not found.</p>
+        <p className="text-muted-foreground text-xs">Room not found.</p>
       </div>
     );
   }
@@ -133,6 +133,7 @@ export function FloatingChatRoomView({
       {/* Compact header */}
       <div className="bg-background flex h-9 shrink-0 items-center gap-1.5 border-b px-2">
         <Button
+          aria-label="Back to chats"
           variant="ghost"
           size="icon"
           className="h-7 w-7 shrink-0"
@@ -147,7 +148,7 @@ export function FloatingChatRoomView({
               src={otherParticipant.employee?.profilePicture?.file}
               alt={roomName}
             />
-            <AvatarFallback className="text-[8px] font-medium">
+            <AvatarFallback className="text-xs font-medium">
               {roomName
                 .split(' ')
                 .slice(0, 2)
@@ -161,7 +162,7 @@ export function FloatingChatRoomView({
         )}
 
         <div className="min-w-0 flex-1">
-          <h3 className="text-foreground truncate text-[10px] font-semibold tracking-tight">
+          <h3 className="text-foreground truncate text-xs font-semibold tracking-tight">
             {roomName}
           </h3>
         </div>
@@ -170,7 +171,7 @@ export function FloatingChatRoomView({
         {room.type !== ChatRoomType.ai && (
           <div className="text-muted-foreground flex items-center gap-1">
             <Users className="h-3 w-3" />
-            <span className="text-[8px]">{participants.length}</span>
+            <span className="text-xs">{participants.length}</span>
           </div>
         )}
       </div>
@@ -184,7 +185,7 @@ export function FloatingChatRoomView({
             <h3 className="text-foreground text-[11px] font-bold">
               AI Assistant
             </h3>
-            <p className="text-muted-foreground mt-1 text-[9px]">
+            <p className="text-muted-foreground mt-1 text-xs">
               Coming soon. Will help you query project data and summarize
               reports.
             </p>

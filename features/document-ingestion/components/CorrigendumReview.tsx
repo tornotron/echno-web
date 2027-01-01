@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { getErrorMessage } from '@tornotron/echno-core';
@@ -26,7 +33,6 @@ import { Input } from '@/components/shadcn/input';
 import { Label } from '@/components/shadcn/label';
 import { useCan } from '@/hooks/use-can';
 import { INGEST_REVIEW_ACCESS } from '../lib/access';
-import { SELECT_CLASS } from '../lib/styles';
 import { isReadWorkbook } from '../lib/workbook';
 import { ApplyButton } from './ApplyButton';
 import {
@@ -187,37 +193,43 @@ function RevisionSetup({
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="revised-file">Revised file</Label>
-          <select
-            id="revised-file"
-            className={SELECT_CLASS}
-            value={revised}
-            onChange={(event) => setRevised(event.target.value)}
+          <Select
+            value={String(revised ?? '')}
+            onValueChange={(nextValue) => setRevised(nextValue)}
           >
-            <option value="">Choose a file</option>
-            {documents.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.fileName}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id="revised-file" className="w-full">
+              <SelectValue placeholder={<>Choose a file</>} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">Choose a file</SelectItem>
+              {documents.map((d) => (
+                <SelectItem key={d.id} value={String(d.id)}>
+                  {d.fileName}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="replaced-file">Replaces</Label>
-          <select
-            id="replaced-file"
-            className={SELECT_CLASS}
-            value={replaces}
-            onChange={(event) => setReplaces(event.target.value)}
+          <Select
+            value={String(replaces ?? '')}
+            onValueChange={(nextValue) => setReplaces(nextValue)}
           >
-            <option value="">Choose a file</option>
-            {documents
-              .filter((d) => d.id !== revised)
-              .map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.fileName}
-                </option>
-              ))}
-          </select>
+            <SelectTrigger id="replaced-file" className="w-full">
+              <SelectValue placeholder={<>Choose a file</>} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">Choose a file</SelectItem>
+              {documents
+                .filter((d) => d.id !== revised)
+                .map((d) => (
+                  <SelectItem key={d.id} value={String(d.id)}>
+                    {d.fileName}
+                  </SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="revision-label">Revision label</Label>
@@ -321,7 +333,7 @@ function Conflicts({ packageId }: { packageId: string }) {
           return (
             <li
               key={c.id}
-              className="flex flex-col gap-2 rounded-md border p-3 text-sm"
+              className="flex flex-col gap-2 rounded-lg border p-3 text-sm"
               data-testid={`conflict-${c.id}`}
             >
               <span className="font-medium">{target(c)}</span>

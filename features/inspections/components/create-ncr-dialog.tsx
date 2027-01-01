@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react';
 import { useEmployeeLookup } from '@tornotron/echno-core/employee/hooks';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -157,7 +158,7 @@ export function CreateNcrDialog({
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="ncr-severity">Severity</Label>
               <Select
@@ -178,11 +179,10 @@ export function CreateNcrDialog({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="ncr-target">Target Date</Label>
-              <Input
+              <DatePicker
                 id="ncr-target"
-                type="date"
                 value={targetDate}
-                onChange={(event) => setTargetDate(event.target.value)}
+                onChange={(next) => setTargetDate(next)}
               />
             </div>
           </div>

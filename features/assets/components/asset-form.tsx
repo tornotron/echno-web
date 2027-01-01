@@ -220,7 +220,7 @@ export function AssetForm(props: AssetFormProps) {
 
   return (
     <form id={ASSET_FORM_ID} onSubmit={handleSubmit(props.onSubmit)}>
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* Main — 2 cols */}
         <div className="space-y-6 md:col-span-2">
           {/* Basic Information */}
@@ -234,7 +234,7 @@ export function AssetForm(props: AssetFormProps) {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <TextField
                   className="md:col-span-2"
                   label="Asset Name"
@@ -319,7 +319,7 @@ export function AssetForm(props: AssetFormProps) {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <DateField
                   label="Purchase Date"
                   name="purchaseDate"
@@ -334,6 +334,7 @@ export function AssetForm(props: AssetFormProps) {
                   name="purchasePrice"
                   required
                   type="number"
+                  prefix="₹"
                   min="0"
                   placeholder="e.g., 8500000"
                   value={form.purchasePrice}
@@ -345,6 +346,7 @@ export function AssetForm(props: AssetFormProps) {
                   label="Depreciation Rate (%)"
                   name="depreciationRate"
                   type="number"
+                  suffix="%"
                   step="0.1"
                   min="0"
                   placeholder="e.g., 10"
@@ -371,12 +373,13 @@ export function AssetForm(props: AssetFormProps) {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {isEdit && (
                   <TextField
                     label="Current Usage Hours"
                     name="usageHours"
                     type="number"
+                    suffix="hrs"
                     min="0"
                     placeholder="e.g., 4200"
                     value={form.usageHours}
@@ -388,6 +391,7 @@ export function AssetForm(props: AssetFormProps) {
                   label="Max Usage Hours"
                   name="maxUsageHours"
                   type="number"
+                  suffix="hrs"
                   min="0"
                   placeholder="e.g., 15000"
                   value={form.maxUsageHours}
@@ -441,7 +445,7 @@ export function AssetForm(props: AssetFormProps) {
               <CardDescription>Asset insurance details</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <TextField
                   label="Insurance Provider"
                   name="insuranceProvider"

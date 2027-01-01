@@ -1,12 +1,14 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useState, useMemo, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { Pagination, PageHeader } from '@/components/common';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
 import { Input } from '@/components/shadcn/input';
+import { DateRangePicker } from '@/components/shadcn/date-picker';
 import {
   Empty,
   EmptyDescription,
@@ -28,6 +30,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import {
   Tooltip,
@@ -203,74 +207,40 @@ export function AttendanceHistory({
 
       {/* Statistics */}
       {!hideStats && (
-        <Card className="gap-0 p-6">
-          <div className="sm:divide-border grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-            <div className="flex flex-col gap-1 sm:pr-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Present Days
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-                  {presentDays}
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                  <UserCheck className="size-4 text-green-600 dark:text-green-400" />
-                </div>
-              </div>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                {attendanceRate.toFixed(1)}% attendance rate
-              </p>
-            </div>
-            <div className="flex flex-col gap-1 sm:px-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Late / Absent
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
-                  {lateDays + absentDays}
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                  <AlertCircle className="size-4 text-yellow-600 dark:text-yellow-400" />
-                </div>
-              </div>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                {lateDays} late, {absentDays} absent
-              </p>
-            </div>
-            <div className="flex flex-col gap-1 sm:px-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Avg Work Hours
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-purple-600 dark:text-purple-400">
-                  {avgHours}h
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950/30">
-                  <Clock className="size-4 text-purple-600 dark:text-purple-400" />
-                </div>
-              </div>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                per working day
-              </p>
-            </div>
-            <div className="flex flex-col gap-1 sm:pl-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Attendance %
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-                  {attendancePct}%
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                  <TrendingUp className="size-4 text-blue-600 dark:text-blue-400" />
-                </div>
-              </div>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                {totalDays} working days
-              </p>
-            </div>
-          </div>
-        </Card>
+        <StatTileGrid>
+          <StatTile
+            label="Present Days"
+            value={presentDays}
+            icon={UserCheck}
+            tone="green"
+            hint={<>{attendanceRate.toFixed(1)}% attendance rate</>}
+          />
+          <StatTile
+            label="Late / Absent"
+            value={lateDays + absentDays}
+            icon={AlertCircle}
+            tone="amber"
+            hint={
+              <>
+                {lateDays}late, {absentDays}absent
+              </>
+            }
+          />
+          <StatTile
+            label="Avg Work Hours"
+            value={`${avgHours}h`}
+            icon={Clock}
+            tone="violet"
+            hint="per working day"
+          />
+          <StatTile
+            label="Attendance %"
+            value={`${attendancePct}%`}
+            icon={TrendingUp}
+            tone="blue"
+            hint={<>{totalDays}working days</>}
+          />
+        </StatTileGrid>
       )}
 
       {/* Mobile Card View */}
@@ -301,7 +271,7 @@ export function AttendanceHistory({
                 router.push(`/users/dashboard/attendance/${record.id}`)
               }
             >
-              <CardContent className="p-4">
+              <CardContent>
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="font-medium text-zinc-900 dark:text-zinc-100">
@@ -362,8 +332,8 @@ export function AttendanceHistory({
       </div>
 
       {/* Desktop Table */}
-      <Card className="hidden lg:block">
-        <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-1">
+      <Card className="hidden gap-0 overflow-hidden py-0 lg:block">
+        <ListToolbar>
           <div className="relative w-full max-w-xs">
             <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
             <Input
@@ -373,6 +343,7 @@ export function AttendanceHistory({
                 setCurrentPage(1);
               }}
               placeholder="Search by project name…"
+              aria-label="Search by project name"
               className="h-8 pl-8 text-sm"
             />
           </div>
@@ -384,7 +355,7 @@ export function AttendanceHistory({
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-[130px] text-xs">
+            <SelectTrigger size="sm" className="w-[130px]">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
@@ -397,27 +368,17 @@ export function AttendanceHistory({
             </SelectContent>
           </Select>
 
-          <Input
-            type="date"
-            value={fromDate}
-            max={toDate}
-            onChange={(e) => {
-              setFromDate(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="h-8 w-[140px] text-xs"
-          />
-          <span className="text-xs text-zinc-500">to</span>
-          <Input
-            type="date"
-            value={toDate}
-            min={fromDate}
+          <DateRangePicker
+            className="h-8 w-60 text-xs md:text-xs"
+            clearable={false}
+            from={fromDate}
+            to={toDate}
             max={format(today, 'yyyy-MM-dd')}
-            onChange={(e) => {
-              setToDate(e.target.value);
+            onChange={(range) => {
+              setFromDate(range.from);
+              setToDate(range.to);
               setCurrentPage(1);
             }}
-            className="h-8 w-[140px] text-xs"
           />
 
           <div className="flex gap-1">
@@ -458,7 +419,7 @@ export function AttendanceHistory({
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-8 w-[60px] text-xs">
+              <SelectTrigger size="sm" className="w-[60px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -470,7 +431,7 @@ export function AttendanceHistory({
               </SelectContent>
             </Select>
           </div>
-        </CardHeader>
+        </ListToolbar>
 
         <CardContent className="p-0">
           <Table>
@@ -605,6 +566,7 @@ export function AttendanceHistory({
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button
+                              aria-label="View attendance"
                               variant="ghost"
                               size="sm"
                               className="h-8 w-8 p-0 text-blue-600 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-900/20"
@@ -632,7 +594,7 @@ export function AttendanceHistory({
         </CardContent>
 
         {paginated.length > 0 && (
-          <div className="flex items-center justify-between border-t px-4 py-2">
+          <ListFooter>
             <span className="text-xs text-zinc-500 dark:text-zinc-400">
               Showing {(currentPage - 1) * itemsPerPage + 1}–
               {Math.min(currentPage * itemsPerPage, filtered.length)} of{' '}
@@ -643,7 +605,7 @@ export function AttendanceHistory({
               totalPages={totalPages}
               onPageChange={setCurrentPage}
             />
-          </div>
+          </ListFooter>
         )}
       </Card>
     </div>
@@ -674,73 +636,39 @@ export function MyHistoryStatsCard() {
   const totalDays = summary?.totalWorkingDays ?? 0;
 
   return (
-    <Card className="gap-0 p-6">
-      <div className="sm:divide-border grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-        <div className="flex flex-col gap-1 sm:pr-6">
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Present Days
-          </p>
-          <div className="flex items-center justify-between">
-            <p className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-              {presentDays}
-            </p>
-            <div className="flex size-8 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-              <UserCheck className="size-4 text-green-600 dark:text-green-400" />
-            </div>
-          </div>
-          <p className="text-xs text-zinc-400 dark:text-zinc-500">
-            {format(today, 'MMMM yyyy')}
-          </p>
-        </div>
-        <div className="flex flex-col gap-1 sm:px-6">
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Late / Absent
-          </p>
-          <div className="flex items-center justify-between">
-            <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
-              {lateDays + absentDays}
-            </p>
-            <div className="flex size-8 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-              <AlertCircle className="size-4 text-yellow-600 dark:text-yellow-400" />
-            </div>
-          </div>
-          <p className="text-xs text-zinc-400 dark:text-zinc-500">
-            {lateDays} late, {absentDays} absent
-          </p>
-        </div>
-        <div className="flex flex-col gap-1 sm:px-6">
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Avg Work Hours
-          </p>
-          <div className="flex items-center justify-between">
-            <p className="text-2xl font-bold tracking-tight text-purple-600 dark:text-purple-400">
-              {avgHours}h
-            </p>
-            <div className="flex size-8 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950/30">
-              <Clock className="size-4 text-purple-600 dark:text-purple-400" />
-            </div>
-          </div>
-          <p className="text-xs text-zinc-400 dark:text-zinc-500">
-            per working day
-          </p>
-        </div>
-        <div className="flex flex-col gap-1 sm:pl-6">
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Attendance %
-          </p>
-          <div className="flex items-center justify-between">
-            <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-              {attendancePct}%
-            </p>
-            <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-              <TrendingUp className="size-4 text-blue-600 dark:text-blue-400" />
-            </div>
-          </div>
-          <p className="text-xs text-zinc-400 dark:text-zinc-500">
-            {totalDays} working days
-          </p>
-        </div>
-      </div>
-    </Card>
+    <StatTileGrid>
+      <StatTile
+        label="Present Days"
+        value={presentDays}
+        icon={UserCheck}
+        tone="green"
+        hint={format(today, 'MMMM yyyy')}
+      />
+      <StatTile
+        label="Late / Absent"
+        value={lateDays + absentDays}
+        icon={AlertCircle}
+        tone="amber"
+        hint={
+          <>
+            {lateDays}late, {absentDays}absent
+          </>
+        }
+      />
+      <StatTile
+        label="Avg Work Hours"
+        value={`${avgHours}h`}
+        icon={Clock}
+        tone="violet"
+        hint="per working day"
+      />
+      <StatTile
+        label="Attendance %"
+        value={`${attendancePct}%`}
+        icon={TrendingUp}
+        tone="blue"
+        hint={<>{totalDays}working days</>}
+      />
+    </StatTileGrid>
   );
 }

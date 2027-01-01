@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Building2 } from 'lucide-react';
-import { PageHeader } from '@/components/common/page-header';
+import { HelpNote, PageHeader } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
 import {
   IngestionGate,
@@ -13,10 +13,19 @@ import { routes } from '@/nav';
 
 export default function DocumentIngestionPage() {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Import from documents"
-        description="Upload tender files, confirm what each one is, check each value read from them against its page or cell, and apply the values you accept."
+        description="Upload tender files and turn what they say into checked values."
+        help={
+          <HelpNote subject="importing from documents">
+            <p>
+              Upload the tender files and confirm what each one is. Check each
+              value read from them against its page or cell, then apply the
+              values you accept.
+            </p>
+          </HelpNote>
+        }
         actions={
           <Button asChild variant="outline">
             <Link href={routes.documentIngestion.companyProfile}>
@@ -27,7 +36,7 @@ export default function DocumentIngestionPage() {
         }
       />
       <IngestionGate>
-        <div className="flex flex-col gap-6">
+        <div className="space-y-4 sm:space-y-6">
           <IngestPackagesList />
           <IngestSettingsPanel />
         </div>

@@ -10,6 +10,8 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { TimePicker } from '@/components/shadcn/time-picker';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -436,7 +438,7 @@ export function InspectionForm(props: InspectionFormProps) {
                       setField('result', v as InspectionResult)
                     }
                   >
-                    <SelectTrigger id="result">
+                    <SelectTrigger id="result" className="w-full">
                       <SelectValue placeholder="Select result" />
                     </SelectTrigger>
                     <SelectContent>
@@ -468,7 +470,7 @@ export function InspectionForm(props: InspectionFormProps) {
                 <>
                   <div
                     id="project"
-                    className="bg-muted/50 text-muted-foreground flex h-9 items-center rounded-md border px-3 text-sm"
+                    className="bg-muted/50 text-muted-foreground flex h-9 items-center rounded-lg border px-3 text-sm"
                   >
                     {isLoadingProjects
                       ? 'Loading…'
@@ -609,16 +611,15 @@ export function InspectionForm(props: InspectionFormProps) {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="scheduledDate">
                   Scheduled Date <span className="text-red-600">*</span>
                 </Label>
-                <Input
+                <DatePicker
                   id="scheduledDate"
-                  type="date"
                   value={form.scheduledDate}
-                  onChange={(e) => setField('scheduledDate', e.target.value)}
+                  onChange={(next) => setField('scheduledDate', next)}
                   className={errors.scheduledDate ? 'border-red-500' : ''}
                 />
                 {errors.scheduledDate && (
@@ -628,11 +629,10 @@ export function InspectionForm(props: InspectionFormProps) {
 
               <div className="space-y-2">
                 <Label htmlFor="scheduledTime">Scheduled Time (Optional)</Label>
-                <Input
+                <TimePicker
                   id="scheduledTime"
-                  type="time"
                   value={form.scheduledTime}
-                  onChange={(e) => setField('scheduledTime', e.target.value)}
+                  onChange={(next) => setField('scheduledTime', next)}
                 />
               </div>
             </div>
@@ -693,7 +693,7 @@ export function InspectionForm(props: InspectionFormProps) {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="weatherConditions">
                     Weather Conditions (Optional)

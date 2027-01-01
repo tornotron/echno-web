@@ -18,7 +18,7 @@ interface AuthErrorNoticeProps {
 }
 
 const buttonClass =
-  'rounded-lg bg-amber-500 px-5 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500 disabled:opacity-60';
+  'rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60';
 
 /**
  * The visible message for a `?error=` landing. Rendered above the Login and
@@ -42,10 +42,10 @@ export function AuthErrorNotice({ code, hasSession }: AuthErrorNoticeProps) {
     return (
       <div
         role="status"
-        className="w-full max-w-md rounded-lg border border-zinc-700 bg-zinc-900/80 p-4 text-left text-sm text-zinc-200"
+        className="border-border bg-info-surface text-info w-full max-w-md rounded-lg border p-4 text-left text-sm"
       >
-        <p className="font-semibold text-white">You are already signed in</p>
-        <p className="mt-1 text-zinc-400">
+        <p className="font-semibold">You are already signed in</p>
+        <p className="mt-1">
           One of two sign-ins started at the same time did not complete, but the
           other did. Nothing is wrong with your session.
         </p>
@@ -62,10 +62,10 @@ export function AuthErrorNotice({ code, hasSession }: AuthErrorNoticeProps) {
   return (
     <div
       role="alert"
-      className="w-full max-w-md rounded-lg border border-amber-500/40 bg-zinc-900/80 p-4 text-left text-sm text-zinc-200"
+      className="border-border bg-warning-surface text-warning w-full max-w-md rounded-lg border p-4 text-left text-sm"
     >
-      <p className="font-semibold text-white">{message.title}</p>
-      <p className="mt-1 text-zinc-400">{message.description}</p>
+      <p className="font-semibold">{message.title}</p>
+      <p className="mt-1">{message.description}</p>
       {staleFlow && (
         <button
           type="button"

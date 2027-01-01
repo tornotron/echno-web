@@ -3,8 +3,10 @@
 import { Textarea, type TextareaProps } from '@/components/shadcn/textarea';
 import { FormField } from './form-field';
 
-export interface TextareaFieldProps<K extends string>
-  extends Omit<TextareaProps, 'value' | 'onChange' | 'name' | 'className'> {
+export interface TextareaFieldProps<K extends string> extends Omit<
+  TextareaProps,
+  'value' | 'onChange' | 'name' | 'className'
+> {
   /** Field label text. */
   label: string;
   /** Field key; used as the control `id` and passed back to `set`. */
@@ -51,7 +53,7 @@ export function TextareaField<K extends string>({
         id={fieldId}
         value={value}
         onChange={(e) => set(name, e.target.value)}
-        className={error ? 'border-red-500' : ''}
+        aria-invalid={error ? true : undefined}
         {...props}
       />
     </FormField>

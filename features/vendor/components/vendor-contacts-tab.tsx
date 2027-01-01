@@ -201,6 +201,7 @@ export function VendorContactsTab({ vendorId }: VendorContactsTabProps) {
                   <div className="flex items-center gap-1">
                     {canEdit && (
                       <Button
+                        aria-label="Edit"
                         size="sm"
                         variant="ghost"
                         onClick={() => openEdit(c)}
@@ -210,6 +211,7 @@ export function VendorContactsTab({ vendorId }: VendorContactsTabProps) {
                     )}
                     {canDelete && (
                       <Button
+                        aria-label="Delete"
                         size="sm"
                         variant="ghost"
                         className="text-red-500 hover:text-red-600"
@@ -238,6 +240,7 @@ export function VendorContactsTab({ vendorId }: VendorContactsTabProps) {
             <div className="col-span-2">
               <Label>Contact Person</Label>
               <Input
+                aria-label="Contact Person"
                 value={form.contactPerson ?? ''}
                 onChange={(e) =>
                   setForm((p) => ({
@@ -251,6 +254,7 @@ export function VendorContactsTab({ vendorId }: VendorContactsTabProps) {
             <div className="space-y-2">
               <Label>Email</Label>
               <Input
+                aria-label="Email"
                 type="email"
                 value={form.email ?? ''}
                 onChange={(e) =>

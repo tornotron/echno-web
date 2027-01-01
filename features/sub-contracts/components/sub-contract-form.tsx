@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDateMedium } from '@/lib/utils/date-utils';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/nav';
@@ -15,6 +16,7 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { PhoneInput } from '@/components/shadcn/phone-input';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
@@ -309,7 +311,7 @@ export function SubContractForm({
       />
 
       <form id={SUB_CONTRACT_FORM_ID} onSubmit={handleSubmit}>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {/* Main Form */}
           <div className="space-y-6 lg:col-span-2">
             {/* Contractor Information */}
@@ -457,21 +459,19 @@ export function SubContractForm({
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2 sm:col-span-2">
                     <Label htmlFor="projectId">Project</Label>
-                    <select
-                      id="projectId"
-                      className="border-input bg-background h-9 w-full rounded-md border px-2 text-sm shadow-xs"
-                      value={formData.projectId}
-                      onChange={(e) => {
+                    <Select
+                      value={String(formData.projectId ?? '')}
+                      onValueChange={(nextValue) => {
                         const chosen = projects.find(
-                          (p) => String(p.id) === e.target.value
+                          (p) => String(p.id) === nextValue
                         );
                         setFormData((prev) => ({
                           ...prev,
-                          projectId: e.target.value,
+                          projectId: nextValue,
                           projectName: chosen?.projectName ?? '',
                           // A schedule milestone belongs to one project; the server refuses another project's.
                           milestones:
-                            prev.projectId === e.target.value
+                            prev.projectId === nextValue
                               ? prev.milestones
                               : prev.milestones.map((m) => ({
                                   ...m,
@@ -480,13 +480,22 @@ export function SubContractForm({
                         }));
                       }}
                     >
-                      <option value="">Not linked to a project</option>
-                      {projects.map((p) => (
-                        <option key={p.id} value={String(p.id)}>
-                          {p.projectName}
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger id="projectId" className="w-full">
+                        <SelectValue
+                          placeholder={<>Not linked to a project</>}
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">
+                          Not linked to a project
+                        </SelectItem>
+                        {projects.map((p) => (
+                          <SelectItem key={p.id} value={String(String(p.id))}>
+                            {p.projectName}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <p className="text-muted-foreground text-xs">
                       Bills can be raised on this contract once it is linked to
                       a project.
@@ -550,24 +559,18 @@ export function SubContractForm({
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="startDate">Start Date *</Label>
-                    <Input
+                    <DatePicker
                       id="startDate"
-                      type="date"
                       value={formData.startDate}
-                      onChange={(e) =>
-                        handleInputChange('startDate', e.target.value)
-                      }
+                      onChange={(next) => handleInputChange('startDate', next)}
                     />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="endDate">End Date *</Label>
-                    <Input
+                    <DatePicker
                       id="endDate"
-                      type="date"
                       value={formData.endDate}
-                      onChange={(e) =>
-                        handleInputChange('endDate', e.target.value)
-                      }
+                      onChange={(next) => handleInputChange('endDate', next)}
                     />
                   </div>
                   <div className="space-y-2">
@@ -577,6 +580,7 @@ export function SubContractForm({
                     <Input
                       id="completionPercentage"
                       type="number"
+                      suffix="%"
                       min="0"
                       max="100"
                       value={formData.completionPercentage}
@@ -619,6 +623,7 @@ export function SubContractForm({
                     <Input
                       id="contractValue"
                       type="number"
+                      prefix="₹"
                       value={formData.contractValue ?? ''}
                       onChange={(e) =>
                         handleInputChange(
@@ -676,6 +681,7 @@ export function SubContractForm({
                     <Input
                       id="totalPaid"
                       type="number"
+                      prefix="₹"
                       value={formData.totalPaid ?? ''}
                       onChange={(e) =>
                         handleInputChange(
@@ -691,6 +697,7 @@ export function SubContractForm({
                     <Input
                       id="totalDue"
                       type="number"
+                      prefix="₹"
                       value={formData.totalDue ?? ''}
                       disabled
                       placeholder="Auto-calculated"
@@ -771,6 +778,7 @@ export function SubContractForm({
                           Milestone {index + 1}
                         </h4>
                         <Button
+                          aria-label="Remove milestone"
                           type="button"
                           size="sm"
                           variant="ghost"
@@ -805,6 +813,7 @@ export function SubContractForm({
                           <Input
                             id={`milestone-percentage-${index}`}
                             type="number"
+                            suffix="%"
                             min="0"
                             max="100"
                             value={milestone.percentage}
@@ -824,6 +833,7 @@ export function SubContractForm({
                           <Input
                             id={`milestone-amount-${index}`}
                             type="number"
+                            prefix="₹"
                             value={milestone.amount ?? ''}
                             onChange={(e) =>
                               handleMilestoneChange(
@@ -862,16 +872,11 @@ export function SubContractForm({
                           <Label htmlFor={`milestone-date-${index}`}>
                             Due Date
                           </Label>
-                          <Input
+                          <DatePicker
                             id={`milestone-date-${index}`}
-                            type="date"
                             value={milestone.date}
-                            onChange={(e) =>
-                              handleMilestoneChange(
-                                index,
-                                'date',
-                                e.target.value
-                              )
+                            onChange={(next) =>
+                              handleMilestoneChange(index, 'date', next)
                             }
                           />
                         </div>
@@ -879,42 +884,55 @@ export function SubContractForm({
                           <Label htmlFor={`milestone-schedule-${index}`}>
                             Schedule milestone
                           </Label>
-                          <select
-                            id={`milestone-schedule-${index}`}
-                            className="border-input bg-background h-9 w-full rounded-md border px-2 text-sm shadow-xs"
-                            value={
+                          <Select
+                            value={String(
                               milestone.wbsElementId
                                 ? String(milestone.wbsElementId)
                                 : ''
-                            }
+                            )}
                             disabled={!linkedProjectId}
-                            onChange={(e) =>
+                            onValueChange={(nextValue) =>
                               handleMilestoneChange(
                                 index,
                                 'wbsElementId',
-                                e.target.value
-                                  ? Number(e.target.value)
-                                  : undefined
+                                nextValue ? Number(nextValue) : undefined
                               )
                             }
                           >
-                            <option value="">Not linked</option>
-                            {milestone.wbsElementId &&
-                              !scheduleMilestones.some(
-                                (a) => a.id === milestone.wbsElementId
-                              ) && (
-                                <option value={String(milestone.wbsElementId)}>
-                                  Linked schedule element
-                                </option>
-                              )}
-                            {scheduleMilestones.map((a) => (
-                              <option key={a.id} value={String(a.id)}>
-                                {a.scheduleId ? `${a.scheduleId} · ` : ''}
-                                {a.wbsCode} {a.title}
-                                {a.endDate ? ` (${a.endDate})` : ''}
-                              </option>
-                            ))}
-                          </select>
+                            <SelectTrigger
+                              id={`milestone-schedule-${index}`}
+                              className="w-full"
+                            >
+                              <SelectValue placeholder={<>Not linked</>} />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="">Not linked</SelectItem>
+                              {milestone.wbsElementId &&
+                                !scheduleMilestones.some(
+                                  (a) => a.id === milestone.wbsElementId
+                                ) && (
+                                  <SelectItem
+                                    value={String(
+                                      String(milestone.wbsElementId)
+                                    )}
+                                  >
+                                    Linked schedule element
+                                  </SelectItem>
+                                )}
+                              {scheduleMilestones.map((a) => (
+                                <SelectItem
+                                  key={a.id}
+                                  value={String(String(a.id))}
+                                >
+                                  {a.scheduleId ? `${a.scheduleId} · ` : ''}
+                                  {a.wbsCode} {a.title}
+                                  {a.endDate
+                                    ? ` (${formatDateMedium(a.endDate)})`
+                                    : ''}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                           <p className="text-muted-foreground text-xs">
                             {linkedProjectId
                               ? scheduleMilestones.length > 0
@@ -975,6 +993,7 @@ export function SubContractForm({
               <CardContent>
                 <Textarea
                   id="notes"
+                  aria-label="Additional notes"
                   value={formData.notes}
                   onChange={(e) => handleInputChange('notes', e.target.value)}
                   placeholder="Add any additional notes or comments..."

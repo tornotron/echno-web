@@ -181,7 +181,7 @@ export function CostCategoryFormDialog({
           onSubmit={handleSubmit}
           className="space-y-4 py-1"
         >
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2 sm:col-span-1">
               <Label htmlFor="cost-category-name">
                 Name <span className="text-red-500">*</span>
@@ -251,7 +251,7 @@ export function CostCategoryFormDialog({
                 value={active ? 'active' : 'inactive'}
                 onValueChange={(value) => setActive(value === 'active')}
               >
-                <SelectTrigger id="cost-category-status">
+                <SelectTrigger id="cost-category-status" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

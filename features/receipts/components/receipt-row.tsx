@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enum-label';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Badge } from '@/components/shadcn/badge';
 import { TableRow, TableCell } from '@/components/shadcn/table';
@@ -52,16 +53,14 @@ const getTypeColor = (type: ReceiptType) => {
 
 export interface ReceiptRowProps {
   receipt: Receipt;
-  isSelected: boolean;
-  onSelect: (checked: boolean) => void;
+  selectionProps: React.ComponentProps<typeof Checkbox>;
   projectName: string;
   onClick: () => void;
 }
 
 export function ReceiptRow({
   receipt,
-  isSelected,
-  onSelect,
+  selectionProps,
   projectName,
   onClick,
 }: ReceiptRowProps) {
@@ -82,15 +81,14 @@ export function ReceiptRow({
     >
       <TableCell onClick={(e) => e.stopPropagation()}>
         <Checkbox
-          checked={isSelected}
-          onCheckedChange={(checked) => onSelect(checked as boolean)}
+          {...selectionProps}
           aria-label={`Select ${receipt.receiptNumber}`}
         />
       </TableCell>
       <TableCell>
         <div className="flex items-center space-x-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-green-500 to-green-600">
-            <ReceiptIcon className="h-5 w-5 text-white" />
+          <div className="bg-accent text-accent-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
+            <ReceiptIcon className="h-5 w-5" />
           </div>
           <div>
             <p className="font-medium text-zinc-900 dark:text-zinc-100">
@@ -141,7 +139,7 @@ export function ReceiptRow({
       </TableCell>
       <TableCell>
         <span className="text-zinc-700 dark:text-zinc-300">
-          {receipt.paymentMethod}
+          {receipt.paymentMethod && enumLabel(receipt.paymentMethod)}
         </span>
       </TableCell>
       <TableCell>

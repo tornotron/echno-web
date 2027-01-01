@@ -266,7 +266,7 @@ export function RolesTab({
 
   return (
     <div className="flex min-w-0 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-b px-5 py-3">
         {changedRoles > 0 && (
           <>
             <span className="text-xs text-zinc-500" aria-live="polite">

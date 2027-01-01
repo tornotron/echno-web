@@ -13,6 +13,7 @@
  * would still compile.
  */
 import { describe, expect, mock, test } from 'bun:test';
+import { formatDateForInput } from '@/lib/utils/date-utils';
 import { createElement } from 'react';
 import { fireEvent, render } from '@testing-library/react';
 import type { Project } from '@tornotron/echno-core/project/types';
@@ -41,7 +42,7 @@ function renderBar(
       projectFilter: 'all',
       onProjectFilterChange: () => {},
       projects,
-      selectedDate: new Date('2026-08-14T00:00:00Z'),
+      selectedDate: new Date(2026, 7, 14),
       onSelectedDateChange,
       itemsPerPage: 10,
       onItemsPerPageChange: () => {},
@@ -57,32 +58,30 @@ describe('AttendanceFilterBar', () => {
 
     // Radix renders each select trigger as a combobox button.
     expect(container.querySelectorAll('[role="combobox"]')).toHaveLength(5);
-    expect(container.querySelectorAll('input[type="date"]')).toHaveLength(1);
-    expect(
-      container.querySelectorAll('input:not([type="date"])')
-    ).toHaveLength(1);
+    expect(container.querySelectorAll('input')).toHaveLength(2);
+    expect(container.querySelectorAll('[aria-label="Date"]')).toHaveLength(1);
   });
 
   test('the day control reports the typed day as a Date', () => {
     const { container, onSelectedDateChange } = renderBar();
     const dateInput = container.querySelector(
-      'input[type="date"]'
+      '[aria-label="Date"]'
     ) as HTMLInputElement;
 
-    expect(dateInput.value).toBe('2026-08-14');
+    expect(dateInput.value).toBe('14 Aug 2026');
 
     fireEvent.change(dateInput, { target: { value: '2026-09-01' } });
 
     expect(onSelectedDateChange).toHaveBeenCalledTimes(1);
     const reported = onSelectedDateChange.mock.calls[0][0];
     expect(reported).toBeInstanceOf(Date);
-    expect(reported.toISOString().slice(0, 10)).toBe('2026-09-01');
+    expect(formatDateForInput(reported)).toBe('2026-09-01');
   });
 
   test('the search box reports what was typed', () => {
     const { container, onSearchQueryChange } = renderBar();
     const searchInput = container.querySelector(
-      'input:not([type="date"])'
+      'input:not([aria-label="Date"])'
     ) as HTMLInputElement;
 
     fireEvent.change(searchInput, { target: { value: 'Priya' } });

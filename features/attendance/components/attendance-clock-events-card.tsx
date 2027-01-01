@@ -143,7 +143,7 @@ export function AttendanceClockEventsCard({ attendance }: Props) {
                         the moment of marking (echno-backend#839). */}
                     {markedBy && (
                       <div
-                        className="mt-2 flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs text-blue-900 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-200"
+                        className="mt-2 flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs text-blue-900 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-200"
                         data-testid="marked-by"
                       >
                         <UserCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />

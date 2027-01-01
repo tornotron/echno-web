@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useState } from 'react';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
 import {
@@ -31,6 +38,7 @@ import {
   DialogTitle,
 } from '@/components/shadcn/dialog';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import { toast } from '@/lib/styles/toast-styles';
@@ -42,7 +50,6 @@ import {
   REQUIREMENT_STATUS_LABELS,
   REQUIREMENT_TYPE_LABELS,
 } from '../lib/labels';
-import { SELECT_CLASS } from './chips';
 
 interface DialogProps {
   open: boolean;
@@ -211,20 +218,23 @@ export function BoqItemDialog({
             />
           </Field>
           <Field id="boq-activity" label="Schedule activity (optional)">
-            <select
-              id="boq-activity"
-              className={SELECT_CLASS}
-              value={activity}
-              onChange={(e) => setActivity(e.target.value)}
+            <Select
+              value={String(activity ?? '')}
+              onValueChange={(nextValue) => setActivity(nextValue)}
               disabled={!projectId}
             >
-              <option value="">None</option>
-              {activities.map((a) => (
-                <option key={a.id} value={String(a.id)}>
-                  {a.label}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="boq-activity" className="w-full">
+                <SelectValue placeholder={<>None</>} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">None</SelectItem>
+                {activities.map((a) => (
+                  <SelectItem key={a.id} value={String(String(a.id))}>
+                    {a.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Field>
           <Field id="boq-position" label="Position (optional)">
             <Input
@@ -367,31 +377,43 @@ export function DeductionRuleDialog({
         </DialogHeader>
         <div className="grid grid-cols-2 gap-3">
           <Field id="rule-kind" label="Kind">
-            <select
-              id="rule-kind"
-              className={SELECT_CLASS}
-              value={kind}
-              onChange={(e) => changeKind(e.target.value as DeductionKind)}
+            <Select
+              value={String(kind ?? '')}
+              onValueChange={(nextValue) =>
+                changeKind(nextValue as DeductionKind)
+              }
             >
-              {Object.values(DeductionKind).map((k) => (
-                <option key={k} value={k}>
-                  {KIND_LABELS[k]}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="rule-kind" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.values(DeductionKind).map((k) => (
+                  <SelectItem key={k} value={String(k)}>
+                    {KIND_LABELS[k]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Field>
           <Field id="rule-effect" label="Effect">
-            <select
-              id="rule-effect"
-              className={SELECT_CLASS}
-              value={effect}
-              onChange={(e) => setEffect(e.target.value as AdjustmentEffect)}
+            <Select
+              value={String(effect ?? '')}
+              onValueChange={(nextValue) =>
+                setEffect(nextValue as AdjustmentEffect)
+              }
             >
-              <option value={AdjustmentEffect.DEDUCT}>
-                Deduct from the bill
-              </option>
-              <option value={AdjustmentEffect.ADD}>Add to the bill</option>
-            </select>
+              <SelectTrigger id="rule-effect" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={String(AdjustmentEffect.DEDUCT)}>
+                  Deduct from the bill
+                </SelectItem>
+                <SelectItem value={String(AdjustmentEffect.ADD)}>
+                  Add to the bill
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </Field>
           <div className="col-span-2">
             <Field id="rule-label" label="Label on the bill">
@@ -404,19 +426,24 @@ export function DeductionRuleDialog({
             </Field>
           </div>
           <Field id="rule-basis" label="Basis">
-            <select
-              id="rule-basis"
-              className={SELECT_CLASS}
-              value={basis}
-              onChange={(e) => setBasis(e.target.value as DeductionBasis)}
+            <Select
+              value={String(basis ?? '')}
+              onValueChange={(nextValue) =>
+                setBasis(nextValue as DeductionBasis)
+              }
             >
-              <option value={DeductionBasis.PERCENT}>
-                Percent of the bill
-              </option>
-              <option value={DeductionBasis.FIXED}>
-                Fixed amount per bill
-              </option>
-            </select>
+              <SelectTrigger id="rule-basis" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={String(DeductionBasis.PERCENT)}>
+                  Percent of the bill
+                </SelectItem>
+                <SelectItem value={String(DeductionBasis.FIXED)}>
+                  Fixed amount per bill
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </Field>
           {basis === DeductionBasis.PERCENT ? (
             <Field id="rule-rate" label="Percent">
@@ -555,39 +582,48 @@ export function RequirementDialog({
             </Field>
           </div>
           <Field id="req-type" label="Type">
-            <select
-              id="req-type"
-              className={SELECT_CLASS}
-              value={type}
-              onChange={(e) => setType(e.target.value as RequirementType)}
+            <Select
+              value={String(type ?? '')}
+              onValueChange={(nextValue) =>
+                setType(nextValue as RequirementType)
+              }
             >
-              {Object.values(RequirementType).map((t) => (
-                <option key={t} value={t}>
-                  {REQUIREMENT_TYPE_LABELS[t]}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="req-type" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.values(RequirementType).map((t) => (
+                  <SelectItem key={t} value={String(t)}>
+                    {REQUIREMENT_TYPE_LABELS[t]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Field>
           <Field id="req-status" label="Status">
-            <select
-              id="req-status"
-              className={SELECT_CLASS}
-              value={status}
-              onChange={(e) => setStatus(e.target.value as RequirementStatus)}
+            <Select
+              value={String(status ?? '')}
+              onValueChange={(nextValue) =>
+                setStatus(nextValue as RequirementStatus)
+              }
             >
-              {Object.values(RequirementStatus).map((s) => (
-                <option key={s} value={s}>
-                  {REQUIREMENT_STATUS_LABELS[s]}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="req-status" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.values(RequirementStatus).map((s) => (
+                  <SelectItem key={s} value={String(s)}>
+                    {REQUIREMENT_STATUS_LABELS[s]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Field>
           <Field id="req-due" label="Due date (optional)">
-            <Input
+            <DatePicker
               id="req-due"
-              type="date"
               value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
+              onChange={(next) => setDueDate(next)}
             />
           </Field>
           <label className="flex items-center gap-2 self-end pb-2 text-sm">

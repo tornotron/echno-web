@@ -1,9 +1,12 @@
 'use client';
 
+import { useRowSelection } from '@/hooks/use-row-selection';
+import { FolderKanban } from 'lucide-react';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/nav';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Checkbox } from '@/components/shadcn/checkbox';
@@ -18,11 +21,14 @@ import {
 } from '@/components/shadcn/select';
 import {
   Table,
+  TableSelectionBar,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import { Loader2, Package, BarChart3, Layers, Search } from 'lucide-react';
 import {
@@ -37,6 +43,7 @@ import { useProjects } from '@tornotron/echno-core/project/hooks';
 import type { LocationMaterialStock } from '@tornotron/echno-core/inventory-transactions/types';
 import { useCan } from '@/hooks/use-can';
 import { MATERIALS_READ_ACCESS } from '@/nav/access/roles';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
 
@@ -72,7 +79,6 @@ export function StorageLocationStockTab({
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const locationProjectId = locationStock?.projectId;
   const locationProjectName = projects.find(
@@ -105,22 +111,10 @@ export function StorageLocationStockTab({
 
   const hasActiveFilters = !!search || projectFilter !== 'all';
 
-  const isAllSelected =
-    paginatedMaterials.length > 0 &&
-    paginatedMaterials.every((m) => selectedIds.includes(m.materialId));
-  const isSomeSelected =
-    !isAllSelected &&
-    paginatedMaterials.some((m) => selectedIds.includes(m.materialId));
-
-  const handleSelectAll = (checked: boolean) => {
-    setSelectedIds(checked ? paginatedMaterials.map((m) => m.materialId) : []);
-  };
-
-  const handleSelectOne = (id: number, checked: boolean) => {
-    setSelectedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((x) => x !== id)
-    );
-  };
+  const selection = useRowSelection(
+    paginatedMaterials.map((row) => row.materialId),
+    JSON.stringify([projectFilter, page, perPage])
+  );
 
   if (isLoading) {
     return (
@@ -153,73 +147,40 @@ export function StorageLocationStockTab({
   return (
     <>
       {/* Summary strip */}
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Stock
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {locationStock.totalStock.toLocaleString()}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                <Package className="size-4 text-zinc-600 dark:text-zinc-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              units stored
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Value
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-                ₹{(locationStock.totalStockValue / 1000).toFixed(1)}K
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <BarChart3 className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              stock value
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Materials
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-green-600 dark:text-green-400">
-                {locationStock.materialStock.length}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <Layers className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              distinct materials
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Project</p>
-            <div className="flex items-center justify-between">
-              <p className="truncate text-sm font-bold tracking-tight text-orange-600 dark:text-orange-400">
-                {locationProjectName ?? '—'}
-              </p>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              associated project
-            </p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Total Stock"
+          value={locationStock.totalStock.toLocaleString()}
+          icon={Package}
+          hint="units stored"
+        />
+        <StatTile
+          label="Total Value"
+          value={formatRupeesShort(locationStock.totalStockValue)}
+          icon={BarChart3}
+          tone="blue"
+          hint="stock value"
+        />
+        <StatTile
+          label="Materials"
+          value={locationStock.materialStock.length}
+          icon={Layers}
+          tone="green"
+          hint="distinct materials"
+        />
+        <StatTile
+          label="Project"
+          value={
+            <span className="text-base">{locationProjectName ?? '—'}</span>
+          }
+          icon={FolderKanban}
+          hint="associated project"
+        />
+      </StatTileGrid>
 
       {/* Table */}
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-1">
+      <Card className="gap-0 overflow-hidden py-0">
+        <ListToolbar>
           <div className="relative w-full max-w-xs">
             <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
             <Input
@@ -229,6 +190,7 @@ export function StorageLocationStockTab({
                 setPage(1);
               }}
               placeholder="Search materials…"
+              aria-label="Search materials"
               className="h-8 pl-8 text-sm"
             />
           </div>
@@ -239,7 +201,7 @@ export function StorageLocationStockTab({
               setPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-40 text-xs">
+            <SelectTrigger size="sm" className="w-40">
               <SelectValue placeholder="All Projects" />
             </SelectTrigger>
             <SelectContent>
@@ -262,7 +224,7 @@ export function StorageLocationStockTab({
                 setPage(1);
               }}
             >
-              <SelectTrigger className="h-8 w-16 text-xs">
+              <SelectTrigger size="sm" className="w-20">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -274,20 +236,22 @@ export function StorageLocationStockTab({
               </SelectContent>
             </Select>
           </div>
-        </CardHeader>
+        </ListToolbar>
 
         {paginatedMaterials.length > 0 ? (
           <>
             <CardContent className="p-0">
               <Table>
+                <TableSelectionBar
+                  count={selection.selected.length}
+                  onClear={selection.clear}
+                />
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-12 pl-5">
                       <Checkbox
-                        checked={
-                          isSomeSelected ? 'indeterminate' : isAllSelected
-                        }
-                        onCheckedChange={handleSelectAll}
+                        {...selection.headerProps}
+
                         aria-label="Select all"
                       />
                     </TableHead>
@@ -325,10 +289,8 @@ export function StorageLocationStockTab({
                         onClick={(e) => e.stopPropagation()}
                       >
                         <Checkbox
-                          checked={selectedIds.includes(m.materialId)}
-                          onCheckedChange={(checked) =>
-                            handleSelectOne(m.materialId, checked as boolean)
-                          }
+                          {...selection.rowProps(m.materialId)}
+
                           aria-label={`Select ${m.materialName}`}
                         />
                       </TableCell>
@@ -356,7 +318,7 @@ export function StorageLocationStockTab({
                 </TableBody>
               </Table>
             </CardContent>
-            <div className="flex items-center justify-between border-t px-4 py-2">
+            <ListFooter>
               <span className="text-sm text-zinc-500">
                 {filteredMaterials.length === 0 ? 0 : startIndex + 1}–{endIndex}{' '}
                 of {filteredMaterials.length} material
@@ -367,10 +329,10 @@ export function StorageLocationStockTab({
                 totalPages={totalPages}
                 onPageChange={setPage}
               />
-            </div>
+            </ListFooter>
           </>
         ) : (
-          <CardContent>
+          <CardContent className="py-5">
             <Empty variant="default">
               <EmptyMedia variant="icon">
                 <Package className="size-6" />

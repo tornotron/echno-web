@@ -18,7 +18,6 @@ import {
   FolderOpen,
   Package,
   TrendingUp,
-  Loader2,
 } from 'lucide-react';
 import {
   STORAGE_LOCATION_TYPE_LABELS,
@@ -44,6 +43,7 @@ import {
   STORAGE_LOCATION_EDIT_ACCESS,
   STORAGE_LOCATION_READ_ACCESS,
 } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 function ViewLocationPageContent() {
   // Editing a location is the administrator's alone (echno-backend #853).
@@ -74,11 +74,7 @@ function ViewLocationPageContent() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="detail" />;
   }
 
   if (!location) {
@@ -103,7 +99,7 @@ function ViewLocationPageContent() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <PageHeader
         title={location.locationName}

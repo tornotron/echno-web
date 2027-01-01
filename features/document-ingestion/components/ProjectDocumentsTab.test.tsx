@@ -83,8 +83,7 @@ describe('ProjectDocumentsTab', () => {
     const screen = renderWithClient(
       createElement(ProjectDocumentsTab, { projectId: 7 })
     );
-    expect(await screen.findByText('Page 1 of 3')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Next page' }));
     await waitFor(() =>
       expect(ingest.listPackages.mock.calls).toContainEqual([
         { projectId: 7, page: 1, size: 20 },

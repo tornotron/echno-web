@@ -56,7 +56,7 @@ export function StatCard({
 
   return (
     <Card>
-      <CardHeader className="pb-3">
+      <CardHeader>
         <CardDescription>{label}</CardDescription>
       </CardHeader>
       <CardContent>

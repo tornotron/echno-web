@@ -142,10 +142,10 @@ export function TreeMap({
       headerAction={
         itemCount > 0 ? (
           <div className="flex items-center gap-1.5">
-            <Badge variant="outline" className="text-[10px]">
+            <Badge variant="outline" className="text-xs">
               {itemCount} items
             </Badge>
-            <Badge variant="secondary" className="text-[10px]">
+            <Badge variant="secondary" className="text-xs">
               Total {total.toLocaleString()}
             </Badge>
           </div>

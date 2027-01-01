@@ -46,7 +46,14 @@ export default function JournalEntriesPage() {
     <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Journal Entries"
-        description="Every posting on the general ledger. A posted entry cannot be edited; a wrong one is corrected by reversing it, which posts a second entry with the debits and credits swapped."
+        description="Every posting on the general ledger."
+        help={
+          <p>
+            A posted entry cannot be edited. A wrong one is corrected by
+            reversing it, which posts a second entry with the debits and credits
+            swapped.
+          </p>
+        }
       />
       <JournalEntriesView />
     </div>

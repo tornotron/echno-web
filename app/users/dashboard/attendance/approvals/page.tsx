@@ -14,6 +14,7 @@ import {
   type AttendanceDecision,
 } from '@/features/attendance/components/attendance-approval-queue';
 import { toast } from '@/lib/styles/toast-styles';
+import { HelpNote } from '@/components/common';
 
 /**
  * The away-from-site days waiting on the signed-in approver.
@@ -59,7 +60,16 @@ export default function AttendanceApprovalsPage() {
     <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Away-From-Site Approvals"
-        description="Days an employee marked from outside the site boundary and gave a reason for, waiting on your decision. Your own days are never here: somebody else decides those."
+        description="Days marked from outside the site boundary, waiting on your decision."
+        help={
+          <HelpNote subject="away-from-site approvals">
+            <p>
+              An employee who marks attendance from outside the site boundary
+              gives a reason for it, and the day waits here. Your own days are
+              never listed: somebody else decides those.
+            </p>
+          </HelpNote>
+        }
       />
 
       <AttendanceApprovalQueue

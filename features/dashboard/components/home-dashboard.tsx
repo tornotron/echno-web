@@ -34,13 +34,6 @@ import {
   Activity,
   Percent,
 } from 'lucide-react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/shadcn/card';
-import { Skeleton } from '@/components/shadcn/skeleton';
 import { PageSkeleton } from '@/components/common/page-skeleton';
 import { Button } from '@/components/shadcn/button';
 import {
@@ -78,6 +71,7 @@ import {
 } from '../lib/dashboard-metrics';
 import {
   BreakdownBars,
+  HeadlineMetric,
   MetricTile,
   WidgetCard,
   QueryState,
@@ -92,61 +86,12 @@ import {
 
 type TabKey = 'projects' | 'work' | 'finance' | 'people' | 'inventory';
 
-function StatCard({
-  title,
-  icon: Icon,
-  value,
-  note,
-  loading = false,
-  failed = false,
-}: {
-  title: string;
-  icon: typeof Users;
-  value: number;
-  note: React.ReactNode;
-  /** The count is still on its way: show a placeholder, never a zero. */
-  loading?: boolean;
-  /** The count's request failed: show a dash, never a zero. */
-  failed?: boolean;
-}) {
-  return (
-    <Card>
-      <CardHeader className="pb-2 sm:pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-medium sm:text-base">
-            {title}
-          </CardTitle>
-          <Icon className="h-4 w-4 text-amber-600" />
-        </div>
-      </CardHeader>
-      <CardContent>
-        {loading ? (
-          <div role="status" aria-label={`Loading ${title}`}>
-            <Skeleton className="h-8 w-16 sm:h-9" />
-            <Skeleton className="mt-2 h-4 w-24" />
-          </div>
-        ) : (
-          <>
-            <div className="text-2xl font-bold text-zinc-900 sm:text-3xl dark:text-zinc-100">
-              {failed ? '—' : value}
-            </div>
-            <p className="mt-1 text-xs text-zinc-600 sm:text-sm dark:text-zinc-400">
-              {failed ? 'could not load' : note}
-            </p>
-          </>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
 const PROJECT_STATUS_BADGE: Partial<Record<ProjectStatus, string>> = {
   [ProjectStatus.open]:
     'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
   [ProjectStatus.approved]:
     'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  [ProjectStatus.upcoming]:
-    'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  [ProjectStatus.upcoming]: 'bg-accent text-accent-foreground',
   [ProjectStatus.onHold]:
     'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
 };
@@ -228,97 +173,89 @@ export function HomeDashboard() {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* Mobile quick actions, visible only on small screens */}
-      <div className="grid grid-cols-4 gap-2 lg:hidden">
+    <div className="space-y-5 sm:space-y-7">
+      <nav
+        aria-label="Quick actions"
+        className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:hidden"
+      >
         {[
           {
             label: 'Attendance',
             icon: UserCheck,
             href: routes.attendance.href,
-            color: 'text-green-600',
-            bg: 'bg-green-50 dark:bg-green-900/20',
           },
           {
             label: 'Projects',
             icon: FolderKanban,
             href: routes.projects.href,
-            color: 'text-indigo-600',
-            bg: 'bg-indigo-50 dark:bg-indigo-500/10',
           },
           {
             label: 'Tasks',
             icon: ListTodo,
             href: routes.projects.allTasks,
-            color: 'text-indigo-600',
-            bg: 'bg-indigo-50 dark:bg-indigo-500/10',
           },
           {
             label: 'Chat',
             icon: MessageSquare,
             href: routes.chat.href,
-            color: 'text-purple-600',
-            bg: 'bg-purple-50 dark:bg-purple-900/20',
           },
-        ].map(({ label, icon: Icon, href, color, bg }) => (
+        ].map(({ label, icon: Icon, href }) => (
           <Link
             key={label}
             href={href}
-            className="flex flex-col items-center gap-2 rounded-xl border border-zinc-200 bg-white p-3 text-center transition-colors hover:border-indigo-300 active:scale-95 dark:border-zinc-800 dark:bg-zinc-900"
+            className="bg-card text-card-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-ring flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            <div
-              className={`flex h-10 w-10 items-center justify-center rounded-lg ${bg}`}
-            >
-              <Icon className={`h-5 w-5 ${color}`} />
-            </div>
-            <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
-              {label}
-            </span>
+            <Icon aria-hidden="true" className="text-primary size-4 shrink-0" />
+            {label}
           </Link>
         ))}
-      </div>
+      </nav>
 
-      {/* Headline counts */}
-      <div
-        className={`grid grid-cols-2 gap-3 sm:gap-4 ${finance ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
+      <section
+        aria-label="Organization overview"
+        className={`grid grid-cols-2 gap-2.5 sm:gap-4 ${finance ? 'xl:grid-cols-5' : 'lg:grid-cols-4'}`}
       >
-        <StatCard
-          title="Employees"
-          loading={employeesQuery.isLoading}
-          failed={employeesQuery.isError}
-          icon={Users}
-          value={employees.length}
-          note={
-            <>
-              <span className="text-green-600">
-                {employees.filter((e) => e.status === 'active').length}
-              </span>{' '}
-              active
-            </>
-          }
-        />
-        <StatCard
-          title="Projects"
+        <HeadlineMetric
+          label="Projects"
           loading={projectStatsQuery.isLoading}
           failed={projectStatsQuery.isError}
           icon={FolderKanban}
           value={projectFigures?.total ?? 0}
           note={
             <>
-              <span className="text-green-600">{counts.active}</span> active
+              <span className="text-card-foreground font-medium tabular-nums">
+                {counts.active}
+              </span>{' '}
+              active
             </>
           }
         />
-        <StatCard
-          title="Tasks"
+        <HeadlineMetric
+          label="Employees"
+          loading={employeesQuery.isLoading}
+          failed={employeesQuery.isError}
+          icon={Users}
+          value={employees.length}
+          note={
+            <>
+              <span className="text-card-foreground font-medium tabular-nums">
+                {employees.filter((e) => e.status === 'active').length}
+              </span>{' '}
+              active
+            </>
+          }
+        />
+        <HeadlineMetric
+          label="Tasks"
           loading={taskStatsQuery.isLoading}
           failed={taskStatsQuery.isError}
           icon={ClipboardList}
           value={activeTasks}
           note="active tasks"
         />
-        <StatCard
-          title="Open Issues"
+        <HeadlineMetric
+          tone={openIssues > 0 ? 'alert' : 'plain'}
+          label="Open issues"
           loading={issueStatsQuery.isLoading}
           failed={issueStatsQuery.isError}
           icon={TriangleAlert}
@@ -326,30 +263,136 @@ export function HomeDashboard() {
           note="require attention"
         />
         {finance ? <IncomeStatCard /> : null}
-      </div>
+      </section>
 
       <Tabs
         value={activeTab}
         onValueChange={(value: string) => setTab(value as TabKey)}
-        className="space-y-4"
+        className="gap-4"
       >
-        <TabsList className="flex h-auto w-full flex-wrap justify-start">
-          {tabs.map(({ key, label, icon: Icon }) => (
-            <TabsTrigger
-              key={key}
-              value={key}
-              className="flex items-center gap-2 py-2 sm:py-3"
-            >
-              <Icon className="h-4 w-4" />
-              <span>{label}</span>
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <div className="max-w-full overflow-x-auto border-b">
+          <TabsList
+            variant="line"
+            aria-label="Dashboard sections"
+            className="min-h-11 min-w-full justify-start gap-1 px-0 py-1"
+          >
+            {tabs.map(({ key, label, icon: Icon }) => (
+              <TabsTrigger
+                key={key}
+                value={key}
+                className="data-[state=active]:after:bg-primary flex-none shrink-0 group-data-[variant=line]/tabs-list:px-3 group-data-[variant=line]/tabs-list:py-2"
+              >
+                <Icon aria-hidden="true" className="size-4" />
+                <span>{label}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
 
-        <TabsContent value="projects" className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <TabsContent value="projects">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
             <WidgetCard
-              title="Projects by Status"
+              title="Recent projects"
+              description="Most recently created"
+              action={
+                <Button variant="ghost" size="sm" asChild>
+                  <Link href={routes.projects.allProjects.href}>
+                    View all <ArrowRight className="ml-1 h-4 w-4" />
+                  </Link>
+                </Button>
+              }
+            >
+              <QueryState
+                loading={projectsQuery.isLoading}
+                error={projectsQuery.isError}
+                what="projects"
+              >
+                {latestProjects.length > 0 ? (
+                  <ul className="divide-border divide-y">
+                    {latestProjects.map((project) => {
+                      const progress = Math.min(
+                        Math.max(Math.round(project.progress || 0), 0),
+                        100
+                      );
+                      return (
+                        <li key={project.id}>
+                          <Link
+                            href={
+                              routes.projects.allProjects.detail(project.id)
+                                .href
+                            }
+                            className="hover:bg-accent hover:text-accent-foreground focus-visible:outline-ring block rounded-lg p-3 transition-colors focus-visible:outline-2"
+                          >
+                            <div className="mb-2.5 flex items-start justify-between gap-3">
+                              <div className="min-w-0 flex-1">
+                                <div className="mb-1 flex flex-wrap items-center gap-2">
+                                  <h3 className="min-w-0 text-sm font-semibold break-words sm:text-base">
+                                    {project.projectName}
+                                  </h3>
+                                  <span
+                                    className={`rounded px-2 py-0.5 text-xs font-medium ${
+                                      PROJECT_STATUS_BADGE[project.status] ??
+                                      'bg-muted text-muted-foreground'
+                                    }`}
+                                  >
+                                    {getProjectStatusLabel(project.status)}
+                                  </span>
+                                </div>
+                                <p className="text-muted-foreground text-xs sm:text-sm">
+                                  {[project.projectCity, project.projectState]
+                                    .filter(Boolean)
+                                    .join(', ') || project.projectAddress}
+                                </p>
+                              </div>
+                              <div className="shrink-0 text-right">
+                                <div className="text-lg leading-none font-semibold tabular-nums">
+                                  {progress}%
+                                </div>
+                                <div className="text-muted-foreground text-xs">
+                                  complete
+                                </div>
+                              </div>
+                            </div>
+                            <div
+                              aria-hidden="true"
+                              className="bg-muted shadow-well h-2.5 w-full overflow-hidden rounded-full"
+                            >
+                              <div
+                                className="bg-primary h-full rounded-full"
+                                style={{ width: `${progress}%` }}
+                              />
+                            </div>
+                            <div className="text-muted-foreground mt-2 flex justify-between gap-2 text-xs">
+                              <span>
+                                {formatDateMedium(
+                                  project.startDate,
+                                  'No start date'
+                                )}
+                              </span>
+                              <span>
+                                {formatDateMedium(
+                                  project.endDate,
+                                  'No end date'
+                                )}
+                              </span>
+                            </div>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <WidgetEmpty
+                    icon={FolderKanban}
+                    title="No projects yet"
+                    description="Your newest projects will be listed here."
+                  />
+                )}
+              </QueryState>
+            </WidgetCard>
+
+            <WidgetCard
+              title="Projects by status"
               description="Every project in the organization"
             >
               <QueryState
@@ -369,13 +412,13 @@ export function HomeDashboard() {
               </QueryState>
             </WidgetCard>
 
-            <WidgetCard title="Project Metrics" description="Projects by stage">
+            <WidgetCard title="Project stages" className="lg:col-span-2">
               <QueryState
                 loading={projectStatsQuery.isLoading}
                 error={projectStatsQuery.isError}
                 what="projects"
               >
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <MetricTile
                     icon={CheckCircle2}
                     label="Active"
@@ -400,105 +443,12 @@ export function HomeDashboard() {
               </QueryState>
             </WidgetCard>
           </div>
-
-          <WidgetCard
-            title="Recent Projects"
-            description="Most recently created"
-            action={
-              <Button variant="ghost" size="sm" asChild>
-                <Link href={routes.projects.allProjects.href}>
-                  View all <ArrowRight className="ml-1 h-4 w-4" />
-                </Link>
-              </Button>
-            }
-          >
-            <QueryState
-              loading={projectsQuery.isLoading}
-              error={projectsQuery.isError}
-              what="projects"
-            >
-              {latestProjects.length > 0 ? (
-                <ul className="space-y-4">
-                  {latestProjects.map((project) => {
-                    const progress = Math.min(
-                      Math.max(Math.round(project.progress || 0), 0),
-                      100
-                    );
-                    return (
-                      <li key={project.id}>
-                        <Link
-                          href={
-                            routes.projects.allProjects.detail(project.id).href
-                          }
-                          className="block rounded-lg border border-zinc-200 p-4 transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700"
-                        >
-                          <div className="mb-3 flex items-start justify-between gap-4">
-                            <div className="min-w-0 flex-1">
-                              <div className="mb-1 flex flex-wrap items-center gap-2">
-                                <h4 className="truncate text-sm font-semibold text-zinc-900 sm:text-base dark:text-zinc-100">
-                                  {project.projectName}
-                                </h4>
-                                <span
-                                  className={`rounded px-2 py-0.5 text-xs font-medium ${
-                                    PROJECT_STATUS_BADGE[project.status] ??
-                                    'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400'
-                                  }`}
-                                >
-                                  {getProjectStatusLabel(project.status)}
-                                </span>
-                              </div>
-                              <p className="text-xs text-zinc-600 sm:text-sm dark:text-zinc-400">
-                                {[project.projectCity, project.projectState]
-                                  .filter(Boolean)
-                                  .join(', ') || project.projectAddress}
-                              </p>
-                            </div>
-                            <div className="text-right">
-                              <div className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-                                {progress}%
-                              </div>
-                              <div className="text-xs text-zinc-600 dark:text-zinc-400">
-                                complete
-                              </div>
-                            </div>
-                          </div>
-                          <div className="h-2 w-full rounded-full bg-zinc-200 dark:bg-zinc-800">
-                            <div
-                              className="h-2 rounded-full bg-green-600"
-                              style={{ width: `${progress}%` }}
-                            />
-                          </div>
-                          <div className="mt-2 flex justify-between text-xs text-zinc-500">
-                            <span>
-                              {formatDateMedium(
-                                project.startDate,
-                                'No start date'
-                              )}
-                            </span>
-                            <span>
-                              {formatDateMedium(project.endDate, 'No end date')}
-                            </span>
-                          </div>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <WidgetEmpty
-                  icon={FolderKanban}
-                  title="No projects yet"
-                  description="Your newest projects will be listed here."
-                />
-              )}
-            </QueryState>
-          </WidgetCard>
         </TabsContent>
 
         <TabsContent value="work" className="space-y-4">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <WidgetCard
-              title="Tasks by Status"
+              title="Tasks by status"
               description="Every task in the organization"
             >
               <QueryState
@@ -519,7 +469,7 @@ export function HomeDashboard() {
             </WidgetCard>
 
             <WidgetCard
-              title="Open Issues by Priority"
+              title="Open issues by priority"
               description="Issues not yet resolved"
             >
               <QueryState
@@ -544,7 +494,7 @@ export function HomeDashboard() {
             </WidgetCard>
 
             <WidgetCard
-              title="Needs Attention"
+              title="Needs attention"
               description="Overdue tasks and open high-priority issues"
             >
               <QueryState
@@ -553,22 +503,30 @@ export function HomeDashboard() {
                 what="tasks and issues"
               >
                 {attention.length > 0 ? (
-                  <ul className="space-y-3">
+                  <ul className="divide-border divide-y">
                     {attention.map((item) => (
                       <li
                         key={`${item.kind}-${item.id}`}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
+                        className="flex items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                          <p className="text-card-foreground truncate text-sm font-medium">
                             {item.title}
                           </p>
-                          <p className="text-xs text-zinc-500">{item.reason}</p>
+                          <p className="text-muted-foreground text-xs">
+                            {item.reason}
+                          </p>
                         </div>
                         {item.kind === 'task' ? (
-                          <ListTodo className="h-4 w-4 shrink-0 text-amber-600" />
+                          <ListTodo
+                            aria-hidden="true"
+                            className="text-primary size-4 shrink-0"
+                          />
                         ) : (
-                          <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
+                          <AlertCircle
+                            aria-hidden="true"
+                            className="text-destructive size-4 shrink-0"
+                          />
                         )}
                       </li>
                     ))}
@@ -584,7 +542,7 @@ export function HomeDashboard() {
             </WidgetCard>
 
             <WidgetCard
-              title="Task & Issue Metrics"
+              title="Task and issue metrics"
               description="Across all projects"
             >
               <QueryState

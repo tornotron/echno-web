@@ -76,7 +76,7 @@ export function ImportSummaryDialog({
                   {summary.errors.length} row
                   {summary.errors.length === 1 ? '' : 's'} skipped
                 </p>
-                <ul className="bg-muted/40 max-h-48 space-y-1 overflow-y-auto rounded-md border p-3 text-sm">
+                <ul className="bg-muted/40 max-h-48 space-y-1 overflow-y-auto rounded-lg border p-3 text-sm">
                   {summary.errors.map((error, index) => (
                     <li
                       key={index}

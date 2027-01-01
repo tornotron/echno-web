@@ -17,7 +17,6 @@ import {
 import {
   expenseBreakdown,
   formatRupeesFull,
-  formatRupeesShort,
   itemsNeedingAttention,
   leaveDaysByType,
   openIssuesByPriority,
@@ -29,6 +28,7 @@ import {
   taskIssueMetrics,
   tasksByStatus,
 } from './dashboard-metrics';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 const project = (id: number, status: ProjectStatus, createdAt?: string) =>
   ({

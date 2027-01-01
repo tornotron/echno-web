@@ -6,7 +6,7 @@ import { getErrorMessage } from '@tornotron/echno-core';
 import { useBillingProject } from '@tornotron/echno-core/contract-billing/hooks';
 import { PageHeader } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
-import { Card, CardContent } from '@/components/shadcn/card';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import {
   Empty,
   EmptyDescription,
@@ -83,20 +83,17 @@ export function ProjectBillingView({ projectId }: { projectId: number }) {
           </Button>
         }
       />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <StatTileGrid>
         {figures.map((figure) => (
-          <Card key={figure.label} className="gap-1 py-3">
-            <CardContent className="px-4">
-              <p className="text-muted-foreground text-xs">{figure.label}</p>
-              <p className="truncate text-lg font-semibold">{figure.value}</p>
-              {figure.hint && (
-                <p className="text-muted-foreground text-xs">{figure.hint}</p>
-              )}
-            </CardContent>
-          </Card>
+          <StatTile
+            key={figure.label}
+            label={figure.label}
+            value={figure.value}
+            hint={figure.hint}
+          />
         ))}
-      </div>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      </StatTileGrid>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <ContractsTable projectId={projectId} />
         <div className="space-y-4">
           <PaymentAuthorizerCard projectId={projectId} />

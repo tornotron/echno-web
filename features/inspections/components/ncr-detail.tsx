@@ -24,7 +24,7 @@ import { useEmployeeLookup } from '@tornotron/echno-core/employee/hooks';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Card } from '@/components/shadcn/card';
-import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Separator } from '@/components/shadcn/separator';
 import { Skeleton } from '@/components/shadcn/skeleton';
@@ -237,7 +237,7 @@ export function NcrDetail({ ncrId }: { ncrId: string }) {
           </DetailFieldGrid>
         </DetailSummary>
 
-        <StatTileGrid className="lg:grid-cols-3 xl:grid-cols-3">
+        <StatTileGrid>
           {daysLeft !== undefined && (
             <StatTile
               label={daysLeft < 0 ? 'Days Overdue' : 'Days to Target'}
@@ -269,7 +269,7 @@ export function NcrDetail({ ncrId }: { ncrId: string }) {
         </section>
 
         {/* ── Source inspection ───────────────────────────────────────────── */}
-        <Card variant="panel" className="p-3">
+        <Card variant="panel" className="p-5">
           <GatedLink
             config={INSPECTION_READ_ACCESS}
             href={routes.inspections.detail(ncr.inspectionId).href}
@@ -421,7 +421,7 @@ function NcrActions({ ncr }: { ncr: Ncr }) {
   };
 
   return (
-    <Card className="gap-3 p-4">
+    <Card className="gap-3 p-5">
       <h3 className="text-sm font-semibold">Actions</h3>
 
       <div className="flex flex-wrap gap-2">
@@ -523,11 +523,10 @@ function AssignDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="ncr-assign-target">Target date</Label>
-            <Input
+            <DatePicker
               id="ncr-assign-target"
-              type="date"
               value={targetDate}
-              onChange={(event) => setTargetDate(event.target.value)}
+              onChange={(next) => setTargetDate(next)}
             />
           </div>
         </div>

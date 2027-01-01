@@ -96,7 +96,7 @@ function EditLocationPageContent() {
   if (isLoading) {
     return (
       <Card>
-        <CardContent className="py-12 text-center">
+        <CardContent className="py-8 text-center">
           <p className="text-muted-foreground">Loading...</p>
         </CardContent>
       </Card>
@@ -132,7 +132,6 @@ function EditLocationPageContent() {
           sticky
           title="Edit Location"
           description="Update the location information"
-          avatar={<MapPin className="h-6 w-6" />}
           actions={
             <>
               {canDelete && (

@@ -27,6 +27,7 @@ import {
 import { UpdateMaterialRequest } from '@tornotron/echno-core/materials/types';
 import { AccessGate } from '@/components/common/access-gate';
 import { MATERIALS_EDIT_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 function EditMaterialPageContent({
   params,
@@ -41,11 +42,7 @@ function EditMaterialPageContent({
   const { mutate: updateMaterial, isPending } = useUpdateMaterial();
 
   if (isLoading) {
-    return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="form" />;
   }
 
   if (!material) {

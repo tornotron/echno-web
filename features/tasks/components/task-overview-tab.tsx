@@ -172,17 +172,17 @@ export function TaskOverviewTab({
               icon={Tag}
               className="sm:col-span-2 lg:col-span-3"
             >
-              <div className="flex items-start gap-3 rounded-lg border border-zinc-200 bg-linear-to-br from-zinc-50 to-zinc-100 p-4 transition-all hover:shadow-md dark:border-zinc-700 dark:from-zinc-800 dark:to-zinc-900">
+              <div className="bg-card flex items-start gap-3 rounded-lg border p-4">
                 {task.category.image ? (
                   <Image
                     src={task.category.image}
                     alt={task.category.name}
                     width={48}
                     height={48}
-                    className="h-12 w-12 rounded-md object-cover"
+                    className="h-12 w-12 rounded-lg object-cover"
                   />
                 ) : (
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-linear-to-br from-blue-500 to-blue-600 text-lg font-bold text-white shadow-sm">
+                  <div className="bg-accent text-accent-foreground flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-lg font-bold">
                     {task.category.icon}
                   </div>
                 )}
@@ -218,7 +218,7 @@ export function TaskOverviewTab({
         </DetailFieldGrid>
       </DetailSummary>
 
-      <StatTileGrid className="xl:grid-cols-5">
+      <StatTileGrid>
         <StatTile
           label="Progress"
           icon={TrendingUp}
@@ -261,7 +261,7 @@ export function TaskOverviewTab({
         />
       </StatTileGrid>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Main content */}
         <div className="space-y-6 lg:col-span-2">
           {/* Description */}

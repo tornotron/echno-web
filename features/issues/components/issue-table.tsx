@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRowSelection } from '@/hooks/use-row-selection';
+import { hueBadge } from '@/lib/styles/hue-badge';
 import { useRouter } from 'next/navigation';
 import { Pagination } from '@/components/common';
 import { Badge } from '@/components/shadcn/badge';
@@ -16,11 +17,13 @@ import {
 } from '@/components/shadcn/select';
 import {
   Table,
+  TableSelectionBar,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  ListFooter,
 } from '@/components/shadcn/table';
 import { AlertCircle, Calendar, Plus, Search } from 'lucide-react';
 import {
@@ -183,23 +186,16 @@ export function IssueTable({
   const issueHref = (issueId: number) =>
     routes.projects.allProjects.detail(projectId).issues.detail(issueId).href;
 
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
-
-  const isAllSelected =
-    paginatedIssues.length > 0 &&
-    paginatedIssues.every((i) => selectedIds.includes(i.id));
-  const isSomeSelected =
-    !isAllSelected && paginatedIssues.some((i) => selectedIds.includes(i.id));
-
-  const handleSelectAll = (checked: boolean) => {
-    setSelectedIds(checked ? paginatedIssues.map((i) => i.id) : []);
-  };
-
-  const handleSelectOne = (id: number, checked: boolean) => {
-    setSelectedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((x) => x !== id)
-    );
-  };
+  const selection = useRowSelection(
+    paginatedIssues.map((row) => row.id),
+    JSON.stringify([
+      startIndex,
+      itemsPerPage,
+      searchValue,
+      statusFilter,
+      projectFilter,
+    ])
+  );
 
   const statusSelect = (compact?: boolean) => (
     <Select value={statusFilter} onValueChange={onStatusChange}>
@@ -256,10 +252,8 @@ export function IssueTable({
     >
       <TableCell className="pl-5" onClick={(e) => e.stopPropagation()}>
         <Checkbox
-          checked={selectedIds.includes(issue.id)}
-          onCheckedChange={(checked) =>
-            handleSelectOne(issue.id, checked as boolean)
-          }
+          {...selection.rowProps(issue.id)}
+
           aria-label={`Select ${issue.title}`}
         />
       </TableCell>
@@ -286,11 +280,7 @@ export function IssueTable({
       {/* Type badge */}
       <TableCell>
         <Badge
-          style={{
-            backgroundColor: `${getIssueTypeColor(issue.type)}20`,
-            borderColor: getIssueTypeColor(issue.type),
-            color: getIssueTypeColor(issue.type),
-          }}
+          style={hueBadge(getIssueTypeColor(issue.type))}
           variant="outline"
         >
           {getIssueTypeLabel(issue.type)}
@@ -303,11 +293,7 @@ export function IssueTable({
       <TableCell>
         {issue.priority ? (
           <Badge
-            style={{
-              backgroundColor: `${getIssuePriorityColor(issue.priority)}20`,
-              borderColor: getIssuePriorityColor(issue.priority),
-              color: getIssuePriorityColor(issue.priority),
-            }}
+            style={hueBadge(getIssuePriorityColor(issue.priority))}
             variant="outline"
           >
             {getIssuePriorityLabel(issue.priority)}
@@ -384,14 +370,14 @@ export function IssueTable({
   return (
     <>
       {/* ── Desktop (md+) ──────────────────────────────────────────────── */}
-      <Card className="hidden md:block">
-        <CardHeader className="flex flex-row items-center gap-3 border-b px-4 py-1">
+      <Card className="hidden gap-0 overflow-hidden py-0 md:block">
+        <CardHeader className="flex flex-row items-center gap-3 border-b py-3">
           {projects && onProjectChange && (
             <Select
               value={projectFilter ?? 'all'}
               onValueChange={onProjectChange}
             >
-              <SelectTrigger className="h-8 w-[180px] text-xs">
+              <SelectTrigger size="sm" className="w-[180px]">
                 <SelectValue placeholder="All Projects" />
               </SelectTrigger>
               <SelectContent>
@@ -411,6 +397,7 @@ export function IssueTable({
               value={searchValue}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search issues…"
+              aria-label="Search issues"
               className="h-8 pl-8 text-sm"
             />
           </div>
@@ -426,7 +413,7 @@ export function IssueTable({
               value={itemsPerPage.toString()}
               onValueChange={(v) => onItemsPerPageChange(Number(v))}
             >
-              <SelectTrigger className="h-8 w-16 text-xs">
+              <SelectTrigger size="sm" className="w-20">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -444,14 +431,16 @@ export function IssueTable({
           <>
             <CardContent className="p-0">
               <Table>
+                <TableSelectionBar
+                  count={selection.selected.length}
+                  onClear={selection.clear}
+                />
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-12 pl-5">
                       <Checkbox
-                        checked={
-                          isSomeSelected ? 'indeterminate' : isAllSelected
-                        }
-                        onCheckedChange={handleSelectAll}
+                        {...selection.headerProps}
+
                         aria-label="Select all"
                       />
                     </TableHead>
@@ -467,7 +456,7 @@ export function IssueTable({
                 <TableBody>{issueRows}</TableBody>
               </Table>
             </CardContent>
-            <div className="flex items-center justify-between border-t px-4 py-2">
+            <ListFooter>
               <span className="text-sm text-zinc-500">
                 {filteredIssuesCount === 0 ? 0 : startIndex + 1}–{endIndex} of{' '}
                 {filteredIssuesCount} issues
@@ -477,10 +466,10 @@ export function IssueTable({
                 totalPages={totalPages}
                 onPageChange={onPageChange}
               />
-            </div>
+            </ListFooter>
           </>
         ) : (
-          <CardContent>
+          <CardContent className="py-5">
             <Empty variant="inline">
               <EmptyMedia variant="icon">
                 <AlertCircle className="size-6" />
@@ -518,7 +507,7 @@ export function IssueTable({
               value={projectFilter ?? 'all'}
               onValueChange={onProjectChange}
             >
-              <SelectTrigger className="h-8 w-full text-xs">
+              <SelectTrigger size="sm" className="w-full">
                 <SelectValue placeholder="All Projects" />
               </SelectTrigger>
               <SelectContent>
@@ -537,6 +526,7 @@ export function IssueTable({
               value={searchValue}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search issues…"
+              aria-label="Search issues"
               className="h-8 pl-8 text-sm"
             />
           </div>
@@ -555,7 +545,7 @@ export function IssueTable({
                   onMouseEnter={() => prefetchIssue(issue.id)}
                   onFocus={() => prefetchIssue(issue.id)}
                 >
-                  <CardContent className="p-4">
+                  <CardContent>
                     <div className="mb-1 flex items-start justify-between gap-2">
                       <p className="text-sm leading-snug font-medium text-zinc-900 dark:text-zinc-100">
                         {issue.title}
@@ -575,11 +565,7 @@ export function IssueTable({
 
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                       <Badge
-                        style={{
-                          backgroundColor: `${getIssueTypeColor(issue.type)}20`,
-                          borderColor: getIssueTypeColor(issue.type),
-                          color: getIssueTypeColor(issue.type),
-                        }}
+                        style={hueBadge(getIssueTypeColor(issue.type))}
                         variant="outline"
                         className="text-xs"
                       >
@@ -588,11 +574,9 @@ export function IssueTable({
 
                       {issue.priority && (
                         <Badge
-                          style={{
-                            backgroundColor: `${getIssuePriorityColor(issue.priority)}20`,
-                            borderColor: getIssuePriorityColor(issue.priority),
-                            color: getIssuePriorityColor(issue.priority),
-                          }}
+                          style={hueBadge(
+                            getIssuePriorityColor(issue.priority)
+                          )}
                           variant="outline"
                           className="text-xs"
                         >

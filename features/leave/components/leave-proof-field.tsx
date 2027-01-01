@@ -58,7 +58,7 @@ export function LeaveProofField({
 
   return (
     <div
-      className={`space-y-2 rounded-md border p-3 ${missing ? 'border-amber-500' : ''}`}
+      className={`space-y-2 rounded-lg border p-3 ${missing ? 'border-amber-500' : ''}`}
     >
       <Label htmlFor="leave-proof" className="flex items-center gap-2">
         <Paperclip className="h-4 w-4" />

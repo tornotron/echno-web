@@ -26,11 +26,11 @@ interface LeaveOverviewProps {
 }
 
 const STATUS_SEGMENTS = [
-  { status: LeaveStatus.APPROVED, color: '#10b981' },
-  { status: LeaveStatus.PENDING_APPROVAL, color: '#f59e0b' },
-  { status: LeaveStatus.REJECTED, color: '#ef4444' },
-  { status: LeaveStatus.CANCELLED, color: '#f97316' },
-  { status: LeaveStatus.WITHDRAWN, color: '#71717a' },
+  { status: LeaveStatus.APPROVED, color: 'var(--chart-positive)' },
+  { status: LeaveStatus.PENDING_APPROVAL, color: 'var(--chart-caution)' },
+  { status: LeaveStatus.REJECTED, color: 'var(--chart-negative)' },
+  { status: LeaveStatus.CANCELLED, color: 'var(--chart-2)' },
+  { status: LeaveStatus.WITHDRAWN, color: 'var(--chart-neutral)' },
 ];
 
 const QUICK_ACTIONS = [
@@ -129,7 +129,7 @@ export function LeaveOverview({ requests, policies }: LeaveOverviewProps) {
   const activePolicies = policies.filter((p) => p.isActive).length;
 
   return (
-    <Card className="gap-0 p-6">
+    <Card className="gap-0 p-5">
       <div className="divide-border grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {/* Column 1 — Status breakdown bar */}
         <div className="flex flex-col justify-center gap-4 py-6 sm:py-0 sm:pr-8">
@@ -251,7 +251,7 @@ export function LeaveOverview({ requests, policies }: LeaveOverviewProps) {
               <Link
                 key={action.label}
                 href={action.href}
-                className="group hover:bg-muted/60 flex items-center gap-2.5 rounded-md px-3 py-2.5 transition-colors"
+                className="group hover:bg-muted/60 flex items-center gap-2.5 rounded-lg px-3 py-2.5 transition-colors"
               >
                 <action.icon className="size-4 shrink-0 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
                 <span className="flex-1 text-sm text-zinc-700 dark:text-zinc-300">

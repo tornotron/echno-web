@@ -114,7 +114,7 @@ export function EncashableState({
 }) {
   const reached = available >= settings.encashmentThreshold;
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <div className="rounded-lg border p-3">
         <p className="text-muted-foreground text-xs">Available balance</p>
         <p className="text-2xl font-bold">{formatDayFigure(available)} days</p>
@@ -327,7 +327,7 @@ export function EncashmentRequestForm({
           <AlertDescription>{eligibility.reason}</AlertDescription>
         </Alert>
       )}
-      <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[10rem_1fr]">
         <div className="space-y-1">
           <Label htmlFor="encash-days" className="text-xs">
             Days

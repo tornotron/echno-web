@@ -227,7 +227,7 @@ export function IssueOverviewTab({
         </DetailFieldGrid>
       </DetailSummary>
 
-      <StatTileGrid className="xl:grid-cols-4">
+      <StatTileGrid>
         {isLive && (
           <StatTile
             label="Days Open"
@@ -254,7 +254,7 @@ export function IssueOverviewTab({
         />
       </StatTileGrid>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Main content */}
         <div className="space-y-6 lg:col-span-2">
           {/* Description */}
@@ -508,7 +508,7 @@ export function IssueOverviewTab({
                   }
                 >
                   <div className="flex items-center gap-3 rounded-lg border border-zinc-200 p-3 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/50">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-100 dark:bg-blue-900/30">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30">
                       <ListTodo className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -553,6 +553,7 @@ export function IssueOverviewTab({
               <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
               <Input
                 placeholder="Search members..."
+                aria-label="Search members"
                 value={assignSearch}
                 onChange={(e) => setAssignSearch(e.target.value)}
                 className="pl-9"

@@ -110,7 +110,7 @@ function SheetPanel({
   const read = sheet.status === 'EXTRACTED' && sheet.summary;
 
   return (
-    <section className="flex flex-col gap-3 rounded-md border p-4">
+    <section className="flex flex-col gap-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-center gap-2">
         <h4 className="font-medium">
           {pdf ? sheet.sheetName : `Sheet ${sheet.sheetName}`}

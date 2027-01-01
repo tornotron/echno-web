@@ -103,7 +103,7 @@ export function TitleBlockCrop({ drawing }: { drawing: DrawingEntry }) {
     <img
       src={data.url}
       alt={`Title block of drawing ${drawing.drawingNumber}`}
-      className="max-h-64 w-full rounded-md border object-contain"
+      className="max-h-64 w-full rounded-lg border object-contain"
     />
   );
 }
@@ -117,7 +117,7 @@ function DrawingDetail({ drawing }: { drawing: DrawingEntry }) {
   const revisions = useDrawingRevisions(drawing.id);
   return (
     <div
-      className="flex flex-col gap-3 rounded-md border p-3"
+      className="flex flex-col gap-3 rounded-lg border p-3"
       data-testid="drawing-detail"
     >
       <p className="text-sm font-medium">
@@ -193,7 +193,7 @@ export function DrawingsList({ packageId }: { packageId: string }) {
         </p>
       )}
       {rows.length > 0 && (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <RegisterTable
             headers={[
               'Number',

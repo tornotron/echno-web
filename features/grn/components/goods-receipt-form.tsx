@@ -11,6 +11,7 @@ import {
 } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -347,16 +348,15 @@ export function GoodsReceiptForm({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="receivedOn">
                 Received On <span className="text-red-500">*</span>
               </Label>
-              <Input
+              <DatePicker
                 id="receivedOn"
-                type="date"
                 value={form.receivedOn}
-                onChange={(e) => setField('receivedOn', e.target.value)}
+                onChange={(next) => setField('receivedOn', next)}
                 className={errors.receivedOn ? 'border-red-500' : ''}
               />
               {errors.receivedOn && (
@@ -462,7 +462,7 @@ export function GoodsReceiptForm({
                   setField('storageLocationId', v === 'none' ? 0 : Number(v))
                 }
               >
-                <SelectTrigger id="storageLocationId">
+                <SelectTrigger id="storageLocationId" className="w-full">
                   <SelectValue placeholder="None" />
                 </SelectTrigger>
                 <SelectContent>
@@ -518,6 +518,7 @@ export function GoodsReceiptForm({
               <Input
                 id="invoiceAmount"
                 type="number"
+                prefix="₹"
                 min="0"
                 step="0.01"
                 value={form.invoiceAmount}
@@ -547,7 +548,7 @@ export function GoodsReceiptForm({
       </Card>
 
       {/* Received Items */}
-      <Card>
+      <Card className="pb-0">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Package className="h-5 w-5" />
@@ -644,6 +645,7 @@ export function GoodsReceiptForm({
                         ) : (
                           <>
                             <Input
+                              aria-label={`Ordered quantity, row ${index + 1}`}
                               type="number"
                               min="0"
                               step="1"
@@ -689,6 +691,7 @@ export function GoodsReceiptForm({
 
                       <TableCell>
                         <Input
+                          aria-label={`Received quantity, row ${index + 1}`}
                           type="number"
                           min="0"
                           step="1"
@@ -716,7 +719,9 @@ export function GoodsReceiptForm({
 
                       <TableCell>
                         <Input
+                          aria-label={`Unit cost, row ${index + 1}`}
                           type="number"
+                          prefix="₹"
                           min="0"
                           step="0.01"
                           value={item.unitCost || ''}
@@ -742,6 +747,7 @@ export function GoodsReceiptForm({
                         <div className="flex items-center gap-1">
                           {index === items.length - 1 && (
                             <Button
+                              aria-label="Add item"
                               type="button"
                               variant="ghost"
                               size="sm"
@@ -752,6 +758,7 @@ export function GoodsReceiptForm({
                             </Button>
                           )}
                           <Button
+                            aria-label="Remove item"
                             type="button"
                             variant="ghost"
                             size="sm"

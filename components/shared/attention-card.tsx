@@ -68,7 +68,7 @@ export function AttentionCard({
               <li key={key}>
                 <Link
                   href={href}
-                  className="hover:bg-muted/60 flex items-start gap-2.5 rounded-md px-2 py-2 transition-colors"
+                  className="hover:bg-muted/60 flex items-start gap-2.5 rounded-lg px-2 py-2 transition-colors"
                 >
                   <Icon
                     className={cn(

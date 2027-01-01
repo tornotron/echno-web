@@ -1,5 +1,6 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import MarkAttendanceDialog from './mark-attendance-dialog';
@@ -35,6 +36,7 @@ import {
   getAttendanceStatusColor,
 } from '@tornotron/echno-core/attendance/types';
 import { format, subDays } from 'date-fns';
+import { EmptyState } from '@/components/common';
 
 // ─── Status badge helper ──────────────────────────────────────────────────────
 
@@ -145,76 +147,38 @@ export function EmployeeDashboard() {
       )}
 
       {/* Stats overview */}
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Present Days
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-                {summary?.presentDays ?? '—'}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <CheckCircle className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              this month ({format(today, 'MMMM')})
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Absent Days
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-red-600 dark:text-red-400">
-                {summary?.absentDays ?? '—'}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-red-50 dark:bg-red-950/30">
-                <XCircle className="size-4 text-red-600 dark:text-red-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              this month
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Late Arrivals
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
-                {summary?.lateDays ?? '—'}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                <AlertCircle className="size-4 text-yellow-600 dark:text-yellow-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              this month
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Avg Work Hours
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-                {summary ? `${summary.averageWorkHours.toFixed(1)}h` : '—'}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <TrendingUp className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              per working day
-            </p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Present Days"
+          value={summary?.presentDays ?? '—'}
+          icon={CheckCircle}
+          tone="green"
+          hint={<>this month ({format(today, 'MMMM')})</>}
+        />
+        <StatTile
+          label="Absent Days"
+          value={summary?.absentDays ?? '—'}
+          icon={XCircle}
+          tone="red"
+          hint="this month"
+        />
+        <StatTile
+          label="Late Arrivals"
+          value={summary?.lateDays ?? '—'}
+          icon={AlertCircle}
+          tone="amber"
+          hint="this month"
+        />
+        <StatTile
+          label="Avg Work Hours"
+          value={summary ? `${summary.averageWorkHours.toFixed(1)}h` : '—'}
+          icon={TrendingUp}
+          tone="blue"
+          hint="per working day"
+        />
+      </StatTileGrid>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Main column */}
         <div className="space-y-6 lg:col-span-2">
           {/* Today's status */}
@@ -309,22 +273,24 @@ export function EmployeeDashboard() {
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center py-6 text-center">
-                  <Clock className="text-muted-foreground mb-3 h-10 w-10" />
-                  <p className="text-muted-foreground mb-4 text-sm">
-                    No attendance record for today
-                  </p>
-                  <Button onClick={() => setMarkDialogOpen(true)}>
-                    <UserCheck className="mr-2 h-4 w-4" />
-                    Mark Attendance
-                  </Button>
-                </div>
+                <EmptyState
+                  size="compact"
+                  icon={Clock}
+                  title="Not marked yet today"
+                  description="Mark your attendance when you reach the site."
+                  action={
+                    <Button onClick={() => setMarkDialogOpen(true)}>
+                      <UserCheck className="h-4 w-4" />
+                      Mark Attendance
+                    </Button>
+                  }
+                />
               )}
             </CardContent>
           </Card>
 
           {/* Recent Records */}
-          <Card>
+          <Card className="pb-0">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle>Last 14 Days</CardTitle>

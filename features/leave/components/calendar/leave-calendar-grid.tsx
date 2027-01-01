@@ -44,6 +44,7 @@ import {
 } from '@/components/shadcn/dialog';
 import { LeaveCalendarEntry } from '@tornotron/echno-core/leave/types';
 import { Tabs, TabsList, TabsTrigger } from '@/components/shadcn/tabs';
+import { EmptyState } from '@/components/common';
 
 export type CalendarView = 'month' | 'week' | 'day';
 
@@ -99,6 +100,7 @@ export function LeaveCalendarGrid({
             {/* Navigation */}
             <div className="flex items-center gap-2">
               <Button
+                aria-label="Previous period"
                 variant="outline"
                 size="icon"
                 onClick={() => {
@@ -123,6 +125,7 @@ export function LeaveCalendarGrid({
               </Button>
 
               <Button
+                aria-label="Next period"
                 variant="outline"
                 size="icon"
                 onClick={() => {
@@ -211,7 +214,7 @@ export function LeaveCalendarGrid({
             ) : (
               selectedDateEntries.map((entry, index) => (
                 <Card key={index}>
-                  <CardContent className="p-4">
+                  <CardContent>
                     <div className="flex items-start justify-between">
                       <div className="space-y-1">
                         <p className="font-semibold">{entry.employeeName}</p>
@@ -422,10 +425,7 @@ function DayView({
 }) {
   if (entries.length === 0) {
     return (
-      <div className="text-muted-foreground py-12 text-center">
-        <CalendarIcon className="mx-auto mb-4 h-12 w-12 opacity-20" />
-        <p>No employees on leave on this date</p>
-      </div>
+      <EmptyState icon={CalendarIcon} title="Nobody is on leave on this date" />
     );
   }
 
@@ -433,7 +433,7 @@ function DayView({
     <div className="space-y-3">
       {entries.map((entry, index) => (
         <Card key={index}>
-          <CardContent className="p-4">
+          <CardContent>
             <div className="flex items-start justify-between">
               <div className="space-y-1">
                 <p className="text-lg font-semibold">{entry.employeeName}</p>

@@ -139,7 +139,7 @@ function RoomItem({
         <div className="flex items-center justify-between gap-1">
           <span className="truncate text-sm font-medium">{displayName}</span>
           {timeLabel && (
-            <span className="text-muted-foreground shrink-0 text-[10px]">
+            <span className="text-muted-foreground shrink-0 text-xs">
               {timeLabel}
             </span>
           )}
@@ -148,7 +148,7 @@ function RoomItem({
       </div>
 
       {room.unreadCount > 0 && (
-        <Badge className="mt-0.5 ml-1 h-5 min-w-5 shrink-0 rounded-full px-1.5 text-[10px]">
+        <Badge className="mt-0.5 ml-1 h-5 min-w-5 shrink-0 rounded-full px-1.5 text-xs">
           {room.unreadCount > 99 ? '99+' : room.unreadCount}
         </Badge>
       )}
@@ -232,6 +232,7 @@ export function ChatSidebar({ onRoomSelect }: ChatSidebarProps) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search rooms…"
+            aria-label="Search rooms"
             className="h-8 pl-8 text-xs"
           />
         </div>
@@ -248,8 +249,8 @@ export function ChatSidebar({ onRoomSelect }: ChatSidebarProps) {
               >
                 <div className="bg-muted h-8 w-8 shrink-0 rounded-full" />
                 <div className="flex-1 space-y-1.5">
-                  <div className="bg-muted h-3 w-3/4 rounded" />
-                  <div className="bg-muted h-2.5 w-1/2 rounded" />
+                  <div className="bg-muted h-3 w-3/4 rounded-sm" />
+                  <div className="bg-muted h-2.5 w-1/2 rounded-sm" />
                 </div>
               </div>
             ))}
@@ -259,7 +260,7 @@ export function ChatSidebar({ onRoomSelect }: ChatSidebarProps) {
         {/* AI ASSISTANT */}
         {aiRooms.length > 0 && (
           <div className="mb-3">
-            <p className="text-muted-foreground mb-1 px-3 text-[10px] font-semibold tracking-wider uppercase">
+            <p className="text-muted-foreground mb-1 px-3 text-xs font-semibold tracking-wider uppercase">
               AI Assistant
             </p>
             {aiRooms.map((room) => (
@@ -277,7 +278,7 @@ export function ChatSidebar({ onRoomSelect }: ChatSidebarProps) {
         {/* PROJECT GROUPS */}
         {groupRooms.length > 0 && (
           <div className="mb-3">
-            <p className="text-muted-foreground mb-1 px-3 text-[10px] font-semibold tracking-wider uppercase">
+            <p className="text-muted-foreground mb-1 px-3 text-xs font-semibold tracking-wider uppercase">
               Project Groups
             </p>
             {groupRooms.map((room) => (
@@ -295,7 +296,7 @@ export function ChatSidebar({ onRoomSelect }: ChatSidebarProps) {
         {/* DIRECT MESSAGES */}
         {dmRooms.length > 0 && (
           <div className="mb-3">
-            <p className="text-muted-foreground mb-1 px-3 text-[10px] font-semibold tracking-wider uppercase">
+            <p className="text-muted-foreground mb-1 px-3 text-xs font-semibold tracking-wider uppercase">
               Direct Messages
             </p>
             {dmRooms.map((room) => (
@@ -355,13 +356,15 @@ export function ChatSidebar({ onRoomSelect }: ChatSidebarProps) {
                   value={dmSearch}
                   onChange={(e) => setDmSearch(e.target.value)}
                   placeholder="Search by name…"
+                  aria-label="Search by name"
                   className="pr-8 pl-9"
                   autoFocus
                 />
                 {dmSearch && (
                   <button
+                    aria-label="Clear search"
                     onClick={() => setDmSearch('')}
-                    className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-0.5 transition-colors"
+                    className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 rounded-sm p-0.5 transition-colors"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -399,7 +402,7 @@ export function ChatSidebar({ onRoomSelect }: ChatSidebarProps) {
                   <div key={letter}>
                     {/* Sticky alphabetical section header */}
                     <div className="bg-background/95 sticky top-0 z-10 px-4 py-1.5 backdrop-blur-sm">
-                      <span className="text-muted-foreground text-[10px] font-semibold tracking-widest uppercase">
+                      <span className="text-muted-foreground text-xs font-semibold tracking-widest uppercase">
                         {letter}
                       </span>
                     </div>

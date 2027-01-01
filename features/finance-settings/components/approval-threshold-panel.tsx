@@ -74,7 +74,7 @@ export function ApprovalThresholdPanel() {
   }
 
   return (
-    <Card className="space-y-4 p-6">
+    <Card className="space-y-4 p-5">
       <div>
         <h2 className="text-lg font-semibold">Invoice approval</h2>
         <p className="text-muted-foreground text-sm">
@@ -99,6 +99,7 @@ export function ApprovalThresholdPanel() {
             <Input
               id="approval-threshold"
               type="number"
+              prefix="₹"
               min="0"
               step="0.01"
               inputMode="decimal"

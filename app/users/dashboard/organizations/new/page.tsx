@@ -16,6 +16,8 @@ import { toast } from '@/lib/styles/toast-styles';
 import { PageHeader } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
 import { routes } from '@/nav';
+import { ErrorState } from '@/components/common';
+import { Card } from '@/components/shadcn/card';
 
 export default function NewOrganizationPage() {
   const router = useRouter();
@@ -64,17 +66,17 @@ export default function NewOrganizationPage() {
 
   if (!currentUser) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <div className="text-center">
-          <p className="text-red-500">User not found</p>
-          <p className="text-sm text-zinc-600">Please log in again</p>
-        </div>
-      </div>
+      <Card className="py-0">
+        <ErrorState
+          title="Your account could not be loaded"
+          description="Sign in again to create an organization."
+        />
+      </Card>
     );
   }
 
   return (
-    <div className="container mx-auto max-w-3xl space-y-4 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         sticky
         title="New Organization"

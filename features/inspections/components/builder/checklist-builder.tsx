@@ -563,7 +563,7 @@ function DragPreview({ id, schema }: { id: string; schema: ChecklistSchema }) {
   return (
     <div
       className={cn(
-        'bg-card ring-primary rounded-md px-3 py-2 text-sm font-medium shadow-lg ring-2'
+        'bg-card ring-primary rounded-lg px-3 py-2 text-sm font-medium shadow-lg ring-2'
       )}
     >
       {label}

@@ -103,13 +103,13 @@ export function MaterialsChartsRow({
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {/* Composition by Unit */}
-      <Card>
-        <div className="border-b px-4 py-3">
+      <Card className="gap-0 overflow-hidden py-0">
+        <div className="border-b px-5 py-3">
           <p className="text-xs font-medium tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
             Composition by Unit
           </p>
         </div>
-        <CardContent className="p-4">
+        <CardContent className="py-5">
           {compositionData.length === 0 ? (
             <p className="py-4 text-center text-sm text-zinc-500 dark:text-zinc-400">
               No data
@@ -160,12 +160,12 @@ export function MaterialsChartsRow({
       </Card>
 
       {/* Consumption Trend */}
-      <Card>
-        <div className="flex items-center justify-between border-b px-4 py-3">
+      <Card className="gap-0 overflow-hidden py-0">
+        <div className="flex items-center justify-between border-b px-5 py-3">
           <p className="text-xs font-medium tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
             Trend (Consumption)
           </p>
-          <div className="flex shrink-0 overflow-hidden rounded-md border">
+          <div className="flex shrink-0 overflow-hidden rounded-lg border">
             {(['monthly', 'yearly'] as const).map((p) => (
               <Button
                 key={p}
@@ -191,7 +191,7 @@ export function MaterialsChartsRow({
             <CartesianGrid
               vertical={false}
               strokeDasharray="3 3"
-              stroke="hsl(var(--border))"
+              stroke="var(--border)"
             />
             <XAxis
               dataKey="month"

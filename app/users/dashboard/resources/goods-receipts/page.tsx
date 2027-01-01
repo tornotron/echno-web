@@ -1,15 +1,14 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { routes } from '@/nav';
-import { Card } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { PageHeader, ActiveFilterChip } from '@/components/common';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
 import {
   Plus,
-  Loader2,
   Receipt,
   CalendarDays,
   IndianRupee,
@@ -23,6 +22,7 @@ import {
   GOODS_RECEIPTS_CREATE_ACCESS,
 } from '@/nav/access/roles';
 import { Can } from '@/components/common/can';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 function GoodsReceiptsPageContent() {
   const { data: grns = [], isLoading } = useGRNs();
@@ -79,11 +79,7 @@ function GoodsReceiptsPageContent() {
   const hasActiveFilters = !!searchQuery || projectFilter !== 'all';
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   return (
@@ -103,74 +99,38 @@ function GoodsReceiptsPageContent() {
         }
       />
 
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total GRNs
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-                {grns.length}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <Receipt className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">all time</p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              This Month
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-green-600 dark:text-green-400">
-                {thisMonth.length}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <CalendarDays className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              current month
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Linked to PO
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-purple-600 dark:text-purple-400">
-                {withPO}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950/30">
-                <ShoppingCart className="size-4 text-purple-600 dark:text-purple-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              have a purchase order
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Invoice Value
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-orange-600 dark:text-orange-400">
-                {totalInvoice > 0
-                  ? `₹${totalInvoice.toLocaleString('en-IN')}`
-                  : '—'}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-950/30">
-                <IndianRupee className="size-4 text-orange-600 dark:text-orange-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              total billed
-            </p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Total GRNs"
+          value={grns.length}
+          icon={Receipt}
+          tone="blue"
+          hint="all time"
+        />
+        <StatTile
+          label="This Month"
+          value={thisMonth.length}
+          icon={CalendarDays}
+          tone="green"
+          hint="current month"
+        />
+        <StatTile
+          label="Linked to PO"
+          value={withPO}
+          icon={ShoppingCart}
+          tone="violet"
+          hint="have a purchase order"
+        />
+        <StatTile
+          label="Invoice Value"
+          value={
+            totalInvoice > 0 ? `₹${totalInvoice.toLocaleString('en-IN')}` : '—'
+          }
+          icon={IndianRupee}
+          tone="amber"
+          hint="total billed"
+        />
+      </StatTileGrid>
 
       {chip && <ActiveFilterChip {...chip} />}
 

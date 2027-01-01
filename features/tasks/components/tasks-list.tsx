@@ -1,5 +1,6 @@
 'use client';
 
+import { useRowSelection } from '@/hooks/use-row-selection';
 import {
   isOpenTaskWithStatus,
   isTaskComplete,
@@ -21,11 +22,13 @@ import {
 } from '@/components/shadcn/select';
 import {
   Table,
+  TableSelectionBar,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  ListFooter,
 } from '@/components/shadcn/table';
 import { Plus, AlertCircle, Calendar, ListTodo, Search } from 'lucide-react';
 import {
@@ -100,7 +103,6 @@ export function TasksList({ tasks, projects }: TasksListProps) {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const selectedProjectId =
     projectFilter === 'all' ? undefined : Number(projectFilter);
@@ -129,21 +131,16 @@ export function TasksList({ tasks, projects }: TasksListProps) {
   );
   const endIndex = Math.min(startIndex + itemsPerPage, filteredTasks.length);
 
-  const isAllSelected =
-    paginatedTasks.length > 0 &&
-    paginatedTasks.every((t) => selectedIds.includes(t.id));
-  const isSomeSelected =
-    !isAllSelected && paginatedTasks.some((t) => selectedIds.includes(t.id));
-
-  const handleSelectAll = (checked: boolean) => {
-    setSelectedIds(checked ? paginatedTasks.map((t) => t.id) : []);
-  };
-
-  const handleSelectOne = (id: number, checked: boolean) => {
-    setSelectedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((x) => x !== id)
-    );
-  };
+  const selection = useRowSelection(
+    paginatedTasks.map((row) => row.id),
+    JSON.stringify([
+      projectFilter,
+      searchQuery,
+      statusFilter,
+      currentPage,
+      itemsPerPage,
+    ])
+  );
 
   const projectMap = useMemo(
     () => new Map(projects.map((p) => [p.id, p.projectName])),
@@ -174,8 +171,8 @@ export function TasksList({ tasks, projects }: TasksListProps) {
       />
 
       {/* ── Desktop Table (md+) ─────────────────────────────────────── */}
-      <Card className="hidden md:block">
-        <CardHeader className="flex flex-row items-center gap-3 border-b px-4 py-1">
+      <Card className="hidden gap-0 overflow-hidden py-0 md:block">
+        <CardHeader className="flex flex-row items-center gap-3 border-b py-3">
           {/* Project select */}
           <Select
             value={projectFilter}
@@ -184,7 +181,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-[180px] text-xs">
+            <SelectTrigger size="sm" className="w-[180px]">
               <SelectValue placeholder="All Projects" />
             </SelectTrigger>
             <SelectContent>
@@ -207,6 +204,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                 setCurrentPage(1);
               }}
               placeholder="Search tasks…"
+              aria-label="Search tasks"
               className="h-8 pl-8 text-sm"
             />
           </div>
@@ -219,7 +217,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-[130px] text-xs">
+            <SelectTrigger size="sm" className="w-[130px]">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
@@ -243,7 +241,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-8 w-16 text-xs">
+              <SelectTrigger size="sm" className="w-20">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -278,14 +276,16 @@ export function TasksList({ tasks, projects }: TasksListProps) {
           <>
             <CardContent className="p-0">
               <Table>
+                <TableSelectionBar
+                  count={selection.selected.length}
+                  onClear={selection.clear}
+                />
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-12 pl-5">
                       <Checkbox
-                        checked={
-                          isSomeSelected ? 'indeterminate' : isAllSelected
-                        }
-                        onCheckedChange={handleSelectAll}
+                        {...selection.headerProps}
+
                         aria-label="Select all"
                       />
                     </TableHead>
@@ -325,10 +325,8 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                           onClick={(e) => e.stopPropagation()}
                         >
                           <Checkbox
-                            checked={selectedIds.includes(task.id)}
-                            onCheckedChange={(checked) =>
-                              handleSelectOne(task.id, checked as boolean)
-                            }
+                            {...selection.rowProps(task.id)}
+
                             aria-label={`Select ${task.title}`}
                           />
                         </TableCell>
@@ -466,7 +464,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                 </TableBody>
               </Table>
             </CardContent>
-            <div className="flex items-center justify-between border-t px-4 py-2">
+            <ListFooter>
               <span className="text-sm text-zinc-500">
                 {filteredTasks.length === 0 ? 0 : startIndex + 1}–{endIndex} of{' '}
                 {filteredTasks.length} tasks
@@ -476,10 +474,10 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                 totalPages={totalPages}
                 onPageChange={setCurrentPage}
               />
-            </div>
+            </ListFooter>
           </>
         ) : (
-          <CardContent>
+          <CardContent className="py-5">
             <Empty variant="inline">
               <EmptyMedia variant="icon">
                 <ListTodo className="size-6" />
@@ -508,7 +506,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-full text-xs">
+            <SelectTrigger size="sm" className="w-full">
               <SelectValue placeholder="All Projects" />
             </SelectTrigger>
             <SelectContent>
@@ -530,6 +528,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                   setCurrentPage(1);
                 }}
                 placeholder="Search tasks…"
+                aria-label="Search tasks"
                 className="h-8 pl-8 text-sm"
               />
             </div>
@@ -540,7 +539,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-8 w-[120px] text-xs">
+              <SelectTrigger size="sm" className="w-[120px]">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -577,7 +576,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                     onMouseEnter={() => prefetchTask(task.id)}
                     onFocus={() => prefetchTask(task.id)}
                   >
-                    <CardContent className="p-4">
+                    <CardContent>
                       <div className="mb-2 flex items-start justify-between gap-2">
                         <p className="text-sm leading-snug font-medium text-zinc-900 dark:text-zinc-100">
                           {task.title}
@@ -660,7 +659,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                               />
                             ))}
                             {task.assignees.length > 4 && (
-                              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-200 text-[10px] font-medium text-zinc-600 ring-2 ring-white dark:bg-zinc-700 dark:text-zinc-400 dark:ring-zinc-900">
+                              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-200 text-xs font-medium text-zinc-600 ring-2 ring-white dark:bg-zinc-700 dark:text-zinc-400 dark:ring-zinc-900">
                                 +{task.assignees.length - 4}
                               </div>
                             )}

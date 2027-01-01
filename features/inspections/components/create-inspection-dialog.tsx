@@ -7,6 +7,7 @@ import { useProjects } from '@tornotron/echno-core/project/hooks';
 import { useEmployeeLookup } from '@tornotron/echno-core/employee/hooks';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import {
   Dialog,
@@ -180,14 +181,13 @@ export function CreateInspectionDialog({
             </Select>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="inspection-date">Scheduled date</Label>
-              <Input
+              <DatePicker
                 id="inspection-date"
-                type="date"
                 value={scheduledDate}
-                onChange={(event) => setScheduledDate(event.target.value)}
+                onChange={(next) => setScheduledDate(next)}
               />
             </div>
             <div className="space-y-1.5">

@@ -34,7 +34,7 @@ function CompactMessageContent({ content }: { content: string }) {
           return (
             <span
               key={i}
-              className="bg-primary/15 text-primary/90 dark:text-primary rounded px-0.5 font-semibold"
+              className="bg-primary/15 text-primary/90 dark:text-primary rounded-sm px-0.5 font-semibold"
             >
               @{seg.name}
             </span>
@@ -116,7 +116,7 @@ function CompactMessageItem({
   if (message.isDeleted) {
     return (
       <div className="px-3 py-0.5">
-        <span className="text-muted-foreground/70 ml-6 text-[9px] italic">
+        <span className="text-muted-foreground/70 ml-6 text-xs italic">
           This message was deleted
         </span>
       </div>
@@ -136,7 +136,7 @@ function CompactMessageItem({
         {/* Timestamp gutter on hover */}
         <div className="flex w-5 shrink-0 items-center justify-end">
           <span
-            className={`text-muted-foreground text-[8px] tabular-nums transition-opacity ${
+            className={`text-muted-foreground text-xs tabular-nums transition-opacity ${
               hovered ? 'opacity-100' : 'opacity-0'
             }`}
           >
@@ -145,10 +145,10 @@ function CompactMessageItem({
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="text-foreground text-[10px] leading-snug wrap-break-word whitespace-pre-wrap">
+          <p className="text-foreground text-xs leading-snug wrap-break-word whitespace-pre-wrap">
             <CompactMessageContent content={message.content} />
             {message.isEdited && (
-              <span className="text-muted-foreground ml-1 text-[8px]">
+              <span className="text-muted-foreground ml-1 text-xs">
                 (edited)
               </span>
             )}
@@ -161,7 +161,7 @@ function CompactMessageItem({
                 <button
                   key={r.emoji}
                   onClick={() => onReact?.(message.id, r.emoji)}
-                  className="bg-muted/60 hover:bg-muted inline-flex items-center gap-0.5 rounded border px-1 py-0 text-[8px]"
+                  className="bg-muted/60 hover:bg-muted inline-flex items-center gap-0.5 rounded-sm border px-1 py-0 text-xs"
                 >
                   <span className="leading-none">{r.emoji}</span>
                   <span className="text-muted-foreground tabular-nums">
@@ -175,7 +175,7 @@ function CompactMessageItem({
 
         {/* Hover actions — fewer buttons, smaller */}
         {hovered && (
-          <div className="bg-background absolute -top-2.5 right-2 z-10 flex items-center gap-0.5 rounded border p-0.5 shadow-sm">
+          <div className="bg-background absolute -top-2.5 right-2 z-10 flex items-center gap-0.5 rounded-sm border p-0.5 shadow-sm">
             <CompactActions
               message={message}
               isOwn={isOwn}
@@ -204,7 +204,7 @@ function CompactMessageItem({
       {/* Avatar — smaller */}
       <Avatar className="mt-0.5 size-5 shrink-0">
         <AvatarImage src={avatarSrc} alt={senderName} />
-        <AvatarFallback className="text-[8px] font-medium">
+        <AvatarFallback className="text-xs font-medium">
           {initials}
         </AvatarFallback>
       </Avatar>
@@ -212,7 +212,7 @@ function CompactMessageItem({
       <div className="min-w-0 flex-1">
         {/* Reply quote — compact */}
         {message.replyTo && (
-          <div className="text-muted-foreground mb-0.5 flex items-center gap-1 text-[8px]">
+          <div className="text-muted-foreground mb-0.5 flex items-center gap-1 text-xs">
             <CornerUpLeft className="h-2 w-2 shrink-0" />
             <span className="text-foreground/90 font-semibold">
               {replyToName}
@@ -226,21 +226,19 @@ function CompactMessageItem({
 
         {/* Sender + time */}
         <div className="mb-0.5 flex items-baseline gap-1">
-          <span className="text-foreground text-[10px] leading-4 font-semibold">
+          <span className="text-foreground text-xs leading-4 font-semibold">
             {senderName}
           </span>
-          <span className="text-muted-foreground text-[8px]">
+          <span className="text-muted-foreground text-xs">
             {format(message.createdAt, 'h:mm a')}
           </span>
         </div>
 
         {/* Content */}
-        <p className="text-foreground text-[10px] leading-snug wrap-break-word whitespace-pre-wrap">
+        <p className="text-foreground text-xs leading-snug wrap-break-word whitespace-pre-wrap">
           <CompactMessageContent content={message.content} />
           {message.isEdited && (
-            <span className="text-muted-foreground ml-1 text-[8px]">
-              (edited)
-            </span>
+            <span className="text-muted-foreground ml-1 text-xs">(edited)</span>
           )}
         </p>
 
@@ -251,7 +249,7 @@ function CompactMessageItem({
               <button
                 key={r.emoji}
                 onClick={() => onReact?.(message.id, r.emoji)}
-                className="bg-muted/60 hover:bg-muted inline-flex items-center gap-0.5 rounded border px-1 py-0 text-[8px]"
+                className="bg-muted/60 hover:bg-muted inline-flex items-center gap-0.5 rounded-sm border px-1 py-0 text-xs"
               >
                 <span className="leading-none">{r.emoji}</span>
                 <span className="text-muted-foreground tabular-nums">
@@ -265,7 +263,7 @@ function CompactMessageItem({
 
       {/* Hover actions */}
       {hovered && (
-        <div className="bg-background absolute -top-2.5 right-2 z-10 flex items-center gap-0.5 rounded border p-0.5 shadow-sm">
+        <div className="bg-background absolute -top-2.5 right-2 z-10 flex items-center gap-0.5 rounded-sm border p-0.5 shadow-sm">
           <CompactActions
             message={message}
             isOwn={isOwn}
@@ -310,6 +308,7 @@ function CompactActions({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
+              aria-label="Add reaction"
               variant="ghost"
               size="icon"
               className="h-5 w-5 rounded-sm"
@@ -318,7 +317,7 @@ function CompactActions({
               <Smile className="text-muted-foreground h-2.5 w-2.5" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="top" className="text-[9px]">
+          <TooltipContent side="top" className="text-xs">
             React
           </TooltipContent>
         </Tooltip>
@@ -332,7 +331,7 @@ function CompactActions({
                   onReact?.(message.id, emoji);
                   setShowReactions(false);
                 }}
-                className="hover:bg-muted rounded p-0.5 text-xs hover:scale-110"
+                className="hover:bg-muted rounded-sm p-0.5 text-xs hover:scale-110"
               >
                 {emoji}
               </button>
@@ -345,6 +344,7 @@ function CompactActions({
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
+            aria-label="Reply"
             variant="ghost"
             size="icon"
             className="h-5 w-5 rounded-sm"
@@ -353,7 +353,7 @@ function CompactActions({
             <CornerUpLeft className="text-muted-foreground h-2.5 w-2.5" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent side="top" className="text-[9px]">
+        <TooltipContent side="top" className="text-xs">
           Reply
         </TooltipContent>
       </Tooltip>
@@ -363,6 +363,7 @@ function CompactActions({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
+              aria-label="Edit"
               variant="ghost"
               size="icon"
               className="h-5 w-5 rounded-sm"
@@ -371,7 +372,7 @@ function CompactActions({
               <Pencil className="text-muted-foreground h-2.5 w-2.5" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="top" className="text-[9px]">
+          <TooltipContent side="top" className="text-xs">
             Edit
           </TooltipContent>
         </Tooltip>
@@ -382,6 +383,7 @@ function CompactActions({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
+              aria-label="Delete"
               variant="ghost"
               size="icon"
               className="text-destructive hover:text-destructive h-5 w-5 rounded-sm"
@@ -390,7 +392,7 @@ function CompactActions({
               <Trash2 className="h-2.5 w-2.5" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="top" className="text-[9px]">
+          <TooltipContent side="top" className="text-xs">
             Delete
           </TooltipContent>
         </Tooltip>
@@ -417,7 +419,7 @@ function CompactDateSeparator({ date }: { date: Date }) {
   return (
     <div className="flex items-center gap-2 px-3 py-1.5">
       <div className="bg-border h-px flex-1" />
-      <span className="text-muted-foreground text-[8px] font-semibold tracking-wider uppercase">
+      <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
         {format(date, 'MMM d, yyyy')}
       </span>
       <div className="bg-border h-px flex-1" />
@@ -466,8 +468,8 @@ export function FloatingChatMessageList({
               <div key={n} className="flex animate-pulse gap-2">
                 <div className="bg-muted h-7 w-7 shrink-0 rounded-full" />
                 <div className="flex-1 space-y-1">
-                  <div className="bg-muted h-2.5 w-20 rounded" />
-                  <div className="bg-muted h-3 w-3/5 rounded" />
+                  <div className="bg-muted h-2.5 w-20 rounded-sm" />
+                  <div className="bg-muted h-3 w-3/5 rounded-sm" />
                 </div>
               </div>
             ))}
@@ -482,10 +484,10 @@ export function FloatingChatMessageList({
       <div className="flex flex-1 items-center justify-center p-6 text-center">
         <div>
           <p className="text-2xl">💬</p>
-          <p className="text-foreground mt-1 text-[10px] font-semibold">
+          <p className="text-foreground mt-1 text-xs font-semibold">
             No messages yet
           </p>
-          <p className="text-muted-foreground text-[9px]">
+          <p className="text-muted-foreground text-xs">
             Be the first to say something!
           </p>
         </div>
@@ -559,6 +561,7 @@ export function FloatingChatMessageList({
 
       {showScrollFab && (
         <Button
+          aria-label="Jump to latest message"
           size="icon"
           variant="secondary"
           className="absolute right-2 bottom-2 h-7 w-7 rounded-full shadow-md"

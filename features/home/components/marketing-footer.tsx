@@ -85,7 +85,7 @@ export function MarketingFooter() {
 
           {columns.map((col) => (
             <div key={col.heading}>
-              <h4 className="mb-5 text-xs font-bold tracking-widest text-zinc-400 uppercase dark:text-zinc-600">
+              <h4 className="dark:text-muted-foreground mb-5 text-xs font-bold tracking-widest text-zinc-400 uppercase">
                 {col.heading}
               </h4>
               <ul className="space-y-3">
@@ -93,7 +93,7 @@ export function MarketingFooter() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="group inline-flex items-center gap-1 text-sm text-zinc-500 transition-colors duration-200 hover:text-zinc-900 dark:text-zinc-600 dark:hover:text-zinc-300"
+                      className="group dark:text-muted-foreground inline-flex items-center gap-1 text-sm text-zinc-500 transition-colors duration-200 hover:text-zinc-900 dark:hover:text-zinc-300"
                     >
                       {link.label}
                       <ArrowUpRight className="h-3 w-3 opacity-0 transition-all duration-200 group-hover:opacity-100" />

@@ -85,7 +85,7 @@ export function UnreadPagesBanner({
   return (
     <div
       role="status"
-      className="flex flex-col gap-2 rounded-md border border-amber-300/60 bg-amber-50 p-3 text-sm dark:border-amber-500/20 dark:bg-amber-500/5"
+      className="flex flex-col gap-2 rounded-lg border border-amber-300/60 bg-amber-50 p-3 text-sm dark:border-amber-500/20 dark:bg-amber-500/5"
       data-testid="unread-banner"
     >
       <p className="font-medium">

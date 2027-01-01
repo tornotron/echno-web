@@ -133,7 +133,7 @@ export function ProblemsSection() {
           >
             The Old Way
             <br />
-            <span className="text-zinc-400 dark:text-zinc-600">
+            <span className="dark:text-muted-foreground text-zinc-400">
               Costs You Everything.
             </span>
           </h2>

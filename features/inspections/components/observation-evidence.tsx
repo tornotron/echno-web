@@ -50,7 +50,7 @@ export function ObservationEvidenceStrip({
   if (isLoading) {
     return (
       <div className={cn('flex gap-2', className)}>
-        <Skeleton className={cn(box, 'rounded-md')} />
+        <Skeleton className={cn(box, 'rounded-lg')} />
       </div>
     );
   }
@@ -78,7 +78,7 @@ export function ObservationEvidenceStrip({
             target="_blank"
             rel="noreferrer"
             title={attachment.fileName}
-            className={cn(box, 'overflow-hidden rounded-md border')}
+            className={cn(box, 'overflow-hidden rounded-lg border')}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -93,7 +93,7 @@ export function ObservationEvidenceStrip({
             href={attachment.file}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1 rounded-md border px-2 py-1 text-xs hover:bg-zinc-50 dark:hover:bg-zinc-900"
+            className="flex items-center gap-1 rounded-lg border px-2 py-1 text-xs hover:bg-zinc-50 dark:hover:bg-zinc-900"
           >
             <FileText className="h-3 w-3" />
             <span className="max-w-32 truncate">{attachment.fileName}</span>
@@ -174,7 +174,7 @@ export function ObservationEvidenceViewer({
           key={image.id}
           src={image.file}
           alt={image.fileName}
-          className="rounded-md border"
+          className="rounded-lg border"
           reviewed={!isObservationPending(observation)}
           showHistory={showHistory}
           regions={regions

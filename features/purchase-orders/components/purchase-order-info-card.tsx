@@ -13,6 +13,7 @@ import {
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -149,6 +150,7 @@ export function POInfoCard({ po }: POInfoCardProps) {
             {isEditing ? (
               <div className="flex gap-1">
                 <Button
+                  aria-label="Save"
                   variant="ghost"
                   size="sm"
                   className="h-7 w-7 p-0 text-green-600 hover:text-green-700"
@@ -162,6 +164,7 @@ export function POInfoCard({ po }: POInfoCardProps) {
                   )}
                 </Button>
                 <Button
+                  aria-label="Cancel"
                   variant="ghost"
                   size="sm"
                   className="h-7 w-7 p-0"
@@ -172,6 +175,7 @@ export function POInfoCard({ po }: POInfoCardProps) {
               </div>
             ) : (
               <Button
+                aria-label="Edit"
                 variant="ghost"
                 size="sm"
                 className="h-7 w-7 p-0"
@@ -227,18 +231,20 @@ export function POInfoCard({ po }: POInfoCardProps) {
               </div>
               <div className="space-y-1">
                 <Label className="text-xs">Expected Delivery</Label>
-                <Input
-                  type="date"
+                <DatePicker
+                  aria-label="Expected Delivery"
                   value={form.expectedDeliveryDate}
-                  onChange={(e) =>
-                    setForm({ ...form, expectedDeliveryDate: e.target.value })
+                  onChange={(next) =>
+                    setForm({ ...form, expectedDeliveryDate: next })
                   }
                 />
               </div>
               <div className="space-y-1">
                 <Label className="text-xs">Total Amount (₹)</Label>
                 <Input
+                  aria-label="Total Amount (₹)"
                   type="number"
+                  prefix="₹"
                   min="0"
                   step="0.01"
                   value={form.totalAmount}

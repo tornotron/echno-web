@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  ClipboardList,
-  Loader2,
-  PackageCheck,
-  PackageMinus,
-  Plus,
-} from 'lucide-react';
+import { ClipboardList, PackageCheck, PackageMinus, Plus } from 'lucide-react';
 import { PageHeader } from '@/components/common';
 import { routes } from '@/nav';
 import { useMaterials } from '@tornotron/echno-core/materials/hooks';
@@ -29,9 +23,12 @@ import {
 } from '@/nav/access/roles';
 import { useCan } from '@/hooks/use-can';
 import { ActionRibbon } from '@/components/shared/action-ribbon';
+import { PageSkeleton } from '@/components/common/page-skeleton';
+import { ErrorState } from '@/components/common';
+import { Card } from '@/components/shadcn/card';
 
 function MaterialsPageContent() {
-  const { data: materials = [], isLoading, isError } = useMaterials();
+  const { data: materials = [], isLoading, isError, refetch } = useMaterials();
   const { data: consumptions = [] } = useAllMaterialConsumptions();
   // Each action carries the gate of the "New" button on its own list page.
   const { allowed: canAddMaterial } = useCan(MATERIALS_CREATE_ACCESS);
@@ -42,20 +39,17 @@ function MaterialsPageContent() {
   );
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   if (isError) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <p className="text-sm text-zinc-500">
-          Failed to load materials. Please refresh the page.
-        </p>
-      </div>
+      <Card className="py-0">
+        <ErrorState
+          title="Materials could not be loaded"
+          onRetry={() => void refetch()}
+        />
+      </Card>
     );
   }
 

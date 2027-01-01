@@ -12,15 +12,18 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import {
-  Empty,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-  EmptyDescription,
-} from '@/components/shadcn/empty';
+  EmptyState,
+  ErrorState,
+  FilterBar,
+  FilterField,
+  ListSkeleton,
+} from '@/components/common';
+import { Card } from '@/components/shadcn/card';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import {
   Select,
   SelectContent,
@@ -240,6 +243,7 @@ function RiskFormDialog({
           <div className="space-y-2">
             <Label>Title *</Label>
             <Input
+              aria-label="Title"
               value={form.title}
               onChange={(e) => set('title', e.target.value)}
               placeholder="Brief risk title"
@@ -248,6 +252,7 @@ function RiskFormDialog({
           <div className="space-y-2">
             <Label>Description</Label>
             <Textarea
+              aria-label="Description"
               value={form.description}
               onChange={(e) => set('description', e.target.value)}
               placeholder="Describe the risk in detail"
@@ -324,6 +329,7 @@ function RiskFormDialog({
           <div className="space-y-2">
             <Label>Risk Owner</Label>
             <Input
+              aria-label="Risk Owner"
               value={form.owner}
               onChange={(e) => set('owner', e.target.value)}
               placeholder="Name of responsible person"
@@ -474,6 +480,7 @@ function RiskFormDialog({
           <div className="space-y-2">
             <Label>Contingency Plan</Label>
             <Textarea
+              aria-label="Contingency Plan"
               value={form.contingencyPlan ?? ''}
               onChange={(e) => set('contingencyPlan', e.target.value)}
               placeholder="Describe the contingency plan if this risk occurs"
@@ -484,18 +491,18 @@ function RiskFormDialog({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Identified Date</Label>
-              <Input
-                type="date"
+              <DatePicker
+                aria-label="Identified Date"
                 value={form.identifiedDate}
-                onChange={(e) => set('identifiedDate', e.target.value)}
+                onChange={(next) => set('identifiedDate', next)}
               />
             </div>
             <div className="space-y-2">
               <Label>Review Date</Label>
-              <Input
-                type="date"
+              <DatePicker
+                aria-label="Review Date"
                 value={form.reviewDate}
-                onChange={(e) => set('reviewDate', e.target.value)}
+                onChange={(next) => set('reviewDate', next)}
               />
             </div>
           </div>
@@ -504,7 +511,9 @@ function RiskFormDialog({
             <div className="space-y-2">
               <Label>Cost Impact (optional)</Label>
               <Input
+                aria-label="Cost Impact (optional)"
                 type="number"
+                prefix="₹"
                 value={form.costImpact ?? ''}
                 onChange={(e) =>
                   set(
@@ -518,7 +527,9 @@ function RiskFormDialog({
             <div className="space-y-2">
               <Label>Schedule Impact (days)</Label>
               <Input
+                aria-label="Schedule Impact (days)"
                 type="number"
+                suffix="days"
                 value={form.scheduleImpact ?? ''}
                 onChange={(e) =>
                   set(
@@ -572,10 +583,11 @@ function RiskRow({
 
   return (
     <div className="rounded-lg border border-zinc-200 dark:border-zinc-800">
-      <div className="flex items-center gap-3 px-4 py-3">
+      <div className="flex items-center gap-3 px-5 py-3">
         <button
+          aria-label="Toggle details"
           onClick={() => setExpanded((v) => !v)}
-          className="shrink-0 text-zinc-400 hover:text-zinc-600"
+          className="hover:text-muted-foreground shrink-0 text-zinc-400"
         >
           {expanded ? (
             <ChevronUp className="h-4 w-4" />
@@ -595,7 +607,7 @@ function RiskRow({
         <div className="flex shrink-0 items-center gap-2">
           <Badge
             variant="outline"
-            className="hidden text-[10px] sm:inline-flex"
+            className="hidden text-xs sm:inline-flex"
             title={risk.subCategory}
           >
             {riskCategoryLabel(risk.category)}
@@ -607,7 +619,7 @@ function RiskRow({
           </span>
           <Badge
             variant="outline"
-            className={`text-[10px] ${
+            className={`text-xs ${
               risk.status === 'closed' || risk.status === 'mitigated'
                 ? 'border-green-200 text-green-700 dark:border-green-800 dark:text-green-400'
                 : risk.status === 'occurred'
@@ -647,8 +659,8 @@ function RiskRow({
       </div>
 
       {expanded && (
-        <div className="border-t border-zinc-100 px-4 py-3 dark:border-zinc-800">
-          <div className="grid gap-4 text-sm sm:grid-cols-2">
+        <div className="border-t border-zinc-100 px-5 py-3 dark:border-zinc-800">
+          <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             {risk.description && (
               <div className="sm:col-span-2">
                 <span className="font-medium text-zinc-500">Description: </span>
@@ -751,6 +763,8 @@ interface RiskRegisterProps {
   /** Whether the viewer may delete a risk; defaults to `canWrite`. */
   canDelete?: boolean;
   isLoading?: boolean;
+  /** Set when the register could not be loaded; runs the request again. */
+  onRetry?: () => void;
 }
 
 export function RiskRegister({
@@ -760,6 +774,7 @@ export function RiskRegister({
   canEdit = canWrite,
   canDelete = canWrite,
   isLoading = false,
+  onRetry,
 }: RiskRegisterProps) {
   const [filterStatus, setFilterStatus] = useState<RiskStatus | 'all'>('all');
   const [filterCategory, setFilterCategory] = useState<string>('all');
@@ -818,6 +833,12 @@ export function RiskRegister({
     return true;
   });
 
+  const hasFilters = filterStatus !== 'all' || filterCategory !== 'all';
+  const clearFilters = () => {
+    setFilterStatus('all');
+    setFilterCategory('all');
+  };
+
   const criticalCount = risks.filter((r) => r.riskScore >= 17).length;
   const highCount = risks.filter(
     (r) => r.riskScore >= 10 && r.riskScore <= 16
@@ -829,81 +850,125 @@ export function RiskRegister({
   return (
     <div className="space-y-4">
       {/* Summary KPIs */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <KpiCard label="Total Risks" value={risks.length} />
-        <KpiCard label="Open" value={openCount} highlight="blue" />
-        <KpiCard label="High Risk" value={highCount} highlight="orange" />
-        <KpiCard label="Critical" value={criticalCount} highlight="red" />
-      </div>
+      <StatTileGrid>
+        <StatTile label="Total risks" value={risks.length} icon={Shield} />
+        <StatTile
+          label="Open"
+          value={openCount}
+          icon={AlertTriangle}
+          tone="blue"
+        />
+        <StatTile
+          label="High risk"
+          value={highCount}
+          icon={AlertTriangle}
+          tone="amber"
+        />
+        <StatTile
+          label="Critical"
+          value={criticalCount}
+          icon={AlertTriangle}
+          tone="red"
+        />
+      </StatTileGrid>
 
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2">
-        <Select
-          value={filterStatus}
-          onValueChange={(v) => setFilterStatus(v as RiskStatus | 'all')}
-        >
-          <SelectTrigger className="w-44">
-            <SelectValue placeholder="All statuses" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All statuses</SelectItem>
-            {(Object.keys(RISK_STATUS_LABELS) as RiskStatus[]).map((k) => (
-              <SelectItem key={k} value={k}>
-                {RISK_STATUS_LABELS[k]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <FilterBar
+        label="Risk filters"
+        onClear={hasFilters ? clearFilters : undefined}
+      >
+        <FilterField label="Status" htmlFor="risk-filter-status">
+          <Select
+            value={filterStatus}
+            onValueChange={(v) => setFilterStatus(v as RiskStatus | 'all')}
+          >
+            <SelectTrigger id="risk-filter-status" className="w-full">
+              <SelectValue placeholder="All statuses" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All statuses</SelectItem>
+              {(Object.keys(RISK_STATUS_LABELS) as RiskStatus[]).map((k) => (
+                <SelectItem key={k} value={k}>
+                  {RISK_STATUS_LABELS[k]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FilterField>
 
-        <Select
-          value={filterCategory}
-          onValueChange={(v) => setFilterCategory(v)}
+        <FilterField
+          label="Category"
+          htmlFor="risk-filter-category"
+          className="sm:w-56"
         >
-          <SelectTrigger className="w-56">
-            <SelectValue placeholder="All categories" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All categories</SelectItem>
-            {RISK_CATEGORIES.map((k) => (
-              <SelectItem key={k} value={k}>
-                {RISK_CATEGORY_LABELS[k]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          <Select
+            value={filterCategory}
+            onValueChange={(v) => setFilterCategory(v)}
+          >
+            <SelectTrigger id="risk-filter-category" className="w-full">
+              <SelectValue placeholder="All categories" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All categories</SelectItem>
+              {RISK_CATEGORIES.map((k) => (
+                <SelectItem key={k} value={k}>
+                  {RISK_CATEGORY_LABELS[k]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FilterField>
 
         {canWrite && (
-          <div className="ml-auto">
+          <div className="w-full sm:ml-auto sm:w-auto">
             <Button onClick={() => setAddOpen(true)} size="sm">
               <Plus className="mr-1.5 h-4 w-4" />
               Add Risk
             </Button>
           </div>
         )}
-      </div>
+      </FilterBar>
 
       {/* Risk list */}
       {isLoading ? (
-        <div className="flex items-center gap-2 py-8 text-sm text-zinc-500">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          Loading risks...
-        </div>
+        <Card className="py-0">
+          <ListSkeleton label="Loading risks" />
+        </Card>
+      ) : onRetry ? (
+        <Card className="py-0">
+          <ErrorState
+            title="The risk register could not be loaded"
+            onRetry={onRetry}
+          />
+        </Card>
       ) : filtered.length === 0 ? (
-        <Empty variant="default">
-          <EmptyMedia variant="icon">
-            <AlertTriangle className="size-6" />
-          </EmptyMedia>
-          <EmptyHeader>
-            <EmptyTitle>No risks found</EmptyTitle>
-            <EmptyDescription>
-              {risks.length === 0
-                ? canWrite
-                  ? 'No risks logged yet. Click "Add Risk" to start the register.'
-                  : 'No risks logged yet.'
-                : 'No risks match the current filters.'}
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <Card className="py-0">
+          {risks.length === 0 ? (
+            <EmptyState
+              icon={Shield}
+              title="No risks logged yet"
+              description="Log what could delay the project, add cost or harm someone, with who owns it and how it will be handled."
+              action={
+                canWrite ? (
+                  <Button size="sm" onClick={() => setAddOpen(true)}>
+                    <Plus className="h-4 w-4" />
+                    Add Risk
+                  </Button>
+                ) : undefined
+              }
+            />
+          ) : (
+            <EmptyState
+              icon={Shield}
+              title="No risks match these filters"
+              action={
+                <Button variant="outline" size="sm" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              }
+            />
+          )}
+        </Card>
       ) : (
         <div className="space-y-2">
           {filtered.map((risk) => (
@@ -965,31 +1030,6 @@ export function RiskRegister({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
-  );
-}
-
-function KpiCard({
-  label,
-  value,
-  highlight,
-}: {
-  label: string;
-  value: number;
-  highlight?: 'blue' | 'orange' | 'red';
-}) {
-  const colorMap: Record<string, string> = {
-    red: 'text-red-600 dark:text-red-400',
-    orange: 'text-orange-600 dark:text-orange-400',
-    blue: 'text-blue-600 dark:text-blue-400',
-  };
-  const color =
-    (highlight && colorMap[highlight]) || 'text-zinc-900 dark:text-zinc-100';
-
-  return (
-    <div className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-      <p className="text-xs text-zinc-500">{label}</p>
-      <p className={`text-2xl font-bold ${color}`}>{value}</p>
     </div>
   );
 }

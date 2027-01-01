@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useState } from 'react';
 import { ListTree, Loader2, Send } from 'lucide-react';
 import { getErrorMessage } from '@tornotron/echno-core';
@@ -19,7 +26,6 @@ import { boqItemOf } from '@tornotron/echno-core/document-ingestion/types';
 import { Button } from '@/components/shadcn/button';
 import { Label } from '@/components/shadcn/label';
 import { sourceLabel } from '../lib/cells';
-import { SELECT_CLASS } from '../lib/styles';
 
 interface BoqApplyPanelProps {
   pkg: IngestPackage;
@@ -74,13 +80,11 @@ export function BoqApplyPanel({ pkg, fileNames }: BoqApplyPanelProps) {
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="boq-target">Contract</Label>
-          <select
-            id="boq-target"
-            className={`${SELECT_CLASS} min-w-72`}
-            value={target ?? ''}
+          <Select
+            value={String(target ?? '')}
             disabled={setTarget.isPending}
-            onChange={(event) => {
-              const value = event.target.value;
+            onValueChange={(nextValue) => {
+              const value = nextValue;
               setResult(null);
               setTarget.mutate({
                 packageId: pkg.id,
@@ -88,22 +92,35 @@ export function BoqApplyPanel({ pkg, fileNames }: BoqApplyPanelProps) {
               });
             }}
           >
-            <option value="">No contract, keep as the tender BOQ</option>
-            {!targetListed && (
-              <option value={target}>Contract #{target}</option>
-            )}
-            {options.map((contract) => (
-              <option
-                key={contract.subContractId}
-                value={contract.subContractId}
-              >
-                {[contract.contractRef, contract.contractName]
-                  .filter(Boolean)
-                  .join(' ')}
-                {contract.contractorName ? `, ${contract.contractorName}` : ''}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id="boq-target" className="min-w-72">
+              <SelectValue
+                placeholder={<>No contract, keep as the tender BOQ</>}
+              />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">
+                No contract, keep as the tender BOQ
+              </SelectItem>
+              {!targetListed && (
+                <SelectItem value={String(target)}>
+                  Contract #{target}
+                </SelectItem>
+              )}
+              {options.map((contract) => (
+                <SelectItem
+                  key={contract.subContractId}
+                  value={String(contract.subContractId)}
+                >
+                  {[contract.contractRef, contract.contractName]
+                    .filter(Boolean)
+                    .join(' ')}
+                  {contract.contractorName
+                    ? `, ${contract.contractorName}`
+                    : ''}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <Button
           type="button"

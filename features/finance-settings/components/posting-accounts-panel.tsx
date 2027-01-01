@@ -75,7 +75,7 @@ export function PostingAccountsPanel() {
   }
 
   return (
-    <Card className="space-y-4 p-6">
+    <Card className="space-y-4 p-5">
       <div>
         <h2 className="text-lg font-semibold">Posting accounts</h2>
         <p className="text-muted-foreground text-sm">

@@ -14,7 +14,7 @@ import type {
   MemberInvitation,
   MemberInvitationStage,
 } from '@tornotron/echno-core/member-invitations/types';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
 import {
   Select,
@@ -30,6 +30,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import { Pagination } from '@/components/common';
 import { format } from 'date-fns';
@@ -74,8 +76,8 @@ export function InvitationTable({ invitations }: InvitationTableProps) {
   const paginated = filtered.slice(startIndex, startIndex + itemsPerPage);
 
   return (
-    <Card className="gap-0 py-0">
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-6">
+    <Card className="gap-0 overflow-hidden py-0">
+      <ListToolbar>
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
           <Input
@@ -85,6 +87,7 @@ export function InvitationTable({ invitations }: InvitationTableProps) {
               setCurrentPage(1);
             }}
             placeholder="Search by email, name, employee ID..."
+            aria-label="Search by email, name, employee ID"
             className="h-8 pl-8 text-sm"
           />
         </div>
@@ -96,7 +99,7 @@ export function InvitationTable({ invitations }: InvitationTableProps) {
             setCurrentPage(1);
           }}
         >
-          <SelectTrigger className="h-8 w-[200px] text-xs">
+          <SelectTrigger size="sm" className="w-[200px]">
             <SelectValue placeholder="All states" />
           </SelectTrigger>
           <SelectContent>
@@ -120,7 +123,7 @@ export function InvitationTable({ invitations }: InvitationTableProps) {
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-[60px] text-xs">
+            <SelectTrigger size="sm" className="w-[60px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -132,7 +135,7 @@ export function InvitationTable({ invitations }: InvitationTableProps) {
             </SelectContent>
           </Select>
         </div>
-      </CardHeader>
+      </ListToolbar>
 
       <CardContent className="overflow-x-auto p-0">
         <Table>
@@ -238,7 +241,7 @@ export function InvitationTable({ invitations }: InvitationTableProps) {
         </Table>
       </CardContent>
 
-      <div className="flex items-center justify-between border-t px-4 py-2">
+      <ListFooter>
         <span className="text-xs text-zinc-500 dark:text-zinc-400">
           Showing {filtered.length === 0 ? 0 : startIndex + 1} to{' '}
           {Math.min(startIndex + itemsPerPage, filtered.length)} of{' '}
@@ -249,7 +252,7 @@ export function InvitationTable({ invitations }: InvitationTableProps) {
           totalPages={totalPages}
           onPageChange={setCurrentPage}
         />
-      </div>
+      </ListFooter>
     </Card>
   );
 }

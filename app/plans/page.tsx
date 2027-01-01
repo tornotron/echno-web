@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useState } from 'react';
 import Link from 'next/link';
 import { MarketingNav } from '@/features/home/components/marketing-nav';
@@ -12,9 +19,8 @@ import { useInView } from '@/hooks/use-in-view';
 import { CheckCircle2, ArrowRight, Zap } from 'lucide-react';
 import { Card } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
-import { Input, inputVariants } from '@/components/shadcn/input';
+import { Input } from '@/components/shadcn/input';
 import { Label } from '@/components/shadcn/label';
-import { cn } from '@/lib/utils/index';
 
 const INCLUDED = [
   'Attendance & shift management',
@@ -70,7 +76,7 @@ export default function PlansPage() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-zinc-950">
+    <div className="public-page min-h-screen bg-stone-50 dark:bg-zinc-950">
       <MarketingNav currentPage="Plans" />
 
       {/* Hero */}
@@ -196,6 +202,7 @@ export default function PlansPage() {
                         Full Name *
                       </Label>
                       <Input
+                        aria-label="Full Name"
                         variant="marketing"
                         type="text"
                         required
@@ -212,6 +219,7 @@ export default function PlansPage() {
                         Work Email *
                       </Label>
                       <Input
+                        aria-label="Work Email"
                         variant="marketing"
                         type="email"
                         required
@@ -228,6 +236,7 @@ export default function PlansPage() {
                         Company Name *
                       </Label>
                       <Input
+                        aria-label="Company Name"
                         variant="marketing"
                         type="text"
                         required
@@ -243,20 +252,26 @@ export default function PlansPage() {
                       <Label className="mb-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
                         Team Size *
                       </Label>
-                      <select
+                      <Select
                         required
-                        value={form.teamSize}
-                        onChange={(e) =>
-                          setForm({ ...form, teamSize: e.target.value })
+                        value={String(form.teamSize ?? '')}
+                        onValueChange={(nextValue) =>
+                          setForm({ ...form, teamSize: nextValue })
                         }
-                        className={cn(inputVariants({ variant: 'marketing' }))}
                       >
-                        <option value="">Select team size…</option>
-                        <option value="1-10">1–10 employees</option>
-                        <option value="11-50">11–50 employees</option>
-                        <option value="51-200">51–200 employees</option>
-                        <option value="200+">200+ employees</option>
-                      </select>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder={<>Select team size…</>} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="">Select team size…</SelectItem>
+                          <SelectItem value="1-10">1–10 employees</SelectItem>
+                          <SelectItem value="11-50">11–50 employees</SelectItem>
+                          <SelectItem value="51-200">
+                            51–200 employees
+                          </SelectItem>
+                          <SelectItem value="200+">200+ employees</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                     <FormError message={error} />
                     <Button

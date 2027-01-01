@@ -1,14 +1,14 @@
 'use client';
 
+import { useRowSelection } from '@/hooks/use-row-selection';
 import { useCan } from '@/hooks/use-can';
 import { SUB_CONTRACT_CREATE_ACCESS } from '@/nav/access/roles';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Pagination } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input } from '@/components/shadcn/input';
 import {
@@ -20,10 +20,13 @@ import {
 } from '@/components/shadcn/select';
 import {
   Table,
+  TableSelectionBar,
   TableBody,
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import {
   Empty,
@@ -87,44 +90,34 @@ export function SubContractTable({
 }: SubContractTableProps) {
   const router = useRouter();
   const { allowed: canWrite } = useCan(SUB_CONTRACT_CREATE_ACCESS);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const endIndex = Math.min(startIndex + itemsPerPage, filteredCount);
-  const isAllSelected =
-    paginated.length > 0 && paginated.every((c) => selectedIds.includes(c.id));
-  const isSomeSelected =
-    paginated.some((c) => selectedIds.includes(c.id)) && !isAllSelected;
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedIds(paginated.map((c) => c.id));
-    } else {
-      setSelectedIds([]);
-    }
-  };
-
-  const handleSelectOne = (id: number, checked: boolean) => {
-    if (checked) {
-      setSelectedIds((prev) => [...prev, id]);
-    } else {
-      setSelectedIds((prev) => prev.filter((sid) => sid !== id));
-    }
-  };
+  const selection = useRowSelection(
+    paginated.map((row) => row.id),
+    JSON.stringify([
+      currentPage,
+      itemsPerPage,
+      searchValue,
+      projectFilter,
+      statusFilter,
+    ])
+  );
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center gap-3 border-b px-4 py-1">
+    <Card className="gap-0 overflow-hidden py-0">
+      <ListToolbar>
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
           <Input
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by contract, ID, or contractor..."
+            aria-label="Search by contract, ID, or contractor"
             className="h-8 pl-8 text-sm"
           />
         </div>
         <Select value={statusFilter} onValueChange={onStatusChange}>
-          <SelectTrigger className="h-8 w-36 text-xs">
+          <SelectTrigger size="sm" className="w-36">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>
@@ -138,7 +131,7 @@ export function SubContractTable({
           </SelectContent>
         </Select>
         <Select value={typeFilter} onValueChange={onTypeChange}>
-          <SelectTrigger className="h-8 w-36 text-xs">
+          <SelectTrigger size="sm" className="w-36">
             <SelectValue placeholder="Type" />
           </SelectTrigger>
           <SelectContent>
@@ -151,7 +144,7 @@ export function SubContractTable({
           </SelectContent>
         </Select>
         <Select value={projectFilter} onValueChange={onProjectChange}>
-          <SelectTrigger className="h-8 w-36 text-xs">
+          <SelectTrigger size="sm" className="w-36">
             <SelectValue placeholder="Project" />
           </SelectTrigger>
           <SelectContent>
@@ -171,7 +164,7 @@ export function SubContractTable({
             value={String(itemsPerPage)}
             onValueChange={(v) => onItemsPerPageChange(Number(v))}
           >
-            <SelectTrigger className="h-8 w-16 text-xs">
+            <SelectTrigger size="sm" className="w-20">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -183,7 +176,7 @@ export function SubContractTable({
             </SelectContent>
           </Select>
         </div>
-      </CardHeader>
+      </ListToolbar>
 
       <CardContent className="p-0">
         {(() => {
@@ -212,18 +205,17 @@ export function SubContractTable({
           if (paginated.length > 0)
             return (
               <Table>
+                <TableSelectionBar
+                  count={selection.selected.length}
+                  onClear={selection.clear}
+                />
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-12">
                       <Checkbox
-                        checked={isAllSelected}
-                        onCheckedChange={handleSelectAll}
+                        {...selection.headerProps}
+
                         aria-label="Select all"
-                        className={
-                          isSomeSelected
-                            ? 'data-[state=checked]:bg-primary/50'
-                            : ''
-                        }
                       />
                     </TableHead>
                     <TableHead>Contract Details</TableHead>
@@ -246,10 +238,7 @@ export function SubContractTable({
                             .href
                         )
                       }
-                      isSelected={selectedIds.includes(contract.id)}
-                      onSelect={(checked) =>
-                        handleSelectOne(contract.id, checked)
-                      }
+                      selectionProps={selection.rowProps(contract.id)}
                     />
                   ))}
                 </TableBody>
@@ -282,7 +271,7 @@ export function SubContractTable({
         })()}
       </CardContent>
 
-      <div className="flex items-center justify-between border-t px-4 py-2">
+      <ListFooter>
         <span className="text-sm text-zinc-500">
           {filteredCount === 0
             ? '0 records'
@@ -293,7 +282,7 @@ export function SubContractTable({
           totalPages={totalPages}
           onPageChange={onPageChange}
         />
-      </div>
+      </ListFooter>
     </Card>
   );
 }

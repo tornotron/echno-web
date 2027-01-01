@@ -8,7 +8,7 @@ export function DashboardSkeleton() {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <Card key={i}>
-            <CardHeader className="pb-3">
+            <CardHeader>
               <Skeleton className="h-4 w-24" />
             </CardHeader>
             <CardContent>
@@ -22,7 +22,7 @@ export function DashboardSkeleton() {
       </div>
 
       {/* Two-column layout */}
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader>

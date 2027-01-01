@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
 import { useUser } from '@tornotron/echno-core/user/hooks';
 import {
   PaymentReversalStatus,
@@ -11,7 +10,6 @@ import {
 } from '@tornotron/echno-core/payment-reversals/types';
 import { usePaymentReversals } from '@tornotron/echno-core/payment-reversals/hooks';
 import { Card } from '@/components/shadcn/card';
-import { Label } from '@/components/shadcn/label';
 import {
   Select,
   SelectContent,
@@ -19,7 +17,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/shadcn/select';
-import { PageHeader, Pagination } from '@/components/common';
+import {
+  ErrorState,
+  FilterBar,
+  FilterField,
+  ListSkeleton,
+  PageHeader,
+  Pagination,
+} from '@/components/common';
 import { AccessGate } from '@/components/common/access-gate';
 import { useCan } from '@/hooks/use-can';
 import { routes } from '@/nav';
@@ -54,7 +59,7 @@ function PaymentReversalsPageContent() {
   );
   const decision = usePaymentReversalDecision();
 
-  const { data, isLoading, isError } = usePaymentReversals({
+  const { data, isLoading, isError, refetch } = usePaymentReversals({
     pageNo: page - 1,
     pageSize: PAGE_SIZE,
     status: status === ALL ? undefined : status,
@@ -67,12 +72,35 @@ function PaymentReversalsPageContent() {
     <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Payment Reversals"
-        description="Requests to reverse a posted payment. A project manager asks, finance approves, and a payment applied to more than one bill needs a second approval from someone else. Nobody approves a request they raised."
+        description="Requests to reverse a posted payment, from the ask to the decision."
+        help={
+          <>
+            <p>
+              A project manager asks for a reversal and finance approves it. A
+              payment applied to more than one bill needs a second approval from
+              someone else.
+            </p>
+            <p>Nobody approves a request they raised.</p>
+          </>
+        }
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="space-y-1">
-          <Label htmlFor="payment-reversal-status">Status</Label>
+      <FilterBar
+        onClear={
+          filtered
+            ? () => {
+                setStatus(ALL);
+                setPaymentType(ALL);
+                setPage(1);
+              }
+            : undefined
+        }
+      >
+        <FilterField
+          label="Status"
+          htmlFor="payment-reversal-status"
+          className="sm:w-56"
+        >
           <Select
             value={status}
             onValueChange={(value) => {
@@ -80,10 +108,7 @@ function PaymentReversalsPageContent() {
               setPage(1);
             }}
           >
-            <SelectTrigger
-              id="payment-reversal-status"
-              className="w-full sm:w-56"
-            >
+            <SelectTrigger id="payment-reversal-status" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -95,9 +120,12 @@ function PaymentReversalsPageContent() {
               ))}
             </SelectContent>
           </Select>
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="payment-reversal-type">Payment type</Label>
+        </FilterField>
+        <FilterField
+          label="Payment type"
+          htmlFor="payment-reversal-type"
+          className="sm:w-56"
+        >
           <Select
             value={paymentType}
             onValueChange={(value) => {
@@ -105,10 +133,7 @@ function PaymentReversalsPageContent() {
               setPage(1);
             }}
           >
-            <SelectTrigger
-              id="payment-reversal-type"
-              className="w-full sm:w-56"
-            >
+            <SelectTrigger id="payment-reversal-type" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -120,18 +145,17 @@ function PaymentReversalsPageContent() {
               ))}
             </SelectContent>
           </Select>
-        </div>
-      </div>
+        </FilterField>
+      </FilterBar>
 
-      <Card className="p-0">
+      <Card className="gap-0 overflow-hidden py-0">
         {isLoading ? (
-          <div className="flex items-center justify-center p-12">
-            <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
-          </div>
+          <ListSkeleton label="Loading payment reversals" />
         ) : isError ? (
-          <p role="alert" className="text-destructive p-6 text-sm">
-            Could not load the payment reversals. Please try again.
-          </p>
+          <ErrorState
+            title="Could not load the payment reversals"
+            onRetry={() => void refetch()}
+          />
         ) : (
           <PaymentReversalTable
             reversals={data?.content ?? []}

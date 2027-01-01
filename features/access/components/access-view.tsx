@@ -102,7 +102,7 @@ export function AccessView({
 
   if (isLoading)
     return (
-      <Card className="flex items-center justify-center py-16">
+      <Card className="flex items-center justify-center">
         <Loader2
           className="h-8 w-8 animate-spin text-zinc-400"
           aria-label="Loading roles and permissions"
@@ -112,7 +112,7 @@ export function AccessView({
 
   if (isError || !catalog)
     return (
-      <Card className="py-12">
+      <Card>
         <Empty variant="default">
           <EmptyErrorMedia>
             <ShieldCheck className="size-6" />
@@ -129,7 +129,7 @@ export function AccessView({
 
   return (
     <Card className="gap-0 overflow-hidden py-0">
-      <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-b px-5 py-3">
         <Tabs
           value={tier}
           onValueChange={(v) =>

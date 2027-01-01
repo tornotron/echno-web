@@ -3,9 +3,10 @@
  * tender, counts and labels each status, and lets a role that may apply
  * judge a requirement the backend does not compare, or clear the judgement.
  */
+import { pickSelectOption } from '@/test/pick-select-option';
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
-import { cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { cleanup, waitFor } from '@testing-library/react';
 import { OrgRole } from '@tornotron/echno-core/employee/types';
 import {
   access,
@@ -124,11 +125,23 @@ describe('ComplianceMatrixView', () => {
   });
 
   test('judges a requirement the backend does not compare, and clears it', async () => {
+    let judged = false;
+    ingest.getComplianceMatrix.mockImplementation(async () => ({
+      ...matrix,
+      rows: matrix.rows.map((row) =>
+        judged && row.requirementId === 'r2'
+          ? { ...row, status: 'GAP', basis: 'SET_BY_PERSON' }
+          : row
+      ),
+    }));
+    ingest.setQualificationStatus.mockImplementation(async () => {
+      judged = true;
+    });
     const screen = open();
     const picker = await screen.findByLabelText('Judgement: Equipment');
     expect(screen.queryByLabelText('Judgement: Turnover')).toBeNull();
     expect(screen.queryByLabelText('Judgement: Experience')).toBeNull();
-    fireEvent.change(picker, { target: { value: 'GAP' } });
+    pickSelectOption(picker, 'GAP');
     await waitFor(() =>
       expect(ingest.setQualificationStatus).toHaveBeenCalledTimes(1)
     );
@@ -136,7 +149,8 @@ describe('ComplianceMatrixView', () => {
       'r2',
       { status: 'GAP' },
     ]);
-    fireEvent.change(picker, { target: { value: '' } });
+    await waitFor(() => expect(picker).toHaveValue('GAP'));
+    pickSelectOption(picker, '');
     await waitFor(() =>
       expect(ingest.setQualificationStatus).toHaveBeenCalledTimes(2)
     );

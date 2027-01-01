@@ -216,12 +216,13 @@ export function DetectionFilters({
           <Input
             id="detection-min"
             type="number"
+            suffix="%"
             inputMode="numeric"
             min={0}
             max={100}
             placeholder="0"
             aria-label="Lowest confidence, percent"
-            className="w-20"
+            className="w-24"
             value={fractionToPercent(value.minConfidence)}
             onChange={(event) =>
               set({ minConfidence: percentToFraction(event.target.value) })
@@ -230,12 +231,13 @@ export function DetectionFilters({
           <span className="text-muted-foreground text-xs">to</span>
           <Input
             type="number"
+            suffix="%"
             inputMode="numeric"
             min={0}
             max={100}
             placeholder="100"
             aria-label="Highest confidence, percent"
-            className="w-20"
+            className="w-24"
             value={fractionToPercent(value.maxConfidence)}
             onChange={(event) =>
               set({ maxConfidence: percentToFraction(event.target.value) })

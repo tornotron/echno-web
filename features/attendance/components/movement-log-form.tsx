@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
+import { DateTimePicker } from '@/components/shadcn/time-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -225,6 +226,7 @@ export function MovementLogForm({
                 From Location <span className="text-red-500">*</span>
               </Label>
               <Input
+                aria-label="From Location"
                 placeholder="e.g. Head Office"
                 value={form.fromLocation}
                 onChange={(e) =>
@@ -235,6 +237,7 @@ export function MovementLogForm({
             <div className="space-y-2">
               <Label>To Location</Label>
               <Input
+                aria-label="To Location"
                 placeholder="e.g. Project Site B"
                 value={form.toLocation}
                 onChange={(e) =>
@@ -250,22 +253,18 @@ export function MovementLogForm({
               <Label>
                 Start Time <span className="text-red-500">*</span>
               </Label>
-              <Input
-                type="datetime-local"
+              <DateTimePicker
+                aria-label="Start Time"
                 value={form.startTime}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, startTime: e.target.value }))
-                }
+                onChange={(next) => setForm((f) => ({ ...f, startTime: next }))}
               />
             </div>
             <div className="space-y-2">
               <Label>End Time</Label>
-              <Input
-                type="datetime-local"
+              <DateTimePicker
+                aria-label="End Time"
                 value={form.endTime}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, endTime: e.target.value }))
-                }
+                onChange={(next) => setForm((f) => ({ ...f, endTime: next }))}
               />
             </div>
           </div>
@@ -276,6 +275,7 @@ export function MovementLogForm({
               Purpose <span className="text-red-500">*</span>
             </Label>
             <Textarea
+              aria-label="Purpose"
               placeholder="Describe the purpose of this movement…"
               value={form.purpose}
               onChange={(e) =>
@@ -289,7 +289,9 @@ export function MovementLogForm({
           <div className="space-y-2">
             <Label>Distance (km)</Label>
             <Input
+              aria-label="Distance (km)"
               type="number"
+              suffix="km"
               min="0"
               step="0.1"
               placeholder="0.0"
@@ -335,7 +337,9 @@ export function MovementLogForm({
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <Input
+                    aria-label="Start latitude"
                     type="number"
+                    allowSigned
                     step="any"
                     placeholder="Latitude"
                     value={form.startLatitude}
@@ -347,7 +351,9 @@ export function MovementLogForm({
                     }
                   />
                   <Input
+                    aria-label="Start longitude"
                     type="number"
+                    allowSigned
                     step="any"
                     placeholder="Longitude"
                     value={form.startLongitude}
@@ -383,7 +389,9 @@ export function MovementLogForm({
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <Input
+                    aria-label="End latitude"
                     type="number"
+                    allowSigned
                     step="any"
                     placeholder="Latitude"
                     value={form.endLatitude}
@@ -395,7 +403,9 @@ export function MovementLogForm({
                     }
                   />
                   <Input
+                    aria-label="End longitude"
                     type="number"
+                    allowSigned
                     step="any"
                     placeholder="Longitude"
                     value={form.endLongitude}
@@ -428,6 +438,7 @@ export function MovementLogForm({
           <div className="space-y-2">
             <Label>Remarks</Label>
             <Textarea
+              aria-label="Remarks"
               placeholder="Any additional notes…"
               value={form.remarks}
               onChange={(e) =>

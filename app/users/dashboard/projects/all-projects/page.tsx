@@ -10,12 +10,13 @@ import {
   EmptyTitle,
   EmptyDescription,
 } from '@/components/shadcn/empty';
-import { FolderKanban, Loader2, Plus } from 'lucide-react';
+import { FolderKanban, Plus } from 'lucide-react';
 import { useProjectSummaries } from '@tornotron/echno-core/project/hooks';
 import { ProjectsGridTable } from '@/features/projects/components';
 import { routes } from '@/nav';
 import { Can } from '@/components/common/can';
 import { PROJECT_CREATE_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 /**
  * The grid filters and pages on the client over everything the tenant has,
@@ -35,11 +36,7 @@ export default function ProjectsManagePage() {
   const projects = page?.content ?? [];
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   if (error) {

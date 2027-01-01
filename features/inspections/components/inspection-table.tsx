@@ -1,16 +1,12 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { ClipboardList } from 'lucide-react';
+import { EmptyState, ErrorState } from '@/components/common';
 import { Card } from '@/components/shadcn/card';
 import { Skeleton } from '@/components/shadcn/skeleton';
-import {
-  Empty,
-  EmptyDescription,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/shadcn/empty';
 import {
   Table,
   TableBody,
@@ -33,7 +29,12 @@ interface InspectionTableProps {
   isLoading?: boolean;
   /** Hidden on the QA/QC and Safety pages, where every row shares a type. */
   showType?: boolean;
-  emptyMessage?: string;
+  /** A filter is set, so an empty list means no match rather than no work. */
+  filtered?: boolean;
+  /** Offered when there is no inspection at all. */
+  emptyAction?: ReactNode;
+  /** Set when the list failed to load; runs the request again. */
+  onRetry?: () => void;
 }
 
 /** Scheduled dates arrive as `YYYY-MM-DD`, so they are formatted, not parsed as instants. */
@@ -47,20 +48,40 @@ export function InspectionTable({
   inspections,
   isLoading = false,
   showType = true,
-  emptyMessage = 'No inspections match the current filters.',
+  filtered = true,
+  emptyAction,
+  onRetry,
 }: InspectionTableProps) {
   if (isLoading) return <TableSkeleton />;
 
+  if (onRetry) {
+    return (
+      <Card className="py-0">
+        <ErrorState
+          title="The inspections could not be loaded"
+          onRetry={onRetry}
+        />
+      </Card>
+    );
+  }
+
   if (inspections.length === 0) {
     return (
-      <Card className="p-8">
-        <Empty>
-          <EmptyMedia variant="icon">
-            <ClipboardList />
-          </EmptyMedia>
-          <EmptyTitle>No inspections</EmptyTitle>
-          <EmptyDescription>{emptyMessage}</EmptyDescription>
-        </Empty>
+      <Card className="py-0">
+        <EmptyState
+          icon={ClipboardList}
+          title={
+            filtered
+              ? 'No inspections match these filters'
+              : 'No inspections yet'
+          }
+          description={
+            filtered
+              ? 'Widen the filters to see more.'
+              : 'Each inspection is listed here with its result, defects and compliance.'
+          }
+          action={filtered ? undefined : emptyAction}
+        />
       </Card>
     );
   }
@@ -211,7 +232,7 @@ function InspectionCard({
 
 function TableSkeleton() {
   return (
-    <Card className="p-4">
+    <Card className="p-5">
       <div className="space-y-3">
         {/* One bar per row of a full page, so the list keeps its height when
             the rows arrive. */}

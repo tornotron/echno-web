@@ -27,7 +27,7 @@ export function EmployeeCard({ employee }: EmployeeCardProps) {
         }
         className="block"
       >
-        <CardContent className="p-6">
+        <CardContent>
           {/* Header with Avatar and Status */}
           <div className="mb-4 flex items-start justify-between">
             <div className="flex items-center space-x-3">

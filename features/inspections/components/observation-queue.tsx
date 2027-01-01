@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { format } from 'date-fns';
-import { ChevronLeft, ChevronRight, LayoutGrid, List } from 'lucide-react';
+import { Eye, LayoutGrid, List } from 'lucide-react';
 import {
   ObservationReviewStatus,
   ObservationSource,
@@ -15,11 +15,19 @@ import { useVisionModels } from '@tornotron/echno-core/vision/hooks';
 import {
   useObservationPageEvidence,
   useObservations,
+  useResponsibleName,
 } from '@/hooks/inspection';
 import { ApiError } from '@/lib/api/api-client';
 import { moduleDeniedPath } from '@/lib/billing/paths';
 import { Button } from '@/components/shadcn/button';
-import { Label } from '@/components/shadcn/label';
+import { Card } from '@/components/shadcn/card';
+import {
+  EmptyState,
+  ErrorState,
+  FilterBar,
+  FilterField,
+  Pagination,
+} from '@/components/common';
 import {
   Select,
   SelectContent,
@@ -28,21 +36,6 @@ import {
   SelectValue,
 } from '@/components/shadcn/select';
 import { Skeleton } from '@/components/shadcn/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/shadcn/table';
-import { SpatialBreadcrumb } from '@/components/shared/spatial-breadcrumb';
-import {
-  ObservationConfidence,
-  ObservationOutcomeBadge,
-  ObservationSourceBadge,
-  ObservationStatusBadge,
-} from './observation-badges';
 import { useVisionEnabled } from '@/hooks/use-vision-enabled';
 import {
   DetectionFilters,
@@ -50,23 +43,31 @@ import {
   detectionListParams,
 } from './detection-filters';
 import type { DetectionFilterValue } from './detection-filters';
-import { ObservationEvidenceStrip } from './observation-evidence';
 import { ObservationGrid } from './observation-grid';
 import { ObservationReviewSheet } from './observation-review-sheet';
+import { ObservationRow } from './observation-row';
+import { ObservationSummary } from './observation-summary';
 
 /** Sentinel for "no filter": Radix Select cannot hold an empty string value. */
 const ALL = 'ALL';
 const PAGE_SIZE = 20;
 /** The grid shows more at once; still under the bulk review's 100-id limit. */
 const GRID_PAGE_SIZE = 48;
+const LOADING_ROWS = ['a', 'b', 'c', 'd'] as const;
 
 interface ObservationQueueProps {
-  /** Project whose observations to list. Nothing renders until one is chosen. */
+  /** Project whose observations to list. */
   projectId: number | undefined;
   /** Narrow to one inspection's observations (the inspection detail uses this). */
   inspectionId?: string;
   /** The status the list opens on; the review queue opens on pending. */
   initialStatus?: ObservationReviewStatus | typeof ALL;
+  /** First in the filter bar, for the page's project picker. */
+  leadingFilter?: ReactNode;
+  /** Shows the count at each review status above the filters. */
+  showSummary?: boolean;
+  /** Offered when nothing has been recorded yet, to record the first one. */
+  addAction?: ReactNode;
 }
 
 /**
@@ -79,6 +80,9 @@ export function ObservationQueue({
   projectId,
   inspectionId,
   initialStatus = ObservationReviewStatus.PENDING,
+  leadingFilter,
+  showSummary = false,
+  addAction,
 }: ObservationQueueProps) {
   const [status, setStatus] = useState<string>(initialStatus);
   const [source, setSource] = useState<string>(ALL);
@@ -107,10 +111,12 @@ export function ObservationQueue({
     page,
     size: effectiveView === 'grid' ? GRID_PAGE_SIZE : PAGE_SIZE,
   };
-  const { data, isLoading, isError, error } = useObservations(listParams);
+  const { data, isLoading, isError, error, refetch } =
+    useObservations(listParams);
 
   const rows = data?.content ?? [];
   const totalPages = data?.totalPages ?? 0;
+  const nameOf = useResponsibleName();
   const pageEvidence = useObservationPageEvidence(rows);
 
   // A decision on the last row of a later page shrinks the result below
@@ -121,19 +127,40 @@ export function ObservationQueue({
     setPage(Math.max(0, data.totalPages - 1));
   }
 
+  const changeStatus = (value: string) => {
+    setStatus(value);
+    setPage(0);
+  };
+  const clearFilters = () => {
+    setSource(ALL);
+    setDetection(EMPTY_DETECTION_FILTERS);
+    changeStatus(ALL);
+  };
+  const narrowed =
+    status !== ALL ||
+    source !== ALL ||
+    (showDetection &&
+      JSON.stringify(detection) !== JSON.stringify(EMPTY_DETECTION_FILTERS));
+  const caughtUp = status === ObservationReviewStatus.PENDING && source === ALL;
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-4">
-        <div className="space-y-1">
-          <Label htmlFor="observation-status">Status</Label>
-          <Select
-            value={status}
-            onValueChange={(value) => {
-              setStatus(value);
-              setPage(0);
-            }}
-          >
-            <SelectTrigger id="observation-status" className="w-40">
+    <div className="space-y-4 sm:space-y-6">
+      {showSummary && projectId !== undefined && (
+        <ObservationSummary projectId={projectId} onSelect={changeStatus} />
+      )}
+
+      <FilterBar
+        label="Observation filters"
+        onClear={narrowed ? clearFilters : undefined}
+        summary={
+          data &&
+          `${data.totalElements} observation${data.totalElements === 1 ? '' : 's'}`
+        }
+      >
+        {leadingFilter}
+        <FilterField label="Status" htmlFor="observation-status">
+          <Select value={status} onValueChange={changeStatus}>
+            <SelectTrigger id="observation-status" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -145,9 +172,8 @@ export function ObservationQueue({
               ))}
             </SelectContent>
           </Select>
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="observation-source">Source</Label>
+        </FilterField>
+        <FilterField label="Source" htmlFor="observation-source">
           <Select
             value={source}
             onValueChange={(value) => {
@@ -155,7 +181,7 @@ export function ObservationQueue({
               setPage(0);
             }}
           >
-            <SelectTrigger id="observation-source" className="w-40">
+            <SelectTrigger id="observation-source" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -167,7 +193,7 @@ export function ObservationQueue({
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </FilterField>
         {showDetection && (
           <div
             className="flex items-center gap-1"
@@ -175,7 +201,6 @@ export function ObservationQueue({
             aria-label="View"
           >
             <Button
-              size="sm"
               variant={effectiveView === 'table' ? 'default' : 'outline'}
               aria-pressed={effectiveView === 'table'}
               onClick={() => {
@@ -184,10 +209,9 @@ export function ObservationQueue({
               }}
             >
               <List className="h-4 w-4" />
-              Table
+              List
             </Button>
             <Button
-              size="sm"
               variant={effectiveView === 'grid' ? 'default' : 'outline'}
               aria-pressed={effectiveView === 'grid'}
               onClick={() => {
@@ -200,171 +224,122 @@ export function ObservationQueue({
             </Button>
           </div>
         )}
-        {data && (
-          <span className="text-muted-foreground ml-auto text-sm">
-            {data.totalElements} observation
-            {data.totalElements === 1 ? '' : 's'}
-          </span>
+        {showDetection && (
+          <div className="order-last w-full border-t pt-3">
+            <DetectionFilters
+              value={detection}
+              models={models}
+              onChange={(next) => {
+                setDetection(next);
+                setPage(0);
+              }}
+            />
+          </div>
         )}
-      </div>
+      </FilterBar>
 
-      {showDetection && (
-        <DetectionFilters
-          value={detection}
-          models={models}
-          onChange={(next) => {
-            setDetection(next);
-            setPage(0);
-          }}
-        />
-      )}
-
-      {projectId === undefined && !inspectionId ? (
-        <p className="text-muted-foreground text-sm">
-          Choose a project to see its observations.
-        </p>
-      ) : isLoading ? (
-        <div className="space-y-2">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-        </div>
-      ) : isError ? (
-        error instanceof ApiError && error.status === 402 ? (
-          <p className="text-destructive text-sm" data-testid="module-denied">
-            Your plan does not include the inspections module.{' '}
-            <Link
-              href={moduleDeniedPath('inspections')}
-              className="underline underline-offset-2"
-            >
-              See plan options
-            </Link>
-          </p>
+      <Card className="gap-0 overflow-clip py-0">
+        {isLoading ? (
+          <ul
+            role="status"
+            aria-busy="true"
+            aria-label="Loading observations"
+            className="divide-y"
+          >
+            {LOADING_ROWS.map((key) => (
+              <li key={key} className="flex gap-4 px-4 py-4 sm:px-5">
+                <Skeleton className="size-16 shrink-0 rounded-lg sm:size-20" />
+                <div className="flex-1 space-y-2.5 pt-1">
+                  <Skeleton className="h-4 w-2/5" />
+                  <Skeleton className="h-3 w-4/5" />
+                  <Skeleton className="h-3 w-3/5" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : isError ? (
+          error instanceof ApiError && error.status === 402 ? (
+            <div data-testid="module-denied">
+              <EmptyState
+                icon={Eye}
+                title="Observations are not in your plan"
+                description="They come with the inspections module."
+                action={
+                  <Button asChild size="sm">
+                    <Link href={moduleDeniedPath('inspections')}>
+                      See plan options
+                    </Link>
+                  </Button>
+                }
+              />
+            </div>
+          ) : (
+            <ErrorState
+              title="The observations could not be loaded"
+              onRetry={() => void refetch()}
+            />
+          )
+        ) : rows.length === 0 ? (
+          narrowed ? (
+            <EmptyState
+              icon={Eye}
+              title={
+                caughtUp
+                  ? 'Nothing is waiting for review'
+                  : 'No observations match these filters'
+              }
+              description={
+                caughtUp
+                  ? 'Findings from cameras, drones and models wait here until someone decides on them. What a person records is accepted at once.'
+                  : 'Widen the filters to see more.'
+              }
+              action={
+                <Button variant="outline" size="sm" onClick={clearFilters}>
+                  Show all observations
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              icon={Eye}
+              title="No observations yet"
+              description="What people, cameras, drones and models see on site is listed here, with its photos, place and time."
+              action={addAction}
+            />
+          )
+        ) : effectiveView === 'grid' ? (
+          <div className="p-4 sm:p-5">
+            <ObservationGrid
+              // A new page or filter starts a fresh selection: only tiles the
+              // reviewer has in front of them are ever sent.
+              key={JSON.stringify(listParams)}
+              rows={rows}
+              pageEvidence={pageEvidence}
+              onOpen={setSelected}
+            />
+          </div>
         ) : (
-          <p className="text-destructive text-sm">
-            The observations could not be loaded.
-          </p>
-        )
-      ) : rows.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
-          Nothing here. Machine findings land as pending; a person records one
-          as accepted.
-        </p>
-      ) : effectiveView === 'grid' ? (
-        <ObservationGrid
-          // A new page or filter starts a fresh selection: only tiles the
-          // reviewer has in front of them are ever sent.
-          key={JSON.stringify(listParams)}
-          rows={rows}
-          pageEvidence={pageEvidence}
-          onOpen={setSelected}
-        />
-      ) : (
-        <div className="overflow-x-auto rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Observation</TableHead>
-                <TableHead>Source</TableHead>
-                <TableHead>Where</TableHead>
-                <TableHead>Evidence</TableHead>
-                <TableHead>Observed</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((observation) => (
-                <TableRow
-                  key={observation.id}
-                  data-testid="observation-row"
-                  className="cursor-pointer"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Review ${observation.title}`}
-                  onClick={() => setSelected(observation)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      setSelected(observation);
-                    }
-                  }}
-                >
-                  <TableCell>
-                    <div className="font-medium">{observation.title}</div>
-                    {observation.description && (
-                      <div className="text-muted-foreground line-clamp-2 max-w-md text-xs">
-                        {observation.description}
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-col items-start gap-1">
-                      <ObservationSourceBadge observation={observation} />
-                      <ObservationConfidence
-                        confidence={observation.confidence}
-                      />
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <SpatialBreadcrumb
-                      path={observation.spatialPath}
-                      fallback={observation.locationNote}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <ObservationEvidenceStrip
-                      observation={observation}
-                      size="sm"
-                      evidence={pageEvidence.get(observation.id)}
-                    />
-                  </TableCell>
-                  <TableCell className="text-sm whitespace-nowrap">
-                    {observation.observedAt
-                      ? format(
-                          new Date(observation.observedAt),
-                          'dd MMM yyyy HH:mm'
-                        )
-                      : ''}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-col items-start gap-1">
-                      <ObservationStatusBadge
-                        status={observation.reviewStatus}
-                      />
-                      <ObservationOutcomeBadge kind={observation.outcomeKind} />
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-
-      {(totalPages > 1 || page > 0) && (
-        <div className="flex items-center justify-end gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page === 0}
-            aria-label="Previous page"
-            onClick={() => setPage((p) => Math.max(0, p - 1))}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <span className="text-muted-foreground text-sm">
-            Page {page + 1} of {totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page + 1 >= totalPages}
-            aria-label="Next page"
-            onClick={() => setPage((p) => p + 1)}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-      )}
+          <ul className="divide-y">
+            {rows.map((observation) => (
+              <ObservationRow
+                key={observation.id}
+                observation={observation}
+                evidence={pageEvidence.get(observation.id)}
+                reportedBy={nameOf(observation.reportedById)}
+                onOpen={() => setSelected(observation)}
+              />
+            ))}
+          </ul>
+        )}
+        {(totalPages > 1 || page > 0) && (
+          <Pagination
+            className="flex-wrap gap-3 border-t"
+            currentPage={page + 1}
+            totalPages={totalPages}
+            onPageChange={(next) => setPage(next - 1)}
+          />
+        )}
+      </Card>
 
       <ObservationReviewSheet
         observation={selected}

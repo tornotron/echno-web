@@ -1,5 +1,14 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  SelectGroup,
+  SelectLabel,
+} from '@/components/shadcn/select';
 import { useMemo } from 'react';
 import {
   catalogueGroupLabel,
@@ -8,7 +17,6 @@ import {
 import { useOrgElementTypes } from '@tornotron/echno-core/inspection/hooks';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { cn } from '@/lib/utils/index';
-import { TRADE_SELECT_CLASS } from './trade-picker';
 
 interface ElementTypeSelectProps {
   /** The selected element type code, or empty for none. */
@@ -36,28 +44,32 @@ export function ElementTypeSelect({
   const groups = useMemo(() => groupCatalogueRows(types), [types]);
 
   return (
-    <select
-      id={id}
-      aria-label={ariaLabel}
-      className={cn(TRADE_SELECT_CLASS, className)}
-      value={value}
+    <Select
+      value={String(value ?? '')}
       disabled={disabled}
-      onChange={(event) => onChange(event.target.value)}
+      onValueChange={(nextValue) => onChange(nextValue)}
     >
-      <option value="">{emptyLabel}</option>
-      {groups.map((group) => (
-        <optgroup
-          key={group.groupCode}
-          label={catalogueGroupLabel(group.groupCode)}
-        >
-          {group.rows.map((type) => (
-            <option key={type.code} value={type.code}>
-              {type.name}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
+      <SelectTrigger
+        id={id}
+        aria-label={ariaLabel}
+        className={cn('w-full', className)}
+      >
+        <SelectValue placeholder={<>{emptyLabel}</>} />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="">{emptyLabel}</SelectItem>
+        {groups.map((group) => (
+          <SelectGroup key={group.groupCode}>
+            <SelectLabel>{catalogueGroupLabel(group.groupCode)}</SelectLabel>
+            {group.rows.map((type) => (
+              <SelectItem key={type.code} value={String(type.code)}>
+                {type.name}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -115,7 +127,7 @@ export function ElementTypeMultiPicker({
           <p className="text-muted-foreground text-xs font-medium uppercase">
             {catalogueGroupLabel(group.groupCode)}
           </p>
-          <div className="grid gap-1.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
             {group.rows.map((type) => {
               const inputId = `element-type-${type.code}`;
               return (

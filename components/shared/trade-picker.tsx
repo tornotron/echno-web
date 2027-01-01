@@ -1,5 +1,14 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  SelectGroup,
+  SelectLabel,
+} from '@/components/shadcn/select';
 import { useMemo } from 'react';
 import type { OrgTrade } from '@tornotron/echno-core/inspection/types';
 import {
@@ -28,9 +37,6 @@ interface TradePickerProps {
   className?: string;
   'aria-label'?: string;
 }
-
-export const TRADE_SELECT_CLASS =
-  'border-input bg-background h-9 w-full rounded-md border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
 
 /**
  * A trade picker driven by the organization's trade list, grouped under the
@@ -80,46 +86,50 @@ export function TradePicker({
   const strayRow = trades?.find((trade) => trade.code === stray);
 
   return (
-    <select
-      id={id}
-      aria-label={ariaLabel}
-      aria-busy={isLoading || undefined}
-      className={cn(TRADE_SELECT_CLASS, className)}
-      value={value}
+    <Select
+      value={String(value ?? '')}
       disabled={disabled}
-      onChange={(event) => {
-        const code = event.target.value;
+      onValueChange={(nextValue) => {
+        const code = nextValue;
         onChange(
           code,
           trades?.find((trade) => trade.code === code)
         );
       }}
     >
-      {emptyLabel === undefined ? (
-        <option value="" disabled>
-          Select a trade
-        </option>
-      ) : (
-        <option value="">{emptyLabel}</option>
-      )}
-      {stray !== undefined && (
-        <option value={stray}>
-          {inspectionTradeLabel(stray, strayRow?.name)}
-          {strayRow && !strayRow.active ? ' (inactive)' : ''}
-        </option>
-      )}
-      {groups.map((group) => (
-        <optgroup
-          key={group.groupCode}
-          label={catalogueGroupLabel(group.groupCode)}
-        >
-          {group.rows.map((trade) => (
-            <option key={trade.code} value={trade.code}>
-              {trade.name}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
+      <SelectTrigger
+        id={id}
+        aria-label={ariaLabel}
+        aria-busy={isLoading || undefined}
+        className={cn('w-full', className)}
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {emptyLabel === undefined ? (
+          <SelectItem value="" disabled>
+            Select a trade
+          </SelectItem>
+        ) : (
+          <SelectItem value="">{emptyLabel}</SelectItem>
+        )}
+        {stray !== undefined && (
+          <SelectItem value={String(stray)}>
+            {inspectionTradeLabel(stray, strayRow?.name)}
+            {strayRow && !strayRow.active ? ' (inactive)' : ''}
+          </SelectItem>
+        )}
+        {groups.map((group) => (
+          <SelectGroup key={group.groupCode}>
+            <SelectLabel>{catalogueGroupLabel(group.groupCode)}</SelectLabel>
+            {group.rows.map((trade) => (
+              <SelectItem key={trade.code} value={String(trade.code)}>
+                {trade.name}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }

@@ -47,7 +47,7 @@ export function OrganizationCard({ organization }: OrganizationCardProps) {
         href={routes.organizations.detail(organization.id).href}
         className="block"
       >
-        <CardHeader className="pb-3">
+        <CardHeader>
           <div className="flex items-start justify-between">
             <div className="flex items-center space-x-3">
               {organization.logoUrl ? (
@@ -60,8 +60,8 @@ export function OrganizationCard({ organization }: OrganizationCardProps) {
                   />
                 </div>
               ) : (
-                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-linear-to-br from-blue-500 to-blue-600">
-                  <Building className="h-6 w-6 text-white" />
+                <div className="bg-accent text-accent-foreground flex h-12 w-12 items-center justify-center rounded-lg">
+                  <Building className="h-6 w-6" />
                 </div>
               )}
               <div>

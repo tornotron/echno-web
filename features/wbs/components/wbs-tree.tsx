@@ -36,6 +36,8 @@ import {
 import { employeeInitials } from '@/components/shared/employee-avatar';
 import { getAvatarColor } from '@/lib/utils/user-profile-utils';
 import { ScrollArea } from '@/components/shadcn/scroll-area';
+import { EmptyState } from '@/components/common';
+import { Card } from '@/components/shadcn/card';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -121,7 +123,7 @@ function MiniAssignee({
   const initials = employeeInitials(name);
   const avatarColor = getAvatarColor(initials);
   const avatarSize = size === 'issue' ? 'size-4' : 'size-5';
-  const initialsSize = size === 'issue' ? 'text-[8px]' : 'text-[9px]';
+  const initialsSize = size === 'issue' ? 'text-xs' : 'text-xs';
 
   return (
     <Avatar className={`${avatarSize} shrink-0`}>
@@ -190,11 +192,11 @@ function TaskRow({
   const assigneeExtraCount = Math.max(0, (task.assignees?.length ?? 0) - 1);
 
   return (
-    <div className="rounded-md">
-      <div className="flex items-center gap-2 rounded-md px-3 py-2 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+    <div className="rounded-lg">
+      <div className="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
         {issues.length > 0 ? (
           <button
-            className="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            className="rounded-sm p-0.5 text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
             onClick={() => onToggleIssues?.(taskKey)}
             type="button"
           >
@@ -244,7 +246,7 @@ function TaskRow({
           </span>
           <Badge
             variant="outline"
-            className={`hidden text-[10px] sm:inline-flex ${taskBadgeClass(task.status)}`}
+            className={`hidden text-xs sm:inline-flex ${taskBadgeClass(task.status)}`}
           >
             {getTaskStatusLabel(task.status)}
           </Badge>
@@ -256,7 +258,7 @@ function TaskRow({
           {issues.map((issue, index) => (
             <div
               key={issue.id ?? `${task.id ?? task.title}-issue-${index}`}
-              className="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800/50"
+              className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800/50"
             >
               <IssueTypeIcon type={issue.type} />
               <span className="flex-1 truncate">
@@ -278,7 +280,7 @@ function TaskRow({
                   Unassigned
                 </span>
               )}
-              <Badge variant="outline" className="text-[10px]">
+              <Badge variant="outline" className="text-xs">
                 {getIssueStatusLabel(issue.status)}
               </Badge>
             </div>
@@ -443,16 +445,20 @@ export function WBSTree({ tasks }: WBSTreeProps) {
 
   if (tasks.length === 0) {
     return (
-      <div className="py-12 text-center text-zinc-500 dark:text-zinc-400">
-        No tasks found. Create tasks to build the WBS.
-      </div>
+      <Card className="py-0">
+        <EmptyState
+          icon={FolderOpen}
+          title="No tasks yet"
+          description="Tasks are grouped here by category once the project has some."
+        />
+      </Card>
     );
   }
 
   return (
     <div className="space-y-4">
       {/* Summary row */}
-      <div className="flex items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="bg-card flex items-center justify-between rounded-lg border px-4 py-3">
         <div>
           <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             Project WBS
@@ -464,14 +470,14 @@ export function WBSTree({ tasks }: WBSTreeProps) {
         </div>
         <div className="flex items-center gap-3">
           <button
-            className="rounded-md border border-zinc-200 bg-white px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            className="rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             onClick={expandAll}
             type="button"
           >
             Expand all
           </button>
           <button
-            className="rounded-md border border-zinc-200 bg-white px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            className="rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             onClick={collapseAll}
             type="button"
           >

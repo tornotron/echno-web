@@ -17,11 +17,11 @@ export {
 
 // Extended variants — add new ones here, never edit components/ui/card.tsx
 const cardVariants = cva(
-  'bg-card text-card-foreground flex flex-col rounded-lg border shadow-sm',
+  'bg-card text-card-foreground flex min-w-0 flex-col rounded-xl border shadow-sm',
   {
     variants: {
       variant: {
-        default: 'gap-6 py-6',
+        default: 'gap-5 py-5',
         panel: 'gap-0 overflow-hidden p-0',
         feature:
           'group relative cursor-pointer gap-0 overflow-hidden rounded-none border-transparent p-8 shadow-none transition-all duration-[400ms] hover:-translate-y-1 hover:border-stone-300 hover:shadow-lg dark:hover:border-white/[0.08] dark:hover:shadow-none',
@@ -47,8 +47,7 @@ const cardVariants = cva(
 );
 
 export interface CardProps
-  extends React.ComponentProps<'div'>,
-    VariantProps<typeof cardVariants> {}
+  extends React.ComponentProps<'div'>, VariantProps<typeof cardVariants> {}
 
 function Card({ className, variant, ...props }: CardProps) {
   return (

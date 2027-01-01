@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowLeft } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/shadcn/alert';
 import { Button } from '@/components/shadcn/button';
-import { PageHeader } from '@/components/common';
 import { routes } from '@/nav';
 import { useCan } from '@/hooks/use-can';
 import { FINANCE_LEDGER_ACCESS } from '@/nav/access/roles';
@@ -41,13 +40,5 @@ export default function CostCategoriesPage() {
     );
   }
 
-  return (
-    <div className="space-y-4 sm:space-y-6">
-      <PageHeader
-        title="Cost Categories"
-        description="Manage the budget heads used to allocate project budgets and tag invoice costs for cost control."
-      />
-      <CostCategoriesView />
-    </div>
-  );
+  return <CostCategoriesView />;
 }

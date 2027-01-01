@@ -224,7 +224,7 @@ export function BulkInvitationDialog({
           </div>
         ) : (
           <div className="space-y-5">
-            <div className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-muted-foreground text-sm">
                 Columns: {BULK_MEMBER_INVITATION_COLUMNS.join(', ')}. Name and
                 Email are required; Designation and Phone may be left blank. Up

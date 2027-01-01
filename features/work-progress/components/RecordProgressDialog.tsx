@@ -1,5 +1,13 @@
 'use client';
 
+import { formatDateMedium } from '@/lib/utils/date-utils';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useMemo, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
@@ -20,11 +28,11 @@ import {
   DialogTitle,
 } from '@/components/shadcn/dialog';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import { toast } from '@/lib/styles/toast-styles';
 import { uploadProgressEvidence } from '../lib/evidence';
-import { SELECT_CLASS } from '../lib/form-styles';
 import { DELAY_REASON_LABELS, OUTCOME_LABELS } from '../lib/labels';
 import { isLateAt, todayAtSites } from '../lib/schedule';
 
@@ -125,8 +133,10 @@ export function RecordProgressDialog({
           <DialogTitle>Record progress</DialogTitle>
           <DialogDescription>
             {activity.wbsCode} {activity.title}
-            {activity.endDate ? `, planned finish ${activity.endDate}` : ''}. A
-            saved record cannot be edited.
+            {activity.endDate
+              ? `, planned finish ${formatDateMedium(activity.endDate)}`
+              : ''}
+            . A saved record cannot be edited.
           </DialogDescription>
         </DialogHeader>
 
@@ -155,15 +165,14 @@ export function RecordProgressDialog({
             </div>
           </fieldset>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="wpi-date">Inspection date</Label>
-              <Input
+              <DatePicker
                 id="wpi-date"
-                type="date"
                 max={today}
                 value={inspectionDate}
-                onChange={(e) => setInspectionDate(e.target.value)}
+                onChange={(next) => setInspectionDate(next)}
                 required
               />
             </div>
@@ -173,6 +182,7 @@ export function RecordProgressDialog({
                 <Input
                   id="wpi-percent"
                   type="number"
+                  suffix="%"
                   min={1}
                   max={99}
                   step="0.01"
@@ -185,12 +195,11 @@ export function RecordProgressDialog({
             {needsStart && (
               <div className="space-y-1.5">
                 <Label htmlFor="wpi-start">Actual start</Label>
-                <Input
+                <DatePicker
                   id="wpi-start"
-                  type="date"
                   max={inspectionDate}
                   value={actualStart}
-                  onChange={(e) => setActualStart(e.target.value)}
+                  onChange={(next) => setActualStart(next)}
                   required
                 />
               </div>
@@ -198,12 +207,11 @@ export function RecordProgressDialog({
             {done && (
               <div className="space-y-1.5">
                 <Label htmlFor="wpi-finish">Actual finish</Label>
-                <Input
+                <DatePicker
                   id="wpi-finish"
-                  type="date"
                   max={inspectionDate}
                   value={actualFinish}
-                  onChange={(e) => setActualFinish(e.target.value)}
+                  onChange={(next) => setActualFinish(next)}
                   required
                 />
               </div>
@@ -211,12 +219,11 @@ export function RecordProgressDialog({
             {!done && (
               <div className="space-y-1.5">
                 <Label htmlFor="wpi-forecast">Revised finish (forecast)</Label>
-                <Input
+                <DatePicker
                   id="wpi-forecast"
-                  type="date"
                   min={inspectionDate}
                   value={forecast}
-                  onChange={(e) => setForecast(e.target.value)}
+                  onChange={(next) => setForecast(next)}
                 />
               </div>
             )}
@@ -226,20 +233,29 @@ export function RecordProgressDialog({
             <Label htmlFor="wpi-reason">
               Reason for delay{late ? ' (required, the activity is late)' : ''}
             </Label>
-            <select
-              id="wpi-reason"
-              className={SELECT_CLASS}
-              value={reason}
+            <Select
+              value={String(reason ?? '')}
               required={late}
-              onChange={(e) => setReason(e.target.value as DelayReason | '')}
+              onValueChange={(nextValue) =>
+                setReason(nextValue as DelayReason | '')
+              }
             >
-              <option value="">{late ? 'Select a reason' : 'No delay'}</option>
-              {Object.values(DelayReason).map((value) => (
-                <option key={value} value={value}>
-                  {DELAY_REASON_LABELS[value]}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="wpi-reason" className="w-full">
+                <SelectValue
+                  placeholder={<>{late ? 'Select a reason' : 'No delay'}</>}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">
+                  {late ? 'Select a reason' : 'No delay'}
+                </SelectItem>
+                {Object.values(DelayReason).map((value) => (
+                  <SelectItem key={value} value={String(value)}>
+                    {DELAY_REASON_LABELS[value]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {reason && (

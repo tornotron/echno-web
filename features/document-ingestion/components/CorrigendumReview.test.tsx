@@ -4,6 +4,7 @@
  * apply step refused offered as a choice between the record and the change;
  * and a revised file recorded against the one it replaces.
  */
+import { pickSelectOption } from '@/test/pick-select-option';
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { cleanup, fireEvent, waitFor } from '@testing-library/react';
@@ -163,12 +164,8 @@ describe('CorrigendumReview', () => {
       itemsRemoved: 0,
     }));
     const screen = open();
-    fireEvent.change(screen.getByLabelText('Revised file'), {
-      target: { value: 'doc-2' },
-    });
-    fireEvent.change(screen.getByLabelText('Replaces'), {
-      target: { value: 'doc-1' },
-    });
+    pickSelectOption(screen.getByLabelText('Revised file'), 'doc-2');
+    pickSelectOption(screen.getByLabelText('Replaces'), 'doc-1');
     fireEvent.change(screen.getByLabelText('Revision label'), {
       target: { value: 'Rev 1' },
     });

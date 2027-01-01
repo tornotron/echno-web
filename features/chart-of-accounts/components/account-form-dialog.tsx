@@ -209,7 +209,7 @@ export function AccountFormDialog({
           onSubmit={handleSubmit}
           className="space-y-4 py-1"
         >
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="account-code">
                 Code <span className="text-red-500">*</span>
@@ -235,7 +235,7 @@ export function AccountFormDialog({
                 onValueChange={(value) => setType(value as AccountType)}
                 disabled={isEdit}
               >
-                <SelectTrigger id="account-type">
+                <SelectTrigger id="account-type" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -276,7 +276,7 @@ export function AccountFormDialog({
               <span className="text-muted-foreground text-xs">(optional)</span>
             </Label>
             <Select value={parentId} onValueChange={setParentId}>
-              <SelectTrigger id="account-parent">
+              <SelectTrigger id="account-parent" className="w-full">
                 <SelectValue placeholder="No parent (root)" />
               </SelectTrigger>
               <SelectContent>
@@ -298,7 +298,7 @@ export function AccountFormDialog({
                 value={active ? 'active' : 'inactive'}
                 onValueChange={(value) => setActive(value === 'active')}
               >
-                <SelectTrigger id="account-status">
+                <SelectTrigger id="account-status" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

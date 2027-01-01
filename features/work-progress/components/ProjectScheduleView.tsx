@@ -35,14 +35,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/shadcn/card';
-import {
-  Empty,
-  EmptyDescription,
-  EmptyErrorMedia,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/shadcn/empty';
+import { EmptyState, ErrorState } from '@/components/common';
 import { Skeleton } from '@/components/shadcn/skeleton';
 import {
   Table,
@@ -98,7 +91,8 @@ function range(start?: string, end?: string): string {
  * Nothing here moves a planned date.
  */
 export function ProjectScheduleView({ projectId }: ProjectScheduleViewProps) {
-  const { data, isPending, isError, error } = useWbsSchedule(projectId);
+  const { data, isPending, isError, error, refetch } =
+    useWbsSchedule(projectId);
   // Adding or importing activities is wbs:create, editing and linking them
   // wbs:edit, deleting one wbs:delete.
   const { allowed: canAdd } = useCan(SCHEDULE_CREATE_ACCESS);
@@ -125,15 +119,13 @@ export function ProjectScheduleView({ projectId }: ProjectScheduleViewProps) {
 
   if (isError) {
     return (
-      <Empty variant="error">
-        <EmptyErrorMedia>
-          <CalendarClock className="size-6" />
-        </EmptyErrorMedia>
-        <EmptyHeader>
-          <EmptyTitle>Could not load the schedule</EmptyTitle>
-          <EmptyDescription>{getErrorMessage(error)}</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <Card className="py-0">
+        <ErrorState
+          title="Could not load the schedule"
+          description={getErrorMessage(error)}
+          onRetry={() => void refetch()}
+        />
+      </Card>
     );
   }
 
@@ -176,21 +168,17 @@ export function ProjectScheduleView({ projectId }: ProjectScheduleViewProps) {
       </div>
 
       {activities.length === 0 ? (
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <CalendarClock className="size-6" />
-            </EmptyMedia>
-            <EmptyTitle>
-              No activities in this project&apos;s schedule yet
-            </EmptyTitle>
-            <EmptyDescription>
-              {canAdd
+        <Card className="py-0">
+          <EmptyState
+            icon={CalendarClock}
+            title="No activities in this project's schedule yet"
+            description={
+              canAdd
                 ? 'Add the activities with their planned start and finish to start tracking progress against them.'
-                : 'A project manager adds the activities with their planned dates.'}
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+                : 'A project manager adds the activities with their planned dates.'
+            }
+          />
+        </Card>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -201,12 +189,12 @@ export function ProjectScheduleView({ projectId }: ProjectScheduleViewProps) {
               { label: 'Milestones', value: summary.milestones },
             ].map((s) => (
               <Card key={s.label}>
-                <CardHeader className="pt-3 pb-1">
+                <CardHeader>
                   <CardTitle className="text-muted-foreground text-xs font-medium">
                     {s.label}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="pb-3">
+                <CardContent>
                   <span
                     className="text-2xl font-bold"
                     data-testid={`summary-${s.label.toLowerCase()}`}
@@ -218,7 +206,7 @@ export function ProjectScheduleView({ projectId }: ProjectScheduleViewProps) {
             ))}
           </div>
 
-          <div className="overflow-x-auto rounded-md border">
+          <Card className="overflow-x-auto py-0">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -378,7 +366,7 @@ export function ProjectScheduleView({ projectId }: ProjectScheduleViewProps) {
                 })}
               </TableBody>
             </Table>
-          </div>
+          </Card>
         </>
       )}
 

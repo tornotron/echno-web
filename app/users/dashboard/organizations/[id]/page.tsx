@@ -40,6 +40,7 @@ import {
 import { useCurrentUserAccess } from '@tornotron/echno-core/access/hooks';
 import { Can } from '@/components/common/can';
 import { ORG_PROFILE_EDIT_ACCESS } from '@/nav/access/roles';
+import { LoadErrorNotice } from '@/components/common';
 
 type OrganizationTab = 'overview' | 'settings' | 'hierarchy' | 'access';
 
@@ -102,11 +103,7 @@ export default function OrganizationDetailPage({
 
   if (error || !organization) {
     if (!isLoading && error) {
-      return (
-        <div className="flex h-screen items-center justify-center text-red-500">
-          Error loading organization
-        </div>
-      );
+      return <LoadErrorNotice error={error} />;
     }
     // Case: Loading finished, no error, but no org?
     if (!isLoading && !organization && !error) {
@@ -153,7 +150,7 @@ export default function OrganizationDetailPage({
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="mb-6 rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="page-panel p-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="flex items-start space-x-4">
             {organization.logo ? (
@@ -170,15 +167,13 @@ export default function OrganizationDetailPage({
                 />
               </div>
             ) : (
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-blue-500 to-blue-600">
-                <Building2 className="h-10 w-10 text-white" />
+              <div className="bg-accent text-accent-foreground flex h-20 w-20 shrink-0 items-center justify-center rounded-lg">
+                <Building2 className="h-10 w-10" />
               </div>
             )}
             <div>
               <div className="mb-2 flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-                  {organization.organizationName}
-                </h1>
+                <h1 className="page-title">{organization.organizationName}</h1>
                 <Badge
                   variant={organization.isActive ? 'default' : 'secondary'}
                 >

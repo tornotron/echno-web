@@ -82,7 +82,7 @@ function MessageAttachments({ attachments }: { attachments: Attachment[] }) {
             href={att.file}
             target="_blank"
             rel="noopener noreferrer"
-            className="block overflow-hidden rounded-md border"
+            className="block overflow-hidden rounded-lg border"
           >
             <Image
               src={att.file}
@@ -99,7 +99,7 @@ function MessageAttachments({ attachments }: { attachments: Attachment[] }) {
             href={att.file}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-background hover:bg-muted flex max-w-[260px] items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs transition-colors"
+            className="bg-background hover:bg-muted flex max-w-[260px] items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-colors"
           >
             <Paperclip className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
             <span className="truncate font-medium">{att.fileName}</span>
@@ -198,7 +198,7 @@ export function ChatMessageItem({
           {/* Timestamp gutter — appears on hover */}
           <div className="flex w-10 shrink-0 items-center justify-end">
             <span
-              className={`text-muted-foreground text-[10px] tabular-nums transition-opacity duration-75 ${
+              className={`text-muted-foreground text-xs tabular-nums transition-opacity duration-75 ${
                 hovered ? 'opacity-100' : 'opacity-0'
               }`}
             >
@@ -213,7 +213,7 @@ export function ChatMessageItem({
               {message.isEdited && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <span className="text-muted-foreground/50 ml-1 cursor-default text-[10px]">
+                    <span className="text-muted-foreground/50 ml-1 cursor-default text-xs">
                       (edited)
                     </span>
                   </TooltipTrigger>
@@ -238,7 +238,7 @@ export function ChatMessageItem({
                   <button
                     key={reaction.emoji}
                     onClick={() => onReact?.(message.id, reaction.emoji)}
-                    className="bg-background inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs transition-colors hover:border-blue-500/50 hover:bg-blue-500/10"
+                    className="bg-background inline-flex items-center gap-1 rounded-lg border px-1.5 py-0.5 text-xs transition-colors hover:border-blue-500/50 hover:bg-blue-500/10"
                   >
                     <span className="text-sm leading-none">
                       {reaction.emoji}
@@ -254,7 +254,7 @@ export function ChatMessageItem({
 
           {/* Hover action bar */}
           <div
-            className={`bg-background absolute -top-3.5 right-4 z-10 flex items-center gap-0.5 rounded-md border p-0.5 shadow-sm transition-all duration-100 ${
+            className={`bg-background absolute -top-3.5 right-4 z-10 flex items-center gap-0.5 rounded-lg border p-0.5 shadow-sm transition-all duration-100 ${
               hovered
                 ? 'pointer-events-auto scale-100 opacity-100'
                 : 'pointer-events-none scale-95 opacity-0'
@@ -341,7 +341,7 @@ export function ChatMessageItem({
             {message.isEdited && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <span className="text-muted-foreground/50 ml-1 cursor-default text-[10px]">
+                  <span className="text-muted-foreground/50 ml-1 cursor-default text-xs">
                     (edited)
                   </span>
                 </TooltipTrigger>
@@ -366,7 +366,7 @@ export function ChatMessageItem({
                 <button
                   key={reaction.emoji}
                   onClick={() => onReact?.(message.id, reaction.emoji)}
-                  className="bg-background inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs transition-colors hover:border-blue-500/50 hover:bg-blue-500/10"
+                  className="bg-background inline-flex items-center gap-1 rounded-lg border px-1.5 py-0.5 text-xs transition-colors hover:border-blue-500/50 hover:bg-blue-500/10"
                 >
                   <span className="text-sm leading-none">{reaction.emoji}</span>
                   <span className="text-muted-foreground font-medium tabular-nums">
@@ -380,7 +380,7 @@ export function ChatMessageItem({
 
         {/* Hover action bar */}
         <div
-          className={`bg-background absolute -top-3.5 right-4 z-10 flex items-center gap-0.5 rounded-md border p-0.5 shadow-sm transition-all duration-100 ${
+          className={`bg-background absolute -top-3.5 right-4 z-10 flex items-center gap-0.5 rounded-lg border p-0.5 shadow-sm transition-all duration-100 ${
             hovered
               ? 'pointer-events-auto scale-100 opacity-100'
               : 'pointer-events-none scale-95 opacity-0'
@@ -428,6 +428,7 @@ function ActionButtons({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
+              aria-label="Add reaction"
               variant="ghost"
               size="icon"
               className="h-7 w-7 rounded-sm"
@@ -454,7 +455,7 @@ function ActionButtons({
                 onReact?.(message.id, emoji);
                 setShowReactions(false);
               }}
-              className="hover:bg-muted rounded-md p-1.5 text-lg transition-transform duration-75 hover:scale-125"
+              className="hover:bg-muted rounded-lg p-1.5 text-lg transition-transform duration-75 hover:scale-125"
             >
               {emoji}
             </button>
@@ -465,6 +466,7 @@ function ActionButtons({
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
+            aria-label="Reply"
             variant="ghost"
             size="icon"
             className="h-7 w-7 rounded-sm"
@@ -480,6 +482,7 @@ function ActionButtons({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
+              aria-label="Edit"
               variant="ghost"
               size="icon"
               className="h-7 w-7 rounded-sm"
@@ -496,6 +499,7 @@ function ActionButtons({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
+              aria-label="Delete"
               variant="ghost"
               size="icon"
               className="text-destructive hover:text-destructive h-7 w-7 rounded-sm"

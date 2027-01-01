@@ -16,6 +16,8 @@ import {
   SaveProfileDialog,
 } from './user-alert-dialogs';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
+import { todayForDateInput } from '@/lib/utils/date-utils';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -36,7 +38,6 @@ import {
   Loader2,
   Save,
   X,
-  Calendar,
   Upload,
   FileText,
   Download,
@@ -304,7 +305,7 @@ export function ProfileEditForm({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name">
                   Full Name <span className="text-red-500">*</span>
@@ -327,7 +328,7 @@ export function ProfileEditForm({
                   value={formData.gender}
                   onValueChange={(value) => handleSelectChange('gender', value)}
                 >
-                  <SelectTrigger id="gender">
+                  <SelectTrigger id="gender" className="w-full">
                     <SelectValue placeholder="Select gender" />
                   </SelectTrigger>
                   <SelectContent>
@@ -342,18 +343,13 @@ export function ProfileEditForm({
                 <Label htmlFor="dateOfBirth">
                   Date of Birth <span className="text-red-500">*</span>
                 </Label>
-                <div className="relative">
-                  <Calendar className="absolute top-3 left-3 h-4 w-4 text-zinc-400" />
-                  <Input
-                    id="dateOfBirth"
-                    name="dateOfBirth"
-                    type="date"
-                    className="pl-9"
-                    value={formData.dateOfBirth}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
+                <DatePicker
+                  id="dateOfBirth"
+                  max={todayForDateInput()}
+                  value={formData.dateOfBirth}
+                  onChange={(next) => handleSelectChange('dateOfBirth', next)}
+                  required
+                />
               </div>
 
               <div className="space-y-2">
@@ -364,7 +360,7 @@ export function ProfileEditForm({
                     handleSelectChange('bloodGroup', value)
                   }
                 >
-                  <SelectTrigger id="bloodGroup">
+                  <SelectTrigger id="bloodGroup" className="w-full">
                     <SelectValue placeholder="Select blood group" />
                   </SelectTrigger>
                   <SelectContent>
@@ -409,7 +405,7 @@ export function ProfileEditForm({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="phone">
                   Phone Number <span className="text-red-500">*</span>
@@ -613,7 +609,7 @@ export function ProfileEditForm({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="qualification">
                   Qualification <span className="text-red-500">*</span>

@@ -13,6 +13,7 @@ import * as realAttendanceHooks from '@tornotron/echno-core/attendance/hooks';
 import * as realLeaveHooks from '@tornotron/echno-core/leave/hooks';
 import * as realAuthClient from '@/lib/auth/client';
 import * as realLink from 'next/link';
+import * as realNavigation from 'next/navigation';
 import type { ComponentProps } from 'react';
 import { SidebarProvider, SidebarTrigger } from '@/components/shadcn/sidebar';
 
@@ -24,10 +25,12 @@ const originals = {
   leave: { ...realLeaveHooks },
   auth: { ...realAuthClient },
   link: { ...realLink },
+  navigation: { ...realNavigation },
 };
 
 let pathname = '/users/dashboard';
 mock.module('next/navigation', () => ({
+  ...originals.navigation,
   usePathname: () => pathname,
   useRouter: () => ({ push: () => {} }),
 }));
@@ -80,10 +83,17 @@ const setWidth = (value: number) =>
     configurable: true,
   });
 
-beforeAll(() => setWidth(500));
+const originalUrl = globalThis.location.href;
+const domWindow = globalThis as unknown as import('happy-dom').Window;
+beforeAll(() => {
+  domWindow.happyDOM.setURL('http://localhost/');
+  setWidth(500);
+});
 afterEach(cleanup);
 afterAll(() => {
   setWidth(width);
+  domWindow.happyDOM.setURL(originalUrl);
+  mock.module('next/navigation', () => originals.navigation);
   mock.module(
     '@/features/common/hooks/use-nav-access',
     () => originals.navAccess
@@ -111,7 +121,7 @@ async function openDrawer() {
 }
 
 const link = (href: string) =>
-  document.querySelector<HTMLAnchorElement>(`a[href="${href}"]`);
+  document.querySelector<HTMLAnchorElement>(`a[data-active][href="${href}"]`);
 
 describe('the drawer on a phone', () => {
   test('closes when a top-level page is chosen, even the open one', async () => {

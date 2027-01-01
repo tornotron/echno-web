@@ -14,6 +14,12 @@ import { Switch } from '@/components/shadcn/switch';
 import { useCan } from '@/hooks/use-can';
 import { INGEST_ADMIN_ACCESS } from '../lib/access';
 import { AiReadingNotice } from './AiReadingNotice';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/shadcn/card';
 
 /** A limit field as text: empty means the configured default. */
 function limitText(value: number | undefined): string {
@@ -68,93 +74,98 @@ export function IngestSettingsPanel() {
   };
 
   return (
-    <div className="flex flex-col gap-4" data-testid="ingest-settings">
-      <AiReadingNotice />
-      {settings.isError && (
-        <p role="alert" className="text-destructive text-sm">
-          {getErrorMessage(settings.error)}
-        </p>
-      )}
-      {s && (
-        <>
-          <div className="flex items-center gap-3">
-            <Switch
-              id="ai-reading"
-              checked={s.llmReadingEnabled}
-              disabled={setReading.isPending}
-              onCheckedChange={(checked) => setReading.mutate(checked)}
-            />
-            <Label htmlFor="ai-reading">
-              Read tender files with the AI service
-            </Label>
-          </div>
-          {setReading.isError && (
-            <p role="alert" className="text-destructive text-sm">
-              {getErrorMessage(setReading.error)}
-            </p>
-          )}
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="budget-usd">Monthly limit, dollars</Label>
-              <Input
-                id="budget-usd"
-                inputMode="decimal"
-                className="w-32"
-                placeholder="Default"
-                value={usd}
-                onChange={(event) => setUsdText(event.target.value)}
+    <Card data-testid="ingest-settings">
+      <CardHeader>
+        <CardTitle className="text-base">AI reading</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <AiReadingNotice />
+        {settings.isError && (
+          <p role="alert" className="text-destructive text-sm">
+            {getErrorMessage(settings.error)}
+          </p>
+        )}
+        {s && (
+          <>
+            <div className="flex items-center gap-3">
+              <Switch
+                id="ai-reading"
+                checked={s.llmReadingEnabled}
+                disabled={setReading.isPending}
+                onCheckedChange={(checked) => setReading.mutate(checked)}
               />
+              <Label htmlFor="ai-reading">
+                Read tender files with the AI service
+              </Label>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="budget-tokens">Monthly limit, tokens</Label>
-              <Input
-                id="budget-tokens"
-                inputMode="numeric"
-                className="w-40"
-                placeholder="Default"
-                value={tokens}
-                onChange={(event) => setTokensText(event.target.value)}
-              />
+            {setReading.isError && (
+              <p role="alert" className="text-destructive text-sm">
+                {getErrorMessage(setReading.error)}
+              </p>
+            )}
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="budget-usd">Monthly limit, dollars</Label>
+                <Input
+                  id="budget-usd"
+                  inputMode="decimal"
+                  className="w-32"
+                  placeholder="Default"
+                  value={usd}
+                  onChange={(event) => setUsdText(event.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="budget-tokens">Monthly limit, tokens</Label>
+                <Input
+                  id="budget-tokens"
+                  inputMode="numeric"
+                  className="w-40"
+                  placeholder="Default"
+                  value={tokens}
+                  onChange={(event) => setTokensText(event.target.value)}
+                />
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={setBudget.isPending}
+                onClick={saveBudget}
+              >
+                Save limits
+              </Button>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={setBudget.isPending}
-              onClick={saveBudget}
-            >
-              Save limits
-            </Button>
-          </div>
-          {(problem || setBudget.isError) && (
-            <p role="alert" className="text-destructive text-sm">
-              {problem ?? getErrorMessage(setBudget.error)}
-            </p>
-          )}
-          {s.recentChanges.length > 0 && (
-            <div className="flex flex-col gap-1 text-sm">
-              <p className="font-medium">Recent changes</p>
-              <ul className="text-muted-foreground flex flex-col gap-0.5 text-xs">
-                {s.recentChanges.map((change, index) => (
-                  <li
-                    // The backend sends these newest first and gives them no id.
+            {(problem || setBudget.isError) && (
+              <p role="alert" className="text-destructive text-sm">
+                {problem ?? getErrorMessage(setBudget.error)}
+              </p>
+            )}
+            {s.recentChanges.length > 0 && (
+              <div className="flex flex-col gap-1 text-sm">
+                <p className="font-medium">Recent changes</p>
+                <ul className="text-muted-foreground flex flex-col gap-0.5 text-xs">
+                  {s.recentChanges.map((change, index) => (
+                    <li
+                      // The backend sends these newest first and gives them no id.
 
-                    key={index}
-                  >
-                    {change.changedAt
-                      ? new Date(change.changedAt).toLocaleString('en-IN')
-                      : ''}
-                    : {change.setting} from {change.oldValue ?? 'default'} to{' '}
-                    {change.newValue ?? 'default'}
-                    {change.changedBy === undefined
-                      ? ''
-                      : `, by user ${change.changedBy}`}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </>
-      )}
-    </div>
+                      key={index}
+                    >
+                      {change.changedAt
+                        ? new Date(change.changedAt).toLocaleString('en-IN')
+                        : ''}
+                      : {change.setting} from {change.oldValue ?? 'default'} to{' '}
+                      {change.newValue ?? 'default'}
+                      {change.changedBy === undefined
+                        ? ''
+                        : `, by user ${change.changedBy}`}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </>
+        )}
+      </CardContent>
+    </Card>
   );
 }

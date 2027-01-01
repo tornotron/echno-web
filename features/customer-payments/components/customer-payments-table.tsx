@@ -4,6 +4,7 @@
  * A page of customer payments. Each payment number opens the payment's page,
  * where a reversal can be asked for.
  */
+import { formatDateMedium } from '@/lib/utils/date-utils';
 import Link from 'next/link';
 import { Receipt } from 'lucide-react';
 import type { Payment } from '@tornotron/echno-core/finance/types';
@@ -84,7 +85,7 @@ export function CustomerPaymentsTable({
               )}
             </TableCell>
             <TableCell className="whitespace-nowrap">
-              {payment.paymentDate ?? '—'}
+              {formatDateMedium(payment.paymentDate, '—')}
             </TableCell>
             {!compact && <TableCell>{payment.customerName ?? '—'}</TableCell>}
             {!compact && (

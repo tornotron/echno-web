@@ -89,11 +89,11 @@ export function ChatEntityMentionCard({
     <Link href={href} className="inline-flex">
       <Badge
         variant="outline"
-        className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium transition-colors ${colorClass}`}
+        className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-medium transition-colors ${colorClass}`}
       >
         <Icon className="h-3 w-3 shrink-0" />
         <span className="max-w-[180px] truncate">{label}</span>
-        <span className="text-[10px] opacity-60">· {typeLabel}</span>
+        <span className="text-xs opacity-60">· {typeLabel}</span>
       </Badge>
     </Link>
   );
