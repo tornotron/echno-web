@@ -1,13 +1,19 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useState } from 'react';
 import { useInView } from '@/hooks/use-in-view';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Card } from '@/components/shadcn/card';
-import { Input, inputVariants } from '@/components/shadcn/input';
+import { Input } from '@/components/shadcn/input';
 import { Label } from '@/components/shadcn/label';
 import { Button } from '@/components/shadcn/button';
-import { cn } from '@/lib/utils/tailwind-utils';
 
 const FEATURES = [
   'Attendance & shift management',
@@ -213,20 +219,24 @@ export function PricingCtaSection() {
                       <Label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">
                         Team Size *
                       </Label>
-                      <select
+                      <Select
                         required
-                        value={form.teamSize}
-                        onChange={(e) =>
-                          setForm({ ...form, teamSize: e.target.value })
+                        value={String(form.teamSize ?? '')}
+                        onValueChange={(nextValue) =>
+                          setForm({ ...form, teamSize: nextValue })
                         }
-                        className={cn(inputVariants({ variant: 'marketing' }))}
                       >
-                        <option value="">Select…</option>
-                        <option value="1-10">1–10</option>
-                        <option value="11-50">11–50</option>
-                        <option value="51-200">51–200</option>
-                        <option value="200+">200+</option>
-                      </select>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder={<>Select…</>} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="">Select…</SelectItem>
+                          <SelectItem value="1-10">1–10</SelectItem>
+                          <SelectItem value="11-50">11–50</SelectItem>
+                          <SelectItem value="51-200">51–200</SelectItem>
+                          <SelectItem value="200+">200+</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
 

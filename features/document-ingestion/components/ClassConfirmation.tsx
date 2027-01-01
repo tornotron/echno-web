@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useState } from 'react';
 import { CheckCheck, Loader2, Plus, X } from 'lucide-react';
 import { getErrorMessage } from '@tornotron/echno-core';
@@ -26,7 +33,6 @@ import {
   segmentStatusLabels,
 } from '../lib/labels';
 import { checkRanges, draftsOf, type RangeDraft } from '../lib/ranges';
-import { SELECT_CLASS } from '../lib/styles';
 
 export const CLASSIFICATION_PAGE_SIZE = 100;
 
@@ -199,20 +205,26 @@ function DocumentClassRow({ doc }: { doc: DocumentClassification }) {
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={`class-of-${doc.documentId}`}>Class</Label>
-              <select
-                id={`class-of-${doc.documentId}`}
-                className={SELECT_CLASS}
-                value={docClass}
-                onChange={(event) =>
-                  setDocClass(event.target.value as DocClass)
+              <Select
+                value={String(docClass ?? '')}
+                onValueChange={(nextValue) =>
+                  setDocClass(nextValue as DocClass)
                 }
               >
-                {DOC_CLASSES.map((value) => (
-                  <option key={value} value={value}>
-                    {docClassLabels[value]}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger
+                  id={`class-of-${doc.documentId}`}
+                  className="w-full"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {DOC_CLASSES.map((value) => (
+                    <SelectItem key={value} value={String(value)}>
+                      {docClassLabels[value]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             {paged && (
               <Button
@@ -257,22 +269,28 @@ function DocumentClassRow({ doc }: { doc: DocumentClassification }) {
                     <Label htmlFor={`range-${doc.documentId}-${index}-class`}>
                       Range {index + 1} class
                     </Label>
-                    <select
-                      id={`range-${doc.documentId}-${index}-class`}
-                      className={SELECT_CLASS}
-                      value={draft.docClass}
-                      onChange={(event) =>
+                    <Select
+                      value={String(draft.docClass ?? '')}
+                      onValueChange={(nextValue) =>
                         setDraft(index, {
-                          docClass: event.target.value as DocClass,
+                          docClass: nextValue as DocClass,
                         })
                       }
                     >
-                      {DOC_CLASSES.map((value) => (
-                        <option key={value} value={value}>
-                          {docClassLabels[value]}
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger
+                        id={`range-${doc.documentId}-${index}-class`}
+                        className="w-full"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DOC_CLASSES.map((value) => (
+                          <SelectItem key={value} value={String(value)}>
+                            {docClassLabels[value]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div className="flex flex-col gap-1">
                     <Label htmlFor={`range-${doc.documentId}-${index}-from`}>

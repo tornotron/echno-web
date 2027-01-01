@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useMemo, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { getErrorMessage } from '@tornotron/echno-core';
@@ -17,7 +24,6 @@ import { Label } from '@/components/shadcn/label';
 import { cn } from '@/lib/utils';
 import { previewColumns } from '../lib/cells';
 import { boqFieldLabels } from '../lib/labels';
-import { SELECT_CLASS } from '../lib/styles';
 
 interface BoqSheetMappingProps {
   documentId: string;
@@ -92,18 +98,21 @@ export function BoqSheetMapping({
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`header-row-${sheet.id}`}>Header row</Label>
-          <select
-            id={`header-row-${sheet.id}`}
-            className={SELECT_CLASS}
-            value={headerRow}
-            onChange={(event) => setHeaderRow(Number(event.target.value))}
+          <Select
+            value={String(headerRow ?? '')}
+            onValueChange={(nextValue) => setHeaderRow(Number(nextValue))}
           >
-            {sheet.preview.map((row) => (
-              <option key={row.row} value={row.row}>
-                Row {row.row}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id={`header-row-${sheet.id}`} className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {sheet.preview.map((row) => (
+                <SelectItem key={row.row} value={String(row.row)}>
+                  Row {row.row}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         {BOQ_FIELDS.map((field) => (
           <div key={field} className="flex flex-col gap-1.5">
@@ -111,12 +120,10 @@ export function BoqSheetMapping({
               {boqFieldLabels[field]}
               {field === 'description' && ' (required)'}
             </Label>
-            <select
-              id={`col-${sheet.id}-${field}`}
-              className={SELECT_CLASS}
-              value={columns[field] ?? ''}
-              onChange={(event) => {
-                const value = event.target.value;
+            <Select
+              value={String(columns[field] ?? '')}
+              onValueChange={(nextValue) => {
+                const value = nextValue;
                 setColumns((current) => {
                   const next = { ...current };
                   if (value === '') delete next[field];
@@ -125,15 +132,20 @@ export function BoqSheetMapping({
                 });
               }}
             >
-              <option value="">Not in this sheet</option>
-              {available.map((column) => (
-                <option key={column.col} value={column.col}>
-                  {column.heading
-                    ? `${column.letter}: ${column.heading}`
-                    : column.letter}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id={`col-${sheet.id}-${field}`} className="w-full">
+                <SelectValue placeholder={<>Not in this sheet</>} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">Not in this sheet</SelectItem>
+                {available.map((column) => (
+                  <SelectItem key={column.col} value={String(column.col)}>
+                    {column.heading
+                      ? `${column.letter}: ${column.heading}`
+                      : column.letter}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         ))}
         <div className="flex flex-col gap-1.5">

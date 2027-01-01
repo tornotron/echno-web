@@ -457,21 +457,19 @@ export function SubContractForm({
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2 sm:col-span-2">
                     <Label htmlFor="projectId">Project</Label>
-                    <select
-                      id="projectId"
-                      className="border-input bg-background h-9 w-full rounded-lg border px-2 text-sm shadow-xs"
-                      value={formData.projectId}
-                      onChange={(e) => {
+                    <Select
+                      value={String(formData.projectId ?? '')}
+                      onValueChange={(nextValue) => {
                         const chosen = projects.find(
-                          (p) => String(p.id) === e.target.value
+                          (p) => String(p.id) === nextValue
                         );
                         setFormData((prev) => ({
                           ...prev,
-                          projectId: e.target.value,
+                          projectId: nextValue,
                           projectName: chosen?.projectName ?? '',
                           // A schedule milestone belongs to one project; the server refuses another project's.
                           milestones:
-                            prev.projectId === e.target.value
+                            prev.projectId === nextValue
                               ? prev.milestones
                               : prev.milestones.map((m) => ({
                                   ...m,
@@ -480,13 +478,22 @@ export function SubContractForm({
                         }));
                       }}
                     >
-                      <option value="">Not linked to a project</option>
-                      {projects.map((p) => (
-                        <option key={p.id} value={String(p.id)}>
-                          {p.projectName}
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger id="projectId" className="w-full">
+                        <SelectValue
+                          placeholder={<>Not linked to a project</>}
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">
+                          Not linked to a project
+                        </SelectItem>
+                        {projects.map((p) => (
+                          <SelectItem key={p.id} value={String(String(p.id))}>
+                            {p.projectName}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <p className="text-muted-foreground text-xs">
                       Bills can be raised on this contract once it is linked to
                       a project.
@@ -880,42 +887,53 @@ export function SubContractForm({
                           <Label htmlFor={`milestone-schedule-${index}`}>
                             Schedule milestone
                           </Label>
-                          <select
-                            id={`milestone-schedule-${index}`}
-                            className="border-input bg-background h-9 w-full rounded-lg border px-2 text-sm shadow-xs"
-                            value={
+                          <Select
+                            value={String(
                               milestone.wbsElementId
                                 ? String(milestone.wbsElementId)
                                 : ''
-                            }
+                            )}
                             disabled={!linkedProjectId}
-                            onChange={(e) =>
+                            onValueChange={(nextValue) =>
                               handleMilestoneChange(
                                 index,
                                 'wbsElementId',
-                                e.target.value
-                                  ? Number(e.target.value)
-                                  : undefined
+                                nextValue ? Number(nextValue) : undefined
                               )
                             }
                           >
-                            <option value="">Not linked</option>
-                            {milestone.wbsElementId &&
-                              !scheduleMilestones.some(
-                                (a) => a.id === milestone.wbsElementId
-                              ) && (
-                                <option value={String(milestone.wbsElementId)}>
-                                  Linked schedule element
-                                </option>
-                              )}
-                            {scheduleMilestones.map((a) => (
-                              <option key={a.id} value={String(a.id)}>
-                                {a.scheduleId ? `${a.scheduleId} · ` : ''}
-                                {a.wbsCode} {a.title}
-                                {a.endDate ? ` (${a.endDate})` : ''}
-                              </option>
-                            ))}
-                          </select>
+                            <SelectTrigger
+                              id={`milestone-schedule-${index}`}
+                              className="w-full"
+                            >
+                              <SelectValue placeholder={<>Not linked</>} />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="">Not linked</SelectItem>
+                              {milestone.wbsElementId &&
+                                !scheduleMilestones.some(
+                                  (a) => a.id === milestone.wbsElementId
+                                ) && (
+                                  <SelectItem
+                                    value={String(
+                                      String(milestone.wbsElementId)
+                                    )}
+                                  >
+                                    Linked schedule element
+                                  </SelectItem>
+                                )}
+                              {scheduleMilestones.map((a) => (
+                                <SelectItem
+                                  key={a.id}
+                                  value={String(String(a.id))}
+                                >
+                                  {a.scheduleId ? `${a.scheduleId} · ` : ''}
+                                  {a.wbsCode} {a.title}
+                                  {a.endDate ? ` (${a.endDate})` : ''}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                           <p className="text-muted-foreground text-xs">
                             {linkedProjectId
                               ? scheduleMilestones.length > 0

@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useRef, useState, type ReactNode } from 'react';
 import { Download, Loader2, Plus, Trash2, Upload } from 'lucide-react';
 import { getErrorMessage } from '@tornotron/echno-core';
@@ -31,7 +38,6 @@ import { Label } from '@/components/shadcn/label';
 import { useCan } from '@/hooks/use-can';
 import { INGEST_ADMIN_ACCESS } from '../lib/access';
 import { toForm, toRequest, type ProfileForm } from '../lib/company-profile';
-import { SELECT_CLASS } from '../lib/styles';
 import { formatBytes } from '../lib/workbook';
 import { CELL, ErrorLine, Loading, RegisterTable } from './RegisterParts';
 
@@ -543,20 +549,23 @@ function EvidenceFiles({
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex flex-col gap-1">
               <Label htmlFor="evidence-section">Section</Label>
-              <select
-                id="evidence-section"
-                className={SELECT_CLASS}
-                value={section}
-                onChange={(event) =>
-                  setSection(event.target.value as EvidenceSection)
+              <Select
+                value={String(section ?? '')}
+                onValueChange={(nextValue) =>
+                  setSection(nextValue as EvidenceSection)
                 }
               >
-                {EVIDENCE_SECTIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {evidenceSectionLabels[s]}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="evidence-section" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {EVIDENCE_SECTIONS.map((s) => (
+                    <SelectItem key={s} value={String(s)}>
+                      {evidenceSectionLabels[s]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="flex min-w-56 flex-col gap-1">
               <Label htmlFor="evidence-label">Label</Label>

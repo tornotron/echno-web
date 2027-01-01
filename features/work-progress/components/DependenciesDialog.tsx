@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
@@ -23,7 +30,6 @@ import {
 import { Input } from '@/components/shadcn/input';
 import { Label } from '@/components/shadcn/label';
 import { toast } from '@/lib/styles/toast-styles';
-import { SELECT_CLASS } from '../lib/form-styles';
 import { DEPENDENCY_TYPE_LABELS } from '../lib/labels';
 
 const onError = (fallback: string) => (error: unknown) =>
@@ -138,35 +144,43 @@ export function DependenciesDialog({
         >
           <div className="space-y-1.5">
             <Label htmlFor="dep-predecessor">Activity it depends on</Label>
-            <select
-              id="dep-predecessor"
-              className={SELECT_CLASS}
-              value={predecessorId}
-              onChange={(e) => setPredecessorId(e.target.value)}
+            <Select
+              value={String(predecessorId ?? '')}
+              onValueChange={(nextValue) => setPredecessorId(nextValue)}
             >
-              <option value="">Select an activity</option>
-              {candidates.map((a) => (
-                <option key={a.id} value={String(a.id)}>
-                  {a.scheduleId ? `${a.scheduleId} · ` : ''}
-                  {a.wbsCode} {a.title}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="dep-predecessor" className="w-full">
+                <SelectValue placeholder={<>Select an activity</>} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">Select an activity</SelectItem>
+                {candidates.map((a) => (
+                  <SelectItem key={a.id} value={String(String(a.id))}>
+                    {a.scheduleId ? `${a.scheduleId} · ` : ''}
+                    {a.wbsCode} {a.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="dep-type">How</Label>
-            <select
-              id="dep-type"
-              className={SELECT_CLASS}
-              value={type}
-              onChange={(e) => setType(e.target.value as WbsDependencyType)}
+            <Select
+              value={String(type ?? '')}
+              onValueChange={(nextValue) =>
+                setType(nextValue as WbsDependencyType)
+              }
             >
-              {Object.values(WbsDependencyType).map((value) => (
-                <option key={value} value={value}>
-                  {DEPENDENCY_TYPE_LABELS[value]}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="dep-type" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.values(WbsDependencyType).map((value) => (
+                  <SelectItem key={value} value={String(value)}>
+                    {DEPENDENCY_TYPE_LABELS[value]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="dep-lag">Lag (days)</Label>

@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useState } from 'react';
 import { ClipboardCopy, Loader2 } from 'lucide-react';
 import { getErrorMessage } from '@tornotron/echno-core';
@@ -20,7 +27,6 @@ import { Button } from '@/components/shadcn/button';
 import { useCan } from '@/hooks/use-can';
 import { INGEST_CHECKLIST_ACCESS } from '../lib/access';
 import { qualityFieldLabel } from '../lib/labels';
-import { SELECT_CLASS } from '../lib/styles';
 import { ApplyButton } from './ApplyButton';
 import {
   CandidateReview,
@@ -253,19 +259,22 @@ export function QualityRegister({ packageId }: { packageId: string }) {
       />
       {canCopy && (
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            className={SELECT_CLASS}
-            aria-label="Trade"
-            value={tradeId}
-            onChange={(e) => setTradeId(e.target.value)}
+          <Select
+            value={String(tradeId ?? '')}
+            onValueChange={(nextValue) => setTradeId(nextValue)}
           >
-            <option value="">Trade of each row</option>
-            {(trades.data ?? []).map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger className="w-full" aria-label="Trade">
+              <SelectValue placeholder={<>Trade of each row</>} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">Trade of each row</SelectItem>
+              {(trades.data ?? []).map((t) => (
+                <SelectItem key={t.id} value={String(t.id)}>
+                  {t.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Button
             type="button"
             disabled={ids.length === 0 || copy.isPending}

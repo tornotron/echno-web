@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { formatDateForInput, parseUTCDate } from '@/lib/utils/date-utils';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -29,7 +36,6 @@ import {
   TableRow,
 } from '@/components/shadcn/table';
 import { routes } from '@/nav';
-import { SELECT_CLASS } from '../lib/styles';
 
 const PAGE_SIZE = 20;
 
@@ -178,19 +184,22 @@ function NewPackageForm() {
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="package-project">Project (optional)</Label>
-            <select
-              id="package-project"
-              className={SELECT_CLASS}
-              value={projectId}
-              onChange={(event) => setProjectId(event.target.value)}
+            <Select
+              value={String(projectId ?? '')}
+              onValueChange={(nextValue) => setProjectId(nextValue)}
             >
-              <option value="">No project yet</option>
-              {projects.map((project) => (
-                <option key={project.id} value={project.id}>
-                  {project.projectName}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="package-project" className="w-full">
+                <SelectValue placeholder={<>No project yet</>} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">No project yet</SelectItem>
+                {projects.map((project) => (
+                  <SelectItem key={project.id} value={String(project.id)}>
+                    {project.projectName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <Button type="submit" disabled={!name.trim() || create.isPending}>
             {create.isPending ? (

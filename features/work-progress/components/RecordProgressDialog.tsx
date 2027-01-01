@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useMemo, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
@@ -24,7 +31,6 @@ import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import { toast } from '@/lib/styles/toast-styles';
 import { uploadProgressEvidence } from '../lib/evidence';
-import { SELECT_CLASS } from '../lib/form-styles';
 import { DELAY_REASON_LABELS, OUTCOME_LABELS } from '../lib/labels';
 import { isLateAt, todayAtSites } from '../lib/schedule';
 
@@ -226,20 +232,29 @@ export function RecordProgressDialog({
             <Label htmlFor="wpi-reason">
               Reason for delay{late ? ' (required, the activity is late)' : ''}
             </Label>
-            <select
-              id="wpi-reason"
-              className={SELECT_CLASS}
-              value={reason}
+            <Select
+              value={String(reason ?? '')}
               required={late}
-              onChange={(e) => setReason(e.target.value as DelayReason | '')}
+              onValueChange={(nextValue) =>
+                setReason(nextValue as DelayReason | '')
+              }
             >
-              <option value="">{late ? 'Select a reason' : 'No delay'}</option>
-              {Object.values(DelayReason).map((value) => (
-                <option key={value} value={value}>
-                  {DELAY_REASON_LABELS[value]}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="wpi-reason" className="w-full">
+                <SelectValue
+                  placeholder={<>{late ? 'Select a reason' : 'No delay'}</>}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">
+                  {late ? 'Select a reason' : 'No delay'}
+                </SelectItem>
+                {Object.values(DelayReason).map((value) => (
+                  <SelectItem key={value} value={String(value)}>
+                    {DELAY_REASON_LABELS[value]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {reason && (

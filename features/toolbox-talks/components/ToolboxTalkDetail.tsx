@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -39,9 +46,6 @@ import { ToolboxTalkLocation } from './ToolboxTalkLocation';
 import { ToolboxTalkPhotos } from './ToolboxTalkPhotos';
 import { Can } from '@/components/common/can';
 import { TOOLBOX_TALK_EDIT_ACCESS } from '@/nav/access/roles';
-
-const SELECT_CLASS =
-  'border-input bg-background h-9 rounded-lg border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
 
 interface ToolboxTalkDetailProps {
   talkId: string;
@@ -270,19 +274,25 @@ export function ToolboxTalkDetail({ talkId }: ToolboxTalkDetailProps) {
         </ul>
         {draft && (
           <div className="flex items-center gap-2">
-            <select
-              aria-label="Add attendee"
-              className={SELECT_CLASS}
-              value={candidate}
-              onChange={(event) => setCandidate(event.target.value)}
+            <Select
+              value={String(candidate ?? '')}
+              onValueChange={(nextValue) => setCandidate(nextValue)}
             >
-              <option value="">Select an employee</option>
-              {addable.map((employee) => (
-                <option key={employee.id} value={String(employee.id)}>
-                  {employee.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger aria-label="Add attendee" className="w-full">
+                <SelectValue placeholder={<>Select an employee</>} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">Select an employee</SelectItem>
+                {addable.map((employee) => (
+                  <SelectItem
+                    key={employee.id}
+                    value={String(String(employee.id))}
+                  >
+                    {employee.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <Button
               variant="outline"
               size="sm"

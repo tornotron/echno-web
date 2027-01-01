@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { X } from 'lucide-react';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
 import { ToolboxTalkStatus } from '@tornotron/echno-core/toolbox-talks/types';
@@ -33,9 +40,6 @@ export function hasActiveFilters(filters: ToolboxTalkFilterState): boolean {
   );
 }
 
-const SELECT_CLASS =
-  'border-input bg-background h-9 w-full rounded-lg border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none sm:w-44';
-
 interface ToolboxTalksFiltersProps {
   filters: ToolboxTalkFilterState;
   onChange: (filters: ToolboxTalkFilterState) => void;
@@ -55,34 +59,40 @@ export function ToolboxTalksFilters({
       data-testid="toolbox-talks-filters"
     >
       <Field label="Project" htmlFor="filter-project">
-        <select
-          id="filter-project"
-          className={SELECT_CLASS}
-          value={filters.projectId}
-          onChange={(event) => patch({ projectId: event.target.value })}
+        <Select
+          value={String(filters.projectId ?? '')}
+          onValueChange={(nextValue) => patch({ projectId: nextValue })}
         >
-          <option value={ALL}>All projects</option>
-          {projects.map((project) => (
-            <option key={project.id} value={String(project.id)}>
-              {project.projectName}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger id="filter-project" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={String(ALL)}>All projects</SelectItem>
+            {projects.map((project) => (
+              <SelectItem key={project.id} value={String(String(project.id))}>
+                {project.projectName}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Field>
       <Field label="Status" htmlFor="filter-status">
-        <select
-          id="filter-status"
-          className={SELECT_CLASS}
-          value={filters.status}
-          onChange={(event) => patch({ status: event.target.value })}
+        <Select
+          value={String(filters.status ?? '')}
+          onValueChange={(nextValue) => patch({ status: nextValue })}
         >
-          <option value={ALL}>All statuses</option>
-          {Object.values(ToolboxTalkStatus).map((status) => (
-            <option key={status} value={status}>
-              {toolboxTalkStatusLabels[status]}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger id="filter-status" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={String(ALL)}>All statuses</SelectItem>
+            {Object.values(ToolboxTalkStatus).map((status) => (
+              <SelectItem key={status} value={String(status)}>
+                {toolboxTalkStatusLabels[status]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Field>
       <Field label="From" htmlFor="filter-from">
         <Input

@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useState } from 'react';
 import { MarketingNav } from '@/features/home/components/marketing-nav';
 import { MarketingFooter } from '@/features/home/components/marketing-footer';
@@ -11,10 +18,9 @@ import { useInView } from '@/hooks/use-in-view';
 import { Mail, Phone, MapPin, Send, CheckCircle2 } from 'lucide-react';
 import { Card } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
-import { Input, inputVariants } from '@/components/shadcn/input';
+import { Input } from '@/components/shadcn/input';
 import { Textarea } from '@/components/shadcn/textarea';
 import { Label } from '@/components/shadcn/label';
-import { cn } from '@/lib/utils/index';
 
 export default function ContactPage() {
   const { ref, isInView } = useInView<HTMLDivElement>({ threshold: 0.1 });
@@ -256,19 +262,25 @@ export default function ContactPage() {
                     <Label className="mb-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
                       Subject
                     </Label>
-                    <select
-                      value={form.subject}
-                      onChange={(e) =>
-                        setForm({ ...form, subject: e.target.value })
+                    <Select
+                      value={String(form.subject ?? '')}
+                      onValueChange={(nextValue) =>
+                        setForm({ ...form, subject: nextValue })
                       }
-                      className={cn(inputVariants({ variant: 'marketing' }))}
                     >
-                      <option value="general">General Inquiry</option>
-                      <option value="sales">Sales</option>
-                      <option value="support">Technical Support</option>
-                      <option value="partnership">Partnership</option>
-                      <option value="other">Other</option>
-                    </select>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="general">General Inquiry</SelectItem>
+                        <SelectItem value="sales">Sales</SelectItem>
+                        <SelectItem value="support">
+                          Technical Support
+                        </SelectItem>
+                        <SelectItem value="partnership">Partnership</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
                 <div>

@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
@@ -29,7 +36,6 @@ import {
 import { toast } from '@/lib/styles/toast-styles';
 import { formatInr, formatPercent, parseAmountInput } from '../lib/format';
 import { ADDING_KINDS, KIND_LABELS } from '../lib/labels';
-import { SELECT_CLASS } from './chips';
 
 interface ManualRow {
   kind: DeductionKind;
@@ -214,12 +220,10 @@ export function BillAdjustments({
                   key={index}
                   className="grid grid-cols-1 gap-2 sm:grid-cols-[10rem_1fr_9rem_9rem_auto]"
                 >
-                  <select
-                    aria-label="Kind"
-                    className={SELECT_CLASS}
-                    value={row.kind}
-                    onChange={(e) => {
-                      const kind = e.target.value as DeductionKind;
+                  <Select
+                    value={String(row.kind ?? '')}
+                    onValueChange={(nextValue) => {
+                      const kind = nextValue as DeductionKind;
                       update(index, {
                         kind,
                         effect: ADDING_KINDS.has(kind)
@@ -228,31 +232,43 @@ export function BillAdjustments({
                       });
                     }}
                   >
-                    {Object.values(DeductionKind).map((k) => (
-                      <option key={k} value={k}>
-                        {KIND_LABELS[k]}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger aria-label="Kind" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.values(DeductionKind).map((k) => (
+                        <SelectItem key={k} value={String(k)}>
+                          {KIND_LABELS[k]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <Input
                     aria-label="Label"
                     value={row.label}
                     onChange={(e) => update(index, { label: e.target.value })}
                     placeholder="Approved variation VO-03"
                   />
-                  <select
-                    aria-label="Effect"
-                    className={SELECT_CLASS}
-                    value={row.effect}
-                    onChange={(e) =>
+                  <Select
+                    value={String(row.effect ?? '')}
+                    onValueChange={(nextValue) =>
                       update(index, {
-                        effect: e.target.value as AdjustmentEffect,
+                        effect: nextValue as AdjustmentEffect,
                       })
                     }
                   >
-                    <option value={AdjustmentEffect.ADD}>Add</option>
-                    <option value={AdjustmentEffect.DEDUCT}>Deduct</option>
-                  </select>
+                    <SelectTrigger aria-label="Effect" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={String(AdjustmentEffect.ADD)}>
+                        Add
+                      </SelectItem>
+                      <SelectItem value={String(AdjustmentEffect.DEDUCT)}>
+                        Deduct
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
                   <Input
                     aria-label="Amount"
                     inputMode="decimal"

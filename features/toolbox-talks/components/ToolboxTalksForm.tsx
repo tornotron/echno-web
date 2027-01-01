@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
 import { getErrorMessage } from '@tornotron/echno-core';
@@ -18,9 +25,6 @@ import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import { SpatialLocationPicker } from '@/components/shared/spatial-location-picker';
 import { fromTalkTime, todayIsoDate, toTalkTime } from '../lib/labels';
-
-const SELECT_CLASS =
-  'border-input bg-background h-9 w-full rounded-lg border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
 
 export const TOOLBOX_TALK_FORM_ID = 'toolbox-talk-form';
 
@@ -147,42 +151,51 @@ export function ToolboxTalksForm({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <Label htmlFor="toolbox-talk-project">Project</Label>
-          <select
-            id="toolbox-talk-project"
-            className={SELECT_CLASS}
-            value={projectId}
+          <Select
+            value={String(projectId ?? '')}
             disabled={editing}
-            onChange={(event) => {
-              setProjectId(event.target.value);
+            onValueChange={(nextValue) => {
+              setProjectId(nextValue);
               setSpatialNodeId(undefined);
             }}
             required
           >
-            <option value="">Select a project</option>
-            {projects.map((project) => (
-              <option key={project.id} value={String(project.id)}>
-                {project.projectName}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id="toolbox-talk-project" className="w-full">
+              <SelectValue placeholder={<>Select a project</>} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">Select a project</SelectItem>
+              {projects.map((project) => (
+                <SelectItem key={project.id} value={String(String(project.id))}>
+                  {project.projectName}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="toolbox-talk-conductor">Conducted by</Label>
-          <select
-            id="toolbox-talk-conductor"
-            className={SELECT_CLASS}
-            value={conductorId}
-            onChange={(event) => setConductorId(event.target.value)}
+          <Select
+            value={String(conductorId ?? '')}
+            onValueChange={(nextValue) => setConductorId(nextValue)}
             required
           >
-            <option value="">Select an employee</option>
-            {active.map((employee) => (
-              <option key={employee.id} value={String(employee.id)}>
-                {employee.name}
-                {employee.designation ? ` (${employee.designation})` : ''}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id="toolbox-talk-conductor" className="w-full">
+              <SelectValue placeholder={<>Select an employee</>} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">Select an employee</SelectItem>
+              {active.map((employee) => (
+                <SelectItem
+                  key={employee.id}
+                  value={String(String(employee.id))}
+                >
+                  {employee.name}
+                  {employee.designation ? ` (${employee.designation})` : ''}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {staleConductorName && (
             <p role="alert" className="text-destructive text-sm">
               {staleConductorName} is no longer an active employee. Pick a

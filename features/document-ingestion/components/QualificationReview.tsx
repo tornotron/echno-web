@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useState } from 'react';
 import {
   useComplianceMatrix,
@@ -24,7 +31,6 @@ import {
   matrixStatusLabels,
   qualificationLabel,
 } from '../lib/labels';
-import { SELECT_CLASS } from '../lib/styles';
 import { ApplyButton } from './ApplyButton';
 import {
   CandidateReview,
@@ -99,26 +105,32 @@ function StatusPicker({ row }: { row: ComplianceMatrixRow }) {
   const value = row.basis === 'SET_BY_PERSON' ? row.status : '';
   return (
     <div className="flex flex-col gap-1">
-      <select
-        className={SELECT_CLASS}
-        aria-label={`Judgement: ${row.label || qualificationLabel(row.requirement)}`}
-        value={value}
+      <Select
+        value={String(value ?? '')}
         disabled={set.isPending}
-        onChange={(e) => {
+        onValueChange={(nextValue) => {
           setError(null);
-          const status = (e.target.value || null) as MatrixStatus | null;
+          const status = (nextValue || null) as MatrixStatus | null;
           set
             .mutateAsync({ requirementId: row.requirementId, req: { status } })
             .catch((error_: unknown) => setError(error_));
         }}
       >
-        <option value="">Not judged</option>
-        {MATRIX_STATUSES.map((s) => (
-          <option key={s} value={s}>
-            {matrixStatusLabels[s]}
-          </option>
-        ))}
-      </select>
+        <SelectTrigger
+          className="w-full"
+          aria-label={`Judgement: ${row.label || qualificationLabel(row.requirement)}`}
+        >
+          <SelectValue placeholder={<>Not judged</>} />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="">Not judged</SelectItem>
+          {MATRIX_STATUSES.map((s) => (
+            <SelectItem key={s} value={String(s)}>
+              {matrixStatusLabels[s]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       {error !== null && <ErrorLine error={error} />}
     </div>
   );
