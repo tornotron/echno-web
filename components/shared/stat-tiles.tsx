@@ -11,40 +11,34 @@ export type StatTone =
 /** Only red and amber colour the figure itself: those two ask for a look. */
 const toneClasses: Record<
   StatTone,
-  { wash: string; value: string; icon: string; bar: string }
+  { value: string; icon: string; bar: string }
 > = {
   neutral: {
-    wash: 'from-primary/8',
     value: '',
     icon: 'bg-accent text-accent-foreground',
     bar: 'bg-primary',
   },
   red: {
-    wash: 'from-red-500/12',
     value: 'text-red-700 dark:text-red-400',
     icon: 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300',
     bar: 'bg-red-500',
   },
   amber: {
-    wash: 'from-amber-500/12',
     value: 'text-amber-700 dark:text-amber-400',
     icon: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300',
     bar: 'bg-amber-500',
   },
   green: {
-    wash: 'from-green-500/12',
     value: '',
     icon: 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-300',
     bar: 'bg-green-500',
   },
   blue: {
-    wash: 'from-blue-500/12',
     value: '',
     icon: 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300',
     bar: 'bg-blue-500',
   },
   violet: {
-    wash: 'from-violet-500/12',
     value: '',
     icon: 'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300',
     bar: 'bg-violet-500',
@@ -153,8 +147,7 @@ export function StatTile({
     </>
   );
   const tileClass = cn(
-    'bg-card text-card-foreground @container flex min-w-0 flex-col rounded-xl border bg-linear-to-bl to-transparent to-60% p-4 text-left shadow-sm sm:p-5',
-    classes.wash,
+    'bg-card text-card-foreground @container flex min-w-0 flex-col rounded-xl border p-4 text-left shadow-sm sm:p-5',
     interactive &&
       'hover:border-primary/50 focus-visible:ring-ring transition-[box-shadow,border-color] duration-200 hover:shadow-md focus-visible:ring-2 focus-visible:outline-none',
     className

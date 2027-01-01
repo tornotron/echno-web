@@ -517,8 +517,8 @@ export function TeamAttendanceHistory({
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-blue-600">
-                          <User className="h-4 w-4 text-white" />
+                        <div className="bg-accent text-accent-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
+                          <User className="h-4 w-4" />
                         </div>
                         <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                           {record.employeeName}

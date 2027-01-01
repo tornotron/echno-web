@@ -90,8 +90,8 @@ export function ReceiptRow({
       </TableCell>
       <TableCell>
         <div className="flex items-center space-x-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-green-500 to-green-600">
-            <ReceiptIcon className="h-5 w-5 text-white" />
+          <div className="bg-accent text-accent-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
+            <ReceiptIcon className="h-5 w-5" />
           </div>
           <div>
             <p className="font-medium text-zinc-900 dark:text-zinc-100">

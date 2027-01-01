@@ -38,7 +38,8 @@ const emptyVariants = cva(
 );
 
 export interface EmptyProps
-  extends React.ComponentProps<'div'>, VariantProps<typeof emptyVariants> {}
+  extends React.ComponentProps<'div'>,
+    VariantProps<typeof emptyVariants> {}
 
 function Empty({ className, variant, gap, ...props }: EmptyProps) {
   return (

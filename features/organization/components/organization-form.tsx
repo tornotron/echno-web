@@ -220,8 +220,8 @@ export function OrganizationForm({
         <Card>
           <CardHeader>
             <div className="flex items-center space-x-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-linear-to-br from-blue-500 to-blue-600">
-                <Building className="h-5 w-5 text-white" />
+              <div className="bg-accent text-accent-foreground flex h-10 w-10 items-center justify-center rounded-lg">
+                <Building className="h-5 w-5" />
               </div>
               <div>
                 <CardTitle>

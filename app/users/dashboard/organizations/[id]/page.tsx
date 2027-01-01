@@ -170,8 +170,8 @@ export default function OrganizationDetailPage({
                 />
               </div>
             ) : (
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-blue-500 to-blue-600">
-                <Building2 className="h-10 w-10 text-white" />
+              <div className="bg-accent text-accent-foreground flex h-20 w-20 shrink-0 items-center justify-center rounded-lg">
+                <Building2 className="h-10 w-10" />
               </div>
             )}
             <div>

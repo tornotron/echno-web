@@ -857,18 +857,13 @@
 }
 
 /**
- * The surface behind a page's title and buttons: a card with a wash of the
- * palette's action colour gathering towards the buttons.
+ * The surface behind a page's title and buttons: the same plain card as every
+ * other block on the page.
  */
 .page-panel {
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   background-color: var(--card);
-  background-image: linear-gradient(
-    100deg,
-    transparent 40%,
-    color-mix(in oklab, var(--primary) 9%, transparent) 100%
-  );
   box-shadow: var(--shadow-sm);
 }
 
