@@ -143,146 +143,149 @@ export function ToolboxTalksForm({
       id={TOOLBOX_TALK_FORM_ID}
       onSubmit={submit}
       aria-label={editing ? 'Edit toolbox talk' : 'New toolbox talk'}
-      className="flex flex-col gap-4 rounded-lg border p-4"
+      className="bg-card flex flex-col gap-4 rounded-xl border p-4 sm:p-6"
       data-testid="toolbox-talks-form"
     >
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="toolbox-talk-project">Project</Label>
-          <select
-            id="toolbox-talk-project"
-            className={SELECT_CLASS}
-            value={projectId}
-            disabled={editing}
-            onChange={(event) => {
-              setProjectId(event.target.value);
-              setSpatialNodeId(undefined);
-            }}
-            required
-          >
-            <option value="">Select a project</option>
-            {projects.map((project) => (
-              <option key={project.id} value={String(project.id)}>
-                {project.projectName}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="toolbox-talk-conductor">Conducted by</Label>
-          <select
-            id="toolbox-talk-conductor"
-            className={SELECT_CLASS}
-            value={conductorId}
-            onChange={(event) => setConductorId(event.target.value)}
-            required
-          >
-            <option value="">Select an employee</option>
-            {active.map((employee) => (
-              <option key={employee.id} value={String(employee.id)}>
-                {employee.name}
-                {employee.designation ? ` (${employee.designation})` : ''}
-              </option>
-            ))}
-          </select>
-          {staleConductorName && (
-            <p role="alert" className="text-destructive text-sm">
-              {staleConductorName} is no longer an active employee. Pick a
-              replacement conductor.
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <Label>Location</Label>
-        <SpatialLocationPicker
-          projectId={projectId ? Number(projectId) : undefined}
-          value={spatialNodeId}
-          onChange={setSpatialNodeId}
-        />
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="toolbox-talk-topic">Topic</Label>
-        <Input
-          id="toolbox-talk-topic"
-          value={topic}
-          maxLength={200}
-          onChange={(event) => setTopic(event.target.value)}
-          required
-        />
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="toolbox-talk-date">Date</Label>
-          <DatePicker
-            id="toolbox-talk-date"
-            value={talkDate}
-            onChange={(next) => setTalkDate(next)}
-            required
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="toolbox-talk-time">Time</Label>
-          <TimePicker
-            id="toolbox-talk-time"
-            value={talkTime}
-            onChange={(next) => setTalkTime(next)}
-          />
-        </div>
-      </div>
-
-      {!editing && (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">
-            Attendees{attendees.size > 0 ? ` (${attendees.size})` : ''}
-          </legend>
-          <Input
-            aria-label="Search employees"
-            placeholder="Search employees"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          <div className="max-h-56 overflow-y-auto rounded-lg border">
-            {crew.length === 0 && (
-              <p className="text-muted-foreground p-3 text-sm">
-                No active employees match.
-              </p>
-            )}
-            {crew.map((employee) => (
-              <label
-                key={employee.id}
-                className="flex cursor-pointer items-center gap-3 border-b px-3 py-2 text-sm last:border-b-0"
+      <div className={editing ? undefined : 'grid gap-6 lg:grid-cols-2'}>
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="toolbox-talk-project">Project</Label>
+              <select
+                id="toolbox-talk-project"
+                className={SELECT_CLASS}
+                value={projectId}
+                disabled={editing}
+                onChange={(event) => {
+                  setProjectId(event.target.value);
+                  setSpatialNodeId(undefined);
+                }}
+                required
               >
-                <Checkbox
-                  checked={attendees.has(employee.id)}
-                  onCheckedChange={(checked) =>
-                    toggleAttendee(employee.id, checked === true)
-                  }
-                  aria-label={`Attendee ${employee.name}`}
-                />
-                <span>{employee.name}</span>
-                {employee.designation && (
-                  <span className="text-muted-foreground">
-                    {employee.designation}
-                  </span>
-                )}
-              </label>
-            ))}
+                <option value="">Select a project</option>
+                {projects.map((project) => (
+                  <option key={project.id} value={String(project.id)}>
+                    {project.projectName}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="toolbox-talk-conductor">Conducted by</Label>
+              <select
+                id="toolbox-talk-conductor"
+                className={SELECT_CLASS}
+                value={conductorId}
+                onChange={(event) => setConductorId(event.target.value)}
+                required
+              >
+                <option value="">Select an employee</option>
+                {active.map((employee) => (
+                  <option key={employee.id} value={String(employee.id)}>
+                    {employee.name}
+                    {employee.designation ? ` (${employee.designation})` : ''}
+                  </option>
+                ))}
+              </select>
+              {staleConductorName && (
+                <p role="alert" className="text-destructive text-sm">
+                  {staleConductorName} is no longer an active employee. Pick a
+                  replacement conductor.
+                </p>
+              )}
+            </div>
           </div>
-        </fieldset>
-      )}
 
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="toolbox-talk-notes">Notes</Label>
-        <Textarea
-          id="toolbox-talk-notes"
-          value={notes}
-          maxLength={4000}
-          onChange={(event) => setNotes(event.target.value)}
-        />
+          <div className="flex flex-col gap-1">
+            <Label>Location</Label>
+            <SpatialLocationPicker
+              projectId={projectId ? Number(projectId) : undefined}
+              value={spatialNodeId}
+              onChange={setSpatialNodeId}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="toolbox-talk-topic">Topic</Label>
+            <Input
+              id="toolbox-talk-topic"
+              value={topic}
+              maxLength={200}
+              onChange={(event) => setTopic(event.target.value)}
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="toolbox-talk-date">Date</Label>
+              <DatePicker
+                id="toolbox-talk-date"
+                value={talkDate}
+                onChange={(next) => setTalkDate(next)}
+                required
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="toolbox-talk-time">Time</Label>
+              <TimePicker
+                id="toolbox-talk-time"
+                value={talkTime}
+                onChange={(next) => setTalkTime(next)}
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="toolbox-talk-notes">Notes</Label>
+            <Textarea
+              id="toolbox-talk-notes"
+              value={notes}
+              maxLength={4000}
+              onChange={(event) => setNotes(event.target.value)}
+            />
+          </div>
+        </div>
+        {!editing && (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="text-sm font-medium">
+              Attendees{attendees.size > 0 ? ` (${attendees.size})` : ''}
+            </legend>
+            <Input
+              aria-label="Search employees"
+              placeholder="Search employees"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            <div className="max-h-80 overflow-y-auto rounded-lg border">
+              {crew.length === 0 && (
+                <p className="text-muted-foreground p-3 text-sm">
+                  No active employees match.
+                </p>
+              )}
+              {crew.map((employee) => (
+                <label
+                  key={employee.id}
+                  className="flex cursor-pointer items-center gap-3 border-b px-3 py-2 text-sm last:border-b-0"
+                >
+                  <Checkbox
+                    checked={attendees.has(employee.id)}
+                    onCheckedChange={(checked) =>
+                      toggleAttendee(employee.id, checked === true)
+                    }
+                    aria-label={`Attendee ${employee.name}`}
+                  />
+                  <span>{employee.name}</span>
+                  {employee.designation && (
+                    <span className="text-muted-foreground">
+                      {employee.designation}
+                    </span>
+                  )}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
       </div>
 
       {failure && (

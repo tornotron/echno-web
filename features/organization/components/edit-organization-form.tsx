@@ -18,6 +18,7 @@ import { Button } from '@/components/shadcn/button';
 import { SaveOrganizationDialog } from './organization-alert-dialogs';
 import { OrganizationForm, ORGANIZATION_FORM_ID } from './organization-form';
 import { routes } from '@/nav';
+import { LoadErrorNotice, PageSkeleton } from '@/components/common';
 
 interface EditOrganizationFormProps {
   id: number;
@@ -43,19 +44,11 @@ export function EditOrganizationForm({ id }: EditOrganizationFormProps) {
   } | null>(null);
 
   if (isLoadingOrg) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        Loading...
-      </div>
-    );
+    return <PageSkeleton variant="form" label="Loading organization" />;
   }
 
   if (!isLoadingOrg && (error || !organization)) {
-    return (
-      <div className="flex h-screen items-center justify-center text-red-500">
-        Error loading organization
-      </div>
-    );
+    return <LoadErrorNotice error={error} />;
   }
 
   const handleSubmit = (data: UpdateOrganizationRequest, logoFile?: File) => {
@@ -107,7 +100,7 @@ export function EditOrganizationForm({ id }: EditOrganizationFormProps) {
   };
 
   return (
-    <div className="container mx-auto max-w-3xl space-y-4 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         sticky
         title="Edit Organization"

@@ -210,7 +210,6 @@ function InspectionsPageContent() {
           )}
 
           <SearchAndFilter
-            variant="card"
             searchValue={searchQuery}
             onSearchChange={(value: string) => {
               setSearchQuery(value);

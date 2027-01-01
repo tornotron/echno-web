@@ -15,14 +15,12 @@ function NewToolboxTalkPageContent() {
         title="New Toolbox Talk"
         description="Draft a talk, then record it once the crew has been marked."
       />
-      <div className="max-w-3xl">
-        <ToolboxTalksForm
-          onSaved={(talk) =>
-            router.push(routes.toolboxTalks.detail(talk.id).href)
-          }
-          onCancel={() => router.push(routes.toolboxTalks.href)}
-        />
-      </div>
+      <ToolboxTalksForm
+        onSaved={(talk) =>
+          router.push(routes.toolboxTalks.detail(talk.id).href)
+        }
+        onCancel={() => router.push(routes.toolboxTalks.href)}
+      />
     </div>
   );
 }

@@ -26,6 +26,9 @@ import {
 } from '@/features/inspections/components';
 import { AccessGate } from '@/components/common/access-gate';
 import { INSPECTION_EDIT_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
+import { EmptyState } from '@/components/common';
+import { Card } from '@/components/shadcn/card';
 
 /** "Category / check point; ..." for a toast that names the rows a refusal is about. */
 function namedItems(items: { category: string; checkPoint: string }[]): string {
@@ -111,18 +114,17 @@ function EditInspectionPageContent() {
   }
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="form" />;
   }
 
   if (!inspectionData) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <p className="text-zinc-500">Inspection not found.</p>
-      </div>
+      <Card className="py-0">
+        <EmptyState
+          title="Inspection not found"
+          description="It may have been deleted, or you may not have access to it."
+        />
+      </Card>
     );
   }
 

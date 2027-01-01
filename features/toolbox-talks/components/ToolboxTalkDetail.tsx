@@ -39,6 +39,8 @@ import { ToolboxTalkLocation } from './ToolboxTalkLocation';
 import { ToolboxTalkPhotos } from './ToolboxTalkPhotos';
 import { Can } from '@/components/common/can';
 import { TOOLBOX_TALK_EDIT_ACCESS } from '@/nav/access/roles';
+import { EmptyState } from '@/components/common';
+import { Card } from '@/components/shadcn/card';
 
 const SELECT_CLASS =
   'border-input bg-background h-9 rounded-lg border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
@@ -122,7 +124,7 @@ export function ToolboxTalkDetail({ talkId }: ToolboxTalkDetailProps) {
   };
 
   return (
-    <div className="flex flex-col gap-6" data-testid="toolbox-talk-detail">
+    <div className="space-y-4 sm:space-y-6" data-testid="toolbox-talk-detail">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-semibold">{talk.topic}</h2>
@@ -238,36 +240,43 @@ export function ToolboxTalkDetail({ talkId }: ToolboxTalkDetailProps) {
           Attendees ({talk.attendees.length})
         </h3>
         {talk.attendees.length === 0 && (
-          <p className="text-muted-foreground text-sm">
-            Nobody has been added yet.
-          </p>
+          <Card className="py-0">
+            <EmptyState
+              size="compact"
+              icon={Users}
+              title="Nobody has been added yet"
+              description="Add the people who attended before recording the talk."
+            />
+          </Card>
         )}
-        <ul className="flex flex-col divide-y rounded-lg border">
-          {talk.attendees.map((attendee) => (
-            <li
-              key={attendee.employeeId}
-              className="flex items-center justify-between px-3 py-2 text-sm"
-            >
-              <span>{employeeName(attendee.employeeId)}</span>
-              {draft && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={busy}
-                  aria-label={`Remove ${employeeName(attendee.employeeId)}`}
-                  onClick={() =>
-                    removeAttendee.mutate({
-                      id: talk.id,
-                      employeeId: attendee.employeeId,
-                    })
-                  }
-                >
-                  <UserMinus className="size-4" />
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
+        {talk.attendees.length > 0 && (
+          <ul className="bg-card flex flex-col divide-y rounded-xl border">
+            {talk.attendees.map((attendee) => (
+              <li
+                key={attendee.employeeId}
+                className="flex items-center justify-between px-3 py-2 text-sm"
+              >
+                <span>{employeeName(attendee.employeeId)}</span>
+                {draft && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={busy}
+                    aria-label={`Remove ${employeeName(attendee.employeeId)}`}
+                    onClick={() =>
+                      removeAttendee.mutate({
+                        id: talk.id,
+                        employeeId: attendee.employeeId,
+                      })
+                    }
+                  >
+                    <UserMinus className="size-4" />
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
         {draft && (
           <div className="flex items-center gap-2">
             <select

@@ -111,171 +111,165 @@ function NewReceiptPageContent() {
         description="Create a new financial receipt"
       />
 
-      <div className="max-w-3xl">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <Card>
-            <CardContent>
-              <div className="mb-6">
-                <CardTitle>Receipt Information</CardTitle>
-                <CardDescription>
-                  Basic details about the receipt
-                </CardDescription>
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <Card>
+          <CardContent>
+            <div className="mb-6">
+              <CardTitle>Receipt Information</CardTitle>
+              <CardDescription>Basic details about the receipt</CardDescription>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="type">Type</Label>
+                <Select
+                  value={formData.type}
+                  onValueChange={(value) => handleInputChange('type', value)}
+                >
+                  <SelectTrigger id="type" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(receiptTypeLabels).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="type">Type</Label>
+              <div className="space-y-2">
+                <Label htmlFor="projectId">
+                  Project <span className="text-red-500">*</span>
+                </Label>
+                {projectsLoading ? (
+                  <Select disabled>
+                    <SelectTrigger id="projectId" className="w-full">
+                      <SelectValue placeholder="Loading projects..." />
+                    </SelectTrigger>
+                  </Select>
+                ) : projectsError ? (
+                  <div className="text-sm text-red-500">
+                    Failed to load projects
+                  </div>
+                ) : (
                   <Select
-                    value={formData.type}
-                    onValueChange={(value) => handleInputChange('type', value)}
+                    value={formData.projectId?.toString() ?? ''}
+                    onValueChange={(value) =>
+                      handleInputChange('projectId', Number(value))
+                    }
                   >
-                    <SelectTrigger id="type" className="w-full">
-                      <SelectValue />
+                    <SelectTrigger
+                      id="projectId"
+                      className={errors.projectId ? 'border-red-500' : ''}
+                    >
+                      <SelectValue placeholder="Select project" />
                     </SelectTrigger>
                     <SelectContent>
-                      {Object.entries(receiptTypeLabels).map(
-                        ([value, label]) => (
-                          <SelectItem key={value} value={value}>
-                            {label}
-                          </SelectItem>
-                        )
-                      )}
+                      {projects?.map((project) => (
+                        <SelectItem
+                          key={project.id}
+                          value={project.id.toString()}
+                        >
+                          {project.projectName}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
-                </div>
+                )}
+                {errors.projectId && (
+                  <p className="text-sm text-red-500">{errors.projectId}</p>
+                )}
+              </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="projectId">
-                    Project <span className="text-red-500">*</span>
-                  </Label>
-                  {projectsLoading ? (
-                    <Select disabled>
-                      <SelectTrigger id="projectId" className="w-full">
-                        <SelectValue placeholder="Loading projects..." />
-                      </SelectTrigger>
-                    </Select>
-                  ) : projectsError ? (
-                    <div className="text-sm text-red-500">
-                      Failed to load projects
-                    </div>
-                  ) : (
-                    <Select
-                      value={formData.projectId?.toString() ?? ''}
-                      onValueChange={(value) =>
-                        handleInputChange('projectId', Number(value))
-                      }
-                    >
-                      <SelectTrigger
-                        id="projectId"
-                        className={errors.projectId ? 'border-red-500' : ''}
-                      >
-                        <SelectValue placeholder="Select project" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {projects?.map((project) => (
-                          <SelectItem
-                            key={project.id}
-                            value={project.id.toString()}
-                          >
-                            {project.projectName}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                  {errors.projectId && (
-                    <p className="text-sm text-red-500">{errors.projectId}</p>
-                  )}
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="receiptDate">Receipt Date</Label>
+                <DatePicker
+                  clearable={false}
+                  id="receiptDate"
+                  value={formatDateForInput(formData.receiptDate)}
+                  onChange={(next) => handleInputChange('receiptDate', next)}
+                />
+              </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="receiptDate">Receipt Date</Label>
-                  <DatePicker
-                    clearable={false}
-                    id="receiptDate"
-                    value={formatDateForInput(formData.receiptDate)}
-                    onChange={(next) => handleInputChange('receiptDate', next)}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="amount">Amount</Label>
-                  <div className="relative">
-                    <Input
-                      id="amount"
-                      type="number"
-                      blankZero
-                      prefix="₹"
-                      value={formData.amount}
-                      onChange={(e) =>
-                        handleInputChange('amount', Number(e.target.value || 0))
-                      }
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="receivedFrom">Received From</Label>
+              <div className="space-y-2">
+                <Label htmlFor="amount">Amount</Label>
+                <div className="relative">
                   <Input
-                    id="receivedFrom"
-                    value={formData.receivedFrom}
+                    id="amount"
+                    type="number"
+                    blankZero
+                    prefix="₹"
+                    value={formData.amount}
                     onChange={(e) =>
-                      handleInputChange('receivedFrom', e.target.value)
+                      handleInputChange('amount', Number(e.target.value || 0))
                     }
-                  />
-                </div>
-
-                <div className="space-y-2 md:col-span-2">
-                  <Label htmlFor="paymentMethod">Payment Method</Label>
-                  <Input
-                    id="paymentMethod"
-                    value={formData.paymentMethod}
-                    onChange={(e) =>
-                      handleInputChange('paymentMethod', e.target.value)
-                    }
-                    placeholder="e.g., Bank Transfer, Cheque, Cash"
-                  />
-                </div>
-
-                <div className="space-y-2 md:col-span-2">
-                  <Label htmlFor="transactionId">Transaction / Reference</Label>
-                  <Input
-                    id="transactionId"
-                    value={formData.transactionId}
-                    onChange={(e) =>
-                      handleInputChange('transactionId', e.target.value)
-                    }
-                    placeholder="Transaction ID or reference number"
-                  />
-                </div>
-
-                <div className="space-y-2 md:col-span-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea
-                    id="description"
-                    value={formData.description}
-                    onChange={(e) =>
-                      handleInputChange('description', e.target.value)
-                    }
-                    placeholder="Optional description"
                   />
                 </div>
               </div>
-            </CardContent>
-          </Card>
 
-          <div className="flex items-center justify-end space-x-2">
-            <Button type="button" variant="ghost" onClick={handleCancel}>
-              <X className="mr-2 h-4 w-4" />
-              Cancel
-            </Button>
-            <Button type="submit" disabled={createReceipt.isPending}>
-              <Save className="mr-2 h-4 w-4" />
-              {createReceipt.isPending ? 'Saving...' : 'Save Receipt'}
-            </Button>
-          </div>
-        </form>
-      </div>
+              <div className="space-y-2">
+                <Label htmlFor="receivedFrom">Received From</Label>
+                <Input
+                  id="receivedFrom"
+                  value={formData.receivedFrom}
+                  onChange={(e) =>
+                    handleInputChange('receivedFrom', e.target.value)
+                  }
+                />
+              </div>
+
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="paymentMethod">Payment Method</Label>
+                <Input
+                  id="paymentMethod"
+                  value={formData.paymentMethod}
+                  onChange={(e) =>
+                    handleInputChange('paymentMethod', e.target.value)
+                  }
+                  placeholder="e.g., Bank Transfer, Cheque, Cash"
+                />
+              </div>
+
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="transactionId">Transaction / Reference</Label>
+                <Input
+                  id="transactionId"
+                  value={formData.transactionId}
+                  onChange={(e) =>
+                    handleInputChange('transactionId', e.target.value)
+                  }
+                  placeholder="Transaction ID or reference number"
+                />
+              </div>
+
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) =>
+                    handleInputChange('description', e.target.value)
+                  }
+                  placeholder="Optional description"
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="flex items-center justify-end space-x-2">
+          <Button type="button" variant="ghost" onClick={handleCancel}>
+            <X className="mr-2 h-4 w-4" />
+            Cancel
+          </Button>
+          <Button type="submit" disabled={createReceipt.isPending}>
+            <Save className="mr-2 h-4 w-4" />
+            {createReceipt.isPending ? 'Saving...' : 'Save Receipt'}
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }

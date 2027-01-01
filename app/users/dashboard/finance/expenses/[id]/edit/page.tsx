@@ -27,7 +27,7 @@ import {
 } from '@/components/shadcn/select';
 import { Textarea } from '@/components/shadcn/textarea';
 import { Separator } from '@/components/shadcn/separator';
-import { Save, X, DollarSign, Loader2 } from 'lucide-react';
+import { Save, X, DollarSign } from 'lucide-react';
 import { PageHeader } from '@/components/common';
 import {
   Empty,
@@ -46,6 +46,7 @@ import {
 } from '@/types/finance/expense';
 import { AccessGate } from '@/components/common/access-gate';
 import { EXPENSE_EDIT_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 const expenseTypeOptions = Object.entries(ExpenseType).map(([key]) => ({
   value: key,
@@ -78,12 +79,7 @@ function EditExpensePageContent({ params }: EditExpensePageProps) {
   const id = Number.parseInt(resolvedParams.id);
   const { data: expense, isLoading, isError } = useExpenseById(id);
 
-  if (isLoading)
-    return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+  if (isLoading) return <PageSkeleton variant="form" />;
   if (isError)
     return (
       <Empty variant="default">

@@ -22,16 +22,14 @@ function EditToolboxTalkPageContent({
   return (
     <div className="space-y-4 sm:space-y-6">
       <PageHeader title="Edit Toolbox Talk" />
-      <div className="max-w-3xl">
-        <ToolboxTalkEditPanel
-          talk={talk}
-          isPending={isPending}
-          isError={isError}
-          error={error}
-          onSaved={() => router.push(detail)}
-          onCancel={() => router.push(detail)}
-        />
-      </div>
+      <ToolboxTalkEditPanel
+        talk={talk}
+        isPending={isPending}
+        isError={isError}
+        error={error}
+        onSaved={() => router.push(detail)}
+        onCancel={() => router.push(detail)}
+      />
     </div>
   );
 }

@@ -56,7 +56,6 @@ import {
   FileText,
   Building,
   Users,
-  Loader2,
 } from 'lucide-react';
 import {
   Empty,
@@ -70,6 +69,7 @@ import Link from 'next/link';
 import { toast } from '@/lib/styles/toast-styles';
 import { AccessGate } from '@/components/common/access-gate';
 import { FINANCE_EDIT_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 interface EditPaymentPageProps {
   params: Promise<{ id: string }>;
@@ -80,12 +80,7 @@ function EditPaymentPageContent({ params }: EditPaymentPageProps) {
   const id = resolvedParams.id;
   const { data: payment, isLoading, isError } = usePaymentById(id);
 
-  if (isLoading)
-    return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+  if (isLoading) return <PageSkeleton variant="form" />;
   if (isError)
     return (
       <Empty variant="default">
@@ -353,494 +348,483 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
         description="Update payment information and transaction details"
       />
 
-      <div className="max-w-5xl">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Payment Information Card */}
-          <Card>
-            <CardContent>
-              <div className="mb-6">
-                <CardTitle>Payment Information</CardTitle>
-                <CardDescription>
-                  Basic details about the payment
-                </CardDescription>
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Payment Information Card */}
+        <Card>
+          <CardContent>
+            <div className="mb-6">
+              <CardTitle>Payment Information</CardTitle>
+              <CardDescription>Basic details about the payment</CardDescription>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {/* Payment Number */}
+              <div className="space-y-2">
+                <Label htmlFor="paymentNumber">
+                  Payment Number <span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  id="paymentNumber"
+                  value={formData.paymentNumber}
+                  disabled
+                  className="bg-muted"
+                />
               </div>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {/* Payment Number */}
-                <div className="space-y-2">
-                  <Label htmlFor="paymentNumber">
-                    Payment Number <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    id="paymentNumber"
-                    value={formData.paymentNumber}
-                    disabled
-                    className="bg-muted"
-                  />
-                </div>
+              {/* Type */}
+              <div className="space-y-2">
+                <Label htmlFor="type">
+                  Type <span className="text-destructive">*</span>
+                </Label>
+                <Select
+                  value={formData.type}
+                  onValueChange={(value) =>
+                    handleInputChange('type', value as ConstructionPaymentType)
+                  }
+                >
+                  <SelectTrigger id="type" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(paymentTypeLabels).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
 
-                {/* Type */}
-                <div className="space-y-2">
-                  <Label htmlFor="type">
-                    Type <span className="text-destructive">*</span>
-                  </Label>
-                  <Select
-                    value={formData.type}
-                    onValueChange={(value) =>
-                      handleInputChange(
-                        'type',
-                        value as ConstructionPaymentType
-                      )
-                    }
-                  >
-                    <SelectTrigger id="type" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Object.entries(paymentTypeLabels).map(
-                        ([value, label]) => (
-                          <SelectItem key={value} value={value}>
-                            {label}
-                          </SelectItem>
-                        )
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Status */}
-                <div className="space-y-2">
-                  <Label htmlFor="status">
-                    Status <span className="text-destructive">*</span>
-                  </Label>
-                  <Select
-                    value={formData.status}
-                    onValueChange={(value) =>
-                      handleInputChange(
-                        'status',
-                        value as ConstructionPaymentVoucherStatus
-                      )
-                    }
-                  >
-                    <SelectTrigger id="status" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {/*
+              {/* Status */}
+              <div className="space-y-2">
+                <Label htmlFor="status">
+                  Status <span className="text-destructive">*</span>
+                </Label>
+                <Select
+                  value={formData.status}
+                  onValueChange={(value) =>
+                    handleInputChange(
+                      'status',
+                      value as ConstructionPaymentVoucherStatus
+                    )
+                  }
+                >
+                  <SelectTrigger id="status" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {/*
                         Cancelled is not among them. The update refuses that
                         status outright and points at the cancel action, which
                         records the reason a voided voucher has to carry, so
                         offering it here is offering an option whose only
                         outcome is a 400.
                       */}
-                      {settablePaymentStatuses.map((value) => (
+                    {settablePaymentStatuses.map((value) => (
+                      <SelectItem key={value} value={value}>
+                        {paymentStatusLabels[value]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Project */}
+              <div className="space-y-2">
+                <Label htmlFor="projectId">
+                  Project <span className="text-destructive">*</span>
+                </Label>
+                <Select
+                  value={formData.projectId?.toString()}
+                  onValueChange={(value) =>
+                    handleInputChange('projectId', Number(value))
+                  }
+                >
+                  <SelectTrigger id="projectId" className="w-full">
+                    <SelectValue placeholder="Select project" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {projects.map((project) => (
+                      <SelectItem
+                        key={project.id}
+                        value={project.id.toString()}
+                      >
+                        {project.projectName}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Payment Date */}
+              <div className="space-y-2">
+                <Label htmlFor="paymentDate">
+                  Payment Date <span className="text-destructive">*</span>
+                </Label>
+                <DatePicker
+                  clearable={false}
+                  id="paymentDate"
+                  value={formatDateForInput(formData.paymentDate)}
+                  onChange={(next) => handleInputChange('paymentDate', next)}
+                />
+              </div>
+
+              {/* Payment Method */}
+              <div className="space-y-2">
+                <Label htmlFor="method">
+                  Payment Method <span className="text-destructive">*</span>
+                </Label>
+                <Select
+                  value={formData.method}
+                  onValueChange={(value) =>
+                    handleInputChange(
+                      'method',
+                      value as ConstructionPaymentMethod
+                    )
+                  }
+                >
+                  <SelectTrigger id="method" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(paymentMethodLabels).map(
+                      ([value, label]) => (
                         <SelectItem key={value} value={value}>
-                          {paymentStatusLabels[value]}
+                          {label}
                         </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                      )
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
 
-                {/* Project */}
-                <div className="space-y-2">
-                  <Label htmlFor="projectId">
-                    Project <span className="text-destructive">*</span>
-                  </Label>
-                  <Select
-                    value={formData.projectId?.toString()}
-                    onValueChange={(value) =>
-                      handleInputChange('projectId', Number(value))
+              {/* Reference Number */}
+              <div className="space-y-2">
+                <Label htmlFor="referenceNumber">Reference Number</Label>
+                <div className="relative">
+                  <Hash className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
+                  <Input
+                    id="referenceNumber"
+                    value={formData.referenceNumber}
+                    onChange={(e) =>
+                      handleInputChange('referenceNumber', e.target.value)
                     }
-                  >
-                    <SelectTrigger id="projectId" className="w-full">
-                      <SelectValue placeholder="Select project" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {projects.map((project) => (
-                        <SelectItem
-                          key={project.id}
-                          value={project.id.toString()}
-                        >
-                          {project.projectName}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Payment Date */}
-                <div className="space-y-2">
-                  <Label htmlFor="paymentDate">
-                    Payment Date <span className="text-destructive">*</span>
-                  </Label>
-                  <DatePicker
-                    clearable={false}
-                    id="paymentDate"
-                    value={formatDateForInput(formData.paymentDate)}
-                    onChange={(next) => handleInputChange('paymentDate', next)}
+                    placeholder="Enter reference number"
+                    className="pl-10"
                   />
                 </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-                {/* Payment Method */}
-                <div className="space-y-2">
-                  <Label htmlFor="method">
-                    Payment Method <span className="text-destructive">*</span>
+        {/* Payee Information Card */}
+        <Card>
+          <CardContent>
+            <div className="mb-6">
+              <CardTitle>Payee Information</CardTitle>
+              <CardDescription>Who is receiving this payment?</CardDescription>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {/* Payee Type */}
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="payeeType">
+                  Payee Type <span className="text-destructive">*</span>
+                </Label>
+                <Select
+                  value={selectedPayeeType}
+                  onValueChange={(value) =>
+                    handlePayeeTypeChange(value as ConstructionPayeeType)
+                  }
+                >
+                  <SelectTrigger id="payeeType" className="w-full">
+                    <SelectValue placeholder="Select payee type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(payeeTypeLabels).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Entity Selector (for employee/vendor/labour/subContractor) */}
+              {selectedPayeeType && !showManualPayeeEntry && (
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="payeeEntity">
+                    Select {payeeTypeLabels[selectedPayeeType]}{' '}
+                    <span className="text-destructive">*</span>
                   </Label>
                   <Select
-                    value={formData.method}
+                    value={
+                      formData.vendorId?.toString() ||
+                      formData.employeeId?.toString() ||
+                      formData.subContractId?.toString() ||
+                      formData.labourId?.toString() ||
+                      ''
+                    }
                     onValueChange={(value) =>
-                      handleInputChange(
-                        'method',
-                        value as ConstructionPaymentMethod
-                      )
+                      handlePayeeEntityChange(Number(value))
                     }
                   >
-                    <SelectTrigger id="method" className="w-full">
-                      <SelectValue />
+                    <SelectTrigger id="payeeEntity" className="w-full">
+                      <SelectValue
+                        placeholder={`Select ${payeeTypeLabels[selectedPayeeType]}`}
+                      />
                     </SelectTrigger>
                     <SelectContent>
-                      {Object.entries(paymentMethodLabels).map(
-                        ([value, label]) => (
-                          <SelectItem key={value} value={value}>
-                            {label}
+                      {getPayeesByType(selectedPayeeType, payeeDatasets).map(
+                        (payee) => (
+                          <SelectItem
+                            key={payee.id}
+                            value={payee.id.toString()}
+                          >
+                            {payee.label}
                           </SelectItem>
                         )
                       )}
                     </SelectContent>
                   </Select>
                 </div>
+              )}
 
-                {/* Reference Number */}
-                <div className="space-y-2">
-                  <Label htmlFor="referenceNumber">Reference Number</Label>
-                  <div className="relative">
-                    <Hash className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
-                    <Input
-                      id="referenceNumber"
-                      value={formData.referenceNumber}
-                      onChange={(e) =>
-                        handleInputChange('referenceNumber', e.target.value)
-                      }
-                      placeholder="Enter reference number"
-                      className="pl-10"
-                    />
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Payee Information Card */}
-          <Card>
-            <CardContent>
-              <div className="mb-6">
-                <CardTitle>Payee Information</CardTitle>
-                <CardDescription>
-                  Who is receiving this payment?
-                </CardDescription>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {/* Payee Type */}
-                <div className="space-y-2 md:col-span-2">
-                  <Label htmlFor="payeeType">
-                    Payee Type <span className="text-destructive">*</span>
-                  </Label>
-                  <Select
-                    value={selectedPayeeType}
-                    onValueChange={(value) =>
-                      handlePayeeTypeChange(value as ConstructionPayeeType)
-                    }
-                  >
-                    <SelectTrigger id="payeeType" className="w-full">
-                      <SelectValue placeholder="Select payee type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Object.entries(payeeTypeLabels).map(([value, label]) => (
-                        <SelectItem key={value} value={value}>
-                          {label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Entity Selector (for employee/vendor/labour/subContractor) */}
-                {selectedPayeeType && !showManualPayeeEntry && (
-                  <div className="space-y-2 md:col-span-2">
-                    <Label htmlFor="payeeEntity">
-                      Select {payeeTypeLabels[selectedPayeeType]}{' '}
-                      <span className="text-destructive">*</span>
+              {/* Manual Payee Entry (for utility/government/insurance/etc.) */}
+              {showManualPayeeEntry && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="payeeName">
+                      Payee Name <span className="text-destructive">*</span>
                     </Label>
-                    <Select
-                      value={
-                        formData.vendorId?.toString() ||
-                        formData.employeeId?.toString() ||
-                        formData.subContractId?.toString() ||
-                        formData.labourId?.toString() ||
-                        ''
-                      }
-                      onValueChange={(value) =>
-                        handlePayeeEntityChange(Number(value))
-                      }
-                    >
-                      <SelectTrigger id="payeeEntity" className="w-full">
-                        <SelectValue
-                          placeholder={`Select ${payeeTypeLabels[selectedPayeeType]}`}
-                        />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {getPayeesByType(selectedPayeeType, payeeDatasets).map(
-                          (payee) => (
-                            <SelectItem
-                              key={payee.id}
-                              value={payee.id.toString()}
-                            >
-                              {payee.label}
-                            </SelectItem>
-                          )
-                        )}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
-
-                {/* Manual Payee Entry (for utility/government/insurance/etc.) */}
-                {showManualPayeeEntry && (
-                  <>
-                    <div className="space-y-2">
-                      <Label htmlFor="payeeName">
-                        Payee Name <span className="text-destructive">*</span>
-                      </Label>
-                      <div className="relative">
-                        <Users className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
-                        <Input
-                          id="payeeName"
-                          value={formData.payeeName}
-                          onChange={(e) =>
-                            handleInputChange('payeeName', e.target.value)
-                          }
-                          placeholder="e.g., MSEB (Electricity Board)"
-                          className="pl-10"
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="payeeDetails">Additional Details</Label>
+                    <div className="relative">
+                      <Users className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
                       <Input
-                        id="payeeDetails"
-                        value={formData.payeeDetails}
+                        id="payeeName"
+                        value={formData.payeeName}
                         onChange={(e) =>
-                          handleInputChange('payeeDetails', e.target.value)
+                          handleInputChange('payeeName', e.target.value)
                         }
-                        placeholder="e.g., Consumer No: 123456"
+                        placeholder="e.g., MSEB (Electricity Board)"
+                        className="pl-10"
+                        required
                       />
                     </div>
-                  </>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+                  </div>
 
-          {/* Amount Details Card */}
-          <Card>
-            <CardContent>
-              <div className="mb-6">
-                <CardTitle>Amount Details</CardTitle>
-                <CardDescription>Payment amount information</CardDescription>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {/* Amount */}
-                <div className="space-y-2">
-                  <Label htmlFor="amount">
-                    Amount <span className="text-destructive">*</span>
-                  </Label>
-                  <div className="relative">
+                  <div className="space-y-2">
+                    <Label htmlFor="payeeDetails">Additional Details</Label>
                     <Input
-                      id="amount"
-                      type="number"
-                      prefix={currencySymbol(formData.currency)}
-                      value={formData.amount}
+                      id="payeeDetails"
+                      value={formData.payeeDetails}
                       onChange={(e) =>
-                        handleInputChange(
-                          'amount',
-                          Number.parseFloat(e.target.value) || 0
-                        )
+                        handleInputChange('payeeDetails', e.target.value)
                       }
-                      placeholder="0.00"
-                      step="0.01"
+                      placeholder="e.g., Consumer No: 123456"
                     />
                   </div>
-                </div>
+                </>
+              )}
+            </div>
+          </CardContent>
+        </Card>
 
-                {/* Currency */}
-                <div className="space-y-2">
-                  <Label htmlFor="currency">
-                    Currency <span className="text-destructive">*</span>
-                  </Label>
-                  <Select
-                    value={formData.currency}
-                    onValueChange={(value) =>
-                      handleInputChange('currency', value)
-                    }
-                  >
-                    <SelectTrigger id="currency" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="INR">INR - Indian Rupee</SelectItem>
-                      <SelectItem value="USD">USD - US Dollar</SelectItem>
-                      <SelectItem value="EUR">EUR - Euro</SelectItem>
-                      <SelectItem value="GBP">GBP - British Pound</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+        {/* Amount Details Card */}
+        <Card>
+          <CardContent>
+            <div className="mb-6">
+              <CardTitle>Amount Details</CardTitle>
+              <CardDescription>Payment amount information</CardDescription>
+            </div>
 
-                {/* Transaction ID */}
-                <div className="space-y-2">
-                  <Label htmlFor="transactionId">Transaction ID</Label>
-                  <div className="relative">
-                    <Hash className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
-                    <Input
-                      id="transactionId"
-                      value={formData.transactionId}
-                      onChange={(e) =>
-                        handleInputChange('transactionId', e.target.value)
-                      }
-                      placeholder="Enter transaction ID"
-                      className="pl-10"
-                    />
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Bank Details Card */}
-          <Card>
-            <CardContent>
-              <div className="mb-6">
-                <CardTitle>Bank Details</CardTitle>
-                <CardDescription>
-                  Banking information (if applicable)
-                </CardDescription>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {/* Bank Name */}
-                <div className="space-y-2">
-                  <Label htmlFor="bankName">Bank Name</Label>
-                  <div className="relative">
-                    <Building className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
-                    <Input
-                      id="bankName"
-                      value={formData.bankName}
-                      onChange={(e) =>
-                        handleInputChange('bankName', e.target.value)
-                      }
-                      placeholder="Enter bank name"
-                      className="pl-10"
-                    />
-                  </div>
-                </div>
-
-                {/* Account Number */}
-                <div className="space-y-2">
-                  <Label htmlFor="accountNumber">Account Number</Label>
-                  <div className="relative">
-                    <Hash className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
-                    <Input
-                      id="accountNumber"
-                      value={formData.accountNumber}
-                      onChange={(e) =>
-                        handleInputChange('accountNumber', e.target.value)
-                      }
-                      placeholder="Enter account number"
-                      className="pl-10"
-                    />
-                  </div>
-                </div>
-
-                {/* IFSC Code */}
-                <div className="space-y-2">
-                  <Label htmlFor="ifscCode">IFSC Code</Label>
-                  <div className="relative">
-                    <FileText className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
-                    <Input
-                      id="ifscCode"
-                      value={formData.ifscCode}
-                      onChange={(e) =>
-                        handleInputChange('ifscCode', e.target.value)
-                      }
-                      placeholder="Enter IFSC code"
-                      className="pl-10"
-                    />
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Additional Information Card */}
-          <Card>
-            <CardContent>
-              <div className="mb-6">
-                <CardTitle>Additional Information</CardTitle>
-                <CardDescription>Description and notes</CardDescription>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4">
-                {/* Description */}
-                <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea
-                    id="description"
-                    value={formData.description}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {/* Amount */}
+              <div className="space-y-2">
+                <Label htmlFor="amount">
+                  Amount <span className="text-destructive">*</span>
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="amount"
+                    type="number"
+                    prefix={currencySymbol(formData.currency)}
+                    value={formData.amount}
                     onChange={(e) =>
-                      handleInputChange('description', e.target.value)
+                      handleInputChange(
+                        'amount',
+                        Number.parseFloat(e.target.value) || 0
+                      )
                     }
-                    placeholder="Enter payment description"
-                    rows={3}
-                  />
-                </div>
-
-                {/* Notes */}
-                <div className="space-y-2">
-                  <Label htmlFor="notes">Notes</Label>
-                  <Textarea
-                    id="notes"
-                    value={formData.notes}
-                    onChange={(e) => handleInputChange('notes', e.target.value)}
-                    placeholder="Add any additional notes"
-                    rows={4}
+                    placeholder="0.00"
+                    step="0.01"
                   />
                 </div>
               </div>
-            </CardContent>
-          </Card>
 
-          {/* Form Actions */}
-          <div className="flex justify-end space-x-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleCancel}
-              disabled={isPending}
-            >
-              <X className="mr-2 h-4 w-4" />
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isPending}>
-              <Save className="mr-2 h-4 w-4" />
-              {isPending ? 'Saving...' : 'Save Changes'}
-            </Button>
-          </div>
-        </form>
-      </div>
+              {/* Currency */}
+              <div className="space-y-2">
+                <Label htmlFor="currency">
+                  Currency <span className="text-destructive">*</span>
+                </Label>
+                <Select
+                  value={formData.currency}
+                  onValueChange={(value) =>
+                    handleInputChange('currency', value)
+                  }
+                >
+                  <SelectTrigger id="currency" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="INR">INR - Indian Rupee</SelectItem>
+                    <SelectItem value="USD">USD - US Dollar</SelectItem>
+                    <SelectItem value="EUR">EUR - Euro</SelectItem>
+                    <SelectItem value="GBP">GBP - British Pound</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Transaction ID */}
+              <div className="space-y-2">
+                <Label htmlFor="transactionId">Transaction ID</Label>
+                <div className="relative">
+                  <Hash className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
+                  <Input
+                    id="transactionId"
+                    value={formData.transactionId}
+                    onChange={(e) =>
+                      handleInputChange('transactionId', e.target.value)
+                    }
+                    placeholder="Enter transaction ID"
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Bank Details Card */}
+        <Card>
+          <CardContent>
+            <div className="mb-6">
+              <CardTitle>Bank Details</CardTitle>
+              <CardDescription>
+                Banking information (if applicable)
+              </CardDescription>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {/* Bank Name */}
+              <div className="space-y-2">
+                <Label htmlFor="bankName">Bank Name</Label>
+                <div className="relative">
+                  <Building className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
+                  <Input
+                    id="bankName"
+                    value={formData.bankName}
+                    onChange={(e) =>
+                      handleInputChange('bankName', e.target.value)
+                    }
+                    placeholder="Enter bank name"
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+
+              {/* Account Number */}
+              <div className="space-y-2">
+                <Label htmlFor="accountNumber">Account Number</Label>
+                <div className="relative">
+                  <Hash className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
+                  <Input
+                    id="accountNumber"
+                    value={formData.accountNumber}
+                    onChange={(e) =>
+                      handleInputChange('accountNumber', e.target.value)
+                    }
+                    placeholder="Enter account number"
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+
+              {/* IFSC Code */}
+              <div className="space-y-2">
+                <Label htmlFor="ifscCode">IFSC Code</Label>
+                <div className="relative">
+                  <FileText className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
+                  <Input
+                    id="ifscCode"
+                    value={formData.ifscCode}
+                    onChange={(e) =>
+                      handleInputChange('ifscCode', e.target.value)
+                    }
+                    placeholder="Enter IFSC code"
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Additional Information Card */}
+        <Card>
+          <CardContent>
+            <div className="mb-6">
+              <CardTitle>Additional Information</CardTitle>
+              <CardDescription>Description and notes</CardDescription>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4">
+              {/* Description */}
+              <div className="space-y-2">
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) =>
+                    handleInputChange('description', e.target.value)
+                  }
+                  placeholder="Enter payment description"
+                  rows={3}
+                />
+              </div>
+
+              {/* Notes */}
+              <div className="space-y-2">
+                <Label htmlFor="notes">Notes</Label>
+                <Textarea
+                  id="notes"
+                  value={formData.notes}
+                  onChange={(e) => handleInputChange('notes', e.target.value)}
+                  placeholder="Add any additional notes"
+                  rows={4}
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Form Actions */}
+        <div className="flex justify-end space-x-4">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleCancel}
+            disabled={isPending}
+          >
+            <X className="mr-2 h-4 w-4" />
+            Cancel
+          </Button>
+          <Button type="submit" disabled={isPending}>
+            <Save className="mr-2 h-4 w-4" />
+            {isPending ? 'Saving...' : 'Save Changes'}
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }

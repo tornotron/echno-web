@@ -40,6 +40,7 @@ import {
 import { useCurrentUserAccess } from '@tornotron/echno-core/access/hooks';
 import { Can } from '@/components/common/can';
 import { ORG_PROFILE_EDIT_ACCESS } from '@/nav/access/roles';
+import { LoadErrorNotice } from '@/components/common';
 
 type OrganizationTab = 'overview' | 'settings' | 'hierarchy' | 'access';
 
@@ -102,11 +103,7 @@ export default function OrganizationDetailPage({
 
   if (error || !organization) {
     if (!isLoading && error) {
-      return (
-        <div className="flex h-screen items-center justify-center text-red-500">
-          Error loading organization
-        </div>
-      );
+      return <LoadErrorNotice error={error} />;
     }
     // Case: Loading finished, no error, but no org?
     if (!isLoading && !organization && !error) {

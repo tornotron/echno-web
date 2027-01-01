@@ -7,7 +7,6 @@ import {
   Calendar,
   FileText,
   Hash,
-  Loader2,
   Receipt,
   User,
 } from 'lucide-react';
@@ -57,6 +56,7 @@ import {
 } from '@/nav/access/roles';
 import { RequestPaymentReversalButton } from '@/components/shared/payment-reversals';
 import { CustomerPaymentStatusBadge } from '@/features/customer-payments';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 interface CustomerPaymentPageProps {
   params: Promise<{ id: string }>;
@@ -83,11 +83,7 @@ function CustomerPaymentPageContent({ params }: CustomerPaymentPageProps) {
   );
 
   if (isLoading) {
-    return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="detail" />;
   }
   if (isError || !payment) {
     return (

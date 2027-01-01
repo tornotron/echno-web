@@ -40,7 +40,6 @@ import {
   Hash,
   CheckCircle,
   Paperclip,
-  Loader2,
   Trash2,
 } from 'lucide-react';
 import {
@@ -74,6 +73,7 @@ import {
   CONSTRUCTION_INVOICES_ACCESS,
   FINANCE_LEDGER_ACCESS,
 } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 interface ReceiptDetailPageProps {
   params: Promise<{
@@ -160,12 +160,7 @@ export default function ReceiptDetailPage({ params }: ReceiptDetailPageProps) {
     return employee?.name || employeeReferenceLabel(employeeId);
   };
 
-  if (isLoading)
-    return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+  if (isLoading) return <PageSkeleton variant="detail" />;
   if (isError)
     return (
       <Empty variant="default">
