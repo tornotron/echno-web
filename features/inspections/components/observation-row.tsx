@@ -1,7 +1,7 @@
 'use client';
 
 import { format } from 'date-fns';
-import { Clock, FileText, ImageOff, MapPin, User } from 'lucide-react';
+import { Clock, FileText, ImageOff, User } from 'lucide-react';
 import { AttachmentType } from '@tornotron/echno-core/attachment/types';
 import type { Observation } from '@tornotron/echno-core/inspection/types';
 import type { ObservationEvidenceState } from '@/hooks/inspection';
@@ -114,7 +114,6 @@ export function ObservationRow({
           </span>
           {hasPlace && (
             <span className="flex min-w-0 items-center gap-1.5">
-              <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
               <SpatialBreadcrumb
                 path={observation.spatialPath}
                 fallback={observation.locationNote}
