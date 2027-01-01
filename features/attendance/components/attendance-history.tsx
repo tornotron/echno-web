@@ -4,7 +4,7 @@ import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useState, useMemo, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { Pagination, PageHeader } from '@/components/common';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
 import { Input } from '@/components/shadcn/input';
@@ -29,6 +29,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import {
   Tooltip,
@@ -330,7 +332,7 @@ export function AttendanceHistory({
 
       {/* Desktop Table */}
       <Card className="hidden gap-0 overflow-hidden py-0 lg:block">
-        <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
+        <ListToolbar>
           <div className="relative w-full max-w-xs">
             <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
             <Input
@@ -352,7 +354,7 @@ export function AttendanceHistory({
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-[130px] text-xs">
+            <SelectTrigger size="sm" className="w-[130px]">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
@@ -428,7 +430,7 @@ export function AttendanceHistory({
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-8 w-[60px] text-xs">
+              <SelectTrigger size="sm" className="w-[60px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -440,7 +442,7 @@ export function AttendanceHistory({
               </SelectContent>
             </Select>
           </div>
-        </CardHeader>
+        </ListToolbar>
 
         <CardContent className="p-0">
           <Table>
@@ -603,7 +605,7 @@ export function AttendanceHistory({
         </CardContent>
 
         {paginated.length > 0 && (
-          <div className="flex items-center justify-between border-t px-5 py-3">
+          <ListFooter>
             <span className="text-xs text-zinc-500 dark:text-zinc-400">
               Showing {(currentPage - 1) * itemsPerPage + 1}–
               {Math.min(currentPage * itemsPerPage, filtered.length)} of{' '}
@@ -614,7 +616,7 @@ export function AttendanceHistory({
               totalPages={totalPages}
               onPageChange={setCurrentPage}
             />
-          </div>
+          </ListFooter>
         )}
       </Card>
     </div>

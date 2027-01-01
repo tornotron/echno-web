@@ -238,7 +238,7 @@ export function TopProjectsConsuming({
             setProjectPeriod(v as 'thisMonth' | 'lastMonth' | 'thisYear')
           }
         >
-          <SelectTrigger className="h-7 w-32 text-xs">
+          <SelectTrigger size="sm" className="w-32">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

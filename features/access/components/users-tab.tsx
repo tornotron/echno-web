@@ -103,7 +103,8 @@ export function UsersTab({
           </div>
           <Select value={roleFilter} onValueChange={setRoleFilter}>
             <SelectTrigger
-              className="h-8 w-44 text-xs"
+              size="sm"
+              className="w-44"
               aria-label="Filter by role"
             >
               <SelectValue placeholder="Role" />

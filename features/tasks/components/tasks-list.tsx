@@ -1,5 +1,6 @@
 'use client';
 
+import { useRowSelection } from '@/hooks/use-row-selection';
 import {
   isOpenTaskWithStatus,
   isTaskComplete,
@@ -21,11 +22,13 @@ import {
 } from '@/components/shadcn/select';
 import {
   Table,
+  TableSelectionBar,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  ListFooter,
 } from '@/components/shadcn/table';
 import { Plus, AlertCircle, Calendar, ListTodo, Search } from 'lucide-react';
 import {
@@ -100,7 +103,6 @@ export function TasksList({ tasks, projects }: TasksListProps) {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const selectedProjectId =
     projectFilter === 'all' ? undefined : Number(projectFilter);
@@ -129,21 +131,16 @@ export function TasksList({ tasks, projects }: TasksListProps) {
   );
   const endIndex = Math.min(startIndex + itemsPerPage, filteredTasks.length);
 
-  const isAllSelected =
-    paginatedTasks.length > 0 &&
-    paginatedTasks.every((t) => selectedIds.includes(t.id));
-  const isSomeSelected =
-    !isAllSelected && paginatedTasks.some((t) => selectedIds.includes(t.id));
-
-  const handleSelectAll = (checked: boolean) => {
-    setSelectedIds(checked ? paginatedTasks.map((t) => t.id) : []);
-  };
-
-  const handleSelectOne = (id: number, checked: boolean) => {
-    setSelectedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((x) => x !== id)
-    );
-  };
+  const selection = useRowSelection(
+    paginatedTasks.map((row) => row.id),
+    JSON.stringify([
+      projectFilter,
+      searchQuery,
+      statusFilter,
+      currentPage,
+      itemsPerPage,
+    ])
+  );
 
   const projectMap = useMemo(
     () => new Map(projects.map((p) => [p.id, p.projectName])),
@@ -184,7 +181,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-[180px] text-xs">
+            <SelectTrigger size="sm" className="w-[180px]">
               <SelectValue placeholder="All Projects" />
             </SelectTrigger>
             <SelectContent>
@@ -220,7 +217,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-[130px] text-xs">
+            <SelectTrigger size="sm" className="w-[130px]">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
@@ -244,7 +241,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-8 w-16 text-xs">
+              <SelectTrigger size="sm" className="w-20">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -279,14 +276,16 @@ export function TasksList({ tasks, projects }: TasksListProps) {
           <>
             <CardContent className="p-0">
               <Table>
+                <TableSelectionBar
+                  count={selection.selected.length}
+                  onClear={selection.clear}
+                />
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-12 pl-5">
                       <Checkbox
-                        checked={
-                          isSomeSelected ? 'indeterminate' : isAllSelected
-                        }
-                        onCheckedChange={handleSelectAll}
+                        {...selection.headerProps}
+
                         aria-label="Select all"
                       />
                     </TableHead>
@@ -326,10 +325,8 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                           onClick={(e) => e.stopPropagation()}
                         >
                           <Checkbox
-                            checked={selectedIds.includes(task.id)}
-                            onCheckedChange={(checked) =>
-                              handleSelectOne(task.id, checked as boolean)
-                            }
+                            {...selection.rowProps(task.id)}
+
                             aria-label={`Select ${task.title}`}
                           />
                         </TableCell>
@@ -467,7 +464,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                 </TableBody>
               </Table>
             </CardContent>
-            <div className="flex items-center justify-between border-t px-5 py-3">
+            <ListFooter>
               <span className="text-sm text-zinc-500">
                 {filteredTasks.length === 0 ? 0 : startIndex + 1}–{endIndex} of{' '}
                 {filteredTasks.length} tasks
@@ -477,7 +474,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                 totalPages={totalPages}
                 onPageChange={setCurrentPage}
               />
-            </div>
+            </ListFooter>
           </>
         ) : (
           <CardContent className="py-5">
@@ -509,7 +506,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-full text-xs">
+            <SelectTrigger size="sm" className="w-full">
               <SelectValue placeholder="All Projects" />
             </SelectTrigger>
             <SelectContent>
@@ -542,7 +539,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-8 w-[120px] text-xs">
+              <SelectTrigger size="sm" className="w-[120px]">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>

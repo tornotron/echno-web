@@ -109,7 +109,7 @@ export function VendorTable({
         />
       </div>
       <Select value={statusFilter} onValueChange={onStatusFilterChange}>
-        <SelectTrigger className="h-8 w-36 text-xs">
+        <SelectTrigger size="sm" className="w-36">
           <SelectValue placeholder="Status" />
         </SelectTrigger>
         <SelectContent>
@@ -121,7 +121,7 @@ export function VendorTable({
         </SelectContent>
       </Select>
       <Select value={typeFilter} onValueChange={onTypeFilterChange}>
-        <SelectTrigger className="h-8 w-36 text-xs">
+        <SelectTrigger size="sm" className="w-36">
           <SelectValue placeholder="Type" />
         </SelectTrigger>
         <SelectContent>

@@ -57,15 +57,13 @@ const getProgressColor = (percentage: number) => {
 interface SubContractRowProps {
   contract: SubContract;
   onClick: () => void;
-  isSelected: boolean;
-  onSelect: (checked: boolean) => void;
+  selectionProps: React.ComponentProps<typeof Checkbox>;
 }
 
 export function SubContractRow({
   contract,
   onClick,
-  isSelected,
-  onSelect,
+  selectionProps,
 }: SubContractRowProps) {
   const daysRemaining = differenceInDays(contract.endDate, new Date());
   const isNearDeadline = daysRemaining > 0 && daysRemaining <= 30;
@@ -85,8 +83,7 @@ export function SubContractRow({
     >
       <TableCell onClick={(e) => e.stopPropagation()}>
         <Checkbox
-          checked={isSelected}
-          onCheckedChange={(checked) => onSelect(checked as boolean)}
+          {...selectionProps}
           aria-label={`Select ${contract.contractId}`}
         />
       </TableCell>

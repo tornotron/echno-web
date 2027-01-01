@@ -276,7 +276,7 @@ export function MaterialsDashboardTable({
           {/* On mobile: category + status on one row; on sm+ dissolves into parent flex */}
           <div className="flex items-center gap-2 sm:contents">
             <Select value={categoryFilter} onValueChange={handleCategoryChange}>
-              <SelectTrigger className="h-9 flex-1 text-sm sm:w-[150px] sm:flex-none">
+              <SelectTrigger className="flex-1 text-sm sm:w-[150px] sm:flex-none">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent>
@@ -290,7 +290,7 @@ export function MaterialsDashboardTable({
             </Select>
 
             <Select value={statusFilter} onValueChange={handleStatusChange}>
-              <SelectTrigger className="h-9 flex-1 text-sm sm:w-[130px] sm:flex-none">
+              <SelectTrigger className="flex-1 text-sm sm:w-[130px] sm:flex-none">
                 <SelectValue placeholder="All Status" />
               </SelectTrigger>
               <SelectContent>
@@ -512,7 +512,7 @@ export function MaterialsDashboardTable({
               value={String(itemsPerPage)}
               onValueChange={handleItemsPerPage}
             >
-              <SelectTrigger className="h-8 w-[60px] text-xs">
+              <SelectTrigger size="sm" className="w-[60px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

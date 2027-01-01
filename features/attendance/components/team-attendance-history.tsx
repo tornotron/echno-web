@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useQueries } from '@tanstack/react-query';
 import { ActiveFilterChip, Pagination } from '@/components/common';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
 import { Input } from '@/components/shadcn/input';
@@ -24,6 +24,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import {
   Tooltip,
@@ -315,7 +317,7 @@ export function TeamAttendanceHistory({
       )}
 
       <Card className="gap-0 overflow-hidden py-0">
-        <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
+        <ListToolbar>
           <div className="relative w-full max-w-xs">
             <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
             <Input
@@ -337,7 +339,7 @@ export function TeamAttendanceHistory({
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-[160px] text-xs">
+            <SelectTrigger size="sm" className="w-[160px]">
               <SelectValue placeholder="All Projects" />
             </SelectTrigger>
             <SelectContent>
@@ -359,7 +361,7 @@ export function TeamAttendanceHistory({
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-[130px] text-xs">
+            <SelectTrigger size="sm" className="w-[130px]">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
@@ -435,7 +437,7 @@ export function TeamAttendanceHistory({
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-8 w-[60px] text-xs">
+              <SelectTrigger size="sm" className="w-[60px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -447,7 +449,7 @@ export function TeamAttendanceHistory({
               </SelectContent>
             </Select>
           </div>
-        </CardHeader>
+        </ListToolbar>
 
         <CardContent className="p-0">
           <Table>
@@ -619,7 +621,7 @@ export function TeamAttendanceHistory({
         </CardContent>
 
         {paginated.length > 0 && (
-          <div className="flex items-center justify-between border-t px-5 py-3">
+          <ListFooter>
             <span className="text-xs text-zinc-500 dark:text-zinc-400">
               Showing {startIndex + 1}–
               {Math.min(startIndex + itemsPerPage, filtered.length)} of{' '}
@@ -630,7 +632,7 @@ export function TeamAttendanceHistory({
               totalPages={totalPages}
               onPageChange={setCurrentPage}
             />
-          </div>
+          </ListFooter>
         )}
       </Card>
     </div>

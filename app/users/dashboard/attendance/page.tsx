@@ -1,5 +1,6 @@
 'use client';
 
+import { useRowSelection } from '@/hooks/use-row-selection';
 import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useState, useEffect, useMemo } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -40,6 +41,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  ListFooter,
 } from '@/components/shadcn/table';
 import {
   Tooltip,
@@ -213,8 +215,6 @@ function AttendancePage() {
     searchParams,
   ]);
 
-  const [selectedAttendance, setSelectedAttendance] = useState<number[]>([]);
-
   // Movement tracking dialog state
   const [movementDialogOpen, setMovementDialogOpen] = useState(false);
   const [movementAttendanceId, setMovementAttendanceId] = useState<
@@ -335,23 +335,21 @@ function AttendancePage() {
     [paginatedAttendance, viewer?.id, canApprove]
   );
 
-  // Selection handlers
-  const handleSelectAll = () => {
-    const selectable = [...decidableIds];
-    if (selectedAttendance.length === selectable.length) {
-      setSelectedAttendance([]);
-    } else {
-      setSelectedAttendance(selectable);
-    }
-  };
-
-  const handleSelectOne = (id: number) => {
-    if (selectedAttendance.includes(id)) {
-      setSelectedAttendance(selectedAttendance.filter((attId) => attId !== id));
-    } else if (decidableIds.has(id)) {
-      setSelectedAttendance([...selectedAttendance, id]);
-    }
-  };
+  const selection = useRowSelection(
+    [...decidableIds],
+    JSON.stringify([
+      currentView,
+      selectedDate,
+      searchQuery,
+      statusFilter,
+      projectFilter,
+      geofenceHoldFilter,
+      decisionFilter,
+      currentPage,
+      itemsPerPage,
+    ])
+  );
+  const selectedAttendance = selection.selected;
 
   // Approval/Rejection handlers.
   //
@@ -388,7 +386,7 @@ function AttendancePage() {
     // Drop only successful ids from selection; failed ones stay selected so
     // the user can retry without re-picking them.
     const failedSet = new Set(failedIds);
-    setSelectedAttendance((prev) => prev.filter((id) => failedSet.has(id)));
+    selection.replace((prev) => prev.filter((id) => failedSet.has(id)));
   };
 
   const handleApprove = (ids: number[]) => {
@@ -430,12 +428,6 @@ function AttendancePage() {
       }
     );
   };
-
-  const isAllSelected =
-    decidableIds.size > 0 && selectedAttendance.length === decidableIds.size;
-  const isSomeSelected =
-    selectedAttendance.length > 0 &&
-    selectedAttendance.length < decidableIds.size;
 
   // Employee view — return early so we don't call attendance-management hooks unnecessarily
   if (activeView === AttendanceRole.EMPLOYEE) {
@@ -544,7 +536,7 @@ function AttendancePage() {
             <Button
               size="sm"
               variant="outline"
-              onClick={() => setSelectedAttendance([])}
+              onClick={selection.clear}
               disabled={approveMutation.isPending}
             >
               Clear
@@ -697,12 +689,8 @@ function AttendancePage() {
               <TableRow>
                 <TableHead className="w-[50px]">
                   <Checkbox
-                    checked={isAllSelected}
-                    onCheckedChange={handleSelectAll}
+                    {...selection.headerProps}
                     aria-label="Select all"
-                    className={
-                      isSomeSelected ? 'data-[state=checked]:bg-primary/50' : ''
-                    }
                   />
                 </TableHead>
                 <TableHead>Employee</TableHead>
@@ -776,9 +764,7 @@ function AttendancePage() {
                   >
                     <TableCell onClick={(e) => e.stopPropagation()}>
                       <Checkbox
-                        checked={selectedAttendance.includes(attendance.id)}
-                        onCheckedChange={() => handleSelectOne(attendance.id)}
-                        disabled={!decidableIds.has(attendance.id)}
+                        {...selection.rowProps(attendance.id)}
                         aria-label={`Select ${attendance.employeeName}`}
                       />
                     </TableCell>
@@ -966,7 +952,7 @@ function AttendancePage() {
         </CardContent>
 
         {paginatedAttendance.length > 0 && (
-          <div className="flex items-center justify-between border-t px-5 py-3">
+          <ListFooter>
             <span className="text-xs text-zinc-500 dark:text-zinc-400">
               Showing {(currentPage - 1) * itemsPerPage + 1}–
               {Math.min(currentPage * itemsPerPage, stats.total)} of{' '}
@@ -977,7 +963,7 @@ function AttendancePage() {
               totalPages={totalPages}
               onPageChange={setCurrentPage}
             />
-          </div>
+          </ListFooter>
         )}
       </Card>
 

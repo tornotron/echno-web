@@ -45,16 +45,10 @@ const skillLevelLabels: Record<SkillLevel, string> = {
 interface LabourRowProps {
   labour: Labour;
   onClick: () => void;
-  isSelected: boolean;
-  onSelect: (checked: boolean) => void;
+  selectionProps: React.ComponentProps<typeof Checkbox>;
 }
 
-export function LabourRow({
-  labour,
-  onClick,
-  isSelected,
-  onSelect,
-}: LabourRowProps) {
+export function LabourRow({ labour, onClick, selectionProps }: LabourRowProps) {
   return (
     <TableRow
       role="button"
@@ -70,8 +64,7 @@ export function LabourRow({
     >
       <TableCell onClick={(e) => e.stopPropagation()}>
         <Checkbox
-          checked={isSelected}
-          onCheckedChange={(checked) => onSelect(checked as boolean)}
+          {...selectionProps}
           aria-label={`Select ${labour.fullName}`}
         />
       </TableCell>

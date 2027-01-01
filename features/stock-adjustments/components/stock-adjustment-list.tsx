@@ -1,9 +1,10 @@
 'use client';
 
+import { ListToolbar, ListFooter } from '@/components/shadcn/table';
 import Link from 'next/link';
 import { Pagination } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
 import {
   Select,
@@ -72,7 +73,7 @@ export function StockAdjustmentList({
 
   return (
     <Card className="gap-0 overflow-hidden py-0">
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
+      <ListToolbar>
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
           <Input
@@ -84,7 +85,7 @@ export function StockAdjustmentList({
           />
         </div>
         <Select value={typeFilter} onValueChange={onTypeChange}>
-          <SelectTrigger className="h-8 w-32 text-xs">
+          <SelectTrigger size="sm" className="w-32">
             <SelectValue placeholder="Type" />
           </SelectTrigger>
           <SelectContent>
@@ -96,7 +97,7 @@ export function StockAdjustmentList({
           </SelectContent>
         </Select>
         <Select value={statusFilter} onValueChange={onStatusChange}>
-          <SelectTrigger className="h-8 w-28 text-xs">
+          <SelectTrigger size="sm" className="w-28">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>
@@ -110,7 +111,7 @@ export function StockAdjustmentList({
           </SelectContent>
         </Select>
         <Select value={reasonFilter} onValueChange={onReasonChange}>
-          <SelectTrigger className="h-8 w-32 text-xs">
+          <SelectTrigger size="sm" className="w-32">
             <SelectValue placeholder="Reason" />
           </SelectTrigger>
           <SelectContent>
@@ -131,7 +132,7 @@ export function StockAdjustmentList({
             value={String(itemsPerPage)}
             onValueChange={(v) => onItemsPerPageChange(Number(v))}
           >
-            <SelectTrigger className="h-8 w-16 text-xs">
+            <SelectTrigger size="sm" className="w-20">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -143,7 +144,7 @@ export function StockAdjustmentList({
             </SelectContent>
           </Select>
         </div>
-      </CardHeader>
+      </ListToolbar>
 
       {paginated.length > 0 ? (
         <>
@@ -154,7 +155,7 @@ export function StockAdjustmentList({
               ))}
             </div>
           </CardContent>
-          <div className="flex items-center justify-between border-t px-5 py-3">
+          <ListFooter>
             <span className="text-sm text-zinc-500">
               {startIndex + 1}–{endIndex} of {filteredCount} adjustment
               {filteredCount === 1 ? '' : 's'}
@@ -164,7 +165,7 @@ export function StockAdjustmentList({
               totalPages={totalPages}
               onPageChange={onPageChange}
             />
-          </div>
+          </ListFooter>
         </>
       ) : (
         <CardContent className="py-5">

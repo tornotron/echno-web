@@ -1,12 +1,13 @@
 'use client';
 
+import { useRowSelection } from '@/hooks/use-row-selection';
 import {
   formatDayCount,
   ledgerDayChange,
 } from '@/features/leave/lib/leave-days';
 import { useState, useMemo } from 'react';
 import { Search, FileText, TrendingUp, TrendingDown } from 'lucide-react';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import {
   Empty,
   EmptyMedia,
@@ -16,11 +17,14 @@ import {
 } from '@/components/shadcn/empty';
 import {
   Table,
+  TableSelectionBar,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import {
   Select,
@@ -115,7 +119,6 @@ export function TransactionsTabContent({
   const [dateTo, setDateTo] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const leaveTypeOptions = useMemo(() => {
     if (!transactions) return [];
@@ -198,26 +201,18 @@ export function TransactionsTabContent({
     setCurrentPage(1);
   };
 
-  const isAllSelected =
-    paginated.length > 0 &&
-    paginated.every((tx) => selectedIds.includes(tx.id));
-  const isIndeterminate =
-    !isAllSelected && paginated.some((tx) => selectedIds.includes(tx.id));
-
-  const handleSelectAll = (checked: boolean) => {
-    const pageIds = paginated.map((tx) => tx.id);
-    setSelectedIds((prev) =>
-      checked
-        ? [...new Set([...prev, ...pageIds])]
-        : prev.filter((id) => !pageIds.includes(id))
-    );
-  };
-
-  const handleSelectOne = (id: number, checked: boolean) => {
-    setSelectedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((x) => x !== id)
-    );
-  };
+  const selection = useRowSelection(
+    paginated.map((row) => row.id),
+    JSON.stringify([
+      searchQuery,
+      typeFilter,
+      leaveTypeFilter,
+      currentPage,
+      itemsPerPage,
+    ]),
+    true
+  );
+  const { selected: selectedIds } = selection;
 
   if (isLoading) {
     return (
@@ -231,7 +226,7 @@ export function TransactionsTabContent({
 
   return (
     <Card className="gap-0 overflow-hidden py-0">
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
+      <ListToolbar>
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
           <Input
@@ -244,7 +239,7 @@ export function TransactionsTabContent({
         </div>
 
         <Select value={typeFilter} onValueChange={handleTypeChange}>
-          <SelectTrigger className="h-8 w-[150px] text-xs">
+          <SelectTrigger size="sm" className="w-[150px]">
             <SelectValue placeholder="All Types" />
           </SelectTrigger>
           <SelectContent>
@@ -258,7 +253,7 @@ export function TransactionsTabContent({
         </Select>
 
         <Select value={leaveTypeFilter} onValueChange={handleLeaveTypeChange}>
-          <SelectTrigger className="h-8 w-[150px] text-xs">
+          <SelectTrigger size="sm" className="w-[150px]">
             <SelectValue placeholder="All Leave Types" />
           </SelectTrigger>
           <SelectContent>
@@ -272,7 +267,7 @@ export function TransactionsTabContent({
         </Select>
 
         <Select value={selectedYear} onValueChange={onYearChange}>
-          <SelectTrigger className="h-8 w-[110px] text-xs">
+          <SelectTrigger size="sm" className="w-[110px]">
             <SelectValue placeholder="Year" />
           </SelectTrigger>
           <SelectContent>
@@ -307,7 +302,7 @@ export function TransactionsTabContent({
             value={itemsPerPage.toString()}
             onValueChange={handleItemsPerPage}
           >
-            <SelectTrigger className="h-8 w-[60px] text-xs">
+            <SelectTrigger size="sm" className="w-[60px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -319,17 +314,20 @@ export function TransactionsTabContent({
             </SelectContent>
           </Select>
         </div>
-      </CardHeader>
+      </ListToolbar>
 
       <CardContent className="overflow-x-auto p-0">
         <Table>
+          <TableSelectionBar
+            count={selection.selected.length}
+            onClear={selection.clear}
+          />
           <TableHeader>
             <TableRow>
               <TableHead className="w-12 pl-5">
                 <Checkbox
-                  checked={isAllSelected}
-                  data-state={isIndeterminate ? 'indeterminate' : undefined}
-                  onCheckedChange={handleSelectAll}
+                  {...selection.headerProps}
+
                   aria-label="Select all on page"
                 />
               </TableHead>
@@ -363,10 +361,8 @@ export function TransactionsTabContent({
               <TableRow key={transaction.id} className="hover:bg-muted/50">
                 <TableCell className="pl-5">
                   <Checkbox
-                    checked={selectedIds.includes(transaction.id)}
-                    onCheckedChange={(checked) =>
-                      handleSelectOne(transaction.id, checked as boolean)
-                    }
+                    {...selection.rowProps(transaction.id)}
+
                     aria-label={`Select transaction ${transaction.id}`}
                   />
                 </TableCell>
@@ -416,7 +412,7 @@ export function TransactionsTabContent({
         </Table>
       </CardContent>
 
-      <div className="flex items-center justify-between border-t px-5 py-3">
+      <ListFooter>
         <span className="text-xs text-zinc-500 dark:text-zinc-400">
           {selectedIds.length > 0 ? `${selectedIds.length} selected · ` : ''}
           Showing {filtered.length === 0 ? 0 : startIndex + 1}–
@@ -428,7 +424,7 @@ export function TransactionsTabContent({
           totalPages={totalPages}
           onPageChange={setCurrentPage}
         />
-      </div>
+      </ListFooter>
     </Card>
   );
 }

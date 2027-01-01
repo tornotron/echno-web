@@ -1,5 +1,6 @@
 'use client';
 
+import { useRowSelection } from '@/hooks/use-row-selection';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/shadcn/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/shadcn/alert';
@@ -85,9 +86,6 @@ export function MarkAttendanceForm({
     initialProjectId ? String(initialProjectId) : ''
   );
   const [selectedDate, setSelectedDate] = useState<string>(todayForDateInput());
-  const [selectedEmployees, setSelectedEmployees] = useState<Set<number>>(
-    new Set()
-  );
   const [clockInTime, setClockInTime] = useState<string>('09:00');
   const [clockOutTime, setClockOutTime] = useState<string>('18:00');
   const [remarks, setRemarks] = useState<string>('');
@@ -147,17 +145,21 @@ export function MarkAttendanceForm({
 
   // Rows a supervisor can still act on. A completed day and a leave day are
   // terminal, so they are shown but locked.
-  const selectableMembers = members.filter((m) =>
-    isSelectableState(stateOf(m.id))
+  const selection = useRowSelection(
+    members.map((member) =>
+      isSelectableState(stateOf(member.id)) ? member.id : null
+    ),
+    JSON.stringify([selectedProject, selectedDate])
   );
+  const selectedEmployees = selection.selected;
 
   // Split the ticked rows by the action each one is actually eligible for, so
   // each button counts what it will really submit rather than the raw tick
   // count.
-  const clockInTargets = [...selectedEmployees].filter((id) =>
+  const clockInTargets = selectedEmployees.filter((id) =>
     canClockIn(stateOf(id))
   );
-  const clockOutTargets = [...selectedEmployees].filter((id) =>
+  const clockOutTargets = selectedEmployees.filter((id) =>
     canClockOut(stateOf(id))
   );
 
@@ -176,26 +178,10 @@ export function MarkAttendanceForm({
     locationState.status
   );
   const selectionNote = describeSelectionSplit(
-    selectedEmployees.size,
+    selectedEmployees.length,
     clockInTargets.length,
     clockOutTargets.length
   );
-
-  const handleSelectAll = (checked: boolean) => {
-    setSelectedEmployees(
-      checked ? new Set(selectableMembers.map((m) => m.id)) : new Set()
-    );
-  };
-
-  const handleSelectEmployee = (employeeId: number, checked: boolean) => {
-    const newSelected = new Set(selectedEmployees);
-    if (checked) {
-      newSelected.add(employeeId);
-    } else {
-      newSelected.delete(employeeId);
-    }
-    setSelectedEmployees(newSelected);
-  };
 
   /**
    * Runs one attempt per employee and reports what actually happened.
@@ -233,9 +219,7 @@ export function MarkAttendanceForm({
 
     // Keep whoever failed ticked so the operator can retry them once the
     // blocking condition is dealt with.
-    setSelectedEmployees(
-      new Set(attempts.filter((a) => !a.ok).map((a) => a.employeeId))
-    );
+    selection.replace(attempts.filter((a) => !a.ok).map((a) => a.employeeId));
     if (outcome.level === 'success') setRemarks('');
   };
 
@@ -405,14 +389,8 @@ export function MarkAttendanceForm({
                   <TableRow>
                     <TableHead className="w-12">
                       <Checkbox
-                        checked={
-                          selectableMembers.length > 0 &&
-                          selectableMembers.every((m) =>
-                            selectedEmployees.has(m.id)
-                          )
-                        }
-                        onCheckedChange={handleSelectAll}
-                        disabled={loading || selectableMembers.length === 0}
+                        {...selection.headerProps}
+                        disabled={loading || selection.headerProps.disabled}
                         aria-label="Select all employees who can still be marked"
                       />
                     </TableHead>
@@ -460,15 +438,7 @@ export function MarkAttendanceForm({
                         <TableRow key={member.id}>
                           <TableCell>
                             <Checkbox
-                              checked={
-                                selectable && selectedEmployees.has(member.id)
-                              }
-                              onCheckedChange={(checked) =>
-                                handleSelectEmployee(
-                                  member.id,
-                                  checked as boolean
-                                )
-                              }
+                              {...selection.rowProps(member.id)}
                               disabled={loading || !selectable}
                               aria-label={`Select ${member.name}`}
                             />

@@ -53,16 +53,14 @@ const getTypeColor = (type: ReceiptType) => {
 
 export interface ReceiptRowProps {
   receipt: Receipt;
-  isSelected: boolean;
-  onSelect: (checked: boolean) => void;
+  selectionProps: React.ComponentProps<typeof Checkbox>;
   projectName: string;
   onClick: () => void;
 }
 
 export function ReceiptRow({
   receipt,
-  isSelected,
-  onSelect,
+  selectionProps,
   projectName,
   onClick,
 }: ReceiptRowProps) {
@@ -83,8 +81,7 @@ export function ReceiptRow({
     >
       <TableCell onClick={(e) => e.stopPropagation()}>
         <Checkbox
-          checked={isSelected}
-          onCheckedChange={(checked) => onSelect(checked as boolean)}
+          {...selectionProps}
           aria-label={`Select ${receipt.receiptNumber}`}
         />
       </TableCell>

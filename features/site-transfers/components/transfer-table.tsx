@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Pagination } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
 import {
   Select,
@@ -19,6 +19,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import {
   Empty,
@@ -89,7 +91,7 @@ export function TransferTable({
 
   return (
     <Card className="gap-0 overflow-hidden py-0">
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
+      <ListToolbar>
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
           <Input
@@ -101,7 +103,7 @@ export function TransferTable({
           />
         </div>
         <Select value={statusFilter} onValueChange={onStatusChange}>
-          <SelectTrigger className="h-8 w-36 text-xs">
+          <SelectTrigger size="sm" className="w-36">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>
@@ -114,7 +116,7 @@ export function TransferTable({
           </SelectContent>
         </Select>
         <Select value={projectFilter} onValueChange={onProjectChange}>
-          <SelectTrigger className="h-8 w-36 text-xs">
+          <SelectTrigger size="sm" className="w-36">
             <SelectValue placeholder="Project" />
           </SelectTrigger>
           <SelectContent>
@@ -134,7 +136,7 @@ export function TransferTable({
             value={String(itemsPerPage)}
             onValueChange={(v) => onItemsPerPageChange(Number(v))}
           >
-            <SelectTrigger className="h-8 w-16 text-xs">
+            <SelectTrigger size="sm" className="w-20">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -146,7 +148,7 @@ export function TransferTable({
             </SelectContent>
           </Select>
         </div>
-      </CardHeader>
+      </ListToolbar>
 
       {paginated.length > 0 ? (
         <>
@@ -176,7 +178,7 @@ export function TransferTable({
               </TableBody>
             </Table>
           </CardContent>
-          <div className="flex items-center justify-between border-t px-5 py-3">
+          <ListFooter>
             <span className="text-sm text-zinc-500">
               {startIndex + 1}–{endIndex} of {filteredCount} transfer
               {filteredCount === 1 ? '' : 's'}
@@ -186,7 +188,7 @@ export function TransferTable({
               totalPages={totalPages}
               onPageChange={onPageChange}
             />
-          </div>
+          </ListFooter>
         </>
       ) : (
         <CardContent className="py-5">

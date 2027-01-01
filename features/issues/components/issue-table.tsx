@@ -1,7 +1,7 @@
 'use client';
 
+import { useRowSelection } from '@/hooks/use-row-selection';
 import { hueBadge } from '@/lib/styles/hue-badge';
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Pagination } from '@/components/common';
 import { Badge } from '@/components/shadcn/badge';
@@ -17,11 +17,13 @@ import {
 } from '@/components/shadcn/select';
 import {
   Table,
+  TableSelectionBar,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  ListFooter,
 } from '@/components/shadcn/table';
 import { AlertCircle, Calendar, Plus, Search } from 'lucide-react';
 import {
@@ -184,23 +186,16 @@ export function IssueTable({
   const issueHref = (issueId: number) =>
     routes.projects.allProjects.detail(projectId).issues.detail(issueId).href;
 
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
-
-  const isAllSelected =
-    paginatedIssues.length > 0 &&
-    paginatedIssues.every((i) => selectedIds.includes(i.id));
-  const isSomeSelected =
-    !isAllSelected && paginatedIssues.some((i) => selectedIds.includes(i.id));
-
-  const handleSelectAll = (checked: boolean) => {
-    setSelectedIds(checked ? paginatedIssues.map((i) => i.id) : []);
-  };
-
-  const handleSelectOne = (id: number, checked: boolean) => {
-    setSelectedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((x) => x !== id)
-    );
-  };
+  const selection = useRowSelection(
+    paginatedIssues.map((row) => row.id),
+    JSON.stringify([
+      startIndex,
+      itemsPerPage,
+      searchValue,
+      statusFilter,
+      projectFilter,
+    ])
+  );
 
   const statusSelect = (compact?: boolean) => (
     <Select value={statusFilter} onValueChange={onStatusChange}>
@@ -257,10 +252,8 @@ export function IssueTable({
     >
       <TableCell className="pl-5" onClick={(e) => e.stopPropagation()}>
         <Checkbox
-          checked={selectedIds.includes(issue.id)}
-          onCheckedChange={(checked) =>
-            handleSelectOne(issue.id, checked as boolean)
-          }
+          {...selection.rowProps(issue.id)}
+
           aria-label={`Select ${issue.title}`}
         />
       </TableCell>
@@ -384,7 +377,7 @@ export function IssueTable({
               value={projectFilter ?? 'all'}
               onValueChange={onProjectChange}
             >
-              <SelectTrigger className="h-8 w-[180px] text-xs">
+              <SelectTrigger size="sm" className="w-[180px]">
                 <SelectValue placeholder="All Projects" />
               </SelectTrigger>
               <SelectContent>
@@ -420,7 +413,7 @@ export function IssueTable({
               value={itemsPerPage.toString()}
               onValueChange={(v) => onItemsPerPageChange(Number(v))}
             >
-              <SelectTrigger className="h-8 w-16 text-xs">
+              <SelectTrigger size="sm" className="w-20">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -438,14 +431,16 @@ export function IssueTable({
           <>
             <CardContent className="p-0">
               <Table>
+                <TableSelectionBar
+                  count={selection.selected.length}
+                  onClear={selection.clear}
+                />
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-12 pl-5">
                       <Checkbox
-                        checked={
-                          isSomeSelected ? 'indeterminate' : isAllSelected
-                        }
-                        onCheckedChange={handleSelectAll}
+                        {...selection.headerProps}
+
                         aria-label="Select all"
                       />
                     </TableHead>
@@ -461,7 +456,7 @@ export function IssueTable({
                 <TableBody>{issueRows}</TableBody>
               </Table>
             </CardContent>
-            <div className="flex items-center justify-between border-t px-5 py-3">
+            <ListFooter>
               <span className="text-sm text-zinc-500">
                 {filteredIssuesCount === 0 ? 0 : startIndex + 1}–{endIndex} of{' '}
                 {filteredIssuesCount} issues
@@ -471,7 +466,7 @@ export function IssueTable({
                 totalPages={totalPages}
                 onPageChange={onPageChange}
               />
-            </div>
+            </ListFooter>
           </>
         ) : (
           <CardContent className="py-5">
@@ -512,7 +507,7 @@ export function IssueTable({
               value={projectFilter ?? 'all'}
               onValueChange={onProjectChange}
             >
-              <SelectTrigger className="h-8 w-full text-xs">
+              <SelectTrigger size="sm" className="w-full">
                 <SelectValue placeholder="All Projects" />
               </SelectTrigger>
               <SelectContent>

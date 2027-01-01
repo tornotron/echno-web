@@ -1,9 +1,10 @@
 'use client';
 
+import { ListFooter, ListToolbar } from '@/components/shadcn/table';
 import Link from 'next/link';
 import { Pagination } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
 import {
   Select,
@@ -101,7 +102,7 @@ export function MaterialList({
               ))}
             </div>
           </CardContent>
-          <div className="flex items-center justify-between border-t px-5 py-3">
+          <ListFooter>
             <span className="text-sm text-zinc-500">
               {startIndex + 1}–{endIndex} of {filteredCount} material
               {filteredCount === 1 ? '' : 's'}
@@ -111,7 +112,7 @@ export function MaterialList({
               totalPages={totalPages}
               onPageChange={onPageChange}
             />
-          </div>
+          </ListFooter>
         </>
       );
     }
@@ -147,7 +148,7 @@ export function MaterialList({
 
   return (
     <Card className="gap-0 overflow-hidden py-0">
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
+      <ListToolbar>
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
           <Input
@@ -159,7 +160,7 @@ export function MaterialList({
           />
         </div>
         <Select value={unitFilter} onValueChange={onUnitChange}>
-          <SelectTrigger className="h-8 w-32 text-xs">
+          <SelectTrigger size="sm" className="w-32">
             <SelectValue placeholder="Unit" />
           </SelectTrigger>
           <SelectContent>
@@ -178,7 +179,7 @@ export function MaterialList({
             value={String(itemsPerPage)}
             onValueChange={(v) => onItemsPerPageChange(Number(v))}
           >
-            <SelectTrigger className="h-8 w-16 text-xs">
+            <SelectTrigger size="sm" className="w-20">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -190,7 +191,7 @@ export function MaterialList({
             </SelectContent>
           </Select>
         </div>
-      </CardHeader>
+      </ListToolbar>
 
       {renderBody()}
     </Card>

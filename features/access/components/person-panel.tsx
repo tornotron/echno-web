@@ -199,7 +199,7 @@ export function PersonPanel({
                     >
                       <SelectTrigger
                         aria-label={`Where ${label} holds`}
-                        className="h-6 max-w-44 border-0 px-1.5 text-xs text-zinc-500 shadow-none"
+                        className="h-6 max-w-44 border-0 px-1.5 text-zinc-500 shadow-none"
                       >
                         <SelectValue />
                       </SelectTrigger>

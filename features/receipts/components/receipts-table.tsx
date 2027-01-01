@@ -1,19 +1,23 @@
 'use client';
 
+import { useRowSelection } from '@/hooks/use-row-selection';
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/nav';
 import { Pagination } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
 import { Checkbox } from '@/components/shadcn/checkbox';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
 import {
   Table,
+  TableSelectionBar,
   TableBody,
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import {
   Select,
@@ -62,7 +66,6 @@ export function ReceiptsTable({
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const filteredReceipts = useMemo(() => {
     return receipts.filter((receipt) => {
@@ -90,25 +93,16 @@ export function ReceiptsTable({
   const totalPages = Math.ceil(filteredReceipts.length / itemsPerPage);
   const safePage = Math.min(currentPage, Math.max(1, totalPages));
 
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedIds(paginatedReceipts.map((r) => r.id));
-    } else {
-      setSelectedIds([]);
-    }
-  };
-
-  const handleSelectOne = (id: number, checked: boolean) => {
-    if (checked) {
-      setSelectedIds([...selectedIds, id]);
-    } else {
-      setSelectedIds(selectedIds.filter((selectedId) => selectedId !== id));
-    }
-  };
-
-  const isAllSelected =
-    paginatedReceipts.length > 0 &&
-    paginatedReceipts.every((r) => selectedIds.includes(r.id));
+  const selection = useRowSelection(
+    paginatedReceipts.map((row) => row.id),
+    JSON.stringify([
+      searchQuery,
+      statusFilter,
+      typeFilter,
+      currentPage,
+      itemsPerPage,
+    ])
+  );
 
   const hasActiveFilters = Boolean(
     searchQuery || statusFilter !== 'all' || typeFilter !== 'all'
@@ -116,7 +110,7 @@ export function ReceiptsTable({
 
   return (
     <Card className="gap-0 overflow-hidden py-0">
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
+      <ListToolbar>
         {/* Search input */}
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
@@ -139,7 +133,7 @@ export function ReceiptsTable({
             setCurrentPage(1);
           }}
         >
-          <SelectTrigger className="h-8 w-32 text-xs">
+          <SelectTrigger size="sm" className="w-32">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>
@@ -163,7 +157,7 @@ export function ReceiptsTable({
             setCurrentPage(1);
           }}
         >
-          <SelectTrigger className="h-8 w-32 text-xs">
+          <SelectTrigger size="sm" className="w-32">
             <SelectValue placeholder="Type" />
           </SelectTrigger>
           <SelectContent>
@@ -197,7 +191,7 @@ export function ReceiptsTable({
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-16 text-xs">
+            <SelectTrigger size="sm" className="w-20">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -209,7 +203,7 @@ export function ReceiptsTable({
             </SelectContent>
           </Select>
         </div>
-      </CardHeader>
+      </ListToolbar>
 
       <CardContent className="p-0">
         {(() => {
@@ -238,12 +232,16 @@ export function ReceiptsTable({
           if (paginatedReceipts.length > 0)
             return (
               <Table>
+                <TableSelectionBar
+                  count={selection.selected.length}
+                  onClear={selection.clear}
+                />
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-12">
                       <Checkbox
-                        checked={isAllSelected}
-                        onCheckedChange={handleSelectAll}
+                        {...selection.headerProps}
+
                         aria-label="Select all"
                       />
                     </TableHead>
@@ -262,10 +260,8 @@ export function ReceiptsTable({
                     <ReceiptRow
                       key={receipt.id}
                       receipt={receipt}
-                      isSelected={selectedIds.includes(receipt.id)}
-                      onSelect={(checked) =>
-                        handleSelectOne(receipt.id, checked)
-                      }
+                      selectionProps={selection.rowProps(receipt.id)}
+
                       projectName={
                         projectById.get(receipt.projectId)?.projectName ||
                         'Unknown Project'
@@ -309,7 +305,7 @@ export function ReceiptsTable({
         })()}
       </CardContent>
 
-      <div className="flex items-center justify-between border-t px-5 py-3">
+      <ListFooter>
         <span className="text-sm text-zinc-500">
           {filteredReceipts.length === 0
             ? '0 records'
@@ -320,7 +316,7 @@ export function ReceiptsTable({
           totalPages={totalPages}
           onPageChange={setCurrentPage}
         />
-      </div>
+      </ListFooter>
     </Card>
   );
 }

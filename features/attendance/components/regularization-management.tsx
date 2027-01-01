@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
 import { PageHeader, ActiveFilterChip } from '@/components/common';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import {
   Empty,
   EmptyDescription,
@@ -24,6 +24,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
 } from '@/components/shadcn/table';
 import {
   Dialog,
@@ -289,7 +290,7 @@ export function RegularizationManagement({
         />
       ) : (
         <Card className="gap-0 overflow-hidden py-0">
-          <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
+          <ListToolbar>
             <div className="relative w-full max-w-xs">
               <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
               <Input
@@ -303,7 +304,7 @@ export function RegularizationManagement({
             <span className="ml-auto text-xs text-zinc-500">
               {filtered.length} pending
             </span>
-          </CardHeader>
+          </ListToolbar>
 
           {filtered.length === 0 ? (
             <CardContent className="py-5">

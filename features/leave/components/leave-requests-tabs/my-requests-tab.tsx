@@ -1,16 +1,20 @@
 'use client';
 
+import { useRowSelection } from '@/hooks/use-row-selection';
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import {
   Table,
+  TableSelectionBar,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import {
   Empty,
@@ -56,7 +60,6 @@ export function MyRequestsTab({ employeeId }: MyRequestsTabProps) {
   );
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const { data: requests } = useEmployeeRequests(employeeId);
 
@@ -79,24 +82,10 @@ export function MyRequestsTab({ employeeId }: MyRequestsTabProps) {
   const start = (page - 1) * perPage;
   const paginated = filtered.slice(start, start + perPage);
 
-  const isAllSelected =
-    paginated.length > 0 && paginated.every((r) => selectedIds.includes(r.id));
-
-  const handleSelectAll = (checked: boolean) => {
-    setSelectedIds(
-      checked
-        ? paginated
-            .map((r) => r.id)
-            .filter((id): id is number => id !== undefined)
-        : []
-    );
-  };
-
-  const handleSelectOne = (id: number, checked: boolean) => {
-    setSelectedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((x) => x !== id)
-    );
-  };
+  const selection = useRowSelection(
+    paginated.map((row) => row.id),
+    JSON.stringify([statusFilter, yearFilter, page, perPage])
+  );
 
   const goToDetail = (id: number) =>
     router.push(`${BASE}/requests/${id}?from=my-requests`);
@@ -107,7 +96,7 @@ export function MyRequestsTab({ employeeId }: MyRequestsTabProps) {
         <>
           {/* Desktop */}
           <Card className="hidden gap-0 overflow-hidden py-0 lg:block">
-            <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
+            <ListToolbar>
               <div className="relative w-full max-w-xs">
                 <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
                 <Input
@@ -129,7 +118,7 @@ export function MyRequestsTab({ employeeId }: MyRequestsTabProps) {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="h-8 w-[130px] text-xs">
+                <SelectTrigger size="sm" className="w-[130px]">
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -156,7 +145,7 @@ export function MyRequestsTab({ employeeId }: MyRequestsTabProps) {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="h-8 w-[100px] text-xs">
+                <SelectTrigger size="sm" className="w-[100px]">
                   <SelectValue placeholder="Year" />
                 </SelectTrigger>
                 <SelectContent>
@@ -183,7 +172,7 @@ export function MyRequestsTab({ employeeId }: MyRequestsTabProps) {
                     setPage(1);
                   }}
                 >
-                  <SelectTrigger className="h-8 w-[60px] text-xs">
+                  <SelectTrigger size="sm" className="w-[60px]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -194,16 +183,20 @@ export function MyRequestsTab({ employeeId }: MyRequestsTabProps) {
                   </SelectContent>
                 </Select>
               </div>
-            </CardHeader>
+            </ListToolbar>
 
             <CardContent className="p-0">
               <Table>
+                <TableSelectionBar
+                  count={selection.selected.length}
+                  onClear={selection.clear}
+                />
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-12 pl-5">
                       <Checkbox
-                        checked={isAllSelected}
-                        onCheckedChange={handleSelectAll}
+                        {...selection.headerProps}
+
                         aria-label="Select all"
                       />
                     </TableHead>
@@ -228,13 +221,8 @@ export function MyRequestsTab({ employeeId }: MyRequestsTabProps) {
                         onClick={(e) => e.stopPropagation()}
                       >
                         <Checkbox
-                          checked={
-                            r.id !== undefined && selectedIds.includes(r.id)
-                          }
-                          onCheckedChange={(checked) =>
-                            r.id !== undefined &&
-                            handleSelectOne(r.id, checked as boolean)
-                          }
+                          {...selection.rowProps(r.id)}
+
                           aria-label={`Select request ${r.requestNumber}`}
                         />
                       </TableCell>
@@ -288,7 +276,7 @@ export function MyRequestsTab({ employeeId }: MyRequestsTabProps) {
                 </TableBody>
               </Table>
             </CardContent>
-            <div className="flex items-center justify-between border-t px-5 py-3">
+            <ListFooter>
               <span className="text-xs text-zinc-500 dark:text-zinc-400">
                 Showing {start + 1}–{Math.min(start + perPage, filtered.length)}{' '}
                 of {filtered.length}
@@ -298,7 +286,7 @@ export function MyRequestsTab({ employeeId }: MyRequestsTabProps) {
                 totalPages={totalPages}
                 onPageChange={setPage}
               />
-            </div>
+            </ListFooter>
           </Card>
 
           {/* Mobile */}

@@ -2,9 +2,10 @@
 
 import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useMemo, useState } from 'react';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
+import { useRowSelection } from '@/hooks/use-row-selection';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input } from '@/components/shadcn/input';
 import { Label } from '@/components/shadcn/label';
@@ -27,11 +28,14 @@ import {
 } from '@/components/shadcn/dialog';
 import {
   Table,
+  TableSelectionBar,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import {
   Empty,
@@ -289,7 +293,6 @@ export function MaterialStockByLocationTab({
   const [locSearch, setLocSearch] = useState('');
   const [locPage, setLocPage] = useState(1);
   const [locPerPage, setLocPerPage] = useState(10);
-  const [locSelectedIds, setLocSelectedIds] = useState<string[]>([]);
 
   const [selectedLocation, setSelectedLocation] =
     useState<LocationStock | null>(null);
@@ -299,7 +302,6 @@ export function MaterialStockByLocationTab({
   const [txDateTo, setTxDateTo] = useState('');
   const [txPage, setTxPage] = useState(1);
   const [txPerPage, setTxPerPage] = useState(10);
-  const [txSelectedIds, setTxSelectedIds] = useState<number[]>([]);
 
   // ── Locations filtering / pagination ──────────────────────────────────────
 
@@ -327,23 +329,10 @@ export function MaterialStockByLocationTab({
   const locRowKey = (ls: LocationStock) =>
     `${ls.projectId}-${ls.storageLocationId}`;
 
-  const isAllLocSelected =
-    paginatedLocations.length > 0 &&
-    paginatedLocations.every((ls) => locSelectedIds.includes(locRowKey(ls)));
-  const isSomeLocSelected =
-    !isAllLocSelected &&
-    paginatedLocations.some((ls) => locSelectedIds.includes(locRowKey(ls)));
-
-  const handleLocSelectAll = (checked: boolean) => {
-    setLocSelectedIds(
-      checked ? paginatedLocations.map((ls) => locRowKey(ls)) : []
-    );
-  };
-  const handleLocSelectOne = (key: string, checked: boolean) => {
-    setLocSelectedIds((prev) =>
-      checked ? [...prev, key] : prev.filter((x) => x !== key)
-    );
-  };
+  const locSelection = useRowSelection(
+    paginatedLocations.map((row) => locRowKey(row)),
+    JSON.stringify([locPage, locPerPage, locSearch])
+  );
 
   // ── Transaction history ────────────────────────────────────────────────────
 
@@ -378,20 +367,18 @@ export function MaterialStockByLocationTab({
     txSearch || txTypeFilter !== 'all' || txDateFrom || txDateTo
   );
 
-  const isAllTxSelected =
-    paginatedTx.length > 0 &&
-    paginatedTx.every((tx) => txSelectedIds.includes(tx.id));
-  const isSomeTxSelected =
-    !isAllTxSelected && paginatedTx.some((tx) => txSelectedIds.includes(tx.id));
-
-  const handleTxSelectAll = (checked: boolean) => {
-    setTxSelectedIds(checked ? paginatedTx.map((tx) => tx.id) : []);
-  };
-  const handleTxSelectOne = (id: number, checked: boolean) => {
-    setTxSelectedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((x) => x !== id)
-    );
-  };
+  const txSelection = useRowSelection(
+    paginatedTx.map((tx) => tx.id),
+    JSON.stringify([
+      txPage,
+      txPerPage,
+      txSearch,
+      txTypeFilter,
+      txDateFrom,
+      txDateTo,
+      selectedLocation?.storageLocationId,
+    ])
+  );
 
   function openLocationHistory(ls: LocationStock) {
     setSelectedLocation(ls);
@@ -400,7 +387,7 @@ export function MaterialStockByLocationTab({
     setTxDateFrom('');
     setTxDateTo('');
     setTxPage(1);
-    setTxSelectedIds([]);
+    txSelection.clear();
   }
 
   function clearTxFilters() {
@@ -480,7 +467,7 @@ export function MaterialStockByLocationTab({
 
       {/* Location table */}
       <Card className="gap-0 overflow-hidden py-0">
-        <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
+        <ListToolbar>
           <div className="relative w-full max-w-xs">
             <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
             <Input
@@ -505,7 +492,7 @@ export function MaterialStockByLocationTab({
                 setLocPage(1);
               }}
             >
-              <SelectTrigger className="h-8 w-16 text-xs">
+              <SelectTrigger size="sm" className="w-20">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -517,20 +504,21 @@ export function MaterialStockByLocationTab({
               </SelectContent>
             </Select>
           </div>
-        </CardHeader>
+        </ListToolbar>
 
         {paginatedLocations.length > 0 ? (
           <>
             <CardContent className="p-0">
               <Table>
+                <TableSelectionBar
+                  count={locSelection.selected.length}
+                  onClear={locSelection.clear}
+                />
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-12 pl-5">
                       <Checkbox
-                        checked={
-                          isSomeLocSelected ? 'indeterminate' : isAllLocSelected
-                        }
-                        onCheckedChange={handleLocSelectAll}
+                        {...locSelection.headerProps}
                         aria-label="Select all"
                       />
                     </TableHead>
@@ -570,10 +558,7 @@ export function MaterialStockByLocationTab({
                           onClick={(e) => e.stopPropagation()}
                         >
                           <Checkbox
-                            checked={locSelectedIds.includes(key)}
-                            onCheckedChange={(checked) =>
-                              handleLocSelectOne(key, checked as boolean)
-                            }
+                            {...locSelection.rowProps(key)}
                             aria-label={`Select ${ls.storageLocationName}`}
                           />
                         </TableCell>
@@ -638,7 +623,7 @@ export function MaterialStockByLocationTab({
                 </TableBody>
               </Table>
             </CardContent>
-            <div className="flex items-center justify-between border-t px-5 py-3">
+            <ListFooter>
               <span className="text-sm text-zinc-500">
                 {filteredLocations.length === 0 ? 0 : locStartIndex + 1}–
                 {locEndIndex} of {filteredLocations.length} location
@@ -649,7 +634,7 @@ export function MaterialStockByLocationTab({
                 totalPages={locTotalPages}
                 onPageChange={setLocPage}
               />
-            </div>
+            </ListFooter>
           </>
         ) : (
           <CardContent className="py-5">
@@ -745,7 +730,7 @@ export function MaterialStockByLocationTab({
             </Card>
           ) : (
             <Card className="gap-0 overflow-hidden py-0">
-              <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
+              <ListToolbar>
                 <div className="relative w-full max-w-xs">
                   <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
                   <Input
@@ -766,7 +751,7 @@ export function MaterialStockByLocationTab({
                     setTxPage(1);
                   }}
                 >
-                  <SelectTrigger className="h-8 w-36 text-xs">
+                  <SelectTrigger size="sm" className="w-36">
                     <SelectValue placeholder="All Types" />
                   </SelectTrigger>
                   <SelectContent>
@@ -818,7 +803,7 @@ export function MaterialStockByLocationTab({
                       setTxPage(1);
                     }}
                   >
-                    <SelectTrigger className="h-8 w-16 text-xs">
+                    <SelectTrigger size="sm" className="w-20">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -830,22 +815,21 @@ export function MaterialStockByLocationTab({
                     </SelectContent>
                   </Select>
                 </div>
-              </CardHeader>
+              </ListToolbar>
 
               {paginatedTx.length > 0 ? (
                 <>
                   <CardContent className="p-0">
                     <Table>
+                      <TableSelectionBar
+                        count={txSelection.selected.length}
+                        onClear={txSelection.clear}
+                      />
                       <TableHeader>
                         <TableRow>
                           <TableHead className="w-12 pl-5">
                             <Checkbox
-                              checked={
-                                isSomeTxSelected
-                                  ? 'indeterminate'
-                                  : isAllTxSelected
-                              }
-                              onCheckedChange={handleTxSelectAll}
+                              {...txSelection.headerProps}
                               aria-label="Select all"
                             />
                           </TableHead>
@@ -873,10 +857,7 @@ export function MaterialStockByLocationTab({
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <Checkbox
-                                  checked={txSelectedIds.includes(tx.id)}
-                                  onCheckedChange={(checked) =>
-                                    handleTxSelectOne(tx.id, checked as boolean)
-                                  }
+                                  {...txSelection.rowProps(tx.id)}
                                   aria-label={`Select transaction ${tx.id}`}
                                 />
                               </TableCell>
@@ -968,7 +949,7 @@ export function MaterialStockByLocationTab({
                       </TableBody>
                     </Table>
                   </CardContent>
-                  <div className="flex items-center justify-between border-t px-5 py-3">
+                  <ListFooter>
                     <span className="text-sm text-zinc-500">
                       {filteredTx.length === 0 ? 0 : txStartIndex + 1}–
                       {txEndIndex} of {filteredTx.length} transaction
@@ -979,7 +960,7 @@ export function MaterialStockByLocationTab({
                       totalPages={txTotalPages}
                       onPageChange={setTxPage}
                     />
-                  </div>
+                  </ListFooter>
                 </>
               ) : (
                 <CardContent className="py-5">

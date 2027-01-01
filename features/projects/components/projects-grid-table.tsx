@@ -232,7 +232,7 @@ export function ProjectsGridTable({ projects }: ProjectsGridTableProps) {
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-8 w-16 text-xs">
+              <SelectTrigger size="sm" className="w-20">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

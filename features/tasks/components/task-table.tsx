@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useRowSelection } from '@/hooks/use-row-selection';
 import { useRouter } from 'next/navigation';
 import { Pagination } from '@/components/common';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
 import {
   Select,
@@ -16,11 +16,14 @@ import {
 } from '@/components/shadcn/select';
 import {
   Table,
+  TableSelectionBar,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import { AlertCircle, Calendar, ListTodo, Plus, Search } from 'lucide-react';
 import {
@@ -126,23 +129,10 @@ export function TaskTable({
   const prefetchTask = usePrefetchTask();
   const endIndex = Math.min(startIndex + itemsPerPage, filteredTasksCount);
 
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
-
-  const isAllSelected =
-    paginatedTasks.length > 0 &&
-    paginatedTasks.every((t) => selectedIds.includes(t.id));
-  const isSomeSelected =
-    !isAllSelected && paginatedTasks.some((t) => selectedIds.includes(t.id));
-
-  const handleSelectAll = (checked: boolean) => {
-    setSelectedIds(checked ? paginatedTasks.map((t) => t.id) : []);
-  };
-
-  const handleSelectOne = (id: number, checked: boolean) => {
-    setSelectedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((x) => x !== id)
-    );
-  };
+  const selection = useRowSelection(
+    paginatedTasks.map((row) => row.id),
+    JSON.stringify([startIndex, itemsPerPage, searchValue, statusFilter])
+  );
 
   const statusSelect = (compact?: boolean) => (
     <Select value={statusFilter} onValueChange={onStatusChange}>
@@ -182,11 +172,8 @@ export function TaskTable({
       >
         <TableCell className="pl-5" onClick={(e) => e.stopPropagation()}>
           <Checkbox
-            checked={task.id !== undefined && selectedIds.includes(task.id)}
-            onCheckedChange={(checked) =>
-              task.id !== undefined &&
-              handleSelectOne(task.id, checked as boolean)
-            }
+            {...selection.rowProps(task.id)}
+
             aria-label={`Select ${task.title}`}
           />
         </TableCell>
@@ -320,7 +307,7 @@ export function TaskTable({
     <>
       {/* ── Desktop (md+) ──────────────────────────────────────────────── */}
       <Card className="hidden gap-0 overflow-hidden py-0 md:block">
-        <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
+        <ListToolbar>
           <div className="relative w-full max-w-xs">
             <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
             <Input
@@ -342,7 +329,7 @@ export function TaskTable({
               value={itemsPerPage.toString()}
               onValueChange={(v) => onItemsPerPageChange(Number(v))}
             >
-              <SelectTrigger className="h-8 w-16 text-xs">
+              <SelectTrigger size="sm" className="w-20">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -354,20 +341,22 @@ export function TaskTable({
               </SelectContent>
             </Select>
           </div>
-        </CardHeader>
+        </ListToolbar>
 
         {paginatedTasks.length > 0 ? (
           <>
             <CardContent className="p-0">
               <Table>
+                <TableSelectionBar
+                  count={selection.selected.length}
+                  onClear={selection.clear}
+                />
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-12 pl-5">
                       <Checkbox
-                        checked={
-                          isSomeSelected ? 'indeterminate' : isAllSelected
-                        }
-                        onCheckedChange={handleSelectAll}
+                        {...selection.headerProps}
+
                         aria-label="Select all"
                       />
                     </TableHead>
@@ -383,7 +372,7 @@ export function TaskTable({
                 <TableBody>{taskRows}</TableBody>
               </Table>
             </CardContent>
-            <div className="flex items-center justify-between border-t px-5 py-3">
+            <ListFooter>
               <span className="text-sm text-zinc-500">
                 {filteredTasksCount === 0 ? 0 : startIndex + 1}–{endIndex} of{' '}
                 {filteredTasksCount} tasks
@@ -393,7 +382,7 @@ export function TaskTable({
                 totalPages={totalPages}
                 onPageChange={onPageChange}
               />
-            </div>
+            </ListFooter>
           </>
         ) : (
           <CardContent className="py-5">

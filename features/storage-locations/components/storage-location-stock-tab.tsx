@@ -1,11 +1,12 @@
 'use client';
 
+import { useRowSelection } from '@/hooks/use-row-selection';
 import { FolderKanban } from 'lucide-react';
 import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/nav';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Checkbox } from '@/components/shadcn/checkbox';
@@ -20,11 +21,14 @@ import {
 } from '@/components/shadcn/select';
 import {
   Table,
+  TableSelectionBar,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import { Loader2, Package, BarChart3, Layers, Search } from 'lucide-react';
 import {
@@ -74,7 +78,6 @@ export function StorageLocationStockTab({
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const locationProjectId = locationStock?.projectId;
   const locationProjectName = projects.find(
@@ -107,22 +110,10 @@ export function StorageLocationStockTab({
 
   const hasActiveFilters = !!search || projectFilter !== 'all';
 
-  const isAllSelected =
-    paginatedMaterials.length > 0 &&
-    paginatedMaterials.every((m) => selectedIds.includes(m.materialId));
-  const isSomeSelected =
-    !isAllSelected &&
-    paginatedMaterials.some((m) => selectedIds.includes(m.materialId));
-
-  const handleSelectAll = (checked: boolean) => {
-    setSelectedIds(checked ? paginatedMaterials.map((m) => m.materialId) : []);
-  };
-
-  const handleSelectOne = (id: number, checked: boolean) => {
-    setSelectedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((x) => x !== id)
-    );
-  };
+  const selection = useRowSelection(
+    paginatedMaterials.map((row) => row.materialId),
+    JSON.stringify([projectFilter, page, perPage])
+  );
 
   if (isLoading) {
     return (
@@ -188,7 +179,7 @@ export function StorageLocationStockTab({
 
       {/* Table */}
       <Card className="gap-0 overflow-hidden py-0">
-        <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
+        <ListToolbar>
           <div className="relative w-full max-w-xs">
             <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
             <Input
@@ -209,7 +200,7 @@ export function StorageLocationStockTab({
               setPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-40 text-xs">
+            <SelectTrigger size="sm" className="w-40">
               <SelectValue placeholder="All Projects" />
             </SelectTrigger>
             <SelectContent>
@@ -232,7 +223,7 @@ export function StorageLocationStockTab({
                 setPage(1);
               }}
             >
-              <SelectTrigger className="h-8 w-16 text-xs">
+              <SelectTrigger size="sm" className="w-20">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -244,20 +235,22 @@ export function StorageLocationStockTab({
               </SelectContent>
             </Select>
           </div>
-        </CardHeader>
+        </ListToolbar>
 
         {paginatedMaterials.length > 0 ? (
           <>
             <CardContent className="p-0">
               <Table>
+                <TableSelectionBar
+                  count={selection.selected.length}
+                  onClear={selection.clear}
+                />
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-12 pl-5">
                       <Checkbox
-                        checked={
-                          isSomeSelected ? 'indeterminate' : isAllSelected
-                        }
-                        onCheckedChange={handleSelectAll}
+                        {...selection.headerProps}
+
                         aria-label="Select all"
                       />
                     </TableHead>
@@ -295,10 +288,8 @@ export function StorageLocationStockTab({
                         onClick={(e) => e.stopPropagation()}
                       >
                         <Checkbox
-                          checked={selectedIds.includes(m.materialId)}
-                          onCheckedChange={(checked) =>
-                            handleSelectOne(m.materialId, checked as boolean)
-                          }
+                          {...selection.rowProps(m.materialId)}
+
                           aria-label={`Select ${m.materialName}`}
                         />
                       </TableCell>
@@ -326,7 +317,7 @@ export function StorageLocationStockTab({
                 </TableBody>
               </Table>
             </CardContent>
-            <div className="flex items-center justify-between border-t px-5 py-3">
+            <ListFooter>
               <span className="text-sm text-zinc-500">
                 {filteredMaterials.length === 0 ? 0 : startIndex + 1}–{endIndex}{' '}
                 of {filteredMaterials.length} material
@@ -337,7 +328,7 @@ export function StorageLocationStockTab({
                 totalPages={totalPages}
                 onPageChange={setPage}
               />
-            </div>
+            </ListFooter>
           </>
         ) : (
           <CardContent className="py-5">

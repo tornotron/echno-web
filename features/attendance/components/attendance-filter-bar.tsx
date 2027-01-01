@@ -94,7 +94,7 @@ export function AttendanceFilterBar({
         value={statusFilter}
         onValueChange={(value) => onStatusFilterChange(value)}
       >
-        <SelectTrigger className="h-8 w-[130px] text-xs">
+        <SelectTrigger size="sm" className="w-[130px]">
           <SelectValue placeholder="All Status" />
         </SelectTrigger>
         <SelectContent>
@@ -124,7 +124,8 @@ export function AttendanceFilterBar({
         }
       >
         <SelectTrigger
-          className="h-8 w-[190px] text-xs"
+          size="sm"
+          className="w-[190px]"
           title="A day is marked away from site when the employee punched in or out from outside the project's site boundary and gave a reason for it."
         >
           <SelectValue placeholder="Marked from anywhere" />
@@ -142,7 +143,7 @@ export function AttendanceFilterBar({
           onDecisionFilterChange(value as ApprovalDecisionFilter)
         }
       >
-        <SelectTrigger className="h-8 w-[150px] text-xs">
+        <SelectTrigger size="sm" className="w-[150px]">
           <SelectValue placeholder="Any decision" />
         </SelectTrigger>
         <SelectContent>
@@ -157,7 +158,7 @@ export function AttendanceFilterBar({
         value={projectFilter}
         onValueChange={(value) => onProjectFilterChange(value)}
       >
-        <SelectTrigger className="h-8 w-[150px] text-xs">
+        <SelectTrigger size="sm" className="w-[150px]">
           <SelectValue placeholder="All Projects" />
         </SelectTrigger>
         <SelectContent>
@@ -186,7 +187,7 @@ export function AttendanceFilterBar({
           value={itemsPerPage.toString()}
           onValueChange={(v) => onItemsPerPageChange(Number(v))}
         >
-          <SelectTrigger className="h-8 w-[60px] text-xs">
+          <SelectTrigger size="sm" className="w-[60px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

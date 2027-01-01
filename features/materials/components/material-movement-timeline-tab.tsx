@@ -1,7 +1,8 @@
 'use client';
 
+import { ListToolbar } from '@/components/shadcn/table';
 import { useMemo, useState } from 'react';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
@@ -185,7 +186,7 @@ export function MaterialMovementTimelineTab({
 
   return (
     <Card className="gap-0 overflow-hidden py-0">
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
+      <ListToolbar>
         <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           <History className="h-4 w-4" />
           Movement History
@@ -201,7 +202,7 @@ export function MaterialMovementTimelineTab({
           />
         </div>
         <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger className="h-8 w-40 text-xs">
+          <SelectTrigger size="sm" className="w-40">
             <SelectValue placeholder="All Types" />
           </SelectTrigger>
           <SelectContent>
@@ -230,7 +231,7 @@ export function MaterialMovementTimelineTab({
             ? `${filtered.length} of ${movements.length} loaded`
             : `${movements.length} of ${totalMovements} movement${totalMovements === 1 ? '' : 's'}`}
         </span>
-      </CardHeader>
+      </ListToolbar>
 
       <CardContent className="p-0">
         {filtered.length === 0 ? (

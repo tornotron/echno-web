@@ -586,7 +586,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
                               handleLineCategoryChange(index, value)
                             }
                           >
-                            <SelectTrigger className="h-9">
+                            <SelectTrigger>
                               <SelectValue placeholder="Untagged" />
                             </SelectTrigger>
                             <SelectContent>
