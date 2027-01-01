@@ -459,7 +459,7 @@ function ReviewSheetBody({
         {conflict && (
           <p
             role="alert"
-            className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+            className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
           >
             {ALREADY_DECIDED_MESSAGE}
           </p>
@@ -492,7 +492,7 @@ function ReviewSheetBody({
             </div>
 
             {isModify && (
-              <div className="space-y-3 rounded-md border p-3">
+              <div className="space-y-3 rounded-lg border p-3">
                 {editorImages.length > 0 && (
                   <RegionEditor
                     original={regions}
@@ -521,7 +521,7 @@ function ReviewSheetBody({
                     }
                   />
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-1">
                     <Label htmlFor="edit-category">Category</Label>
                     <Input
@@ -543,7 +543,7 @@ function ReviewSheetBody({
                         })
                       }
                     >
-                      <SelectTrigger id="edit-severity">
+                      <SelectTrigger id="edit-severity" className="w-full">
                         <SelectValue placeholder="Severity" />
                       </SelectTrigger>
                       <SelectContent>
@@ -602,7 +602,7 @@ function ReviewSheetBody({
                 <div className="space-y-1">
                   <Label htmlFor="outcome-kind">Outcome</Label>
                   <Select value={outcomeKind} onValueChange={setOutcomeKind}>
-                    <SelectTrigger id="outcome-kind">
+                    <SelectTrigger id="outcome-kind" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -634,14 +634,14 @@ function ReviewSheetBody({
                   </Select>
                 </div>
                 {outcomeKind === ObservationOutcomeKind.CHECK_ITEM && (
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-1">
                       <Label htmlFor="outcome-item">Check item</Label>
                       <Select
                         value={checkItemId}
                         onValueChange={setCheckItemId}
                       >
-                        <SelectTrigger id="outcome-item">
+                        <SelectTrigger id="outcome-item" className="w-full">
                           <SelectValue placeholder="Choose an item" />
                         </SelectTrigger>
                         <SelectContent>
@@ -661,7 +661,7 @@ function ReviewSheetBody({
                           setCheckItemStatus(value as CheckItemStatus)
                         }
                       >
-                        <SelectTrigger id="outcome-status">
+                        <SelectTrigger id="outcome-status" className="w-full">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -715,7 +715,7 @@ function ReviewSheetBody({
                     setRejectReason(value as RejectReason)
                   }
                 >
-                  <SelectTrigger id="reject-reason">
+                  <SelectTrigger id="reject-reason" className="w-full">
                     <SelectValue placeholder="Why the finding is wrong" />
                   </SelectTrigger>
                   <SelectContent>

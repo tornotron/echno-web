@@ -1,9 +1,9 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { routes } from '@/nav';
-import { Card } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { PageHeader, ActiveFilterChip } from '@/components/common';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
@@ -139,70 +139,36 @@ function SiteTransfersPageContent() {
         }
       />
 
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Transfers
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-                {transfers.length}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <ArrowRightLeft className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">all time</p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Open</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-yellow-600 dark:text-yellow-400">
-                {open}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                <Clock className="size-4 text-yellow-600 dark:text-yellow-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              awaiting confirmation
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Completed
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-green-600 dark:text-green-400">
-                {completed}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <CheckCircle2 className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              delivered
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              In Transit
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-orange-600 dark:text-orange-400">
-                {inTransit}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-950/30">
-                <Package className="size-4 text-orange-600 dark:text-orange-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              counted at neither site
-            </p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Total Transfers"
+          value={transfers.length}
+          icon={ArrowRightLeft}
+          tone="blue"
+          hint="all time"
+        />
+        <StatTile
+          label="Open"
+          value={open}
+          icon={Clock}
+          tone="amber"
+          hint="awaiting confirmation"
+        />
+        <StatTile
+          label="Completed"
+          value={completed}
+          icon={CheckCircle2}
+          tone="green"
+          hint="delivered"
+        />
+        <StatTile
+          label="In Transit"
+          value={inTransit}
+          icon={Package}
+          tone="amber"
+          hint="counted at neither site"
+        />
+      </StatTileGrid>
 
       {chip && <ActiveFilterChip {...chip} />}
 

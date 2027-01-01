@@ -30,7 +30,7 @@ interface TradePickerProps {
 }
 
 export const TRADE_SELECT_CLASS =
-  'border-input bg-background h-9 w-full rounded-md border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
+  'border-input bg-background h-9 w-full rounded-lg border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
 
 /**
  * A trade picker driven by the organization's trade list, grouped under the

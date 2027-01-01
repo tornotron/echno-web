@@ -36,6 +36,7 @@ import {
 } from '@tornotron/echno-core/project/types';
 import type { Project } from '@tornotron/echno-core/project/types';
 import { useGeolocation } from '@/hooks/use-geolocation';
+import { PROJECT_TYPE_LABELS } from '../constants/project-types';
 import { INDIAN_STATES } from '../constants/indian-states';
 import { format } from 'date-fns';
 import { required } from '@/lib/validators';
@@ -114,16 +115,6 @@ const PROJECT_TYPES = [
   ProjectType.MIXED_USE,
   ProjectType.OTHER,
 ];
-
-const projectTypeLabels: Record<ProjectType, string> = {
-  [ProjectType.RESIDENTIAL]: 'Residential',
-  [ProjectType.COMMERCIAL]: 'Commercial',
-  [ProjectType.INDUSTRIAL]: 'Industrial',
-  [ProjectType.INFRASTRUCTURE]: 'Infrastructure',
-  [ProjectType.INSTITUTIONAL]: 'Institutional',
-  [ProjectType.MIXED_USE]: 'Mixed use',
-  [ProjectType.OTHER]: 'Other',
-};
 
 const PROJECT_TYPE_NONE = 'none';
 
@@ -499,7 +490,7 @@ export function ProjectForm(props: ProjectFormProps) {
           </div>
 
           {/* City / State / PIN code */}
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="projectCity">
                 City{' '}
@@ -578,7 +569,7 @@ export function ProjectForm(props: ProjectFormProps) {
               value={form.status}
               onValueChange={(v) => setField('status', v as ProjectStatus)}
             >
-              <SelectTrigger id="status">
+              <SelectTrigger id="status" className="w-full">
                 <SelectValue placeholder="Select project status" />
               </SelectTrigger>
               <SelectContent>
@@ -614,14 +605,14 @@ export function ProjectForm(props: ProjectFormProps) {
                 )
               }
             >
-              <SelectTrigger id="projectType">
+              <SelectTrigger id="projectType" className="w-full">
                 <SelectValue placeholder="Select project type" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={PROJECT_TYPE_NONE}>Not specified</SelectItem>
                 {PROJECT_TYPES.map((t) => (
                   <SelectItem key={t} value={t}>
-                    {projectTypeLabels[t]}
+                    {PROJECT_TYPE_LABELS[t]}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -632,7 +623,7 @@ export function ProjectForm(props: ProjectFormProps) {
           </div>
 
           {/* Dates */}
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="startDate">
                 Start Date{' '}
@@ -696,7 +687,7 @@ export function ProjectForm(props: ProjectFormProps) {
               Only needed to place the site on a map and to check attendance
               against it. The address above is what drives compliance.
             </p>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="projectLatitude">Latitude</Label>
                 <Input
@@ -817,6 +808,7 @@ export function ProjectForm(props: ProjectFormProps) {
                               </div>
                               {state?.status !== 'uploading' && (
                                 <Button
+                                  aria-label="Remove attachment"
                                   type="button"
                                   variant="ghost"
                                   size="sm"

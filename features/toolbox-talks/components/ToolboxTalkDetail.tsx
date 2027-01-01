@@ -41,7 +41,7 @@ import { Can } from '@/components/common/can';
 import { TOOLBOX_TALK_EDIT_ACCESS } from '@/nav/access/roles';
 
 const SELECT_CLASS =
-  'border-input bg-background h-9 rounded-md border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
+  'border-input bg-background h-9 rounded-lg border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
 
 interface ToolboxTalkDetailProps {
   talkId: string;
@@ -242,7 +242,7 @@ export function ToolboxTalkDetail({ talkId }: ToolboxTalkDetailProps) {
             Nobody has been added yet.
           </p>
         )}
-        <ul className="flex flex-col divide-y rounded-md border">
+        <ul className="flex flex-col divide-y rounded-lg border">
           {talk.attendees.map((attendee) => (
             <li
               key={attendee.employeeId}

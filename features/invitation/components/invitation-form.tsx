@@ -215,7 +215,7 @@ export function InvitationForm() {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <div className="lg:col-span-2">
         <form onSubmit={handleSubmit} className="space-y-6" noValidate>
           <Card>
@@ -409,7 +409,7 @@ export function InvitationForm() {
                       setDetails({ ...details, department: value })
                     }
                   >
-                    <SelectTrigger id="department">
+                    <SelectTrigger id="department" className="w-full">
                       <SelectValue placeholder="Select department" />
                     </SelectTrigger>
                     <SelectContent>
@@ -458,7 +458,7 @@ export function InvitationForm() {
                       })
                     }
                   >
-                    <SelectTrigger id="shiftTiming">
+                    <SelectTrigger id="shiftTiming" className="w-full">
                       <SelectValue placeholder="Select shift" />
                     </SelectTrigger>
                     <SelectContent>

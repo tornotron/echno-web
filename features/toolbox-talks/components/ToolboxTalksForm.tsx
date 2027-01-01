@@ -20,7 +20,7 @@ import { SpatialLocationPicker } from '@/components/shared/spatial-location-pick
 import { fromTalkTime, todayIsoDate, toTalkTime } from '../lib/labels';
 
 const SELECT_CLASS =
-  'border-input bg-background h-9 w-full rounded-md border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
+  'border-input bg-background h-9 w-full rounded-lg border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
 
 export const TOOLBOX_TALK_FORM_ID = 'toolbox-talk-form';
 
@@ -141,10 +141,10 @@ export function ToolboxTalksForm({
       id={TOOLBOX_TALK_FORM_ID}
       onSubmit={submit}
       aria-label={editing ? 'Edit toolbox talk' : 'New toolbox talk'}
-      className="flex flex-col gap-4 rounded-md border p-4"
+      className="flex flex-col gap-4 rounded-lg border p-4"
       data-testid="toolbox-talks-form"
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <Label htmlFor="toolbox-talk-project">Project</Label>
           <select
@@ -212,7 +212,7 @@ export function ToolboxTalksForm({
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <Label htmlFor="toolbox-talk-date">Date</Label>
           <Input
@@ -245,7 +245,7 @@ export function ToolboxTalksForm({
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
-          <div className="max-h-56 overflow-y-auto rounded-md border">
+          <div className="max-h-56 overflow-y-auto rounded-lg border">
             {crew.length === 0 && (
               <p className="text-muted-foreground p-3 text-sm">
                 No active employees match.

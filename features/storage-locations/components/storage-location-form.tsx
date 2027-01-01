@@ -147,7 +147,7 @@ export function StorageLocationForm({
   return (
     <form id={STORAGE_LOCATION_FORM_ID} onSubmit={handleSubmit}>
       <div className="space-y-6">
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="locationName">
               Location Name <span className="text-red-500">*</span>
@@ -176,7 +176,7 @@ export function StorageLocationForm({
                 handleInputChange('locationType', value)
               }
             >
-              <SelectTrigger id="locationType">
+              <SelectTrigger id="locationType" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -200,7 +200,7 @@ export function StorageLocationForm({
                   handleInputChange('projectId', value === 'none' ? '' : value)
                 }
               >
-                <SelectTrigger id="projectId">
+                <SelectTrigger id="projectId" className="w-full">
                   <SelectValue placeholder="Select a project" />
                 </SelectTrigger>
                 <SelectContent>
@@ -231,7 +231,7 @@ export function StorageLocationForm({
           />
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="capacity">
               Capacity{' '}
@@ -257,7 +257,7 @@ export function StorageLocationForm({
                 handleInputChange('active', value === 'active')
               }
             >
-              <SelectTrigger id="status">
+              <SelectTrigger id="status" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -295,7 +295,7 @@ export function StorageLocationForm({
               )}
             </Button>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="latitude">Latitude</Label>
               <Input

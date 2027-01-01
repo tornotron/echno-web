@@ -224,12 +224,13 @@ export function DataTable<T>({
   );
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-1">
+    <Card className="gap-0 overflow-hidden py-0">
+      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
         {searchPredicate && (
           <div className="relative w-full max-w-xs">
             <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
             <Input
+              aria-label={searchPlaceholder}
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -411,7 +412,7 @@ export function DataTable<T>({
         })()}
       </CardContent>
 
-      <div className="flex items-center justify-between border-t px-4 py-2">
+      <div className="flex items-center justify-between border-t px-5 py-3">
         <span className="text-sm text-zinc-500">
           {totalItems === 0
             ? `0 ${entityNoun.many}`

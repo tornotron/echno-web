@@ -193,6 +193,7 @@ export function VendorBankingTab({ vendorId }: VendorBankingTabProps) {
                   <div className="flex items-center gap-1">
                     {canEdit && (
                       <Button
+                        aria-label="Edit"
                         size="sm"
                         variant="ghost"
                         onClick={() => openEdit(b)}
@@ -202,6 +203,7 @@ export function VendorBankingTab({ vendorId }: VendorBankingTabProps) {
                     )}
                     {canDelete && (
                       <Button
+                        aria-label="Delete"
                         size="sm"
                         variant="ghost"
                         className="text-red-500 hover:text-red-600"
@@ -230,6 +232,7 @@ export function VendorBankingTab({ vendorId }: VendorBankingTabProps) {
             <div className="col-span-2">
               <Label>Bank Name</Label>
               <Input
+                aria-label="Bank Name"
                 value={form.bankName ?? ''}
                 onChange={(e) =>
                   setForm((p) => ({
@@ -243,6 +246,7 @@ export function VendorBankingTab({ vendorId }: VendorBankingTabProps) {
             <div className="col-span-2">
               <Label>Account Holder Name</Label>
               <Input
+                aria-label="Account Holder Name"
                 value={form.accountHolderName ?? ''}
                 onChange={(e) =>
                   setForm((p) => ({
@@ -256,6 +260,7 @@ export function VendorBankingTab({ vendorId }: VendorBankingTabProps) {
             <div className="space-y-2">
               <Label>Account Number</Label>
               <Input
+                aria-label="Account Number"
                 value={form.accountNumber ?? ''}
                 onChange={(e) =>
                   setForm((p) => ({
@@ -269,6 +274,7 @@ export function VendorBankingTab({ vendorId }: VendorBankingTabProps) {
             <div className="space-y-2">
               <Label>IFSC Code</Label>
               <Input
+                aria-label="IFSC Code"
                 value={form.ifscCode ?? ''}
                 onChange={(e) =>
                   setForm((p) => ({
@@ -285,6 +291,7 @@ export function VendorBankingTab({ vendorId }: VendorBankingTabProps) {
                 <span className="text-xs text-zinc-400">(optional)</span>
               </Label>
               <Input
+                aria-label="Swift"
                 value={form.swift ?? ''}
                 onChange={(e) =>
                   setForm((p) => ({ ...p, swift: e.target.value || undefined }))

@@ -220,7 +220,7 @@ export function AssetForm(props: AssetFormProps) {
 
   return (
     <form id={ASSET_FORM_ID} onSubmit={handleSubmit(props.onSubmit)}>
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* Main — 2 cols */}
         <div className="space-y-6 md:col-span-2">
           {/* Basic Information */}
@@ -234,7 +234,7 @@ export function AssetForm(props: AssetFormProps) {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <TextField
                   className="md:col-span-2"
                   label="Asset Name"
@@ -319,7 +319,7 @@ export function AssetForm(props: AssetFormProps) {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <DateField
                   label="Purchase Date"
                   name="purchaseDate"
@@ -371,7 +371,7 @@ export function AssetForm(props: AssetFormProps) {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {isEdit && (
                   <TextField
                     label="Current Usage Hours"
@@ -441,7 +441,7 @@ export function AssetForm(props: AssetFormProps) {
               <CardDescription>Asset insurance details</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <TextField
                   label="Insurance Provider"
                   name="insuranceProvider"

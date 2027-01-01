@@ -54,7 +54,7 @@ export function DetailSummary({
         className="group"
         open={defaultOpen || undefined}
       >
-        <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 sm:px-6 [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
           <Info className="h-4 w-4 shrink-0 text-zinc-500" />
           <span className="shrink-0 font-semibold text-zinc-900 dark:text-zinc-100">
             {title}
@@ -73,7 +73,7 @@ export function DetailSummary({
           )}
           <ChevronDown className="ml-auto h-4 w-4 shrink-0 text-zinc-500 transition-transform group-open:rotate-180" />
         </summary>
-        <div className="border-t px-4 py-4 sm:px-6">{children}</div>
+        <div className="border-t px-5 py-3">{children}</div>
       </details>
     </Card>
   );

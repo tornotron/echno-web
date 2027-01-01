@@ -1,9 +1,9 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { routes } from '@/nav';
-import { Card } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { PageHeader, ActiveFilterChip } from '@/components/common';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
@@ -145,66 +145,36 @@ function IndentsPageContent() {
         }
       />
 
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Indents
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-                {stats.total}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <ClipboardList className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">all time</p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Pending</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-yellow-600 dark:text-yellow-400">
-                {stats.pending}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                <Clock className="size-4 text-yellow-600 dark:text-yellow-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              awaiting action
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Ordered</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-purple-600 dark:text-purple-400">
-                {stats.ordered}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950/30">
-                <Package className="size-4 text-purple-600 dark:text-purple-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              PO raised
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">On Site</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-green-600 dark:text-green-400">
-                {stats.onSite}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <TruckIcon className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              delivered
-            </p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Total Indents"
+          value={stats.total}
+          icon={ClipboardList}
+          tone="blue"
+          hint="all time"
+        />
+        <StatTile
+          label="Pending"
+          value={stats.pending}
+          icon={Clock}
+          tone="amber"
+          hint="awaiting action"
+        />
+        <StatTile
+          label="Ordered"
+          value={stats.ordered}
+          icon={Package}
+          tone="violet"
+          hint="PO raised"
+        />
+        <StatTile
+          label="On Site"
+          value={stats.onSite}
+          icon={TruckIcon}
+          tone="green"
+          hint="delivered"
+        />
+      </StatTileGrid>
 
       {chip && <ActiveFilterChip {...chip} />}
 

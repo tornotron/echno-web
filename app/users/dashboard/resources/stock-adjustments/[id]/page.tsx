@@ -246,7 +246,7 @@ function StockAdjustmentDetailPageContent({
       : undefined;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <PageHeader
         title={adjustment.adjustmentNumber}

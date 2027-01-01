@@ -712,7 +712,7 @@ export function LeaveApplyForm({
       />
 
       <form id={LEAVE_FORM_ID} onSubmit={handleSubmit}>
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
             <Card>
               <CardHeader>
@@ -779,7 +779,7 @@ export function LeaveApplyForm({
                   />
                 )}
 
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="startDate">
                       From Date <span className="text-destructive">*</span>
@@ -811,7 +811,7 @@ export function LeaveApplyForm({
                 </div>
 
                 {selectedPolicy?.allowHalfDay && formData.startDate && (
-                  <div className="grid gap-4 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {isSingleDay ? (
                       <div className="space-y-2">
                         <Label>Duration</Label>

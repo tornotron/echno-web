@@ -249,7 +249,7 @@ export function PayablesView() {
 
   if (isLoading) {
     return (
-      <Card className="p-4">
+      <Card className="p-5">
         <div className="space-y-3">
           {Array.from({ length: 5 }, (_, i) => (
             <Skeleton key={i} className="h-10 w-full" />
@@ -261,7 +261,7 @@ export function PayablesView() {
 
   if (isError) {
     return (
-      <Card className="p-6">
+      <Card className="p-5">
         <Empty>
           <EmptyHeader>
             <EmptyTitle>Payables could not be loaded</EmptyTitle>
@@ -291,7 +291,7 @@ export function PayablesView() {
       </div>
 
       {rows.length === 0 ? (
-        <Card className="p-6">
+        <Card className="p-5">
           <Empty>
             <EmptyHeader>
               <Wallet className="h-8 w-8 text-zinc-400" />

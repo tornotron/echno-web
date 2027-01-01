@@ -12,7 +12,7 @@ const badgeExtendedVariants = cva('', {
   variants: {
     variant: {
       brand:
-        'h-7 w-7 shrink-0 rounded border border-amber-200 bg-amber-50 p-0 text-[10px] font-black text-amber-600 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-500',
+        'h-7 w-7 shrink-0 rounded-sm border border-amber-200 bg-amber-50 p-0 text-[10px] font-black text-amber-600 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-500',
       amber:
         'border border-amber-300/60 bg-amber-50 text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/8 dark:text-amber-500',
     },

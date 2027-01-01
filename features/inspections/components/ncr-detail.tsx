@@ -237,7 +237,7 @@ export function NcrDetail({ ncrId }: { ncrId: string }) {
           </DetailFieldGrid>
         </DetailSummary>
 
-        <StatTileGrid className="lg:grid-cols-3 xl:grid-cols-3">
+        <StatTileGrid>
           {daysLeft !== undefined && (
             <StatTile
               label={daysLeft < 0 ? 'Days Overdue' : 'Days to Target'}
@@ -269,7 +269,7 @@ export function NcrDetail({ ncrId }: { ncrId: string }) {
         </section>
 
         {/* ── Source inspection ───────────────────────────────────────────── */}
-        <Card variant="panel" className="p-3">
+        <Card variant="panel" className="p-5">
           <GatedLink
             config={INSPECTION_READ_ACCESS}
             href={routes.inspections.detail(ncr.inspectionId).href}
@@ -421,7 +421,7 @@ function NcrActions({ ncr }: { ncr: Ncr }) {
   };
 
   return (
-    <Card className="gap-3 p-4">
+    <Card className="gap-3 p-5">
       <h3 className="text-sm font-semibold">Actions</h3>
 
       <div className="flex flex-wrap gap-2">

@@ -123,7 +123,7 @@ export function CostCategoriesView() {
       </div>
 
       {isLoading && (
-        <Card className="p-6">
+        <Card className="p-5">
           <div className="space-y-3">
             <Skeleton className="h-8 w-full" />
             <Skeleton className="h-8 w-full" />
@@ -133,7 +133,7 @@ export function CostCategoriesView() {
       )}
 
       {isError && (
-        <Card className="p-6">
+        <Card className="p-5">
           <p className="text-destructive text-sm">
             Failed to load cost categories. Please try again.
           </p>
@@ -141,7 +141,7 @@ export function CostCategoriesView() {
       )}
 
       {isEmpty && (
-        <Card className="flex flex-col items-center justify-center gap-3 p-10 text-center">
+        <Card className="flex flex-col items-center justify-center gap-3 p-5 text-center">
           <Tags className="text-muted-foreground h-10 w-10" />
           <div>
             <p className="font-medium">No cost categories yet</p>

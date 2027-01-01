@@ -162,7 +162,7 @@ function ComplianceBody({
   if (isError) {
     return (
       <Card>
-        <CardContent className="py-12 text-center">
+        <CardContent className="py-8 text-center">
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             Could not load compliances. Please try again.
           </p>
@@ -194,7 +194,7 @@ function ComplianceBody({
 
   return (
     <Card>
-      <CardContent className="py-12 text-center">
+      <CardContent className="py-8 text-center">
         <ShieldCheck className="mx-auto mb-4 h-12 w-12 text-zinc-400" />
         <h3 className="mb-2 text-lg font-medium text-zinc-900 dark:text-zinc-100">
           No compliance analysis yet

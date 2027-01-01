@@ -416,7 +416,7 @@ export function OrganizationForm({
                 id="isActive"
                 checked={formData.isActive}
                 onChange={(e) => handleChange('isActive', e.target.checked)}
-                className="text-primary focus:ring-primary h-4 w-4 rounded border-zinc-300"
+                className="text-primary focus:ring-primary h-4 w-4 rounded-sm border-zinc-300"
               />
               <Label htmlFor="isActive" className="cursor-pointer">
                 Active Organization

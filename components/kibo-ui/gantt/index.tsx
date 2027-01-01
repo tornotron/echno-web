@@ -614,7 +614,7 @@ export const GanttAddFeatureHelper: FC<GanttAddFeatureHelperProps> = ({
       }}
     >
       <button
-        className="flex h-full w-full items-center justify-center rounded-md border border-dashed p-2"
+        className="flex h-full w-full items-center justify-center rounded-lg border border-dashed p-2"
         onClick={handleClick}
         type="button"
       >
@@ -773,7 +773,7 @@ export const GanttFeatureDragHelper: FC<GanttFeatureDragHelperProps> = ({
   return (
     <div
       className={cn(
-        'group absolute top-1/2 z-[3] h-full w-6 -translate-y-1/2 !cursor-col-resize rounded-md outline-none',
+        'group absolute top-1/2 z-[3] h-full w-6 -translate-y-1/2 !cursor-col-resize rounded-lg outline-none',
         direction === 'left' ? '-left-2.5' : '-right-2.5'
       )}
       ref={setNodeRef}
@@ -821,7 +821,7 @@ export const GanttFeatureItemCard: FC<GanttFeatureItemCardProps> = ({
   useEffect(() => setDragging(isPressed), [isPressed, setDragging]);
 
   return (
-    <Card className="bg-background h-full w-full rounded-md p-2 text-xs shadow-sm">
+    <Card className="bg-background h-full w-full rounded-lg p-2 text-xs shadow-sm">
       <div
         className={cn(
           'flex h-full w-full items-center justify-between gap-2 text-left',
@@ -1197,7 +1197,7 @@ export const GanttMarker: FC<
         <ContextMenuTrigger asChild>
           <div
             className={cn(
-              'group bg-card text-foreground pointer-events-auto sticky top-0 flex flex-col flex-nowrap items-center justify-center rounded-b-md px-2 py-1 text-xs whitespace-nowrap select-auto',
+              'group bg-card text-foreground pointer-events-auto sticky top-0 flex flex-col flex-nowrap items-center justify-center rounded-b-lg px-2 py-1 text-xs whitespace-nowrap select-auto',
               className
             )}
           >
@@ -1519,7 +1519,7 @@ export const GanttToday: FC<GanttTodayProps> = ({ className }) => {
     >
       <div
         className={cn(
-          'group bg-card text-foreground pointer-events-auto sticky top-0 flex flex-col flex-nowrap items-center justify-center rounded-b-md px-2 py-1 text-xs whitespace-nowrap select-auto',
+          'group bg-card text-foreground pointer-events-auto sticky top-0 flex flex-col flex-nowrap items-center justify-center rounded-b-lg px-2 py-1 text-xs whitespace-nowrap select-auto',
           className
         )}
       >

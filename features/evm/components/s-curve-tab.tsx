@@ -188,7 +188,7 @@ export function SCurveTab({ project }: SCurveTabProps) {
           },
         ].map((k) => (
           <Card key={k.label}>
-            <CardContent className="pt-3 pb-3">
+            <CardContent>
               <p className="text-xs text-zinc-500">{k.label}</p>
               <p
                 className={`text-xl font-bold ${k.color === 'blue' ? 'text-blue-600 dark:text-blue-400' : k.color === 'green' ? 'text-green-600 dark:text-green-400' : 'text-zinc-900 dark:text-zinc-100'}`}
@@ -231,29 +231,53 @@ export function SCurveTab({ project }: SCurveTabProps) {
               >
                 <defs>
                   <linearGradient id="gPlanned" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
+                    <stop
+                      offset="5%"
+                      stopColor="var(--chart-1)"
+                      stopOpacity={0.15}
+                    />
+                    <stop
+                      offset="95%"
+                      stopColor="var(--chart-1)"
+                      stopOpacity={0}
+                    />
                   </linearGradient>
                   <linearGradient id="gActual" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#22C55E" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#22C55E" stopOpacity={0} />
+                    <stop
+                      offset="5%"
+                      stopColor="var(--chart-positive)"
+                      stopOpacity={0.2}
+                    />
+                    <stop
+                      offset="95%"
+                      stopColor="var(--chart-positive)"
+                      stopOpacity={0}
+                    />
                   </linearGradient>
                   <linearGradient id="gForecast" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.1} />
-                    <stop offset="95%" stopColor="#F59E0B" stopOpacity={0} />
+                    <stop
+                      offset="5%"
+                      stopColor="var(--chart-caution)"
+                      stopOpacity={0.1}
+                    />
+                    <stop
+                      offset="95%"
+                      stopColor="var(--chart-caution)"
+                      stopOpacity={0}
+                    />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                 <XAxis
                   dataKey="date"
                   tick={{ fontSize: 11 }}
-                  stroke="#94A3B8"
+                  stroke="var(--chart-neutral)"
                 />
                 <YAxis
                   domain={[0, 100]}
                   tickFormatter={(v) => `${v}%`}
                   tick={{ fontSize: 11 }}
-                  stroke="#94A3B8"
+                  stroke="var(--chart-neutral)"
                 />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend
@@ -268,19 +292,19 @@ export function SCurveTab({ project }: SCurveTabProps) {
                 />
                 <ReferenceLine
                   x={todayLabel}
-                  stroke="#F43F5E"
+                  stroke="var(--chart-negative)"
                   strokeDasharray="4 3"
                   label={{
                     value: 'Today',
                     position: 'insideTopRight',
                     fontSize: 10,
-                    fill: '#F43F5E',
+                    fill: 'var(--chart-negative)',
                   }}
                 />
                 <Area
                   type="monotone"
                   dataKey="planned"
-                  stroke="#3B82F6"
+                  stroke="var(--chart-1)"
                   strokeWidth={2}
                   fill="url(#gPlanned)"
                   connectNulls
@@ -289,7 +313,7 @@ export function SCurveTab({ project }: SCurveTabProps) {
                 <Area
                   type="monotone"
                   dataKey="actual"
-                  stroke="#22C55E"
+                  stroke="var(--chart-positive)"
                   strokeWidth={2.5}
                   fill="url(#gActual)"
                   connectNulls
@@ -298,7 +322,7 @@ export function SCurveTab({ project }: SCurveTabProps) {
                 <Area
                   type="monotone"
                   dataKey="forecast"
-                  stroke="#F59E0B"
+                  stroke="var(--chart-caution)"
                   strokeWidth={1.5}
                   strokeDasharray="5 4"
                   fill="url(#gForecast)"

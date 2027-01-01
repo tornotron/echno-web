@@ -4,7 +4,7 @@ export {
   OrganizationForm,
   ORGANIZATION_FORM_ID,
 } from './components/organization-form';
-export { OrganizationSelector } from './components/organization-selector';
+export { OrganizationSelector } from '@/components/common/organization-selector';
 export {
   RemoveOrgLogoDialog,
   SaveOrganizationDialog,

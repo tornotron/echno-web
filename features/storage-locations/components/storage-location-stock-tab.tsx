@@ -1,5 +1,7 @@
 'use client';
 
+import { FolderKanban } from 'lucide-react';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/nav';
@@ -153,73 +155,40 @@ export function StorageLocationStockTab({
   return (
     <>
       {/* Summary strip */}
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Stock
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {locationStock.totalStock.toLocaleString()}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                <Package className="size-4 text-zinc-600 dark:text-zinc-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              units stored
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Value
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-                ₹{(locationStock.totalStockValue / 1000).toFixed(1)}K
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <BarChart3 className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              stock value
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Materials
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-green-600 dark:text-green-400">
-                {locationStock.materialStock.length}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <Layers className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              distinct materials
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Project</p>
-            <div className="flex items-center justify-between">
-              <p className="truncate text-sm font-bold tracking-tight text-orange-600 dark:text-orange-400">
-                {locationProjectName ?? '—'}
-              </p>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              associated project
-            </p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Total Stock"
+          value={locationStock.totalStock.toLocaleString()}
+          icon={Package}
+          hint="units stored"
+        />
+        <StatTile
+          label="Total Value"
+          value={`₹${(locationStock.totalStockValue / 1000).toFixed(1)}K`}
+          icon={BarChart3}
+          tone="blue"
+          hint="stock value"
+        />
+        <StatTile
+          label="Materials"
+          value={locationStock.materialStock.length}
+          icon={Layers}
+          tone="green"
+          hint="distinct materials"
+        />
+        <StatTile
+          label="Project"
+          value={
+            <span className="text-base">{locationProjectName ?? '—'}</span>
+          }
+          icon={FolderKanban}
+          hint="associated project"
+        />
+      </StatTileGrid>
 
       {/* Table */}
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-1">
+      <Card className="gap-0 overflow-hidden py-0">
+        <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
           <div className="relative w-full max-w-xs">
             <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
             <Input
@@ -229,6 +198,7 @@ export function StorageLocationStockTab({
                 setPage(1);
               }}
               placeholder="Search materials…"
+              aria-label="Search materials"
               className="h-8 pl-8 text-sm"
             />
           </div>
@@ -356,7 +326,7 @@ export function StorageLocationStockTab({
                 </TableBody>
               </Table>
             </CardContent>
-            <div className="flex items-center justify-between border-t px-4 py-2">
+            <div className="flex items-center justify-between border-t px-5 py-3">
               <span className="text-sm text-zinc-500">
                 {filteredMaterials.length === 0 ? 0 : startIndex + 1}–{endIndex}{' '}
                 of {filteredMaterials.length} material
@@ -370,7 +340,7 @@ export function StorageLocationStockTab({
             </div>
           </>
         ) : (
-          <CardContent>
+          <CardContent className="py-5">
             <Empty variant="default">
               <EmptyMedia variant="icon">
                 <Package className="size-6" />

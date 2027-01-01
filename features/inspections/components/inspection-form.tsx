@@ -436,7 +436,7 @@ export function InspectionForm(props: InspectionFormProps) {
                       setField('result', v as InspectionResult)
                     }
                   >
-                    <SelectTrigger id="result">
+                    <SelectTrigger id="result" className="w-full">
                       <SelectValue placeholder="Select result" />
                     </SelectTrigger>
                     <SelectContent>
@@ -468,7 +468,7 @@ export function InspectionForm(props: InspectionFormProps) {
                 <>
                   <div
                     id="project"
-                    className="bg-muted/50 text-muted-foreground flex h-9 items-center rounded-md border px-3 text-sm"
+                    className="bg-muted/50 text-muted-foreground flex h-9 items-center rounded-lg border px-3 text-sm"
                   >
                     {isLoadingProjects
                       ? 'Loading…'
@@ -609,7 +609,7 @@ export function InspectionForm(props: InspectionFormProps) {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="scheduledDate">
                   Scheduled Date <span className="text-red-600">*</span>
@@ -693,7 +693,7 @@ export function InspectionForm(props: InspectionFormProps) {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="weatherConditions">
                     Weather Conditions (Optional)

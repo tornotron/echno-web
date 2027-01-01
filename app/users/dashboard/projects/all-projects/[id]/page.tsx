@@ -1,5 +1,7 @@
 'use client';
 
+import { BreakdownCard } from '@/components/shared/breakdown-card';
+import { ProjectHero } from '@/features/projects/components/project-hero';
 import {
   isOpenTaskWithStatus,
   isTaskComplete,
@@ -14,7 +16,6 @@ import {
 } from '@tornotron/echno-core/project/hooks';
 import { useTasksByProject } from '@tornotron/echno-core/task/hooks';
 import { useIssuesByProject } from '@tornotron/echno-core/issue/hooks';
-import { cn } from '@/lib/utils/index';
 import {
   Card,
   CardContent,
@@ -40,7 +41,6 @@ import {
   UserPlus,
   ListTodo,
   AlertCircle,
-  Activity,
   ClipboardCheck,
   Paperclip,
   Download,
@@ -58,10 +58,8 @@ import {
   ShieldCheck,
   Wallet,
   Clock,
-  CheckCircle,
   Building2,
   Calendar,
-  CalendarClock,
   MessageSquareWarning,
 } from 'lucide-react';
 import {
@@ -309,13 +307,6 @@ export default function ProjectDashboardPage() {
     );
   }
 
-  const progress = Math.round(project.progress);
-  const daysRemaining = project.endDate
-    ? Math.ceil(
-        (new Date(project.endDate).getTime() - now.getTime()) / 86_400_000
-      )
-    : null;
-
   const startLabel = project.startDate
     ? format(project.startDate, 'MMM dd, yyyy')
     : undefined;
@@ -477,6 +468,8 @@ export default function ProjectDashboardPage() {
 
         {/* ── Overview ─────────────────────────────────────────────────────── */}
         <TabsContent value="overview" className="mt-6 space-y-4 sm:space-y-6">
+          <ProjectHero project={project} now={now} />
+
           <DetailSummary
             title="Project details"
             data-testid="project-details"
@@ -515,44 +508,7 @@ export default function ProjectDashboardPage() {
             </DetailFieldGrid>
           </DetailSummary>
 
-          <StatTileGrid className="xl:grid-cols-4">
-            {project.status !== ProjectStatus.upcoming && (
-              <>
-                <StatTile
-                  label="Overall Progress"
-                  icon={Activity}
-                  value={`${progress}%`}
-                  tone={progress === 100 ? 'violet' : 'green'}
-                  hint={
-                    <div className="mt-1 h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800">
-                      <div
-                        className={cn(
-                          'h-1.5 rounded-full',
-                          progress === 100 ? 'bg-purple-600' : 'bg-green-600'
-                        )}
-                        style={{ width: `${progress}%` }}
-                      />
-                    </div>
-                  }
-                />
-                <StatTile
-                  label="Days Remaining"
-                  icon={CalendarClock}
-                  value={
-                    daysRemaining === null
-                      ? 'Not set'
-                      : daysRemaining > 0
-                        ? `${daysRemaining} days`
-                        : 'Overdue'
-                  }
-                  tone={
-                    daysRemaining !== null && daysRemaining < 30
-                      ? 'red'
-                      : 'neutral'
-                  }
-                />
-              </>
-            )}
+          <StatTileGrid>
             <StatTile
               label="Team Members"
               icon={Users}
@@ -567,218 +523,65 @@ export default function ProjectDashboardPage() {
             />
           </StatTileGrid>
 
-          {/* Task & Issue Stats */}
-          <div className="grid gap-4 lg:grid-cols-2">
-            {/* Tasks */}
-            <Card className="gap-0 p-6">
-              <div className="mb-4 flex items-center justify-between">
-                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                  Tasks
-                </p>
-                <Link
-                  href={
-                    routes.projects.allProjects.detail(project.id).tasks.href
-                  }
-                  className="text-primary text-xs hover:underline"
-                >
-                  View all
-                </Link>
-              </div>
-              <div className="sm:divide-border grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-                {(
-                  [
-                    {
-                      label: 'Total',
-                      count: taskStats.total,
-                      valueClass: 'text-zinc-900 dark:text-zinc-100',
-                      icon: ListTodo,
-                      iconBg: 'bg-blue-50 dark:bg-blue-950/30',
-                      iconClass: 'text-blue-600 dark:text-blue-400',
-                      description: 'in project',
-                    },
-                    {
-                      label: 'Upcoming',
-                      count: taskStats.upcoming,
-                      valueClass: 'text-zinc-500 dark:text-zinc-400',
-                      icon: Clock,
-                      iconBg: 'bg-zinc-100 dark:bg-zinc-800',
-                      iconClass: 'text-zinc-500 dark:text-zinc-400',
-                      description: 'not started',
-                    },
-                    {
-                      label: 'On Going',
-                      count: taskStats.onGoing,
-                      valueClass: 'text-blue-600 dark:text-blue-400',
-                      icon: Activity,
-                      iconBg: 'bg-blue-50 dark:bg-blue-950/30',
-                      iconClass: 'text-blue-600 dark:text-blue-400',
-                      description: 'in progress',
-                    },
-                    {
-                      label: 'Completed',
-                      count: taskStats.completed,
-                      valueClass: 'text-emerald-600 dark:text-emerald-400',
-                      icon: CheckCircle,
-                      iconBg: 'bg-emerald-50 dark:bg-emerald-950/30',
-                      iconClass: 'text-emerald-600 dark:text-emerald-400',
-                      description: 'done',
-                    },
-                  ] as const
-                ).map(
-                  (
-                    {
-                      label,
-                      count,
-                      valueClass,
-                      icon: Icon,
-                      iconBg,
-                      iconClass,
-                      description,
-                    },
-                    i
-                  ) => {
-                    let padClass = 'sm:px-6';
-                    if (i === 0) padClass = 'sm:pr-6';
-                    else if (i === 3) padClass = 'sm:pl-6';
-                    return (
-                      <div
-                        key={label}
-                        className={cn(
-                          'flex flex-col gap-1 rounded-lg p-3 sm:rounded-none',
-                          padClass
-                        )}
-                      >
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                          {label}
-                        </p>
-                        <div className="flex items-center justify-between">
-                          <p
-                            className={`text-2xl font-bold tracking-tight ${valueClass}`}
-                          >
-                            {count}
-                          </p>
-                          <div
-                            className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${iconBg}`}
-                          >
-                            <Icon className={`size-4 ${iconClass}`} />
-                          </div>
-                        </div>
-                        <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                          {description}
-                        </p>
-                      </div>
-                    );
-                  }
-                )}
-              </div>
-            </Card>
-
-            {/* Issues */}
-            <Card className="gap-0 p-6">
-              <div className="mb-4 flex items-center justify-between">
-                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                  Issues
-                </p>
-                <Link
-                  href={
-                    routes.projects.allProjects.detail(project.id).issues.href
-                  }
-                  className="text-primary text-xs hover:underline"
-                >
-                  View all
-                </Link>
-              </div>
-              <div className="sm:divide-border grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-                {(
-                  [
-                    {
-                      label: 'Total',
-                      count: issueStats.total,
-                      valueClass: 'text-zinc-900 dark:text-zinc-100',
-                      icon: FileText,
-                      iconBg: 'bg-blue-50 dark:bg-blue-950/30',
-                      iconClass: 'text-blue-600 dark:text-blue-400',
-                      description: 'in project',
-                    },
-                    {
-                      label: 'Open',
-                      count: issueStats.open,
-                      valueClass: 'text-red-600 dark:text-red-400',
-                      icon: AlertCircle,
-                      iconBg: 'bg-red-50 dark:bg-red-950/30',
-                      iconClass: 'text-red-600 dark:text-red-400',
-                      description: 'need attention',
-                    },
-                    {
-                      label: 'In Progress',
-                      count: issueStats.inProgress,
-                      valueClass: 'text-blue-600 dark:text-blue-400',
-                      icon: Activity,
-                      iconBg: 'bg-blue-50 dark:bg-blue-950/30',
-                      iconClass: 'text-blue-600 dark:text-blue-400',
-                      description: 'being worked on',
-                    },
-                    {
-                      label: 'Resolved',
-                      count: issueStats.resolved,
-                      valueClass: 'text-emerald-600 dark:text-emerald-400',
-                      icon: CheckCircle,
-                      iconBg: 'bg-emerald-50 dark:bg-emerald-950/30',
-                      iconClass: 'text-emerald-600 dark:text-emerald-400',
-                      description: 'closed out',
-                    },
-                  ] as const
-                ).map(
-                  (
-                    {
-                      label,
-                      count,
-                      valueClass,
-                      icon: Icon,
-                      iconBg,
-                      iconClass,
-                      description,
-                    },
-                    i
-                  ) => {
-                    let padClass = 'sm:px-6';
-                    if (i === 0) padClass = 'sm:pr-6';
-                    else if (i === 3) padClass = 'sm:pl-6';
-                    return (
-                      <div
-                        key={label}
-                        className={cn(
-                          'flex flex-col gap-1 rounded-lg p-3 sm:rounded-none',
-                          padClass
-                        )}
-                      >
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                          {label}
-                        </p>
-                        <div className="flex items-center justify-between">
-                          <p
-                            className={`text-2xl font-bold tracking-tight ${valueClass}`}
-                          >
-                            {count}
-                          </p>
-                          <div
-                            className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${iconBg}`}
-                          >
-                            <Icon className={`size-4 ${iconClass}`} />
-                          </div>
-                        </div>
-                        <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                          {description}
-                        </p>
-                      </div>
-                    );
-                  }
-                )}
-              </div>
-            </Card>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <BreakdownCard
+              title="Tasks"
+              total={taskStats.total}
+              unit="in this project"
+              href={routes.projects.allProjects.detail(project.id).tasks.href}
+              parts={[
+                {
+                  label: 'Completed',
+                  count: taskStats.completed,
+                  color: 'var(--chart-positive)',
+                },
+                {
+                  label: 'On going',
+                  count: taskStats.onGoing,
+                  color: 'var(--chart-1)',
+                },
+                {
+                  label: 'Upcoming',
+                  count: taskStats.upcoming,
+                  color: 'var(--chart-neutral-soft)',
+                },
+              ]}
+            />
+            <BreakdownCard
+              title="Issues"
+              total={issueStats.total}
+              unit="in this project"
+              href={routes.projects.allProjects.detail(project.id).issues.href}
+              parts={[
+                {
+                  label: 'Open',
+                  count: issueStats.open,
+                  color: 'var(--chart-negative)',
+                },
+                {
+                  label: 'In progress',
+                  count: issueStats.inProgress,
+                  color: 'var(--chart-1)',
+                },
+                {
+                  label: 'Resolved',
+                  count: issueStats.resolved,
+                  color: 'var(--chart-positive)',
+                },
+                {
+                  label: 'Other',
+                  count:
+                    issueStats.total -
+                    issueStats.open -
+                    issueStats.inProgress -
+                    issueStats.resolved,
+                  color: 'var(--chart-neutral-soft)',
+                },
+              ]}
+            />
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             {/* Main content */}
             <div className="space-y-6 lg:col-span-2">
               {/* Team Members */}

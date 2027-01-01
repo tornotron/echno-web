@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enum-label';
 import { routes } from '@/nav';
 import { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -272,7 +273,10 @@ export default function ReceiptDetailPage({ params }: ReceiptDetailPageProps) {
             label: 'Date',
             value: format(receipt.receiptDate, 'dd MMM yyyy'),
           },
-          { label: 'Method', value: receipt.paymentMethod },
+          {
+            label: 'Method',
+            value: receipt.paymentMethod && enumLabel(receipt.paymentMethod),
+          },
           { label: 'Reference', value: receipt.referenceNumber },
         ]}
       >
@@ -286,7 +290,7 @@ export default function ReceiptDetailPage({ params }: ReceiptDetailPageProps) {
             </DetailField>
           )}
           <DetailField label="Payment Method" icon={CreditCard}>
-            {receipt.paymentMethod}
+            {receipt.paymentMethod && enumLabel(receipt.paymentMethod)}
           </DetailField>
           {receipt.transactionId && (
             <DetailField label="Transaction ID" icon={Hash}>
@@ -381,7 +385,7 @@ export default function ReceiptDetailPage({ params }: ReceiptDetailPageProps) {
         )}
       </StatTileGrid>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         {receipt.attachments && receipt.attachments.length > 0 && (
           <Card id="receipt-attachments" className="scroll-mt-20 lg:col-span-2">
             <CardHeader>
@@ -400,7 +404,11 @@ export default function ReceiptDetailPage({ params }: ReceiptDetailPageProps) {
                         {attachment.split('/').pop()}
                       </span>
                     </div>
-                    <Button variant="ghost" size="sm">
+                    <Button
+                      aria-label="Download attachment"
+                      variant="ghost"
+                      size="sm"
+                    >
                       <Download className="h-4 w-4" />
                     </Button>
                   </div>

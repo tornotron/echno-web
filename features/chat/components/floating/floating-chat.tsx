@@ -166,7 +166,7 @@ export function FloatingChat() {
       {isOpen && (
         <div
           ref={panelElementRef}
-          className="border-border/80 bg-background animate-in fade-in-0 slide-in-from-bottom-4 fixed z-50 flex flex-col overflow-hidden rounded-xl border text-[10px] shadow-[0_8px_40px_rgba(0,0,0,0.25)] ring-1 ring-black/10 duration-200 dark:ring-white/10"
+          className="border-border/80 bg-background animate-in fade-in-0 slide-in-from-bottom-4 fixed z-50 flex flex-col overflow-hidden rounded-xl border text-xs shadow-[0_8px_40px_rgba(0,0,0,0.25)] ring-1 ring-black/10 duration-200 dark:ring-white/10"
           style={{
             width: PANEL_W,
             height: PANEL_H,
@@ -182,7 +182,7 @@ export function FloatingChat() {
             <div className="pointer-events-none flex items-center gap-1 select-none">
               <GripVertical className="h-3 w-3 text-zinc-500" />
               <MessagesSquare className="text-primary-foreground h-3 w-3" />
-              <span className="text-[10px] font-semibold tracking-tight text-white">
+              <span className="text-xs font-semibold tracking-tight text-white">
                 Chat
               </span>
             </div>
@@ -206,12 +206,13 @@ export function FloatingChat() {
                     </Link>
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="left" className="text-[9px]">
+                <TooltipContent side="left" className="text-xs">
                   Open full chat
                 </TooltipContent>
               </Tooltip>
 
               <Button
+                aria-label="Close chat"
                 variant="ghost"
                 size="icon"
                 className="h-6 w-6 text-zinc-400 hover:bg-zinc-700 hover:text-white"
@@ -270,7 +271,7 @@ export function FloatingChat() {
               )}
             </button>
           </TooltipTrigger>
-          <TooltipContent side="left" className="text-[10px]">
+          <TooltipContent side="left" className="text-xs">
             {isOpen ? 'Close chat' : 'Open chat'}
           </TooltipContent>
         </Tooltip>

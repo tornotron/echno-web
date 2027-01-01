@@ -565,7 +565,7 @@ export function StockAdjustmentForm({
       onSubmit={handleSubmit}
       className="mx-auto max-w-7xl"
     >
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Main Content */}
         <div className="space-y-6 lg:col-span-2">
           {/* Basic Information */}
@@ -617,7 +617,7 @@ export function StockAdjustmentForm({
                     value={form.adjustmentType}
                     onValueChange={(v) => setField('adjustmentType', v)}
                   >
-                    <SelectTrigger id="adjustmentType">
+                    <SelectTrigger id="adjustmentType" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -800,6 +800,7 @@ export function StockAdjustmentForm({
                       </h4>
                       {items.length > 1 && (
                         <Button
+                          aria-label="Remove item"
                           type="button"
                           variant="ghost"
                           size="sm"
@@ -855,6 +856,7 @@ export function StockAdjustmentForm({
                           <span className="text-red-500">*</span>
                         </Label>
                         <Input
+                          aria-label="Description"
                           value={item.description}
                           onChange={(e) =>
                             updateItem(item.id, 'description', e.target.value)
@@ -892,6 +894,7 @@ export function StockAdjustmentForm({
                       <div className="space-y-2">
                         <Label>Counted Stock</Label>
                         <Input
+                          aria-label="Counted Stock"
                           type="number"
                           value={item.countedStock || ''}
                           onChange={(e) =>
@@ -928,6 +931,7 @@ export function StockAdjustmentForm({
                       <div className="space-y-2">
                         <Label>Unit Cost (₹)</Label>
                         <Input
+                          aria-label="Unit Cost (₹)"
                           type="number"
                           value={item.unitCost || ''}
                           onChange={(e) =>
@@ -948,6 +952,7 @@ export function StockAdjustmentForm({
                           <span className="text-red-500">*</span>
                         </Label>
                         <Textarea
+                          aria-label="Reason"
                           value={item.reason}
                           onChange={(e) =>
                             updateItem(item.id, 'reason', e.target.value)

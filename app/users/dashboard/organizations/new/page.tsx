@@ -67,14 +67,14 @@ export default function NewOrganizationPage() {
       <div className="flex h-screen items-center justify-center">
         <div className="text-center">
           <p className="text-red-500">User not found</p>
-          <p className="text-sm text-zinc-600">Please log in again</p>
+          <p className="text-muted-foreground text-sm">Please log in again</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto max-w-3xl space-y-4 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         sticky
         title="New Organization"

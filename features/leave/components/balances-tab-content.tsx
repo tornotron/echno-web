@@ -88,7 +88,7 @@ export function BalancesTabContent({
   if (isLoading) {
     return (
       <Card className="gap-0 py-0">
-        <CardContent className="flex items-center justify-center py-12">
+        <CardContent className="flex items-center justify-center py-8">
           <Loader2 className="text-muted-foreground h-8 w-8 animate-spin" />
         </CardContent>
       </Card>
@@ -96,14 +96,15 @@ export function BalancesTabContent({
   }
 
   return (
-    <Card className="gap-0 py-0">
-      <CardHeader className="flex flex-row items-center gap-3 border-b px-4 py-1">
+    <Card className="gap-0 overflow-hidden py-0">
+      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by leave type..."
+            aria-label="Search by leave type"
             className="h-8 pl-8 text-sm"
           />
         </div>

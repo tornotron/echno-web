@@ -23,8 +23,8 @@ export function RecentStockMovements({
     .slice(0, 5);
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between border-b px-4 py-3">
+    <Card className="gap-0 overflow-hidden py-0">
+      <CardHeader className="flex flex-row items-center justify-between border-b py-3">
         <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           Recent Stock Movements
         </p>

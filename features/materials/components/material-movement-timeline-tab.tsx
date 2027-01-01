@@ -184,8 +184,8 @@ export function MaterialMovementTimelineTab({
   }
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-3">
+    <Card className="gap-0 overflow-hidden py-0">
+      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
         <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           <History className="h-4 w-4" />
           Movement History
@@ -196,6 +196,7 @@ export function MaterialMovementTimelineTab({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by reference, location or project…"
+            aria-label="Search by reference, location or project"
             className="h-8 pl-8 text-sm"
           />
         </div>
@@ -260,7 +261,7 @@ export function MaterialMovementTimelineTab({
         {/* Stays visible under an empty filter result: the next page may hold
             the movements the filter is looking for. */}
         {remaining > 0 && (
-          <div className="flex justify-center border-t px-4 py-3">
+          <div className="flex justify-center border-t px-5 py-3">
             <Button
               variant="outline"
               size="sm"

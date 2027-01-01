@@ -12,7 +12,7 @@ import { routes } from '@/nav';
 
 export default function CompanyProfilePage() {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Company profile"
         description="What the Tender Compliance Matrix compares a tender's qualification requirements against: turnover, similar projects, years in business, equipment and personnel, with the files that prove them."

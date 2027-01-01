@@ -47,7 +47,7 @@ function MemberRow({
     <div className="flex items-center gap-2">
       <Avatar className="size-6">
         {item.avatar && <AvatarImage src={item.avatar} alt={item.name} />}
-        <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
+        <AvatarFallback className="text-xs">{initials}</AvatarFallback>
       </Avatar>
       <span className={`truncate text-sm ${isActive ? 'font-medium' : ''}`}>
         {item.name}
@@ -93,7 +93,7 @@ function TaskRow({
       <span className={`truncate text-sm ${isActive ? 'font-medium' : ''}`}>
         {item.title}
       </span>
-      <Badge variant="outline" className="ml-auto px-1.5 py-0 text-[10px]">
+      <Badge variant="outline" className="ml-auto px-1.5 py-0 text-xs">
         #{item.id}
       </Badge>
     </div>
@@ -113,7 +113,7 @@ function IssueRow({
       <span className={`truncate text-sm ${isActive ? 'font-medium' : ''}`}>
         {item.title}
       </span>
-      <Badge variant="outline" className="ml-auto px-1.5 py-0 text-[10px]">
+      <Badge variant="outline" className="ml-auto px-1.5 py-0 text-xs">
         #{item.id}
       </Badge>
     </div>
@@ -175,7 +175,7 @@ export function ChatMentionPopup({
               }
             >
               {mode === 'all' && items[idx - 1]?.kind !== item.kind && (
-                <div className="text-muted-foreground px-3 pt-2 pb-1 text-[10px] font-medium uppercase">
+                <div className="text-muted-foreground px-3 pt-2 pb-1 text-xs font-medium uppercase">
                   {GROUP_LABEL[item.kind]}
                 </div>
               )}
@@ -213,12 +213,12 @@ export function ChatMentionPopup({
       </div>
 
       {/* Footer hint */}
-      <div className="text-muted-foreground/60 border-t px-3 py-1.5 text-[10px]">
-        <kbd className="bg-muted rounded border px-1 font-mono">↑↓</kbd>{' '}
+      <div className="text-muted-foreground/60 border-t px-3 py-1.5 text-xs">
+        <kbd className="bg-muted rounded-sm border px-1 font-mono">↑↓</kbd>{' '}
         navigate ·{' '}
-        <kbd className="bg-muted rounded border px-1 font-mono">Enter</kbd>{' '}
+        <kbd className="bg-muted rounded-sm border px-1 font-mono">Enter</kbd>{' '}
         select ·{' '}
-        <kbd className="bg-muted rounded border px-1 font-mono">Esc</kbd>{' '}
+        <kbd className="bg-muted rounded-sm border px-1 font-mono">Esc</kbd>{' '}
         dismiss
       </div>
     </div>

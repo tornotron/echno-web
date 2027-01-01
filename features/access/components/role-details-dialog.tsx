@@ -82,7 +82,7 @@ function RoleDetailsForm({
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
-      <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[2fr_1fr]">
         <div className="space-y-1">
           <Label htmlFor="role-name" className="text-xs text-zinc-500">
             Role name

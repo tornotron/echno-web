@@ -240,6 +240,7 @@ function RiskFormDialog({
           <div className="space-y-2">
             <Label>Title *</Label>
             <Input
+              aria-label="Title"
               value={form.title}
               onChange={(e) => set('title', e.target.value)}
               placeholder="Brief risk title"
@@ -248,6 +249,7 @@ function RiskFormDialog({
           <div className="space-y-2">
             <Label>Description</Label>
             <Textarea
+              aria-label="Description"
               value={form.description}
               onChange={(e) => set('description', e.target.value)}
               placeholder="Describe the risk in detail"
@@ -324,6 +326,7 @@ function RiskFormDialog({
           <div className="space-y-2">
             <Label>Risk Owner</Label>
             <Input
+              aria-label="Risk Owner"
               value={form.owner}
               onChange={(e) => set('owner', e.target.value)}
               placeholder="Name of responsible person"
@@ -474,6 +477,7 @@ function RiskFormDialog({
           <div className="space-y-2">
             <Label>Contingency Plan</Label>
             <Textarea
+              aria-label="Contingency Plan"
               value={form.contingencyPlan ?? ''}
               onChange={(e) => set('contingencyPlan', e.target.value)}
               placeholder="Describe the contingency plan if this risk occurs"
@@ -485,6 +489,7 @@ function RiskFormDialog({
             <div className="space-y-2">
               <Label>Identified Date</Label>
               <Input
+                aria-label="Identified Date"
                 type="date"
                 value={form.identifiedDate}
                 onChange={(e) => set('identifiedDate', e.target.value)}
@@ -493,6 +498,7 @@ function RiskFormDialog({
             <div className="space-y-2">
               <Label>Review Date</Label>
               <Input
+                aria-label="Review Date"
                 type="date"
                 value={form.reviewDate}
                 onChange={(e) => set('reviewDate', e.target.value)}
@@ -504,6 +510,7 @@ function RiskFormDialog({
             <div className="space-y-2">
               <Label>Cost Impact (optional)</Label>
               <Input
+                aria-label="Cost Impact (optional)"
                 type="number"
                 value={form.costImpact ?? ''}
                 onChange={(e) =>
@@ -518,6 +525,7 @@ function RiskFormDialog({
             <div className="space-y-2">
               <Label>Schedule Impact (days)</Label>
               <Input
+                aria-label="Schedule Impact (days)"
                 type="number"
                 value={form.scheduleImpact ?? ''}
                 onChange={(e) =>
@@ -572,10 +580,11 @@ function RiskRow({
 
   return (
     <div className="rounded-lg border border-zinc-200 dark:border-zinc-800">
-      <div className="flex items-center gap-3 px-4 py-3">
+      <div className="flex items-center gap-3 px-5 py-3">
         <button
+          aria-label="Toggle details"
           onClick={() => setExpanded((v) => !v)}
-          className="shrink-0 text-zinc-400 hover:text-zinc-600"
+          className="hover:text-muted-foreground shrink-0 text-zinc-400"
         >
           {expanded ? (
             <ChevronUp className="h-4 w-4" />
@@ -595,7 +604,7 @@ function RiskRow({
         <div className="flex shrink-0 items-center gap-2">
           <Badge
             variant="outline"
-            className="hidden text-[10px] sm:inline-flex"
+            className="hidden text-xs sm:inline-flex"
             title={risk.subCategory}
           >
             {riskCategoryLabel(risk.category)}
@@ -607,7 +616,7 @@ function RiskRow({
           </span>
           <Badge
             variant="outline"
-            className={`text-[10px] ${
+            className={`text-xs ${
               risk.status === 'closed' || risk.status === 'mitigated'
                 ? 'border-green-200 text-green-700 dark:border-green-800 dark:text-green-400'
                 : risk.status === 'occurred'
@@ -647,8 +656,8 @@ function RiskRow({
       </div>
 
       {expanded && (
-        <div className="border-t border-zinc-100 px-4 py-3 dark:border-zinc-800">
-          <div className="grid gap-4 text-sm sm:grid-cols-2">
+        <div className="border-t border-zinc-100 px-5 py-3 dark:border-zinc-800">
+          <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             {risk.description && (
               <div className="sm:col-span-2">
                 <span className="font-medium text-zinc-500">Description: </span>

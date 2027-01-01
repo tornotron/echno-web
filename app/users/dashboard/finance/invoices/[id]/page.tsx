@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enum-label';
 import { use, useState } from 'react';
 import { useVendors } from '@tornotron/echno-core/vendor/hooks';
 import { useInvoiceById } from '@/hooks/invoices';
@@ -289,7 +290,7 @@ function InvoiceDetailPageContent({ params }: InvoiceDetailPageProps) {
             ₹{invoice.taxAmount.toLocaleString('en-IN')}
           </DetailField>
           <DetailField label="Payment Method">
-            {invoice.paymentMethod || '—'}
+            {invoice.paymentMethod ? enumLabel(invoice.paymentMethod) : '—'}
           </DetailField>
           <DetailField label="Payment Date">
             {formatDate(invoice.paymentDate)}
@@ -435,7 +436,7 @@ function InvoiceDetailPageContent({ params }: InvoiceDetailPageProps) {
         </div>
       </DetailSummary>
 
-      <StatTileGrid className="xl:grid-cols-5">
+      <StatTileGrid>
         <StatTile
           label="Total Amount"
           icon={DollarSign}

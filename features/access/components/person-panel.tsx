@@ -107,7 +107,7 @@ export function PersonPanel({
       aria-label={`${person.name} access`}
       className="flex min-w-0 flex-col border-t lg:border-t-0 lg:border-l"
     >
-      <div className="flex items-start gap-3 border-b px-4 py-3">
+      <div className="flex items-start gap-3 border-b px-5 py-3">
         <Avatar className="size-10">
           <AvatarFallback className="bg-blue-50 text-sm font-medium text-blue-700 dark:bg-blue-950/30 dark:text-blue-400">
             {initialsOf(person.name)}
@@ -272,7 +272,7 @@ export function PersonPanel({
       </div>
 
       {!self && standing.canEdit && (
-        <div className="bg-card/95 sticky bottom-0 mt-auto flex items-center gap-2 border-t px-4 py-3 backdrop-blur">
+        <div className="bg-card/95 sticky bottom-0 mt-auto flex items-center gap-2 border-t px-5 py-3 backdrop-blur">
           <span className="text-xs text-zinc-500" aria-live="polite">
             {dirty ? 'Unsaved changes' : ''}
           </span>

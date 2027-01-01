@@ -1,5 +1,6 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useState } from 'react';
 import {
   Download,
@@ -17,7 +18,6 @@ import {
 import { Button } from '@/components/shadcn/button';
 import { useTransactionHistory } from '@tornotron/echno-core/leave/hooks';
 import { useEmployeeBalanceSummary } from '@tornotron/echno-core/leave/hooks';
-import { Card } from '@/components/shadcn/card';
 import { OrgGuard, PageHeader } from '@/components/common';
 import { BalancesTabContent } from '@/features/leave/components/balances-tab-content';
 import { TransactionsTabContent } from '@/features/leave/components/transactions-tab-content';
@@ -125,60 +125,32 @@ export default function BalanceDetailsPage() {
           description="View your leave balances and transaction history"
         />
 
-        <Card className="gap-0 p-6">
-          <div className="sm:divide-border grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-            <div className="flex flex-col gap-1 sm:pr-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Total Entitlement
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                  {formatDayCount(totalAllocated)}
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                  <Calendar className="size-4 text-blue-600 dark:text-blue-400" />
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col gap-1 sm:px-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Available
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-                  {formatDayCount(totalAvailable)}
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                  <TrendingUp className="size-4 text-green-600 dark:text-green-400" />
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col gap-1 sm:px-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">Used</p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-red-600 dark:text-red-400">
-                  {formatDayCount(totalUsed)}
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-red-50 dark:bg-red-950/30">
-                  <TrendingDown className="size-4 text-red-600 dark:text-red-400" />
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col gap-1 sm:px-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Pending
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
-                  {formatDayCount(totalPending)}
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                  <Clock className="size-4 text-yellow-600 dark:text-yellow-400" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </Card>
+        <StatTileGrid>
+          <StatTile
+            label="Total Entitlement"
+            value={formatDayCount(totalAllocated)}
+            icon={Calendar}
+            tone="blue"
+          />
+          <StatTile
+            label="Available"
+            value={formatDayCount(totalAvailable)}
+            icon={TrendingUp}
+            tone="green"
+          />
+          <StatTile
+            label="Used"
+            value={formatDayCount(totalUsed)}
+            icon={TrendingDown}
+            tone="red"
+          />
+          <StatTile
+            label="Pending"
+            value={formatDayCount(totalPending)}
+            icon={Clock}
+            tone="amber"
+          />
+        </StatTileGrid>
 
         <Tabs
           value={activeTab}

@@ -161,7 +161,7 @@ export function NewBillDialog({
                 (option) => (
                   <label
                     key={option}
-                    className="flex items-start gap-2 rounded-md border p-3 text-sm"
+                    className="flex items-start gap-2 rounded-lg border p-3 text-sm"
                   >
                     <input
                       type="radio"

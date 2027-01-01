@@ -86,7 +86,7 @@ export default function FinancePage() {
         ]}
       />
 
-      <div className="grid gap-4 sm:gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div
           className={cn(
             'grid grid-cols-1 gap-3 sm:grid-cols-2',
@@ -109,7 +109,7 @@ export default function FinancePage() {
                             <Icon className="size-4 text-zinc-600 dark:text-zinc-400" />
                           )}
                         </div>
-                        <ArrowRight className="size-4 text-zinc-300 transition-colors group-hover:text-zinc-500 dark:text-zinc-600 dark:group-hover:text-zinc-400" />
+                        <ArrowRight className="dark:text-muted-foreground size-4 text-zinc-300 transition-colors group-hover:text-zinc-500 dark:group-hover:text-zinc-400" />
                       </div>
                       <CardTitle className="text-base">
                         {module.label}

@@ -70,7 +70,7 @@ export default function PlansPage() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-zinc-950">
+    <div className="public-page min-h-screen bg-stone-50 dark:bg-zinc-950">
       <MarketingNav currentPage="Plans" />
 
       {/* Hero */}
@@ -196,6 +196,7 @@ export default function PlansPage() {
                         Full Name *
                       </Label>
                       <Input
+                        aria-label="Full Name"
                         variant="marketing"
                         type="text"
                         required
@@ -212,6 +213,7 @@ export default function PlansPage() {
                         Work Email *
                       </Label>
                       <Input
+                        aria-label="Work Email"
                         variant="marketing"
                         type="email"
                         required
@@ -228,6 +230,7 @@ export default function PlansPage() {
                         Company Name *
                       </Label>
                       <Input
+                        aria-label="Company Name"
                         variant="marketing"
                         type="text"
                         required

@@ -11,8 +11,7 @@ import { cn } from '@/lib/utils/index';
 const buttonExtendedVariants = cva('', {
   variants: {
     variant: {
-      gradient:
-        'rounded-sm bg-gradient-to-br from-amber-400 to-orange-600 text-zinc-950 shadow-lg shadow-amber-500/20 duration-300 hover:scale-[1.02]',
+      gradient: 'bg-primary text-primary-foreground shadow-md',
       glass:
         'rounded-sm border border-zinc-300 bg-white/80 text-zinc-700 backdrop-blur-sm hover:border-zinc-400 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-zinc-200 dark:hover:border-white/20 dark:hover:bg-white/10',
       social:

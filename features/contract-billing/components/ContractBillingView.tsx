@@ -279,8 +279,8 @@ export function ContractBillingView({
 
 function Figure({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <Card className="gap-1 py-3">
-      <CardContent className="px-4">
+    <Card className="gap-1">
+      <CardContent>
         <p className="text-muted-foreground text-xs">{label}</p>
         <div className="text-sm font-semibold">{value}</div>
       </CardContent>
@@ -573,7 +573,7 @@ function MilestonesTab({
   if (data.milestones.length === 0) {
     return (
       <Card>
-        <CardContent className="text-muted-foreground py-6 text-sm">
+        <CardContent className="text-muted-foreground text-sm">
           This contract has no milestones. Milestones, with their amount or
           payment percentage, are entered on the sub-contract itself.
         </CardContent>
@@ -716,7 +716,7 @@ export function BillsTable({ bills }: { bills: BillSummary[] }) {
   if (bills.length === 0) {
     return (
       <Card>
-        <CardContent className="text-muted-foreground py-6 text-sm">
+        <CardContent className="text-muted-foreground text-sm">
           No bills on this contract yet. Open the first one with the button at
           the top.
         </CardContent>

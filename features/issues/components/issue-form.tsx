@@ -372,7 +372,7 @@ export function IssueForm(props: IssueFormProps) {
         onDiscard={discardDraft}
         label="issue"
       />
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Main Form */}
         <div className="space-y-6 lg:col-span-2">
           <Card>
@@ -429,7 +429,7 @@ export function IssueForm(props: IssueFormProps) {
                   {isTaskLocked && selectedTask ? (
                     <div className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/50">
                       <div
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
                         style={{
                           backgroundColor: `${getTaskStatusColor(selectedTask.status)}20`,
                         }}
@@ -457,6 +457,7 @@ export function IssueForm(props: IssueFormProps) {
                         <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
                         <Input
                           placeholder="Search tasks..."
+                          aria-label="Search tasks"
                           value={taskSearch}
                           onChange={(e) => setTaskSearch(e.target.value)}
                           className="pl-9"
@@ -477,14 +478,14 @@ export function IssueForm(props: IssueFormProps) {
                                 onClick={() => {
                                   setField('taskId', task.id.toString());
                                 }}
-                                className={`flex w-full items-center gap-3 rounded-md p-2.5 text-left transition-colors ${
+                                className={`flex w-full items-center gap-3 rounded-lg p-2.5 text-left transition-colors ${
                                   isSelected
                                     ? 'border border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-900/20'
                                     : 'border border-transparent hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
                                 }`}
                               >
                                 <div
-                                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
+                                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
                                   style={{
                                     backgroundColor: `${statusColor}20`,
                                   }}
@@ -532,7 +533,7 @@ export function IssueForm(props: IssueFormProps) {
                 <div className="space-y-2">
                   <Label>Related Task</Label>
                   <div className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/50">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-100 dark:bg-blue-900/30">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30">
                       <ListTodo className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -558,7 +559,7 @@ export function IssueForm(props: IssueFormProps) {
                     setField('categoryId', v === NO_DOMAIN ? '' : v)
                   }
                 >
-                  <SelectTrigger id="categoryId">
+                  <SelectTrigger id="categoryId" className="w-full">
                     <SelectValue placeholder="Select a domain" />
                   </SelectTrigger>
                   <SelectContent>
@@ -599,7 +600,7 @@ export function IssueForm(props: IssueFormProps) {
               </div>
 
               {/* Type, Status, Priority */}
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div className="space-y-2">
                   <Label htmlFor="issueType">
                     Type <span className="text-red-500">*</span>
@@ -608,7 +609,7 @@ export function IssueForm(props: IssueFormProps) {
                     value={form.issueType}
                     onValueChange={(v) => setField('issueType', v as IssueType)}
                   >
-                    <SelectTrigger id="issueType">
+                    <SelectTrigger id="issueType" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -639,7 +640,7 @@ export function IssueForm(props: IssueFormProps) {
                         handleStatusChange(v as IssueStatus)
                       }
                     >
-                      <SelectTrigger id="status">
+                      <SelectTrigger id="status" className="w-full">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -654,7 +655,7 @@ export function IssueForm(props: IssueFormProps) {
                     <>
                       <div
                         id="status"
-                        className="bg-muted/50 text-muted-foreground flex h-9 items-center rounded-md border px-3 text-sm"
+                        className="bg-muted/50 text-muted-foreground flex h-9 items-center rounded-lg border px-3 text-sm"
                       >
                         {getIssueStatusLabel(IssueStatus.open)}
                       </div>
@@ -676,7 +677,7 @@ export function IssueForm(props: IssueFormProps) {
                       setField('priority', v as IssuePriority)
                     }
                   >
-                    <SelectTrigger id="priority">
+                    <SelectTrigger id="priority" className="w-full">
                       <SelectValue placeholder="Not set" />
                     </SelectTrigger>
                     <SelectContent>
@@ -791,7 +792,7 @@ export function IssueForm(props: IssueFormProps) {
                   >
                     <div className="flex items-center gap-3 rounded-lg border border-zinc-200 p-3 transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:hover:bg-zinc-800/50">
                       <div
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
                         style={{
                           backgroundColor: `${getTaskStatusColor(selectedTask.status)}20`,
                         }}
@@ -880,7 +881,7 @@ export function IssueForm(props: IssueFormProps) {
           {/* Safety Alert */}
           {form.issueType === IssueType.safety && (
             <Card className="border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20">
-              <CardContent className="pt-6">
+              <CardContent>
                 <div className="flex items-start gap-3">
                   <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
                   <div className="space-y-1">
@@ -900,7 +901,7 @@ export function IssueForm(props: IssueFormProps) {
           {/* Critical Priority Alert */}
           {form.priority === IssuePriority.critical && (
             <Card className="border-orange-200 bg-orange-50 dark:border-orange-800 dark:bg-orange-900/20">
-              <CardContent className="pt-6">
+              <CardContent>
                 <div className="flex items-start gap-3">
                   <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-orange-600 dark:text-orange-400" />
                   <div className="space-y-1">

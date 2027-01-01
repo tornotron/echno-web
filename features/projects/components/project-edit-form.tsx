@@ -118,7 +118,7 @@ export function ProjectEditForm({
       </div>
 
       {/* Dates */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="startDate">Start Date</Label>
           <Input
@@ -165,7 +165,7 @@ export function ProjectEditForm({
             )}
           </Button>
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="projectLatitude">Latitude</Label>
             <Input

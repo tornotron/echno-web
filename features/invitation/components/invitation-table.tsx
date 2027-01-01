@@ -74,8 +74,8 @@ export function InvitationTable({ invitations }: InvitationTableProps) {
   const paginated = filtered.slice(startIndex, startIndex + itemsPerPage);
 
   return (
-    <Card className="gap-0 py-0">
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-6">
+    <Card className="gap-0 overflow-hidden py-0">
+      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
           <Input
@@ -85,6 +85,7 @@ export function InvitationTable({ invitations }: InvitationTableProps) {
               setCurrentPage(1);
             }}
             placeholder="Search by email, name, employee ID..."
+            aria-label="Search by email, name, employee ID"
             className="h-8 pl-8 text-sm"
           />
         </div>
@@ -238,7 +239,7 @@ export function InvitationTable({ invitations }: InvitationTableProps) {
         </Table>
       </CardContent>
 
-      <div className="flex items-center justify-between border-t px-4 py-2">
+      <div className="flex items-center justify-between border-t px-5 py-3">
         <span className="text-xs text-zinc-500 dark:text-zinc-400">
           Showing {filtered.length === 0 ? 0 : startIndex + 1} to{' '}
           {Math.min(startIndex + itemsPerPage, filtered.length)} of{' '}

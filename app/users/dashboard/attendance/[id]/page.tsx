@@ -102,7 +102,7 @@ export default function AttendanceDetailPage({ params }: PageProps) {
     return (
       <div className="space-y-4 sm:space-y-6">
         <Card>
-          <CardContent className="py-12 text-center">
+          <CardContent className="py-8 text-center">
             <p className="text-zinc-600 dark:text-zinc-400">
               Loading attendance record…
             </p>
@@ -116,7 +116,7 @@ export default function AttendanceDetailPage({ params }: PageProps) {
     return (
       <div className="space-y-4 sm:space-y-6">
         <Card>
-          <CardContent className="py-12 text-center">
+          <CardContent className="py-8 text-center">
             <AlertTriangle className="mx-auto mb-4 h-12 w-12 text-zinc-400" />
             <h3 className="mb-2 text-lg font-medium text-zinc-900 dark:text-zinc-100">
               Attendance record not found
@@ -316,7 +316,7 @@ export default function AttendanceDetailPage({ params }: PageProps) {
       <AttendanceDailyMovementsCard attendance={attendance} />
       {attendance.remarks && (
         <Card>
-          <CardContent className="pt-6">
+          <CardContent>
             <p className="mb-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
               Additional Remarks
             </p>

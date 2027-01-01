@@ -152,7 +152,7 @@ function DocumentClassRow({ doc }: { doc: DocumentClassification }) {
 
   return (
     <div
-      className="flex flex-col gap-3 rounded-md border p-3 text-sm"
+      className="flex flex-col gap-3 rounded-lg border p-3 text-sm"
       data-testid={`class-${doc.documentId}`}
     >
       <div className="flex flex-wrap items-center gap-2">

@@ -190,7 +190,7 @@ function InspectionsPageContent() {
         ]}
       />
 
-      <div className="grid gap-4 sm:gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="min-w-0 space-y-4 sm:space-y-6 xl:col-span-2">
           {chip && (
             <ActiveFilterChip

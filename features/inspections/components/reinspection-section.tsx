@@ -159,7 +159,7 @@ function ReinspectionRow({
   const pending = attempt.outcome === ReinspectionOutcome.PENDING;
 
   return (
-    <Card variant="panel" className="space-y-2 p-3">
+    <Card variant="panel" className="space-y-2 p-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-medium">Attempt {attempt.sequence}</span>
         <ReinspectionOutcomeBadge outcome={attempt.outcome} />

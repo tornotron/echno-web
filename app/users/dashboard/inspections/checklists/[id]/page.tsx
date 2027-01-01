@@ -115,7 +115,7 @@ function ChecklistBuilderPageContent({
     return (
       <BuilderOverlay>
         <div className="flex items-center gap-3 border-b px-3 py-2.5">
-          <Skeleton className="size-9 rounded-md" />
+          <Skeleton className="size-9 rounded-lg" />
           <Skeleton className="h-9 w-56" />
         </div>
         <div className="flex min-h-0 flex-1">

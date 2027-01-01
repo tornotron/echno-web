@@ -72,15 +72,18 @@ export default function LeaveDashboardPage() {
       organizationId={employee?.organizationId}
     >
       <div className="space-y-4 sm:space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <PageHeader title={title} description={description} />
-          <DashboardSwitcher
-            currentRole={activeRole}
-            availableRoles={availableRoles}
-            onRoleChange={handleRoleChange}
-            pendingApprovalsCount={pendingCount}
-          />
-        </div>
+        <PageHeader
+          title={title}
+          description={description}
+          actions={
+            <DashboardSwitcher
+              currentRole={activeRole}
+              availableRoles={availableRoles}
+              onRoleChange={handleRoleChange}
+              pendingApprovalsCount={pendingCount}
+            />
+          }
+        />
 
         {activeRole === LeaveRole.EMPLOYEE && <EmployeeDashboard />}
         {activeRole === LeaveRole.MANAGER && <ManagerDashboard />}

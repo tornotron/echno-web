@@ -1,5 +1,6 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { useQueries } from '@tanstack/react-query';
@@ -111,73 +112,36 @@ function BudgetsPageContent() {
       />
 
       {/* Summary */}
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Projects</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {projects.length}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                <PieChart className="size-4 text-zinc-600 dark:text-zinc-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              with budgets
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Allocated
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {formatBudgetAmount(orgTotals.allocated)}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                <Wallet className="size-4 text-zinc-600 dark:text-zinc-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              across projects
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Spent
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {formatBudgetAmount(orgTotals.spent)}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                <Wallet className="size-4 text-zinc-600 dark:text-zinc-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              committed and settled
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Over Budget
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-red-600 dark:text-red-400">
-                {overBudgetCount}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-red-50 dark:bg-red-950/30">
-                <AlertTriangle className="size-4 text-red-600 dark:text-red-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">projects</p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Projects"
+          value={projects.length}
+          icon={PieChart}
+          hint="with budgets"
+        />
+        <StatTile
+          label="Total Allocated"
+          value={formatBudgetAmount(orgTotals.allocated)}
+          icon={Wallet}
+          hint="across projects"
+        />
+        <StatTile
+          label="Total Spent"
+          value={formatBudgetAmount(orgTotals.spent)}
+          icon={Wallet}
+          hint="committed and settled"
+        />
+        <StatTile
+          label="Over Budget"
+          value={overBudgetCount}
+          icon={AlertTriangle}
+          tone="red"
+          hint="projects"
+        />
+      </StatTileGrid>
 
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           {isLoading && (
             <div className="space-y-3">
               <Skeleton className="h-8 w-full" />
@@ -235,10 +199,7 @@ function BudgetsPageContent() {
                             {row.projectName}
                           </Link>
                           {row.overBudget && (
-                            <Badge
-                              variant="destructive"
-                              className="text-[10px]"
-                            >
+                            <Badge variant="destructive" className="text-xs">
                               Over budget
                             </Badge>
                           )}

@@ -35,7 +35,7 @@ export function PropertyGroup({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-3 border-b px-4 py-4 last:border-b-0">
+    <div className="space-y-3 border-b px-5 py-3 last:border-b-0">
       <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
         {title}
       </p>
@@ -185,6 +185,7 @@ export function OptionsEditor({
         {options.map((option, index) => (
           <div key={index} className="flex items-center gap-2">
             <Input
+              aria-label={`Option ${index + 1}`}
               value={option.label}
               placeholder={`Option ${index + 1}`}
               onChange={(event) => setLabel(index, event.target.value)}

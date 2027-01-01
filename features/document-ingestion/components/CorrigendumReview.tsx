@@ -321,7 +321,7 @@ function Conflicts({ packageId }: { packageId: string }) {
           return (
             <li
               key={c.id}
-              className="flex flex-col gap-2 rounded-md border p-3 text-sm"
+              className="flex flex-col gap-2 rounded-lg border p-3 text-sm"
               data-testid={`conflict-${c.id}`}
             >
               <span className="font-medium">{target(c)}</span>

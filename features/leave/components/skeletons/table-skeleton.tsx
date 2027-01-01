@@ -16,7 +16,7 @@ export function TableSkeleton({
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: statCount }).map((_, i) => (
           <Card key={i}>
-            <CardHeader className="pb-3">
+            <CardHeader>
               <Skeleton className="h-4 w-24" />
             </CardHeader>
             <CardContent>
@@ -31,7 +31,7 @@ export function TableSkeleton({
 
       {/* Search bar */}
       <Card>
-        <CardContent className="p-4">
+        <CardContent>
           <div className="flex gap-4">
             <Skeleton className="h-10 flex-1" />
             <Skeleton className="h-10 w-32" />
@@ -41,7 +41,7 @@ export function TableSkeleton({
       </Card>
 
       {/* Table */}
-      <Card>
+      <Card className="gap-0 overflow-hidden py-0">
         <CardContent className="p-0">
           <div className="space-y-0">
             {/* Header row */}

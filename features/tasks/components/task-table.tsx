@@ -319,14 +319,15 @@ export function TaskTable({
   return (
     <>
       {/* ── Desktop (md+) ──────────────────────────────────────────────── */}
-      <Card className="hidden md:block">
-        <CardHeader className="flex flex-row items-center gap-3 border-b px-4 py-1">
+      <Card className="hidden gap-0 overflow-hidden py-0 md:block">
+        <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
           <div className="relative w-full max-w-xs">
             <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
             <Input
               value={searchValue}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search tasks…"
+              aria-label="Search tasks"
               className="h-8 pl-8 text-sm"
             />
           </div>
@@ -382,7 +383,7 @@ export function TaskTable({
                 <TableBody>{taskRows}</TableBody>
               </Table>
             </CardContent>
-            <div className="flex items-center justify-between border-t px-4 py-2">
+            <div className="flex items-center justify-between border-t px-5 py-3">
               <span className="text-sm text-zinc-500">
                 {filteredTasksCount === 0 ? 0 : startIndex + 1}–{endIndex} of{' '}
                 {filteredTasksCount} tasks
@@ -395,7 +396,7 @@ export function TaskTable({
             </div>
           </>
         ) : (
-          <CardContent>
+          <CardContent className="py-5">
             <Empty variant="inline">
               <EmptyMedia variant="icon">
                 <ListTodo className="size-6" />
@@ -436,6 +437,7 @@ export function TaskTable({
               value={searchValue}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search tasks…"
+              aria-label="Search tasks"
               className="h-8 pl-8 text-sm"
             />
           </div>
@@ -464,7 +466,7 @@ export function TaskTable({
                     onMouseEnter={() => prefetchTask(task.id)}
                     onFocus={() => prefetchTask(task.id)}
                   >
-                    <CardContent className="p-4">
+                    <CardContent>
                       <div className="mb-2 flex items-start justify-between gap-2">
                         <p className="text-sm leading-snug font-medium text-zinc-900 dark:text-zinc-100">
                           {task.title}
@@ -541,7 +543,7 @@ export function TaskTable({
                               />
                             ))}
                             {task.assignees.length > 4 && (
-                              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-200 text-[10px] font-medium text-zinc-600 ring-2 ring-white dark:bg-zinc-700 dark:text-zinc-400 dark:ring-zinc-900">
+                              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-200 text-xs font-medium text-zinc-600 ring-2 ring-white dark:bg-zinc-700 dark:text-zinc-400 dark:ring-zinc-900">
                                 +{task.assignees.length - 4}
                               </div>
                             )}

@@ -182,7 +182,7 @@ export function ActivityFormDialog({
             submit();
           }}
         >
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="act-code">WBS code</Label>
               <Input
@@ -208,7 +208,7 @@ export function ActivityFormDialog({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="act-schedule-id">Schedule ID</Label>
               <Input
@@ -274,7 +274,7 @@ export function ActivityFormDialog({
             Milestone (one date: planned start equals planned finish)
           </label>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {!isMilestone && (
               <div className="space-y-1.5">
                 <Label htmlFor="act-start">Planned start</Label>
@@ -314,7 +314,7 @@ export function ActivityFormDialog({
             )}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="act-weight">Weight</Label>
               <Input
@@ -345,7 +345,7 @@ export function ActivityFormDialog({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="act-employee">Responsible person</Label>
               <select

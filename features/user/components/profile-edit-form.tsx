@@ -304,7 +304,7 @@ export function ProfileEditForm({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name">
                   Full Name <span className="text-red-500">*</span>
@@ -327,7 +327,7 @@ export function ProfileEditForm({
                   value={formData.gender}
                   onValueChange={(value) => handleSelectChange('gender', value)}
                 >
-                  <SelectTrigger id="gender">
+                  <SelectTrigger id="gender" className="w-full">
                     <SelectValue placeholder="Select gender" />
                   </SelectTrigger>
                   <SelectContent>
@@ -364,7 +364,7 @@ export function ProfileEditForm({
                     handleSelectChange('bloodGroup', value)
                   }
                 >
-                  <SelectTrigger id="bloodGroup">
+                  <SelectTrigger id="bloodGroup" className="w-full">
                     <SelectValue placeholder="Select blood group" />
                   </SelectTrigger>
                   <SelectContent>
@@ -409,7 +409,7 @@ export function ProfileEditForm({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="phone">
                   Phone Number <span className="text-red-500">*</span>
@@ -613,7 +613,7 @@ export function ProfileEditForm({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="qualification">
                   Qualification <span className="text-red-500">*</span>

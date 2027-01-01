@@ -1,9 +1,9 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useState } from 'react';
 import { PageHeader, AccessGate } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
-import { Card } from '@/components/shadcn/card';
 import {
   Download,
   Plus,
@@ -99,70 +99,36 @@ function LabourPageContent() {
         }
       />
 
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Labour
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight">{stats.total}</p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-950/30">
-                <Users className="size-4 text-indigo-600 dark:text-indigo-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              Registered workers
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Active Workers
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight">
-                {stats.active}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <UserCheck className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              Currently working
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Outstanding
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight">
-                ₹{stats.totalDue.toLocaleString()}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-950/30">
-                <DollarSign className="size-4 text-orange-600 dark:text-orange-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              Pending payments
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">On Leave</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight">
-                {stats.onLeave}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                <TrendingUp className="size-4 text-yellow-600 dark:text-yellow-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              Currently absent
-            </p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Total Labour"
+          value={stats.total}
+          icon={Users}
+          tone="violet"
+          hint="Registered workers"
+        />
+        <StatTile
+          label="Active Workers"
+          value={stats.active}
+          icon={UserCheck}
+          tone="green"
+          hint="Currently working"
+        />
+        <StatTile
+          label="Total Outstanding"
+          value={`₹${stats.totalDue.toLocaleString()}`}
+          icon={DollarSign}
+          tone="amber"
+          hint="Pending payments"
+        />
+        <StatTile
+          label="On Leave"
+          value={stats.onLeave}
+          icon={TrendingUp}
+          tone="amber"
+          hint="Currently absent"
+        />
+      </StatTileGrid>
 
       <LabourTable
         paginated={paginatedLabour}

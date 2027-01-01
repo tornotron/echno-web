@@ -1,5 +1,6 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useMemo } from 'react';
 import { useVendors } from '@tornotron/echno-core/vendor/hooks';
 import { usePayments } from '@/hooks/payments';
@@ -10,7 +11,6 @@ import { useSubContracts } from '@/hooks/sub-contracts';
 import { PageHeader, ActiveFilterChip } from '@/components/common';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
 import { Button } from '@/components/shadcn/button';
-import { Card } from '@/components/shadcn/card';
 import { CreditCard, DollarSign, CheckCircle, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { routes } from '@/nav';
@@ -124,74 +124,34 @@ function PaymentsPageContent() {
         neither reading is offered rather than the wrong one.
       */}
       {!narrowed && (
-        <Card className="gap-0 p-6">
-          <div className="sm:divide-border grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-            <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pr-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Total Payments
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                  {totalPayments}
-                </p>
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                  <CreditCard className="size-4 text-zinc-600 dark:text-zinc-400" />
-                </div>
-              </div>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                all time
-              </p>
-            </div>
-            <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Completed
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-green-600 dark:text-green-400">
-                  {completedPayments}
-                </p>
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                  <CheckCircle className="size-4 text-green-600 dark:text-green-400" />
-                </div>
-              </div>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                successfully paid
-              </p>
-            </div>
-            <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Pending
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-yellow-600 dark:text-yellow-400">
-                  {pendingPayments}
-                </p>
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                  <Clock className="size-4 text-yellow-600 dark:text-yellow-400" />
-                </div>
-              </div>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                awaiting payment
-              </p>
-            </div>
-            <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pl-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Total Amount
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                  ₹{(totalAmount / 1_000_000).toFixed(1)}M
-                </p>
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                  <DollarSign className="size-4 text-zinc-600 dark:text-zinc-400" />
-                </div>
-              </div>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                completed
-              </p>
-            </div>
-          </div>
-        </Card>
+        <StatTileGrid>
+          <StatTile
+            label="Total Payments"
+            value={totalPayments}
+            icon={CreditCard}
+            hint="all time"
+          />
+          <StatTile
+            label="Completed"
+            value={completedPayments}
+            icon={CheckCircle}
+            tone="green"
+            hint="successfully paid"
+          />
+          <StatTile
+            label="Pending"
+            value={pendingPayments}
+            icon={Clock}
+            tone="amber"
+            hint="awaiting payment"
+          />
+          <StatTile
+            label="Total Amount"
+            value={`₹${(totalAmount / 1_000_000).toFixed(1)}M`}
+            icon={DollarSign}
+            hint="completed"
+          />
+        </StatTileGrid>
       )}
 
       {chip && <ActiveFilterChip {...chip} />}

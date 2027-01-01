@@ -45,7 +45,7 @@ export function BulkInvitationRecentImports({ enabled }: { enabled: boolean }) {
       ) : imports.length === 0 ? (
         <p className="text-muted-foreground text-sm">No imports yet.</p>
       ) : (
-        <div className="overflow-auto rounded-md border">
+        <div className="overflow-auto rounded-lg border">
           <Table>
             <TableHeader>
               <TableRow>

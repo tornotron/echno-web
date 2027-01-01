@@ -38,13 +38,18 @@ export function StoreyNavigator({
 }: StoreyNavigatorProps) {
   const rows = storeys.toReversed();
   return (
-    <div className={cn('flex flex-col gap-1', className)} data-testid="storey-navigator">
-      <div className="flex items-center gap-2 px-2 py-1 text-xs font-medium uppercase tracking-wide text-zinc-500">
+    <div
+      className={cn('flex flex-col gap-1', className)}
+      data-testid="storey-navigator"
+    >
+      <div className="flex items-center gap-2 px-2 py-1 text-xs font-medium tracking-wide text-zinc-500 uppercase">
         <Layers className="size-3.5" />
         Storeys
       </div>
       {rows.length === 0 && (
-        <p className="px-2 text-sm text-zinc-500">No storey tiles in this version.</p>
+        <p className="px-2 text-sm text-zinc-500">
+          No storey tiles in this version.
+        </p>
       )}
       {rows.map((storey) => (
         <StoreyRow
@@ -104,7 +109,7 @@ function StoreyRow({
   return (
     <div
       className={cn(
-        'rounded-md px-2 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800',
+        'rounded-lg px-2 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800',
         checked && 'bg-zinc-100 dark:bg-zinc-800'
       )}
       data-testid="storey-row"

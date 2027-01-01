@@ -1,5 +1,6 @@
 'use client';
 
+import { hueBadge } from '@/lib/styles/hue-badge';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Pagination } from '@/components/common';
@@ -286,11 +287,7 @@ export function IssueTable({
       {/* Type badge */}
       <TableCell>
         <Badge
-          style={{
-            backgroundColor: `${getIssueTypeColor(issue.type)}20`,
-            borderColor: getIssueTypeColor(issue.type),
-            color: getIssueTypeColor(issue.type),
-          }}
+          style={hueBadge(getIssueTypeColor(issue.type))}
           variant="outline"
         >
           {getIssueTypeLabel(issue.type)}
@@ -303,11 +300,7 @@ export function IssueTable({
       <TableCell>
         {issue.priority ? (
           <Badge
-            style={{
-              backgroundColor: `${getIssuePriorityColor(issue.priority)}20`,
-              borderColor: getIssuePriorityColor(issue.priority),
-              color: getIssuePriorityColor(issue.priority),
-            }}
+            style={hueBadge(getIssuePriorityColor(issue.priority))}
             variant="outline"
           >
             {getIssuePriorityLabel(issue.priority)}
@@ -384,8 +377,8 @@ export function IssueTable({
   return (
     <>
       {/* ── Desktop (md+) ──────────────────────────────────────────────── */}
-      <Card className="hidden md:block">
-        <CardHeader className="flex flex-row items-center gap-3 border-b px-4 py-1">
+      <Card className="hidden gap-0 overflow-hidden py-0 md:block">
+        <CardHeader className="flex flex-row items-center gap-3 border-b py-3">
           {projects && onProjectChange && (
             <Select
               value={projectFilter ?? 'all'}
@@ -411,6 +404,7 @@ export function IssueTable({
               value={searchValue}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search issues…"
+              aria-label="Search issues"
               className="h-8 pl-8 text-sm"
             />
           </div>
@@ -467,7 +461,7 @@ export function IssueTable({
                 <TableBody>{issueRows}</TableBody>
               </Table>
             </CardContent>
-            <div className="flex items-center justify-between border-t px-4 py-2">
+            <div className="flex items-center justify-between border-t px-5 py-3">
               <span className="text-sm text-zinc-500">
                 {filteredIssuesCount === 0 ? 0 : startIndex + 1}–{endIndex} of{' '}
                 {filteredIssuesCount} issues
@@ -480,7 +474,7 @@ export function IssueTable({
             </div>
           </>
         ) : (
-          <CardContent>
+          <CardContent className="py-5">
             <Empty variant="inline">
               <EmptyMedia variant="icon">
                 <AlertCircle className="size-6" />
@@ -537,6 +531,7 @@ export function IssueTable({
               value={searchValue}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search issues…"
+              aria-label="Search issues"
               className="h-8 pl-8 text-sm"
             />
           </div>
@@ -555,7 +550,7 @@ export function IssueTable({
                   onMouseEnter={() => prefetchIssue(issue.id)}
                   onFocus={() => prefetchIssue(issue.id)}
                 >
-                  <CardContent className="p-4">
+                  <CardContent>
                     <div className="mb-1 flex items-start justify-between gap-2">
                       <p className="text-sm leading-snug font-medium text-zinc-900 dark:text-zinc-100">
                         {issue.title}
@@ -575,11 +570,7 @@ export function IssueTable({
 
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                       <Badge
-                        style={{
-                          backgroundColor: `${getIssueTypeColor(issue.type)}20`,
-                          borderColor: getIssueTypeColor(issue.type),
-                          color: getIssueTypeColor(issue.type),
-                        }}
+                        style={hueBadge(getIssueTypeColor(issue.type))}
                         variant="outline"
                         className="text-xs"
                       >
@@ -588,11 +579,9 @@ export function IssueTable({
 
                       {issue.priority && (
                         <Badge
-                          style={{
-                            backgroundColor: `${getIssuePriorityColor(issue.priority)}20`,
-                            borderColor: getIssuePriorityColor(issue.priority),
-                            color: getIssuePriorityColor(issue.priority),
-                          }}
+                          style={hueBadge(
+                            getIssuePriorityColor(issue.priority)
+                          )}
                           variant="outline"
                           className="text-xs"
                         >

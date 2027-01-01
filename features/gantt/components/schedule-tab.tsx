@@ -48,7 +48,7 @@ export function ScheduleTab({ project }: ScheduleTabProps) {
           </p>
         </div>
         {finishCount > 0 && (
-          <div className="flex items-center gap-1.5 rounded-md bg-red-50 px-3 py-1.5 text-sm text-red-700 dark:bg-red-950 dark:text-red-400">
+          <div className="flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-sm text-red-700 dark:bg-red-950 dark:text-red-400">
             <AlertCircle className="h-4 w-4" />
             {finishCount === 1 ? '1 task sets' : `${finishCount} tasks set`} the
             finish date
@@ -58,8 +58,8 @@ export function ScheduleTab({ project }: ScheduleTabProps) {
 
       {tasks.length === 0 ? (
         <Card>
-          <CardContent className="py-12 text-center">
-            <GanttIcon className="mx-auto mb-3 h-12 w-12 text-zinc-300 dark:text-zinc-600" />
+          <CardContent className="py-8 text-center">
+            <GanttIcon className="dark:text-muted-foreground mx-auto mb-3 h-12 w-12 text-zinc-300" />
             <p className="text-zinc-500">
               No tasks found. Create tasks with start and end dates to see the
               Gantt chart.
@@ -88,12 +88,12 @@ export function ScheduleTab({ project }: ScheduleTabProps) {
             { label: 'Set the Finish Date', value: finishCount },
           ].map((s) => (
             <Card key={s.label}>
-              <CardHeader className="pt-3 pb-1">
+              <CardHeader>
                 <CardTitle className="text-xs font-medium text-zinc-500">
                   {s.label}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pb-3">
+              <CardContent>
                 <span className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
                   {s.value}
                 </span>

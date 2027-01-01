@@ -77,7 +77,7 @@ export function WorkflowSection() {
           >
             From Groundbreaking
             <br />
-            <span className="text-zinc-400 dark:text-zinc-600">
+            <span className="dark:text-muted-foreground text-zinc-400">
               to Handover.
             </span>
           </h2>
@@ -144,7 +144,7 @@ export function WorkflowSection() {
         <div
           className={`mt-20 text-center transition-all delay-700 duration-700 ${isInView ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
-          <p className="text-sm text-zinc-500 dark:text-zinc-600">
+          <p className="dark:text-muted-foreground text-sm text-zinc-500">
             Each phase is tracked, documented, and auditable — ready for your
             clients and compliance teams.
           </p>

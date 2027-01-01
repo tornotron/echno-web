@@ -143,8 +143,8 @@ export function FloatingChatComposer({
     <div className="bg-background border-t px-3 py-2">
       {/* Reply preview — compact */}
       {replyTo && (
-        <div className="border-primary/70 bg-muted/70 mb-1 flex items-center gap-1 rounded border-l-2 py-0.5 pr-1 pl-1.5">
-          <div className="text-muted-foreground flex-1 truncate text-[9px]">
+        <div className="border-primary/70 bg-muted/70 mb-1 flex items-center gap-1 rounded-sm border-l-2 py-0.5 pr-1 pl-1.5">
+          <div className="text-muted-foreground flex-1 truncate text-xs">
             <span className="text-foreground font-semibold">
               {replyTo.sender?.name ?? `User ${replyTo.senderId}`}:
             </span>{' '}
@@ -164,7 +164,7 @@ export function FloatingChatComposer({
 
       {/* Edit mode */}
       {isEditing && (
-        <div className="mb-1 flex items-center gap-1 rounded border-l-2 border-yellow-500/80 bg-yellow-50 py-0.5 pr-1 pl-1.5 text-[9px] text-yellow-900 dark:bg-yellow-900/30 dark:text-yellow-200">
+        <div className="mb-1 flex items-center gap-1 rounded-sm border-l-2 border-yellow-500/80 bg-yellow-50 py-0.5 pr-1 pl-1.5 text-xs text-yellow-900 dark:bg-yellow-900/30 dark:text-yellow-200">
           <span className="flex-1 font-semibold">Editing message</span>
           <Button
             variant="ghost"
@@ -191,6 +191,7 @@ export function FloatingChatComposer({
         />
 
         <Textarea
+          aria-label="Message"
           ref={textareaRef}
           value={value}
           onChange={handleChange}
@@ -198,7 +199,7 @@ export function FloatingChatComposer({
           placeholder="Message… (@ to mention)"
           disabled={disabled}
           rows={1}
-          className="flex-1 resize-none overflow-hidden text-[10px] leading-snug"
+          className="flex-1 resize-none overflow-hidden text-xs leading-snug"
           style={{ minHeight: '28px', maxHeight: '80px' }}
         />
 

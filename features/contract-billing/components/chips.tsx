@@ -107,4 +107,4 @@ export function RequirementStatusChip({
 
 /** The native select used across the billing dialogs, styled like the inputs. */
 export const SELECT_CLASS =
-  'border-input bg-background h-9 w-full rounded-md border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
+  'border-input bg-background h-9 w-full rounded-lg border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';

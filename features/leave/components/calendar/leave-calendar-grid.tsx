@@ -99,6 +99,7 @@ export function LeaveCalendarGrid({
             {/* Navigation */}
             <div className="flex items-center gap-2">
               <Button
+                aria-label="Previous period"
                 variant="outline"
                 size="icon"
                 onClick={() => {
@@ -123,6 +124,7 @@ export function LeaveCalendarGrid({
               </Button>
 
               <Button
+                aria-label="Next period"
                 variant="outline"
                 size="icon"
                 onClick={() => {
@@ -211,7 +213,7 @@ export function LeaveCalendarGrid({
             ) : (
               selectedDateEntries.map((entry, index) => (
                 <Card key={index}>
-                  <CardContent className="p-4">
+                  <CardContent>
                     <div className="flex items-start justify-between">
                       <div className="space-y-1">
                         <p className="font-semibold">{entry.employeeName}</p>
@@ -433,7 +435,7 @@ function DayView({
     <div className="space-y-3">
       {entries.map((entry, index) => (
         <Card key={index}>
-          <CardContent className="p-4">
+          <CardContent>
             <div className="flex items-start justify-between">
               <div className="space-y-1">
                 <p className="text-lg font-semibold">{entry.employeeName}</p>

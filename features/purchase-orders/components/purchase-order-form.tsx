@@ -325,7 +325,7 @@ export function PurchaseOrderForm({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="vendorId">
                 Vendor <span className="text-red-500">*</span>
@@ -391,7 +391,7 @@ export function PurchaseOrderForm({
               <Label htmlFor="status">Status</Label>
               <div
                 id="status"
-                className="bg-muted/50 text-muted-foreground flex h-9 items-center rounded-md border px-3 text-sm"
+                className="bg-muted/50 text-muted-foreground flex h-9 items-center rounded-lg border px-3 text-sm"
               >
                 {purchaseOrderStatusLabels[PurchaseOrderStatus.draft]}
               </div>
@@ -414,7 +414,7 @@ export function PurchaseOrderForm({
                   setField('indentId', v === 'none' ? 0 : Number(v))
                 }
               >
-                <SelectTrigger id="indentId">
+                <SelectTrigger id="indentId" className="w-full">
                   <SelectValue placeholder="None" />
                 </SelectTrigger>
                 <SelectContent>
@@ -466,7 +466,7 @@ export function PurchaseOrderForm({
       </Card>
 
       {/* Line Items */}
-      <Card>
+      <Card className="pb-0">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ShoppingCart className="h-5 w-5" />
@@ -551,6 +551,7 @@ export function PurchaseOrderForm({
 
                       <TableCell>
                         <Input
+                          aria-label={`Ordered quantity, row ${index + 1}`}
                           type="number"
                           min="1"
                           step="1"
@@ -573,6 +574,7 @@ export function PurchaseOrderForm({
 
                       <TableCell>
                         <Input
+                          aria-label={`Unit price, row ${index + 1}`}
                           type="number"
                           min="0"
                           step="0.01"
@@ -597,6 +599,7 @@ export function PurchaseOrderForm({
 
                       <TableCell>
                         <Input
+                          aria-label={`Remarks, row ${index + 1}`}
                           value={item.remarks}
                           onChange={(e) =>
                             updateItem(index, 'remarks', e.target.value)
@@ -609,6 +612,7 @@ export function PurchaseOrderForm({
                         <div className="flex items-center gap-1">
                           {index === items.length - 1 && (
                             <Button
+                              aria-label="Add item"
                               type="button"
                               variant="ghost"
                               size="sm"
@@ -619,6 +623,7 @@ export function PurchaseOrderForm({
                             </Button>
                           )}
                           <Button
+                            aria-label="Remove item"
                             type="button"
                             variant="ghost"
                             size="sm"

@@ -48,12 +48,12 @@ import { MATERIALS_EDIT_ACCESS } from '@/nav/access/roles';
 const ITEMS_PER_PAGE_OPTIONS = ['5', '10', '20', '50'];
 
 const TREND_COLORS = [
-  '#22c55e',
-  '#f59e0b',
-  '#6366f1',
-  '#3b82f6',
-  '#ec4899',
-  '#14b8a6',
+  'var(--chart-positive)',
+  'var(--chart-caution)',
+  'var(--chart-3)',
+  'var(--chart-1)',
+  'var(--chart-5)',
+  'var(--chart-4)',
 ];
 
 function Sparkline({ data, color }: { data: number[]; color: string }) {
@@ -247,8 +247,8 @@ export function MaterialsDashboardTable({
   };
 
   return (
-    <Card className="gap-0 py-0">
-      <CardHeader className="gap-3 border-b px-4 py-4">
+    <Card className="gap-0 overflow-hidden py-0">
+      <CardHeader className="gap-3 border-b py-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           {/* On mobile: search + filter on one row; on sm+ dissolves into parent flex */}
           <div className="flex items-center gap-2 sm:contents">
@@ -258,6 +258,7 @@ export function MaterialsDashboardTable({
                 value={searchQuery}
                 onChange={(e) => handleSearch(e.target.value)}
                 placeholder="Search materials..."
+                aria-label="Search materials"
                 className="h-9 pl-8 text-sm"
               />
             </div>
@@ -457,6 +458,7 @@ export function MaterialsDashboardTable({
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button
+                          aria-label="More actions"
                           variant="ghost"
                           size="sm"
                           className="h-8 w-8 p-0"
@@ -495,7 +497,7 @@ export function MaterialsDashboardTable({
         </Table>
       </CardContent>
 
-      <div className="flex flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-t px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
         <span className="text-xs text-zinc-500 dark:text-zinc-400">
           Showing {filtered.length === 0 ? 0 : startIndex + 1} to{' '}
           {Math.min(startIndex + itemsPerPage, filtered.length)} of{' '}

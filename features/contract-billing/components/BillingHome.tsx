@@ -135,8 +135,8 @@ export function BillingHome() {
           data-testid="billing-overview"
         >
           {tiles.map((tile) => (
-            <Card key={tile.label} className="py-4">
-              <CardContent className="flex items-start gap-3 px-4">
+            <Card key={tile.label}>
+              <CardContent className="flex items-start gap-3">
                 <span className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-full">
                   <tile.icon className="size-5" aria-hidden="true" />
                 </span>
@@ -157,7 +157,7 @@ export function BillingHome() {
         </div>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <Card>
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -298,9 +298,9 @@ function billFacts(row: ProjectBillingSummary): string[] {
 function ProjectCard({ row }: { row: ProjectBillingSummary }) {
   const location = projectLocation(row);
   return (
-    <li className="grid gap-3 rounded-lg border p-4 md:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))_auto] md:items-center">
+    <li className="grid grid-cols-1 gap-3 rounded-lg border p-4 md:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))_auto] md:items-center">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="bg-muted flex size-12 shrink-0 items-center justify-center rounded-md">
+        <span className="bg-muted flex size-12 shrink-0 items-center justify-center rounded-lg">
           <Building2 className="size-6" aria-hidden="true" />
         </span>
         <div className="min-w-0">

@@ -156,7 +156,7 @@ export function TypedInspectionView({
         ]}
       />
 
-      <Card className="p-4">
+      <Card className="p-5">
         <InspectionFilters
           filters={filters}
           onChange={changeFilters}

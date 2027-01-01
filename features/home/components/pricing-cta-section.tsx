@@ -163,6 +163,7 @@ export function PricingCtaSection() {
                       Full Name *
                     </Label>
                     <Input
+                      aria-label="Full Name"
                       variant="marketing"
                       type="text"
                       required
@@ -179,6 +180,7 @@ export function PricingCtaSection() {
                       Work Email *
                     </Label>
                     <Input
+                      aria-label="Work Email"
                       variant="marketing"
                       type="email"
                       required
@@ -196,6 +198,7 @@ export function PricingCtaSection() {
                         Company *
                       </Label>
                       <Input
+                        aria-label="Company"
                         variant="marketing"
                         type="text"
                         required

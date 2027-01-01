@@ -183,7 +183,7 @@ export function RegionOverlay({
               key={`label-${region.id}`}
               data-testid="overlay-label"
               className={cn(
-                'pointer-events-none absolute rounded-sm px-1 text-[10px] leading-4 font-medium whitespace-nowrap',
+                'pointer-events-none absolute rounded-sm px-1 text-xs leading-4 font-medium whitespace-nowrap',
                 place.inside ? '' : '-translate-y-full',
                 region.retired && 'line-through opacity-60'
               )}

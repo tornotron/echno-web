@@ -66,8 +66,8 @@ export const CALENDAR_STATE_STYLE: Record<
   },
   COMPLETE: {
     label: 'Present',
-    cell: 'border-transparent bg-zinc-100 text-zinc-400 dark:bg-zinc-800/60 dark:text-zinc-500',
-    dot: 'bg-zinc-400',
+    cell: 'border-border bg-transparent text-foreground',
+    dot: 'bg-primary',
   },
   LEAVE: {
     label: 'Leave',
@@ -81,12 +81,12 @@ export const CALENDAR_STATE_STYLE: Record<
   },
   NON_WORKING: {
     label: 'Off day',
-    cell: 'border-transparent bg-transparent text-zinc-400 hover:bg-zinc-50 dark:text-zinc-500 dark:hover:bg-zinc-900',
+    cell: 'border-transparent bg-muted/50 text-muted-foreground',
     dot: 'bg-zinc-200 dark:bg-zinc-700',
   },
   FUTURE: {
     label: 'Upcoming',
-    cell: 'border-transparent bg-transparent text-zinc-300 dark:text-zinc-600',
+    cell: 'border-border/60 bg-transparent text-muted-foreground',
     dot: 'bg-transparent border border-zinc-300 dark:border-zinc-600',
   },
 };
@@ -155,8 +155,8 @@ export function RegularizationCalendar({
   }
 
   return (
-    <Card className="gap-0">
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+    <Card className="gap-0 overflow-hidden py-0">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b py-3">
         <div className="flex items-center gap-2">
           <CalendarDays className="size-4 text-zinc-500" />
           <p className="font-medium text-zinc-900 dark:text-zinc-100">
@@ -195,14 +195,14 @@ export function RegularizationCalendar({
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4 p-3 sm:p-4">
+      <CardContent className="space-y-4 py-5">
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
             <Loader2 className="mr-2 h-5 w-5 animate-spin text-zinc-400" />
             <p className="text-zinc-600 dark:text-zinc-400">Loading…</p>
           </div>
         ) : (
-          <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2">
             {WEEKDAYS.map((d) => (
               <div
                 key={d}
@@ -226,7 +226,7 @@ export function RegularizationCalendar({
                   title={`${format(day.date, 'EEE, dd MMM')}: ${style.label}`}
                   aria-label={`${format(day.date, 'd MMMM')}, ${style.label}`}
                   className={cn(
-                    'flex aspect-square min-h-9 flex-col items-center justify-center rounded-md border text-xs transition-colors sm:min-h-14 sm:text-sm',
+                    'focus-visible:ring-ring flex min-h-12 flex-col items-center justify-center rounded-lg border text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none sm:min-h-20 sm:items-start sm:justify-between sm:p-2.5',
                     style.cell,
                     day.actionable
                       ? 'cursor-pointer font-semibold'
@@ -234,12 +234,17 @@ export function RegularizationCalendar({
                   )}
                 >
                   <span>{day.date.getDate()}</span>
-                  <span
-                    className={cn(
-                      'mt-1 hidden size-1.5 rounded-full sm:block',
-                      style.dot
+                  <span className="mt-1 flex items-center gap-1.5 text-xs font-normal">
+                    <span
+                      className={cn(
+                        'size-1.5 shrink-0 rounded-full',
+                        style.dot
+                      )}
+                    />
+                    {day.state !== 'FUTURE' && (
+                      <span className="hidden lg:inline">{style.label}</span>
                     )}
-                  />
+                  </span>
                 </button>
               );
             })}
@@ -276,7 +281,7 @@ export function RegularizationCalendar({
             </DialogDescription>
           </DialogHeader>
           {selected?.regularizationStatus === 'rejected' && (
-            <p className="rounded-md bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
+            <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
               Your last request for this day was rejected
               {selected.rejectionReason ? `: ${selected.rejectionReason}` : '.'}
             </p>
@@ -403,7 +408,7 @@ export function RegularizeByDateDialog({
               onValueChange={setProjectId}
               disabled={projectLocked}
             >
-              <SelectTrigger id="reg-project">
+              <SelectTrigger id="reg-project" className="w-full">
                 <SelectValue placeholder="Select the project you worked on" />
               </SelectTrigger>
               <SelectContent>

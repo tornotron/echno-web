@@ -166,7 +166,7 @@ export function WbsImportDialog({
               </ul>
             )}
             {preview.rows.length > 0 && (
-              <div className="max-h-[50vh] overflow-auto rounded-md border">
+              <div className="max-h-[50vh] overflow-auto rounded-lg border">
                 <Table>
                   <TableHeader>
                     <TableRow>

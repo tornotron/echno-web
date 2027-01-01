@@ -85,8 +85,8 @@ export function ProjectBillingView({ projectId }: { projectId: number }) {
       />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {figures.map((figure) => (
-          <Card key={figure.label} className="gap-1 py-3">
-            <CardContent className="px-4">
+          <Card key={figure.label} className="gap-1">
+            <CardContent>
               <p className="text-muted-foreground text-xs">{figure.label}</p>
               <p className="truncate text-lg font-semibold">{figure.value}</p>
               {figure.hint && (
@@ -96,7 +96,7 @@ export function ProjectBillingView({ projectId }: { projectId: number }) {
           </Card>
         ))}
       </div>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <ContractsTable projectId={projectId} />
         <div className="space-y-4">
           <PaymentAuthorizerCard projectId={projectId} />

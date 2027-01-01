@@ -144,8 +144,8 @@ export function AllRequestsTab() {
       {filtered.length > 0 ? (
         <>
           {/* Desktop */}
-          <Card className="hidden lg:block">
-            <CardHeader className="flex flex-row items-center gap-3 border-b px-4 py-1">
+          <Card className="hidden gap-0 overflow-hidden py-0 lg:block">
+            <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
               <div className="relative w-full max-w-xs">
                 <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
                 <Input
@@ -155,6 +155,7 @@ export function AllRequestsTab() {
                     setPage(1);
                   }}
                   placeholder="Search by employee, leave type, or request number…"
+                  aria-label="Search by employee, leave type, or request number"
                   className="h-8 pl-8 text-sm"
                 />
               </div>
@@ -347,7 +348,7 @@ export function AllRequestsTab() {
                 </TableBody>
               </Table>
             </CardContent>
-            <div className="flex items-center justify-between border-t px-4 py-2">
+            <div className="flex items-center justify-between border-t px-5 py-3">
               <span className="text-xs text-zinc-500 dark:text-zinc-400">
                 Showing {start + 1}–{Math.min(start + perPage, filtered.length)}{' '}
                 of {filtered.length}
@@ -368,7 +369,7 @@ export function AllRequestsTab() {
                 className="cursor-pointer transition-shadow hover:shadow-md"
                 onClick={() => goToDetail(r.id)}
               >
-                <CardContent className="p-4">
+                <CardContent>
                   <div className="mb-2 flex items-start justify-between gap-2">
                     <div className="flex items-center space-x-3">
                       <EmployeeAvatar

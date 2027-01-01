@@ -15,7 +15,7 @@ export default function ToolboxTalkPage({
 }) {
   const { id } = use(params);
   return (
-    <div className="flex flex-col gap-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Toolbox Talk"
         actions={

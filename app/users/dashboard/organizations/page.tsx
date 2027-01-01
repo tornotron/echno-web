@@ -1,5 +1,7 @@
 'use client';
 
+import { StatTile } from '@/components/shared/stat-tiles';
+import { PageHeader } from '@/components/common/page-header';
 import { PageSkeleton } from '@/components/common/page-skeleton';
 import { useState } from 'react';
 import { OrganizationCard } from '@/features/organization';
@@ -60,24 +62,18 @@ export default function OrganizationsPage() {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
-            Organizations
-          </h1>
-          <p className="mt-1 text-zinc-600 dark:text-zinc-400">
-            Manage and view all organizations
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Link href={routes.organizations.new}>
-            <Button className="sm:w-auto">
+      <PageHeader
+        title="Organizations"
+        description="Manage and view all organizations"
+        actions={
+          <Button asChild>
+            <Link href={routes.organizations.new}>
               <Plus className="mr-2 h-4 w-4" />
               Create Organization
-            </Button>
-          </Link>
-        </div>
-      </div>
+            </Link>
+          </Button>
+        }
+      />
 
       {/* Search and Filters */}
       <SearchAndFilter
@@ -102,31 +98,24 @@ export default function OrganizationsPage() {
         ]}
       />
       {/* Stats */}
-      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Total Organizations
-          </p>
-          <p className="mt-1 text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-            {(organizations || []).length}
-          </p>
-        </div>
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">Active</p>
-          <p className="mt-1 text-2xl font-bold text-green-600 dark:text-green-500">
-            {(organizations || []).filter((org) => org.isActive).length}
-          </p>
-        </div>
-        <div className="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">Inactive</p>
-          <p className="mt-1 text-2xl font-bold text-zinc-600 dark:text-zinc-400">
-            {(organizations || []).filter((org) => !org.isActive).length}
-          </p>
-        </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatTile
+          label="Total Organizations"
+          value={(organizations || []).length}
+        />
+        <StatTile
+          label="Active"
+          tone="green"
+          value={(organizations || []).filter((org) => org.isActive).length}
+        />
+        <StatTile
+          label="Inactive"
+          value={(organizations || []).filter((org) => !org.isActive).length}
+        />
       </div>
       {/* Organizations Grid */}
       {filteredOrganizations.length > 0 ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filteredOrganizations.map((organization) => (
             <OrganizationCard
               key={organization.id}

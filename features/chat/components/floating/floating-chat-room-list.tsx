@@ -89,7 +89,7 @@ function CompactRoomItem({
   return (
     <button
       onClick={onClick}
-      className="hover:bg-muted flex w-full items-start gap-1.5 rounded-md px-2.5 py-2 text-left transition-colors"
+      className="hover:bg-muted flex w-full items-start gap-1.5 rounded-lg px-2.5 py-2 text-left transition-colors"
     >
       {room.type === ChatRoomType.direct && otherParticipant ? (
         <Avatar className="mt-0.5 size-6 shrink-0">
@@ -97,7 +97,7 @@ function CompactRoomItem({
             src={otherParticipant.employee?.profilePicture?.file}
             alt={displayName}
           />
-          <AvatarFallback className="text-[8px] font-medium">
+          <AvatarFallback className="text-xs font-medium">
             {getInitials(displayName)}
           </AvatarFallback>
         </Avatar>
@@ -109,20 +109,20 @@ function CompactRoomItem({
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-1">
-          <span className="text-foreground truncate text-[10px] font-semibold">
+          <span className="text-foreground truncate text-xs font-semibold">
             {displayName}
           </span>
           {timeLabel && (
-            <span className="text-muted-foreground shrink-0 text-[8px]">
+            <span className="text-muted-foreground shrink-0 text-xs">
               {timeLabel}
             </span>
           )}
         </div>
-        <p className="text-muted-foreground truncate text-[9px]">{preview}</p>
+        <p className="text-muted-foreground truncate text-xs">{preview}</p>
       </div>
 
       {room.unreadCount > 0 && (
-        <Badge className="mt-0.5 ml-0.5 h-3.5 min-w-3.5 shrink-0 rounded-full px-0.5 text-[8px] font-semibold">
+        <Badge className="mt-0.5 ml-0.5 h-3.5 min-w-3.5 shrink-0 rounded-full px-0.5 text-xs font-semibold">
           {room.unreadCount > 99 ? '99+' : room.unreadCount}
         </Badge>
       )}
@@ -190,6 +190,7 @@ export function FloatingChatRoomList({
       <div className="flex h-full flex-col">
         <div className="flex items-center gap-2 border-b px-3 py-2">
           <Button
+            aria-label="Back to chats"
             variant="ghost"
             size="icon"
             className="h-7 w-7 shrink-0"
@@ -200,7 +201,7 @@ export function FloatingChatRoomList({
           >
             <ChevronRight className="h-3.5 w-3.5 rotate-180" />
           </Button>
-          <span className="text-foreground text-[10px] font-semibold">
+          <span className="text-foreground text-xs font-semibold">
             New Message
           </span>
         </div>
@@ -212,7 +213,8 @@ export function FloatingChatRoomList({
               value={dmSearch}
               onChange={(e) => setDmSearch(e.target.value)}
               placeholder="Search people…"
-              className="h-6 pl-6 text-[10px]"
+              aria-label="Search people"
+              className="h-6 pl-6 text-xs"
               autoFocus
             />
           </div>
@@ -222,9 +224,7 @@ export function FloatingChatRoomList({
           {filteredEmployees.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-8 text-center">
               <Users className="text-muted-foreground/40 h-6 w-6" />
-              <p className="text-muted-foreground text-[9px]">
-                No people found
-              </p>
+              <p className="text-muted-foreground text-xs">No people found</p>
             </div>
           ) : (
             filteredEmployees.map((emp) => {
@@ -237,16 +237,16 @@ export function FloatingChatRoomList({
                   className="hover:bg-muted flex w-full items-center gap-1.5 px-3 py-2 text-left transition-colors disabled:opacity-60"
                 >
                   <Avatar className="size-6 shrink-0">
-                    <AvatarFallback className="text-[8px] font-medium">
+                    <AvatarFallback className="text-xs font-medium">
                       {getInitials(emp.name)}
                     </AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1">
-                    <p className="text-foreground truncate text-[10px] font-semibold">
+                    <p className="text-foreground truncate text-xs font-semibold">
                       {emp.name}
                     </p>
                     {emp.designation && (
-                      <p className="text-muted-foreground truncate text-[8px]">
+                      <p className="text-muted-foreground truncate text-xs">
                         {emp.designation}
                       </p>
                     )}
@@ -276,7 +276,8 @@ export function FloatingChatRoomList({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search rooms…"
-            className="h-6 pl-6 text-[10px]"
+            aria-label="Search rooms"
+            className="h-6 pl-6 text-xs"
           />
         </div>
       </div>
@@ -288,12 +289,12 @@ export function FloatingChatRoomList({
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="flex animate-pulse items-center gap-1.5 rounded-md px-2.5 py-2"
+                className="flex animate-pulse items-center gap-1.5 rounded-lg px-2.5 py-2"
               >
                 <div className="bg-muted h-6 w-6 shrink-0 rounded-full" />
                 <div className="flex-1 space-y-1">
-                  <div className="bg-muted h-2.5 w-3/4 rounded" />
-                  <div className="bg-muted h-2 w-1/2 rounded" />
+                  <div className="bg-muted h-2.5 w-3/4 rounded-sm" />
+                  <div className="bg-muted h-2 w-1/2 rounded-sm" />
                 </div>
               </div>
             ))}
@@ -312,7 +313,7 @@ export function FloatingChatRoomList({
         {!isLoading && filteredRooms.length === 0 && (
           <div className="flex flex-col items-center gap-2 py-8 text-center">
             <MessageSquare className="text-muted-foreground/40 h-6 w-6" />
-            <p className="text-muted-foreground text-[9px]">No rooms found</p>
+            <p className="text-muted-foreground text-xs">No rooms found</p>
           </div>
         )}
       </div>
@@ -321,7 +322,7 @@ export function FloatingChatRoomList({
       <div className="border-t px-3 py-2">
         <Button
           variant="outline"
-          className="w-full gap-1 text-[9px]"
+          className="w-full gap-1 text-xs"
           size="sm"
           onClick={() => setShowNewDm(true)}
         >

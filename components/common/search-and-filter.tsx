@@ -76,6 +76,7 @@ export function SearchAndFilter({
               <div className="relative">
                 <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform text-zinc-400" />
                 <Input
+                  aria-label={searchPlaceholder}
                   type="text"
                   placeholder={searchPlaceholder}
                   value={searchValue}
@@ -90,6 +91,7 @@ export function SearchAndFilter({
               {filters.map((filter, index) =>
                 filter.type === 'date' ? (
                   <Input
+                    aria-label={filter.placeholder ?? 'Date'}
                     key={index}
                     type="date"
                     value={filter.value}
@@ -132,6 +134,7 @@ export function SearchAndFilter({
       <div className="relative flex-1">
         <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform text-zinc-400" />
         <Input
+          aria-label={searchPlaceholder}
           type="text"
           placeholder={searchPlaceholder}
           value={searchValue}
@@ -144,6 +147,7 @@ export function SearchAndFilter({
       {filters.map((filter, index) =>
         filter.type === 'date' ? (
           <Input
+            aria-label={filter.placeholder ?? 'Date'}
             key={index}
             type="date"
             value={filter.value}

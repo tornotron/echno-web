@@ -49,7 +49,7 @@ export function NcrTable({ ncrs, isLoading = false }: NcrTableProps) {
 
   if (isLoading) {
     return (
-      <Card variant="panel" className="p-4">
+      <Card variant="panel" className="p-5">
         <div className="space-y-3">
           {/* One bar per row of a full page, so the list keeps its height
               when the rows arrive. */}
@@ -63,7 +63,7 @@ export function NcrTable({ ncrs, isLoading = false }: NcrTableProps) {
 
   if (ncrs.length === 0) {
     return (
-      <Card variant="panel" className="p-8">
+      <Card variant="panel" className="p-5">
         <Empty>
           <EmptyMedia variant="icon">
             <ShieldAlert />
@@ -121,7 +121,7 @@ export function NcrTable({ ncrs, isLoading = false }: NcrTableProps) {
                     */}
                     <button
                       type="button"
-                      className="focus-visible:ring-ring rounded text-left focus-visible:ring-2 focus-visible:outline-none"
+                      className="focus-visible:ring-ring rounded-sm text-left focus-visible:ring-2 focus-visible:outline-none"
                       onClick={() => setTriaged(ncr)}
                     >
                       <span className="font-medium">{ncr.title}</span>

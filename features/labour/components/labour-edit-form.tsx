@@ -216,7 +216,7 @@ export function LabourEditForm({ initialData, isEdit }: LabourEditFormProps) {
       />
 
       <form id={LABOUR_FORM_ID} onSubmit={handleSubmit}>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {/* Main Form */}
           <div className="space-y-6 lg:col-span-2">
             {/* Basic Information */}
@@ -261,7 +261,7 @@ export function LabourEditForm({ initialData, isEdit }: LabourEditFormProps) {
                     <div
                       className={
                         errors.phoneNumber
-                          ? 'rounded-md border border-red-500'
+                          ? 'rounded-lg border border-red-500'
                           : undefined
                       }
                     >

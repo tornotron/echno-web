@@ -1,19 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import {
-  LineChart,
-  Line,
-  RadialBarChart,
-  RadialBar,
-  RadarChart,
-  Radar,
-  PolarGrid,
-  PolarAngleAxis,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-} from 'recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid } from 'recharts';
 import {
   ChartCard,
   ChartTooltip,
@@ -23,7 +11,11 @@ import {
   CHART_PALETTE,
   type ChartConfig,
 } from '@/components/shadcn/chart';
-import { TreeMap } from '@/components/shadcn/tree-map';
+import {
+  MeterList,
+  countRows,
+  percentRows,
+} from '@/components/shared/meter-list';
 import { Button } from '@/components/shadcn/button';
 import {
   Select,
@@ -79,10 +71,6 @@ const ACTIVE_STATUSES = new Set([
 const TREND_CONFIG: ChartConfig = {
   opened: { label: 'Opened', color: CHART_PALETTE[3] },
   resolved: { label: 'Resolved', color: CHART_PALETTE[1] },
-};
-
-const HEALTH_CONFIG: ChartConfig = {
-  value: { label: 'Score', color: CHART_PALETTE[1] },
 };
 
 // ─── Period helpers ───────────────────────────────────────────────────────────
@@ -150,7 +138,7 @@ function buildTrend(
   }));
 }
 
-function buildStatusRadial(issues: Issue[]) {
+function statusFigures(issues: Issue[]) {
   return Object.values(IssueStatus)
     .map((s, i) => ({
       name: getIssueStatusLabel(s),
@@ -162,7 +150,7 @@ function buildStatusRadial(issues: Issue[]) {
     .slice(0, 6);
 }
 
-function buildHealthRadar(issues: Issue[]) {
+function healthFigures(issues: Issue[]) {
   if (issues.length === 0) return [];
   const n = issues.length;
 
@@ -220,24 +208,9 @@ export function IssueCharts({ issues = [] }: IssueChartsProps) {
     () => buildTrend(issues, period, year, month),
     [issues, period, year, month]
   );
-  const radialData = useMemo(() => buildStatusRadial(issues), [issues]);
-  const healthData = useMemo(() => buildHealthRadar(issues), [issues]);
+  const radialData = useMemo(() => statusFigures(issues), [issues]);
+  const healthData = useMemo(() => healthFigures(issues), [issues]);
   const typeMapData = useMemo(() => buildTypeMap(issues), [issues]);
-
-  const radialConfig = useMemo<ChartConfig>(
-    () =>
-      Object.fromEntries(
-        radialData.map((d) => [d.name, { label: d.name, color: d.fill }])
-      ),
-    [radialData]
-  );
-  const typeMapConfig = useMemo<ChartConfig>(
-    () =>
-      Object.fromEntries(
-        typeMapData.map((d) => [d.name, { label: d.name, color: d.fill }])
-      ),
-    [typeMapData]
-  );
 
   const periodSelector = (
     <div className="flex shrink-0 items-center gap-2">
@@ -275,7 +248,7 @@ export function IssueCharts({ issues = [] }: IssueChartsProps) {
           </SelectContent>
         </Select>
       )}
-      <div className="flex shrink-0 overflow-hidden rounded-md border">
+      <div className="flex shrink-0 overflow-hidden rounded-lg border">
         {PERIODS.map((p) => (
           <Button
             key={p.value}
@@ -348,79 +321,26 @@ export function IssueCharts({ issues = [] }: IssueChartsProps) {
           </LineChart>
         </ChartCard>
 
-        <ChartCard
-          title="Resolution Health"
-          description="Pipeline quality metrics across all issues"
-          config={HEALTH_CONFIG}
-          isEmpty={healthData.length === 0}
-        >
-          <RadarChart
-            data={healthData}
-            margin={{ top: 10, right: 10, bottom: 10, left: 10 }}
-          >
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent indicator="line" />}
-            />
-            <PolarAngleAxis
-              dataKey="metric"
-              tick={{ fontSize: 11, fontWeight: 500 }}
-            />
-            <PolarGrid />
-            <Radar
-              dataKey="value"
-              fill="var(--color-value)"
-              fillOpacity={0.6}
-            />
-          </RadarChart>
-        </ChartCard>
+        <MeterList
+          title="Resolution health"
+          description="Shares of all issues"
+          rows={percentRows(healthData)}
+        />
       </div>
 
       {/* Row 2 — Status Breakdown (1/3) + Issue Type Map (2/3) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <ChartCard
-          title="Status Breakdown"
-          description="Issue count by current workflow status"
-          config={radialConfig}
-          isEmpty={radialData.length === 0}
-        >
-          <RadialBarChart
-            cx="50%"
-            cy="50%"
-            innerRadius="15%"
-            outerRadius="85%"
-            data={radialData}
-            startAngle={90}
-            endAngle={-270}
-            barSize={14}
-          >
-            <RadialBar
-              dataKey="value"
-              background={{ fill: 'var(--muted)' }}
-              cornerRadius={4}
-              label={{
-                position: 'insideStart',
-                fill: '#fff',
-                fontSize: 9,
-                fontWeight: 600,
-              }}
-            />
-            <ChartLegend
-              content={<ChartLegendContent />}
-              wrapperStyle={{ fontSize: 10, paddingTop: 4 }}
-            />
-            <ChartTooltip content={<ChartTooltipContent hideLabel />} />
-          </RadialBarChart>
-        </ChartCard>
+        <MeterList
+          title="Issues by status"
+          description="How many are at each step"
+          rows={countRows(radialData)}
+        />
 
-        <TreeMap
-          title="Issue Type Map"
-          description="Issues by category — area proportional to count"
-          config={typeMapConfig}
-          data={typeMapData}
+        <MeterList
+          title="Issues by type"
+          description="How many of each kind"
+          rows={countRows(typeMapData)}
           className="lg:col-span-2"
-          isEmpty={typeMapData.length === 0}
-          chartClassName="px-1"
         />
       </div>
     </div>

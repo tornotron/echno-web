@@ -104,7 +104,7 @@ export function EncashmentQueue() {
         <RunAccrualButton />
       </div>
 
-      <Card>
+      <Card className="gap-0 overflow-hidden py-0">
         <CardContent className="p-0">
           {isLoading ? (
             <div className="flex justify-center py-8">

@@ -79,7 +79,7 @@ export function PlanPicker({
           </p>
         </div>
         <div
-          className="inline-flex rounded-md border p-0.5"
+          className="inline-flex rounded-lg border p-0.5"
           role="group"
           aria-label="Billing period"
         >
@@ -105,7 +105,7 @@ export function PlanPicker({
         </Alert>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {sorted.map((plan) => {
           const isCurrent = current?.plan?.code === plan.code;
           const includesWanted =

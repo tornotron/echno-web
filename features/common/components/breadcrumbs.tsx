@@ -2,6 +2,7 @@
 
 import { usePathname, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { Fragment } from 'react';
 import { Employee } from '@tornotron/echno-core/employee/types';
 import { LeaveRequest } from '@tornotron/echno-core/leave/types';
 import { OrganizationSummary } from '@tornotron/echno-core/organization/types';
@@ -117,7 +118,7 @@ export function Breadcrumbs({
       <Breadcrumb className="text-base">
         <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbPage>Home</BreadcrumbPage>
+            <BreadcrumbPage className="font-semibold">Home</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
@@ -196,14 +197,14 @@ export function Breadcrumbs({
       return item.isTruncated ? (
         <Tooltip>
           <TooltipTrigger asChild>
-            <BreadcrumbPage className="max-w-[120px] cursor-default truncate sm:max-w-[200px] md:max-w-none">
+            <BreadcrumbPage className="max-w-[min(34vw,10rem)] cursor-default truncate font-semibold xl:max-w-[14rem]">
               {item.label}
             </BreadcrumbPage>
           </TooltipTrigger>
           <TooltipContent>{item.fullName}</TooltipContent>
         </Tooltip>
       ) : (
-        <BreadcrumbPage className="max-w-[120px] truncate sm:max-w-[200px] md:max-w-none">
+        <BreadcrumbPage className="max-w-[min(34vw,10rem)] truncate font-semibold xl:max-w-[14rem]">
           {item.label}
         </BreadcrumbPage>
       );
@@ -215,7 +216,7 @@ export function Breadcrumbs({
           <BreadcrumbLink asChild>
             <Link
               href={item.href}
-              className="max-w-[120px] truncate sm:max-w-[200px] md:max-w-none"
+              className="max-w-[7rem] truncate xl:max-w-[11rem]"
             >
               {item.label}
             </Link>
@@ -227,7 +228,7 @@ export function Breadcrumbs({
       <BreadcrumbLink asChild>
         <Link
           href={item.href}
-          className="max-w-[120px] truncate sm:max-w-[200px] md:max-w-none"
+          className="max-w-[7rem] truncate xl:max-w-[11rem]"
         >
           {item.label}
         </Link>
@@ -276,28 +277,26 @@ export function Breadcrumbs({
 
           {/* Desktop: show all items */}
           {breadcrumbItems.map((item) => (
-            <div
-              key={item.href}
-              className="hidden md:inline-flex md:items-center md:gap-1.5"
-            >
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>{renderBreadcrumbItem(item)}</BreadcrumbItem>
-            </div>
+            <Fragment key={item.href}>
+              <BreadcrumbSeparator className="hidden md:block" />
+              <BreadcrumbItem className="hidden md:inline-flex">
+                {renderBreadcrumbItem(item)}
+              </BreadcrumbItem>
+            </Fragment>
           ))}
 
-          {/* Tablet/mobile: collapsed view */}
-          {visibleItemsOnMobile.map((item, index) => (
-            <div
-              key={item.href}
-              className="flex items-center gap-1 sm:gap-1.5 md:hidden"
-            >
-              <BreadcrumbSeparator
+          {/* Phones show the current page. Tablets also show the preceding page. */}
+          {visibleItemsOnMobile.map((item) => (
+            <Fragment key={item.href}>
+              <BreadcrumbSeparator className="hidden sm:block md:hidden" />
+              <BreadcrumbItem
                 className={
-                  index === 0 && !shouldCollapse ? 'hidden sm:block' : ''
+                  item.isLast ? 'md:hidden' : 'hidden sm:inline-flex md:hidden'
                 }
-              />
-              <BreadcrumbItem>{renderBreadcrumbItem(item)}</BreadcrumbItem>
-            </div>
+              >
+                {renderBreadcrumbItem(item)}
+              </BreadcrumbItem>
+            </Fragment>
           ))}
         </BreadcrumbList>
       </Breadcrumb>

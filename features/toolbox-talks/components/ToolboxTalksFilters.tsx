@@ -34,7 +34,7 @@ export function hasActiveFilters(filters: ToolboxTalkFilterState): boolean {
 }
 
 const SELECT_CLASS =
-  'border-input bg-background h-9 w-full rounded-md border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none sm:w-44';
+  'border-input bg-background h-9 w-full rounded-lg border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none sm:w-44';
 
 interface ToolboxTalksFiltersProps {
   filters: ToolboxTalkFilterState;

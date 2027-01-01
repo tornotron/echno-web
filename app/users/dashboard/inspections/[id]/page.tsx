@@ -1,5 +1,6 @@
 'use client';
 
+import { SectionIcon } from '@/components/common/section-icon';
 import {
   Card,
   CardContent,
@@ -279,13 +280,12 @@ function InspectionDetailsPageContent() {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="page-panel flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div className="flex items-center gap-4">
+            <SectionIcon />
             <div>
-              <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
-                {inspection.title}
-              </h1>
+              <h1 className="page-title">{inspection.title}</h1>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
                 <span>Inspection #{inspection.inspectionNumber}</span>
                 {project && (
@@ -298,7 +298,7 @@ function InspectionDetailsPageContent() {
             </div>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <AddObservationDialog
             projectId={inspection.projectId}
             inspectionId={inspection.id}
@@ -576,7 +576,7 @@ function InspectionDetailsPageContent() {
             />
           </StatTileGrid>
 
-          <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {/* Failed check points, on their own, so the reason an inspection
             failed is the first list on the page. */}
             <Card id="inspection-failed-checks" className="scroll-mt-20">
@@ -835,7 +835,7 @@ function InspectionDetailsPageContent() {
             </Card>
           )}
 
-          <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <div className="lg:col-span-2">
               {/* Check Items. Rendered even when there are none, because an
             inspection with no checkpoints is exactly the case where the user
@@ -920,7 +920,7 @@ function InspectionDetailsPageContent() {
                                           href={url}
                                           target="_blank"
                                           rel="noreferrer"
-                                          className="size-16 overflow-hidden rounded-md border"
+                                          className="size-16 overflow-hidden rounded-lg border"
                                         >
                                           {/* eslint-disable-next-line @next/next/no-img-element */}
                                           <img

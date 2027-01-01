@@ -13,7 +13,7 @@ import { routes } from '@/nav';
 
 export default function DocumentIngestionPage() {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Import from documents"
         description="Upload tender files, confirm what each one is, check each value read from them against its page or cell, and apply the values you accept."

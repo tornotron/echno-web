@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enum-label';
 import { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useExpenseById, useDeleteExpense } from '@/hooks/expenses';
@@ -271,7 +272,9 @@ export default function ExpenseDetailPage({ params }: ExpenseDetailPageProps) {
             {format(new Date(expense.expenseDate), 'dd MMM yyyy')}
           </DetailField>
           <DetailField label="Payment Method" icon={Hash}>
-            {expense.paymentMethod || 'Not specified'}
+            {expense.paymentMethod
+              ? enumLabel(expense.paymentMethod)
+              : 'Not specified'}
           </DetailField>
           {expense.billNumber && (
             <DetailField label="Bill Number" icon={Hash}>

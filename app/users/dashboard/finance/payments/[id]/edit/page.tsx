@@ -347,7 +347,7 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Edit Payment"
         description="Update payment information and transaction details"
@@ -357,7 +357,7 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Payment Information Card */}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6">
                 <CardTitle>Payment Information</CardTitle>
                 <CardDescription>
@@ -365,7 +365,7 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
                 </CardDescription>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Payment Number */}
                 <div className="space-y-2">
                   <Label htmlFor="paymentNumber">
@@ -393,7 +393,7 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
                       )
                     }
                   >
-                    <SelectTrigger id="type">
+                    <SelectTrigger id="type" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -422,7 +422,7 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
                       )
                     }
                   >
-                    <SelectTrigger id="status">
+                    <SelectTrigger id="status" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -453,7 +453,7 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
                       handleInputChange('projectId', Number(value))
                     }
                   >
-                    <SelectTrigger id="projectId">
+                    <SelectTrigger id="projectId" className="w-full">
                       <SelectValue placeholder="Select project" />
                     </SelectTrigger>
                     <SelectContent>
@@ -505,7 +505,7 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
                       )
                     }
                   >
-                    <SelectTrigger id="method">
+                    <SelectTrigger id="method" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -542,7 +542,7 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
 
           {/* Payee Information Card */}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6">
                 <CardTitle>Payee Information</CardTitle>
                 <CardDescription>
@@ -550,7 +550,7 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
                 </CardDescription>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Payee Type */}
                 <div className="space-y-2 md:col-span-2">
                   <Label htmlFor="payeeType">
@@ -562,7 +562,7 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
                       handlePayeeTypeChange(value as ConstructionPayeeType)
                     }
                   >
-                    <SelectTrigger id="payeeType">
+                    <SelectTrigger id="payeeType" className="w-full">
                       <SelectValue placeholder="Select payee type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -594,7 +594,7 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
                         handlePayeeEntityChange(Number(value))
                       }
                     >
-                      <SelectTrigger id="payeeEntity">
+                      <SelectTrigger id="payeeEntity" className="w-full">
                         <SelectValue
                           placeholder={`Select ${payeeTypeLabels[selectedPayeeType]}`}
                         />
@@ -656,13 +656,13 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
 
           {/* Amount Details Card */}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6">
                 <CardTitle>Amount Details</CardTitle>
                 <CardDescription>Payment amount information</CardDescription>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Amount */}
                 <div className="space-y-2">
                   <Label htmlFor="amount">
@@ -698,7 +698,7 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
                       handleInputChange('currency', value)
                     }
                   >
-                    <SelectTrigger id="currency">
+                    <SelectTrigger id="currency" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -732,7 +732,7 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
 
           {/* Bank Details Card */}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6">
                 <CardTitle>Bank Details</CardTitle>
                 <CardDescription>
@@ -740,7 +740,7 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
                 </CardDescription>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Bank Name */}
                 <div className="space-y-2">
                   <Label htmlFor="bankName">Bank Name</Label>
@@ -797,13 +797,13 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
 
           {/* Additional Information Card */}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6">
                 <CardTitle>Additional Information</CardTitle>
                 <CardDescription>Description and notes</CardDescription>
               </div>
 
-              <div className="grid grid-cols-1 gap-6">
+              <div className="grid grid-cols-1 gap-4">
                 {/* Description */}
                 <div className="space-y-2">
                   <Label htmlFor="description">Description</Label>

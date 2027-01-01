@@ -94,7 +94,7 @@ function InputComponent({ className, ...props }: ComponentProps<typeof Input>) {
   return (
     <Input
       className={cn(
-        'border-input dark:bg-input/30 rounded-s-none bg-transparent focus:z-1',
+        'border-input dark:bg-background rounded-s-none bg-transparent focus:z-1',
         variant === 'sm' && 'h-7',
         variant === 'lg' && 'h-10',
         className
@@ -149,7 +149,7 @@ function CountrySelect({
             variant="outline"
             size={variant}
             className={cn(
-              'border-input dark:bg-input/30 dark:hover:bg-input/30 flex gap-1 rounded-s-md rounded-e-none border-e-0 bg-transparent px-2.5 py-0 leading-none shadow-xs hover:bg-transparent focus:z-10 data-pressed:bg-transparent',
+              'border-input dark:bg-background dark:hover:bg-input/30 flex gap-1 rounded-s-lg rounded-e-none border-e-0 bg-transparent px-2.5 py-0 leading-none shadow-xs hover:bg-transparent focus:z-10 data-pressed:bg-transparent',
               disabled && 'opacity-50'
             )}
             disabled={disabled}

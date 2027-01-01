@@ -15,6 +15,7 @@
 
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useRouter } from 'next/navigation';
 import {
   Card,
@@ -55,42 +56,22 @@ export function ManagerDashboard() {
   return (
     <div className="space-y-6">
       {/* Team Approval Stats */}
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-3 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Pending Approvals
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
-                {pendingCount || 0}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                <Users className="size-4 text-yellow-600 dark:text-yellow-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              team requests awaiting review
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Urgent Approvals
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-red-600 dark:text-red-400">
-                {urgentApprovals.length}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-red-50 dark:bg-red-950/30">
-                <AlertCircle className="size-4 text-red-600 dark:text-red-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              starting in 3 days or less
-            </p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Pending Approvals"
+          value={pendingCount || 0}
+          icon={Users}
+          tone="amber"
+          hint="team requests awaiting review"
+        />
+        <StatTile
+          label="Urgent Approvals"
+          value={urgentApprovals.length}
+          icon={AlertCircle}
+          tone="red"
+          hint="starting in 3 days or less"
+        />
+      </StatTileGrid>
 
       <div className="space-y-6">
         {/* Pending Approvals - Prominent Section */}
@@ -121,8 +102,8 @@ export function ManagerDashboard() {
           </div>
 
           {urgentApprovals.length > 0 && (
-            <Card className="border-red-500/50 bg-red-500/5">
-              <CardHeader className="pb-3">
+            <Card className="border-red-500/50 bg-red-500/5 pb-0">
+              <CardHeader>
                 <div className="flex items-center gap-2">
                   <AlertCircle className="h-5 w-5 text-red-600" />
                   <CardTitle className="text-sm font-semibold text-red-600">
@@ -137,7 +118,7 @@ export function ManagerDashboard() {
                 {urgentApprovals.slice(0, 2).map((request) => (
                   <div
                     key={request.id}
-                    className="hover:bg-muted/50 flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors"
+                    className="hover:bg-muted/50 flex cursor-pointer items-center gap-3 px-5 py-3 transition-colors"
                     onClick={() =>
                       router.push(
                         `${routes.workforce.leaves.manage.requests.detail(request.id).href}?from=manager-dashboard`
@@ -168,10 +149,10 @@ export function ManagerDashboard() {
           )}
 
           {approvalsLoading ? (
-            <Card>
+            <Card className="gap-0 overflow-hidden py-0">
               <CardContent className="divide-y p-0">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="flex items-center gap-3 px-4 py-3">
+                  <div key={i} className="flex items-center gap-3 px-5 py-3">
                     <div className="flex-1 space-y-1.5">
                       <Skeleton className="h-3.5 w-32" />
                       <Skeleton className="h-3 w-44" />
@@ -184,12 +165,12 @@ export function ManagerDashboard() {
           ) : pendingApprovals && pendingApprovals.length > 0 ? (
             <div className="space-y-4">
               {nonUrgentApprovals.length > 0 && (
-                <Card>
+                <Card className="gap-0 overflow-hidden py-0">
                   <CardContent className="divide-y p-0">
                     {nonUrgentApprovals.slice(0, 5).map((request) => (
                       <div
                         key={request.id}
-                        className="hover:bg-muted/50 flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors"
+                        className="hover:bg-muted/50 flex cursor-pointer items-center gap-3 px-5 py-3 transition-colors"
                         onClick={() =>
                           router.push(
                             `${routes.workforce.leaves.manage.requests.detail(request.id).href}?from=manager-dashboard`
@@ -245,7 +226,7 @@ export function ManagerDashboard() {
             </div>
           ) : (
             <Card>
-              <CardContent className="flex flex-col items-center justify-center py-12">
+              <CardContent className="flex flex-col items-center justify-center py-8">
                 <CheckCircle className="mb-4 h-12 w-12 text-green-500" />
                 <p className="mb-1 font-medium text-green-600">
                   All caught up!
@@ -268,7 +249,7 @@ export function ManagerDashboard() {
               Quick access to team features
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-2 sm:grid-cols-2">
+          <CardContent className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button
               variant="outline"
               className="justify-start"

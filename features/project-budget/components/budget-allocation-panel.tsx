@@ -152,7 +152,7 @@ export function BudgetAllocationPanel({
           <div className="flex-1 space-y-2">
             <Label htmlFor="allocation-category">Cost category</Label>
             <Select value={categoryId} onValueChange={setCategoryId}>
-              <SelectTrigger id="allocation-category">
+              <SelectTrigger id="allocation-category" className="w-full">
                 <SelectValue placeholder="Select a category" />
               </SelectTrigger>
               <SelectContent>

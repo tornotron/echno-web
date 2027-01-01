@@ -82,7 +82,7 @@ export function DependenciesDialog({
             {predecessors.map((d) => (
               <li
                 key={d.id}
-                className="flex items-center justify-between rounded-md border px-3 py-2 text-sm"
+                className="flex items-center justify-between rounded-lg border px-3 py-2 text-sm"
               >
                 <span>
                   {d.predecessorWbsCode}: {DEPENDENCY_TYPE_LABELS[d.type]}
@@ -112,7 +112,7 @@ export function DependenciesDialog({
         )}
 
         <form
-          className="grid gap-3 sm:grid-cols-[1fr_1fr_5rem_auto] sm:items-end"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_5rem_auto] sm:items-end"
           onSubmit={(event) => {
             event.preventDefault();
             if (!predecessorId) return;

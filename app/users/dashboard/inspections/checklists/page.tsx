@@ -193,7 +193,7 @@ function TemplateGrid({
 }) {
   if (isLoading) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }, (_, index) => (
           <Skeleton key={index} className="h-40 w-full" />
         ))}
@@ -203,7 +203,7 @@ function TemplateGrid({
 
   if (templates.length === 0) {
     return (
-      <Card variant="panel" className="p-8">
+      <Card variant="panel" className="p-5">
         <Empty>
           <EmptyMedia variant="icon">
             <ClipboardList />
@@ -219,7 +219,7 @@ function TemplateGrid({
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {templates.map((template) => (
         <TemplateCard key={template.id} template={template} />
       ))}
@@ -443,7 +443,7 @@ function ApplicabilityFields({
       </div>
       <div className="space-y-1.5">
         <Label>Suits project types</Label>
-        <div className="grid gap-1.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
           {Object.values(ProjectType).map((type) => (
             <label
               key={type}

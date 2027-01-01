@@ -160,7 +160,7 @@ function ReceiptEditForm({ initialData, receiptId }: ReceiptEditFormProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Edit Receipt"
         description="Update receipt information and payment details"
@@ -170,7 +170,7 @@ function ReceiptEditForm({ initialData, receiptId }: ReceiptEditFormProps) {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Receipt Information Card */}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6">
                 <div className="relative">
                   <ReceiptIcon className="text-muted-foreground absolute top-3 left-3 h-5 w-5" />
@@ -181,7 +181,7 @@ function ReceiptEditForm({ initialData, receiptId }: ReceiptEditFormProps) {
                 </CardDescription>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Receipt Number */}
                 <div className="space-y-2">
                   <Label htmlFor="receiptNumber">
@@ -206,7 +206,7 @@ function ReceiptEditForm({ initialData, receiptId }: ReceiptEditFormProps) {
                       handleInputChange('type', value as ReceiptType)
                     }
                   >
-                    <SelectTrigger id="type">
+                    <SelectTrigger id="type" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -232,7 +232,7 @@ function ReceiptEditForm({ initialData, receiptId }: ReceiptEditFormProps) {
                       handleInputChange('status', value as ReceiptStatus)
                     }
                   >
-                    <SelectTrigger id="status">
+                    <SelectTrigger id="status" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -258,7 +258,7 @@ function ReceiptEditForm({ initialData, receiptId }: ReceiptEditFormProps) {
                       handleInputChange('projectId', Number(value))
                     }
                   >
-                    <SelectTrigger id="projectId">
+                    <SelectTrigger id="projectId" className="w-full">
                       <SelectValue placeholder="Select project" />
                     </SelectTrigger>
                     <SelectContent>
@@ -351,7 +351,7 @@ function ReceiptEditForm({ initialData, receiptId }: ReceiptEditFormProps) {
 
           {/* Payment Details Card */}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6">
                 <div className="relative">
                   <CreditCard className="text-muted-foreground absolute top-3 left-3 h-5 w-5" />
@@ -362,7 +362,7 @@ function ReceiptEditForm({ initialData, receiptId }: ReceiptEditFormProps) {
                 </CardDescription>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Amount */}
                 <div className="space-y-2">
                   <Label htmlFor="amount">
@@ -398,7 +398,7 @@ function ReceiptEditForm({ initialData, receiptId }: ReceiptEditFormProps) {
                       handleInputChange('currency', value)
                     }
                   >
-                    <SelectTrigger id="currency">
+                    <SelectTrigger id="currency" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -421,7 +421,7 @@ function ReceiptEditForm({ initialData, receiptId }: ReceiptEditFormProps) {
                       handleInputChange('paymentMethod', value)
                     }
                   >
-                    <SelectTrigger id="paymentMethod">
+                    <SelectTrigger id="paymentMethod" className="w-full">
                       <SelectValue placeholder="Select payment method" />
                     </SelectTrigger>
                     <SelectContent>

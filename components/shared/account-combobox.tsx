@@ -78,7 +78,10 @@ export function AccountCombobox({
             itemValue.toLowerCase().includes(search.toLowerCase()) ? 1 : 0
           }
         >
-          <CommandInput placeholder="Search accounts..." />
+          <CommandInput
+            placeholder="Search accounts..."
+            aria-label="Search accounts"
+          />
           <CommandList>
             <CommandEmpty>No postable account found.</CommandEmpty>
             <CommandGroup>

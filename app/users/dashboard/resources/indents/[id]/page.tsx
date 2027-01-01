@@ -1,11 +1,11 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { use, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/nav';
 import { employeeFilterHref } from '@/hooks/use-employee-filter';
-import { Card } from '@/components/shadcn/card';
 import {
   Empty,
   EmptyMedia,
@@ -223,93 +223,58 @@ function IndentDetailPageContent({
       />
 
       {/* Key Metrics */}
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Items
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-                {indent.items.length}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <Package className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              requested
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Converted to PO
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-green-600 dark:text-green-400">
-                {convertedCount}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <Hash className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              items ordered
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Expected On
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-orange-600 dark:text-orange-400">
-                {indent.expectedOn
-                  ? format(new Date(indent.expectedOn), 'dd MMM')
-                  : '—'}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-950/30">
-                <CalendarDays className="size-4 text-orange-600 dark:text-orange-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              required by
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Created By
-            </p>
-            <div className="flex min-w-0 items-center justify-between gap-2">
-              <p className="min-w-0 truncate text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {indent.createdBy?.id ? (
-                  <Link
-                    href={employeeFilterHref(
-                      routes.resources.indents.href,
-                      indent.createdBy.id,
-                      'creator'
-                    )}
-                    className="hover:underline"
-                  >
-                    {indent.createdBy.name}
-                  </Link>
-                ) : (
-                  indent.createdBy?.name
+      <StatTileGrid>
+        <StatTile
+          label="Total Items"
+          value={indent.items.length}
+          icon={Package}
+          tone="blue"
+          hint="requested"
+        />
+        <StatTile
+          label="Converted to PO"
+          value={convertedCount}
+          icon={Hash}
+          tone="green"
+          hint="items ordered"
+        />
+        <StatTile
+          label="Expected On"
+          value={
+            indent.expectedOn
+              ? format(new Date(indent.expectedOn), 'dd MMM')
+              : '—'
+          }
+          icon={CalendarDays}
+          tone="blue"
+          hint="required by"
+        />
+        <StatTile
+          label="Created By"
+          value={
+            indent.createdBy?.id ? (
+              <Link
+                href={employeeFilterHref(
+                  routes.resources.indents.href,
+                  indent.createdBy.id,
+                  'creator'
                 )}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                <User className="size-4 text-zinc-600 dark:text-zinc-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              requested by
-            </p>
-          </div>
-        </div>
-      </Card>
+                className="hover:underline"
+              >
+                {indent.createdBy.name}
+              </Link>
+            ) : (
+              indent.createdBy?.name
+            )
+          }
+          icon={User}
+          hint="requested by"
+        />
+      </StatTileGrid>
 
       <IndentItemsCard indentId={id} items={indent.items} />
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <IndentInfoCard indent={indent} />
         <IndentRemarksCard indent={indent} />
       </div>

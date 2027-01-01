@@ -285,8 +285,8 @@ function Count({
   hint: string;
 }) {
   return (
-    <Card className="gap-1 py-3">
-      <CardContent className="px-4">
+    <Card className="gap-1">
+      <CardContent>
         <p className="text-lg font-semibold">{value}</p>
         <p className="text-sm">{label}</p>
         <p className="text-muted-foreground text-xs">{hint}</p>

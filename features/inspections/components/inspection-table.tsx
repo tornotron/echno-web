@@ -53,7 +53,7 @@ export function InspectionTable({
 
   if (inspections.length === 0) {
     return (
-      <Card className="p-8">
+      <Card className="p-5">
         <Empty>
           <EmptyMedia variant="icon">
             <ClipboardList />
@@ -211,7 +211,7 @@ function InspectionCard({
 
 function TableSkeleton() {
   return (
-    <Card className="p-4">
+    <Card className="p-5">
       <div className="space-y-3">
         {/* One bar per row of a full page, so the list keeps its height when
             the rows arrive. */}

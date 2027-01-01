@@ -116,7 +116,7 @@ export function EmployeeLeaveSection({
   if (balanceLoading) {
     return (
       <Card>
-        <CardContent className="flex items-center justify-center py-12">
+        <CardContent className="flex items-center justify-center py-8">
           <Loader2 className="text-muted-foreground h-8 w-8 animate-spin" />
         </CardContent>
       </Card>
@@ -162,7 +162,7 @@ export function EmployeeLeaveSection({
         </CardHeader>
         <CardContent>
           {balances && balances.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {balances.map((balance) => {
                 // openingBalance already holds the carried-forward days, so the
                 // old sum counted them twice; the year's entitlement is the quota
@@ -337,7 +337,7 @@ export function EmployeeLeaveSection({
               </div>
 
               {/* Desktop Table */}
-              <Card className="hidden lg:block">
+              <Card className="hidden gap-0 overflow-hidden py-0 lg:block">
                 <CardContent className="p-0">
                   <Table>
                     <TableHeader>

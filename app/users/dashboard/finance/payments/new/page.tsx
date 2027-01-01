@@ -234,7 +234,7 @@ function NewPaymentPageContent() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="New Payment"
         description="Record a new payment transaction"
@@ -244,7 +244,7 @@ function NewPaymentPageContent() {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Payment Information Card */}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6">
                 <CardTitle>Payment Information</CardTitle>
                 <CardDescription>
@@ -252,7 +252,7 @@ function NewPaymentPageContent() {
                 </CardDescription>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Payment Number */}
                 <div className="space-y-2">
                   <Label htmlFor="paymentNumber">Payment Number</Label>
@@ -281,7 +281,7 @@ function NewPaymentPageContent() {
                       )
                     }
                   >
-                    <SelectTrigger id="type">
+                    <SelectTrigger id="type" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -321,7 +321,7 @@ function NewPaymentPageContent() {
                       handleInputChange('projectId', Number(value))
                     }
                   >
-                    <SelectTrigger id="projectId">
+                    <SelectTrigger id="projectId" className="w-full">
                       <SelectValue placeholder="Select project" />
                     </SelectTrigger>
                     <SelectContent>
@@ -374,7 +374,7 @@ function NewPaymentPageContent() {
                       )
                     }
                   >
-                    <SelectTrigger id="method">
+                    <SelectTrigger id="method" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -411,7 +411,7 @@ function NewPaymentPageContent() {
 
           {/* Payee Information Card */}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6">
                 <CardTitle>Payee Information</CardTitle>
                 <CardDescription>
@@ -419,7 +419,7 @@ function NewPaymentPageContent() {
                 </CardDescription>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Payee Type */}
                 <div className="space-y-2 md:col-span-2">
                   <Label htmlFor="payeeType">
@@ -431,7 +431,7 @@ function NewPaymentPageContent() {
                       handlePayeeTypeChange(value as ConstructionPayeeType)
                     }
                   >
-                    <SelectTrigger id="payeeType">
+                    <SelectTrigger id="payeeType" className="w-full">
                       <SelectValue placeholder="Select payee type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -463,7 +463,7 @@ function NewPaymentPageContent() {
                         handlePayeeEntityChange(Number(value))
                       }
                     >
-                      <SelectTrigger id="payeeEntity">
+                      <SelectTrigger id="payeeEntity" className="w-full">
                         <SelectValue
                           placeholder={`Select ${payeeTypeLabels[selectedPayeeType]}`}
                         />
@@ -525,13 +525,13 @@ function NewPaymentPageContent() {
 
           {/* Amount Details Card */}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6">
                 <CardTitle>Amount Details</CardTitle>
                 <CardDescription>Payment amount information</CardDescription>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Amount */}
                 <div className="space-y-2">
                   <Label htmlFor="amount">
@@ -570,7 +570,7 @@ function NewPaymentPageContent() {
                       handleInputChange('currency', value)
                     }
                   >
-                    <SelectTrigger id="currency">
+                    <SelectTrigger id="currency" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -604,7 +604,7 @@ function NewPaymentPageContent() {
 
           {/* Bank Details Card */}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6">
                 <CardTitle>Bank Details</CardTitle>
                 <CardDescription>
@@ -612,7 +612,7 @@ function NewPaymentPageContent() {
                 </CardDescription>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Bank Name */}
                 <div className="space-y-2">
                   <Label htmlFor="bankName">Bank Name</Label>
@@ -669,13 +669,13 @@ function NewPaymentPageContent() {
 
           {/* Additional Information Card */}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6">
                 <CardTitle>Additional Information</CardTitle>
                 <CardDescription>Description and notes</CardDescription>
               </div>
 
-              <div className="grid grid-cols-1 gap-6">
+              <div className="grid grid-cols-1 gap-4">
                 {/* Description */}
                 <div className="space-y-2">
                   <Label htmlFor="description">Description</Label>

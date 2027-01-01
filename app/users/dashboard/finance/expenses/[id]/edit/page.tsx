@@ -195,7 +195,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Edit Expense"
         description="Update expense details and payment information"
@@ -248,7 +248,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                     handleInputChange('type', value as never)
                   }
                 >
-                  <SelectTrigger id="type">
+                  <SelectTrigger id="type" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -269,7 +269,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                     handleInputChange('category', value as never)
                   }
                 >
-                  <SelectTrigger id="category">
+                  <SelectTrigger id="category" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -290,7 +290,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                     handleInputChange('status', value as never)
                   }
                 >
-                  <SelectTrigger id="status">
+                  <SelectTrigger id="status" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -371,7 +371,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                     handleInputChange('currency', value as never)
                   }
                 >
-                  <SelectTrigger id="currency">
+                  <SelectTrigger id="currency" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -430,7 +430,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                     handleInputChange('paymentMethod', value as never)
                   }
                 >
-                  <SelectTrigger id="paymentMethod">
+                  <SelectTrigger id="paymentMethod" className="w-full">
                     <SelectValue placeholder="Select payment method" />
                   </SelectTrigger>
                   <SelectContent>
@@ -451,7 +451,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                     handleInputChange('paymentStatus', value as never)
                   }
                 >
-                  <SelectTrigger id="paymentStatus">
+                  <SelectTrigger id="paymentStatus" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

@@ -1,10 +1,11 @@
 import './globals.css';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { Providers } from '@/components/providers/auth-provider';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { Toaster } from '@/components/shadcn/sonner';
 import { getAuthProvider } from '@/lib/auth/provider';
 import { getInitialSession } from '@/lib/auth/server';
+import { PALETTE_COOKIE, resolvePalette } from '@/lib/appearance';
 
 // Auth validation handled by the sign-in provider at runtime
 // Missing/invalid env vars will produce descriptive errors when authentication is attempted
@@ -23,7 +24,8 @@ export default async function RootLayout({
 }>) {
   // The CSP nonce set in proxy.ts; passed to next-themes so its pre-hydration
   // theme script is nonced (otherwise the enforced policy blocks that inline script).
-  const headersList = await headers();
+  const [headersList, cookieStore] = await Promise.all([headers(), cookies()]);
+  const palette = resolvePalette(cookieStore.get(PALETTE_COOKIE)?.value);
   const nonce = headersList.get('x-nonce') ?? undefined;
   // Read per request on the server, because client components cannot read a
   // server variable and a NEXT_PUBLIC_ one would be frozen in at build.
@@ -32,9 +34,10 @@ export default async function RootLayout({
   const initialSession = await getInitialSession();
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-palette={palette} suppressHydrationWarning>
       <body className={`antialiased`} suppressHydrationWarning>
         <ThemeProvider
+          initialPalette={palette}
           attribute="class"
           defaultTheme="system"
           enableSystem

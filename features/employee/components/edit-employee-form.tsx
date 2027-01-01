@@ -191,7 +191,7 @@ export function EditEmployeeForm({ employee }: EditEmployeeFormProps) {
                     })
                   }
                 >
-                  <SelectTrigger id="department">
+                  <SelectTrigger id="department" className="w-full">
                     <SelectValue placeholder="Select department" />
                   </SelectTrigger>
                   <SelectContent>
@@ -254,7 +254,7 @@ export function EditEmployeeForm({ employee }: EditEmployeeFormProps) {
                     })
                   }
                 >
-                  <SelectTrigger id="status">
+                  <SelectTrigger id="status" className="w-full">
                     <SelectValue placeholder="Select status" />
                   </SelectTrigger>
                   <SelectContent>
@@ -296,7 +296,7 @@ export function EditEmployeeForm({ employee }: EditEmployeeFormProps) {
                     })
                   }
                 >
-                  <SelectTrigger id="shiftTiming">
+                  <SelectTrigger id="shiftTiming" className="w-full">
                     <SelectValue placeholder="Select shift" />
                   </SelectTrigger>
                   <SelectContent>

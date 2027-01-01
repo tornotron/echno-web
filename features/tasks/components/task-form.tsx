@@ -478,7 +478,7 @@ export function TaskForm(props: TaskFormProps) {
           onDiscard={discardDraft}
           label="task"
         />
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {/* Main Form */}
           <div className="space-y-6 lg:col-span-2">
             {/* Basic Details Card */}
@@ -538,7 +538,7 @@ export function TaskForm(props: TaskFormProps) {
                 </div>
 
                 {/* Date Range */}
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="startDate">
                       Start Date <span className="text-red-500">*</span>
@@ -587,7 +587,7 @@ export function TaskForm(props: TaskFormProps) {
                 </div>
 
                 {/* Category and Status */}
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="category">
                       Work Category <span className="text-red-500">*</span>
@@ -670,7 +670,7 @@ export function TaskForm(props: TaskFormProps) {
                         handleStatusChange(value as TaskStatus)
                       }
                     >
-                      <SelectTrigger id="status">
+                      <SelectTrigger id="status" className="w-full">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -692,6 +692,7 @@ export function TaskForm(props: TaskFormProps) {
                     </Label>
                     <div className="flex items-center gap-2">
                       <Input
+                        aria-label="Progress"
                         type="number"
                         min="0"
                         max="100"
@@ -886,6 +887,7 @@ export function TaskForm(props: TaskFormProps) {
                   ))}
                 </div>
                 <Input
+                  aria-label="Tags"
                   placeholder="Type a tag and press Enter or comma..."
                   value={tagInput}
                   onChange={(e) => setTagInput(e.target.value)}

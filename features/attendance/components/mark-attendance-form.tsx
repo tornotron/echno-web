@@ -353,7 +353,7 @@ export function MarkAttendanceForm({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="project">Project</Label>
               <Select
@@ -361,7 +361,7 @@ export function MarkAttendanceForm({
                 onValueChange={setSelectedProject}
                 disabled={loading}
               >
-                <SelectTrigger id="project">
+                <SelectTrigger id="project" className="w-full">
                   <SelectValue placeholder="Select a project" />
                 </SelectTrigger>
                 <SelectContent>
@@ -399,7 +399,7 @@ export function MarkAttendanceForm({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="rounded-md border">
+            <div className="rounded-lg border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -543,7 +543,7 @@ export function MarkAttendanceForm({
               </Alert>
             )}
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="clockInTime">Clock-In Time</Label>
                 <Input

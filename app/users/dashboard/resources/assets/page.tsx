@@ -1,9 +1,9 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { routes } from '@/nav';
-import { Card } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { PageHeader, ActiveFilterChip } from '@/components/common';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
@@ -167,88 +167,42 @@ export default function AssetsPage() {
         }
       />
 
-      <Card className="gap-0 p-6">
-        <div className="lg:divide-border grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-0 lg:divide-x">
-          <div className="flex flex-col gap-1 rounded-lg p-3 lg:rounded-none lg:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Assets
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {totalAssets}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                <Cog className="size-4 text-zinc-600 dark:text-zinc-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              registered assets
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 lg:rounded-none lg:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Value
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-                ₹{(totalValue / 10_000_000).toFixed(1)}Cr
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <DollarSign className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              current book value
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 lg:rounded-none lg:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">In Use</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-green-600 dark:text-green-400">
-                {inUseAssets}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <Activity className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              currently deployed
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 lg:rounded-none lg:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Maintenance Due
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-orange-600 dark:text-orange-400">
-                {maintenanceDueAssets}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-950/30">
-                <AlertCircle className="size-4 text-orange-600 dark:text-orange-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              need servicing
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 lg:rounded-none lg:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Under Repair
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-red-600 dark:text-red-400">
-                {underRepairAssets}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-red-50 dark:bg-red-950/30">
-                <Wrench className="size-4 text-red-600 dark:text-red-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              in maintenance
-            </p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Total Assets"
+          value={totalAssets}
+          icon={Cog}
+          hint="registered assets"
+        />
+        <StatTile
+          label="Total Value"
+          value={`₹${(totalValue / 10_000_000).toFixed(1)}Cr`}
+          icon={DollarSign}
+          tone="blue"
+          hint="current book value"
+        />
+        <StatTile
+          label="In Use"
+          value={inUseAssets}
+          icon={Activity}
+          tone="green"
+          hint="currently deployed"
+        />
+        <StatTile
+          label="Maintenance Due"
+          value={maintenanceDueAssets}
+          icon={AlertCircle}
+          tone="amber"
+          hint="need servicing"
+        />
+        <StatTile
+          label="Under Repair"
+          value={underRepairAssets}
+          icon={Wrench}
+          tone="red"
+          hint="in maintenance"
+        />
+      </StatTileGrid>
 
       {chip && <ActiveFilterChip {...chip} />}
 

@@ -104,7 +104,7 @@ function NewReceiptPageContent() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="New Receipt"
         description="Create a new financial receipt"
@@ -113,7 +113,7 @@ function NewReceiptPageContent() {
       <div className="max-w-3xl">
         <form onSubmit={handleSubmit} className="space-y-6">
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6">
                 <CardTitle>Receipt Information</CardTitle>
                 <CardDescription>
@@ -121,14 +121,14 @@ function NewReceiptPageContent() {
                 </CardDescription>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="type">Type</Label>
                   <Select
                     value={formData.type}
                     onValueChange={(value) => handleInputChange('type', value)}
                   >
-                    <SelectTrigger id="type">
+                    <SelectTrigger id="type" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -149,7 +149,7 @@ function NewReceiptPageContent() {
                   </Label>
                   {projectsLoading ? (
                     <Select disabled>
-                      <SelectTrigger id="projectId">
+                      <SelectTrigger id="projectId" className="w-full">
                         <SelectValue placeholder="Loading projects..." />
                       </SelectTrigger>
                     </Select>

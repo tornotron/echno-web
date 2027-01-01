@@ -74,8 +74,8 @@ export function ToolboxTalkPhotos({ talkId }: ToolboxTalkPhotosProps) {
       </div>
       {isPending && (
         <div className="flex gap-2">
-          <Skeleton className="h-20 w-20 rounded-md" />
-          <Skeleton className="h-20 w-20 rounded-md" />
+          <Skeleton className="h-20 w-20 rounded-lg" />
+          <Skeleton className="h-20 w-20 rounded-lg" />
         </div>
       )}
       {photos && photos.length === 0 && (
@@ -90,7 +90,7 @@ export function ToolboxTalkPhotos({ talkId }: ToolboxTalkPhotosProps) {
                 href={photo.file}
                 target="_blank"
                 rel="noreferrer"
-                className="h-20 w-20 overflow-hidden rounded-md border"
+                className="h-20 w-20 overflow-hidden rounded-lg border"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -105,7 +105,7 @@ export function ToolboxTalkPhotos({ talkId }: ToolboxTalkPhotosProps) {
                 href={photo.file}
                 target="_blank"
                 rel="noreferrer"
-                className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-md border p-1 text-xs"
+                className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-lg border p-1 text-xs"
               >
                 <FileText className="size-5" />
                 <span className="truncate">{photo.fileName}</span>

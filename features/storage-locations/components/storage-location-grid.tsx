@@ -83,13 +83,13 @@ export function StorageLocationGrid({
       return (
         <>
           <CardContent className="p-6">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {paginated.map((location) => (
                 <StorageLocationCard key={location.id} location={location} />
               ))}
             </div>
           </CardContent>
-          <div className="flex items-center justify-between border-t px-4 py-2">
+          <div className="flex items-center justify-between border-t px-5 py-3">
             <span className="text-sm text-zinc-500">
               {filteredCount === 0 ? 0 : startIndex + 1}–{endIndex} of{' '}
               {filteredCount} location{filteredCount === 1 ? '' : 's'}
@@ -132,14 +132,15 @@ export function StorageLocationGrid({
   };
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-1">
+    <Card className="gap-0 overflow-hidden py-0">
+      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
           <Input
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search locations…"
+            aria-label="Search locations"
             className="h-8 pl-8 text-sm"
           />
         </div>

@@ -141,7 +141,7 @@ function CostControlRow({ line, isTotal }: CostControlRowProps) {
         <div className="flex items-center gap-2">
           <span>{line.costCategoryName}</span>
           {line.overBudget && (
-            <Badge variant="destructive" className="text-[10px]">
+            <Badge variant="destructive" className="text-xs">
               Over budget
             </Badge>
           )}

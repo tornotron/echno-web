@@ -205,7 +205,7 @@ export function VendorOverviewTab({
           </DetailFieldGrid>
         </DetailSummary>
 
-        <StatTileGrid className="xl:grid-cols-4">
+        <StatTileGrid>
           <StatTile
             label="Outstanding"
             icon={DollarSign}
@@ -235,12 +235,13 @@ export function VendorOverviewTab({
         {/* Payment Terms */}
         {canReadFinancials && (
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-3">
+            <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="flex items-center gap-2 text-base">
                 <Receipt className="h-4 w-4" /> Payment Terms
               </CardTitle>
               {canEdit && (
                 <Button
+                  aria-label="Edit payment terms"
                   size="sm"
                   variant="ghost"
                   onClick={() => openSetPaymentTerms(paymentTerms ?? undefined)}
@@ -348,6 +349,7 @@ export function VendorOverviewTab({
               <div>
                 <Label>Credit Limit (₹)</Label>
                 <Input
+                  aria-label="Credit Limit (₹)"
                   type="number"
                   min={0}
                   value={ptForm.creditLimit ?? ''}
@@ -365,6 +367,7 @@ export function VendorOverviewTab({
               <div>
                 <Label>Credit Days</Label>
                 <Input
+                  aria-label="Credit Days"
                   type="number"
                   min={0}
                   value={ptForm.creditDays ?? ''}

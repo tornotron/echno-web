@@ -81,14 +81,15 @@ export function ConsumptionTable({
   const endIndex = Math.min(startIndex + itemsPerPage, filteredCount);
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center gap-3 border-b px-4 py-1">
+    <Card className="gap-0 overflow-hidden py-0">
+      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
           <Input
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by material, project, task or person…"
+            aria-label="Search by material, project, task or person"
             className="h-8 pl-8 text-sm"
           />
         </div>
@@ -170,7 +171,7 @@ export function ConsumptionTable({
               </TableBody>
             </Table>
           </CardContent>
-          <div className="flex items-center justify-between border-t px-4 py-2">
+          <div className="flex items-center justify-between border-t px-5 py-3">
             <span className="text-sm text-zinc-500">
               {startIndex + 1}–{endIndex} of {filteredCount} record
               {filteredCount === 1 ? '' : 's'}
@@ -183,7 +184,7 @@ export function ConsumptionTable({
           </div>
         </>
       ) : (
-        <CardContent>
+        <CardContent className="py-5">
           <Empty variant="default">
             <EmptyMedia variant="icon">
               <FlameKindling className="size-6" />

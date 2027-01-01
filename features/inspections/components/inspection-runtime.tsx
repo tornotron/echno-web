@@ -910,7 +910,7 @@ function CheckRow({
       {/* A check point only carries a measurement when it was specified with an
           expected value, so the field appears only where one is meaningful. */}
       {item.expectedValue && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor={`measurement-${item.key}`} className="text-xs">
               Measured
@@ -1022,7 +1022,7 @@ function CheckPhotos({
             return (
               <div
                 key={photo}
-                className="relative size-20 overflow-hidden rounded-md border"
+                className="relative size-20 overflow-hidden rounded-lg border"
               >
                 {url ? (
                   <a href={url} target="_blank" rel="noreferrer">
@@ -1034,7 +1034,7 @@ function CheckPhotos({
                     />
                   </a>
                 ) : (
-                  <div className="text-muted-foreground flex size-full items-center justify-center p-1 text-center text-[10px]">
+                  <div className="text-muted-foreground flex size-full items-center justify-center p-1 text-center text-xs">
                     Photo {index + 1}
                   </div>
                 )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enum-label';
 import { Fragment, useState } from 'react';
 import {
   useJournalEntries,
@@ -135,7 +136,7 @@ export function JournalEntriesView() {
 
   if (isLoading) {
     return (
-      <Card className="p-4">
+      <Card className="p-5">
         <div className="space-y-3">
           {Array.from({ length: 5 }, (_, i) => (
             <Skeleton key={i} className="h-10 w-full" />
@@ -147,7 +148,7 @@ export function JournalEntriesView() {
 
   if (isError) {
     return (
-      <Card className="p-6">
+      <Card className="p-5">
         <Empty>
           <EmptyHeader>
             <EmptyTitle>Journal entries could not be loaded</EmptyTitle>
@@ -162,7 +163,7 @@ export function JournalEntriesView() {
 
   if (entries.length === 0) {
     return (
-      <Card className="p-6">
+      <Card className="p-5">
         <Empty>
           <EmptyHeader>
             <BookOpen className="h-8 w-8 text-zinc-400" />
@@ -250,7 +251,7 @@ export function JournalEntriesView() {
                           }
                           className="underline-offset-2 hover:underline"
                         >
-                          {entry.sourceType}
+                          {entry.sourceType && enumLabel(entry.sourceType)}
                         </Link>
                       ) : (
                         (entry.sourceType ?? '—')

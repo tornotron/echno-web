@@ -1,5 +1,6 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useState, useEffect, useMemo } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Pagination, PageHeader } from '@/components/common';
@@ -498,74 +499,40 @@ function AttendancePage() {
       />
 
       {/* Statistics */}
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Employees
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {stats.total}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <Users className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              with records today
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Present Today
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-                {stats.present}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <UserCheck className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              {attendanceRate.toFixed(1)}% attendance rate
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Late / Absent
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
-                {stats.late + stats.absent}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                <AlertCircle className="size-4 text-yellow-600 dark:text-yellow-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              {stats.late} late, {stats.absent} absent
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Avg Work Hours
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-purple-600 dark:text-purple-400">
-                {stats.avgWorkHours.toFixed(1)}h
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950/30">
-                <Clock className="size-4 text-purple-600 dark:text-purple-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              {stats.pending} pending approval
-            </p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Total Employees"
+          value={stats.total}
+          icon={Users}
+          tone="blue"
+          hint="with records today"
+        />
+        <StatTile
+          label="Present Today"
+          value={stats.present}
+          icon={UserCheck}
+          tone="green"
+          hint={<>{attendanceRate.toFixed(1)}% attendance rate</>}
+        />
+        <StatTile
+          label="Late / Absent"
+          value={stats.late + stats.absent}
+          icon={AlertCircle}
+          tone="amber"
+          hint={
+            <>
+              {stats.late}late, {stats.absent}absent
+            </>
+          }
+        />
+        <StatTile
+          label="Avg Work Hours"
+          value={`${stats.avgWorkHours.toFixed(1)}h`}
+          icon={Clock}
+          tone="violet"
+          hint={<>{stats.pending}pending approval</>}
+        />
+      </StatTileGrid>
 
       {/* Bulk Action Bar — visible only when rows are selected */}
       {selectedAttendance.length > 0 && (
@@ -617,7 +584,7 @@ function AttendancePage() {
                 router.push(`/users/dashboard/attendance/${attendance.id}`)
               }
             >
-              <CardContent className="p-4">
+              <CardContent>
                 <div className="flex items-start justify-between">
                   <div className="flex items-center space-x-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-blue-600">
@@ -687,7 +654,7 @@ function AttendancePage() {
       </div>
 
       {/* Desktop table */}
-      <Card className="hidden lg:block">
+      <Card className="hidden gap-0 overflow-hidden py-0 lg:block">
         <AttendanceFilterBar
           searchQuery={searchQuery}
           onSearchQueryChange={(value) => {
@@ -921,6 +888,7 @@ function AttendancePage() {
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <Button
+                                    aria-label="Approve"
                                     variant="ghost"
                                     size="sm"
                                     className="h-8 w-8 p-0 text-green-600 hover:bg-green-50 hover:text-green-700 dark:hover:bg-green-900/20"
@@ -938,6 +906,7 @@ function AttendancePage() {
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <Button
+                                    aria-label="Reject"
                                     variant="ghost"
                                     size="sm"
                                     className="h-8 w-8 p-0 text-red-600 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-900/20"
@@ -957,6 +926,7 @@ function AttendancePage() {
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <Button
+                                aria-label="View movements"
                                 variant="ghost"
                                 size="sm"
                                 onClick={(e) => {
@@ -970,7 +940,7 @@ function AttendancePage() {
                                 <Route className="h-4 w-4" />
                                 {attendance.movements &&
                                   attendance.movements.length > 0 && (
-                                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-blue-500 text-[10px] font-bold text-white">
+                                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-blue-500 text-xs font-bold text-white">
                                       {attendance.movements.length}
                                     </span>
                                   )}
@@ -996,7 +966,7 @@ function AttendancePage() {
         </CardContent>
 
         {paginatedAttendance.length > 0 && (
-          <div className="flex items-center justify-between border-t px-4 py-2">
+          <div className="flex items-center justify-between border-t px-5 py-3">
             <span className="text-xs text-zinc-500 dark:text-zinc-400">
               Showing {(currentPage - 1) * itemsPerPage + 1}–
               {Math.min(currentPage * itemsPerPage, stats.total)} of{' '}
@@ -1047,7 +1017,7 @@ function AttendancePage() {
                     })
                   }
                 >
-                  <SelectTrigger id="movementType">
+                  <SelectTrigger id="movementType" className="w-full">
                     <SelectValue placeholder="Select movement type" />
                   </SelectTrigger>
                   <SelectContent>

@@ -265,7 +265,7 @@ export function MaterialConsumptionForm({
           <CardDescription>Material and quantity information</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="consumptionDate">
                 Date <span className="text-red-500">*</span>
@@ -292,7 +292,7 @@ export function MaterialConsumptionForm({
                   setField('consumptionType', v as ConsumptionType)
                 }
               >
-                <SelectTrigger id="consumptionType">
+                <SelectTrigger id="consumptionType" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -374,13 +374,13 @@ export function MaterialConsumptionForm({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="projectId">
                 Project <span className="text-red-500">*</span>
               </Label>
               {taskProject ? (
-                <div className="flex h-10 items-center rounded-md border bg-zinc-50 px-3 text-sm dark:bg-zinc-900">
+                <div className="flex h-10 items-center rounded-lg border bg-zinc-50 px-3 text-sm dark:bg-zinc-900">
                   {taskProject.projectName}
                 </div>
               ) : (
@@ -425,7 +425,7 @@ export function MaterialConsumptionForm({
                   setField('storageLocationId', v === 'none' ? 0 : Number(v))
                 }
               >
-                <SelectTrigger id="storageLocationId">
+                <SelectTrigger id="storageLocationId" className="w-full">
                   <SelectValue placeholder="None" />
                 </SelectTrigger>
                 <SelectContent>
@@ -447,7 +447,7 @@ export function MaterialConsumptionForm({
                 </span>
               </Label>
               {fromTaskId > 0 ? (
-                <div className="flex h-10 items-center rounded-md border bg-zinc-50 px-3 text-sm dark:bg-zinc-900">
+                <div className="flex h-10 items-center rounded-lg border bg-zinc-50 px-3 text-sm dark:bg-zinc-900">
                   {fromTaskTitle || `Task #${fromTaskId}`}
                 </div>
               ) : (
@@ -457,7 +457,7 @@ export function MaterialConsumptionForm({
                     setField('taskId', v === 'none' ? 0 : Number(v))
                   }
                 >
-                  <SelectTrigger id="taskId">
+                  <SelectTrigger id="taskId" className="w-full">
                     <SelectValue placeholder="None" />
                   </SelectTrigger>
                   <SelectContent>

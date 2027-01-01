@@ -195,7 +195,7 @@ export function CatalogueSettings({
       )}
 
       {missing.length > 0 && (
-        <Card variant="panel" className="space-y-2 p-4">
+        <Card variant="panel" className="space-y-2 p-5">
           <p className="text-sm font-medium">From the product catalogue</p>
           <p className="text-muted-foreground text-xs">
             These {noun}s ship with the product and are not in your list yet.

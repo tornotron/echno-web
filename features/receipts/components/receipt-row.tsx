@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enum-label';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Badge } from '@/components/shadcn/badge';
 import { TableRow, TableCell } from '@/components/shadcn/table';
@@ -141,7 +142,7 @@ export function ReceiptRow({
       </TableCell>
       <TableCell>
         <span className="text-zinc-700 dark:text-zinc-300">
-          {receipt.paymentMethod}
+          {receipt.paymentMethod && enumLabel(receipt.paymentMethod)}
         </span>
       </TableCell>
       <TableCell>

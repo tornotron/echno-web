@@ -470,7 +470,7 @@ export function SiteTransferForm({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="issueDate">
                 Issue Date <span className="text-red-500">*</span>
@@ -499,7 +499,7 @@ export function SiteTransferForm({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="sendingProjectId">
                 Sending Project <span className="text-red-500">*</span>
@@ -587,7 +587,7 @@ export function SiteTransferForm({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="receivingProjectId">
                 Receiving Project <span className="text-red-500">*</span>
@@ -664,7 +664,7 @@ export function SiteTransferForm({
       </Card>
 
       {/* Items */}
-      <Card>
+      <Card className="pb-0">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-orange-500" />
@@ -778,6 +778,7 @@ export function SiteTransferForm({
 
                       <TableCell>
                         <Input
+                          aria-label={`Remarks, row ${index + 1}`}
                           value={item.remarks}
                           onChange={(e) =>
                             updateItem(index, 'remarks', e.target.value)

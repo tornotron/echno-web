@@ -1,10 +1,10 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useCallback, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
-import { Card } from '@/components/shadcn/card';
 import {
   Tabs,
   TabsContent,
@@ -109,71 +109,45 @@ export default function RequestsPage() {
       organizationId={employee?.organizationId}
     >
       <div className="space-y-4 sm:space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <PageHeader
-            title="Leave Requests"
-            description="Manage and review leave requests"
-          />
-          <Button onClick={() => router.push(routes.attendance.myLeaves.apply)}>
-            <Plus className="mr-2 h-4 w-4" />
-            New Request
-          </Button>
-        </div>
+        <PageHeader
+          title="Leave Requests"
+          description="Manage and review leave requests"
+          actions={
+            <Button
+              onClick={() => router.push(routes.attendance.myLeaves.apply)}
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              New Request
+            </Button>
+          }
+        />
 
-        <Card className="gap-0 p-6">
-          <div className="sm:divide-border grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-            <div className="flex flex-col gap-1 sm:pr-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">Total</p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                  {stats.total}
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                  <FileText className="size-4 text-blue-600 dark:text-blue-400" />
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col gap-1 sm:px-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Pending
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
-                  {stats.pending}
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                  <Clock className="size-4 text-yellow-600 dark:text-yellow-400" />
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col gap-1 sm:px-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Approved
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-                  {stats.approved}
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                  <Calendar className="size-4 text-green-600 dark:text-green-400" />
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col gap-1 sm:px-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Rejected
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-red-600 dark:text-red-400">
-                  {stats.rejected}
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-red-50 dark:bg-red-950/30">
-                  <AlertCircle className="size-4 text-red-600 dark:text-red-400" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </Card>
+        <StatTileGrid>
+          <StatTile
+            label="Total"
+            value={stats.total}
+            icon={FileText}
+            tone="blue"
+          />
+          <StatTile
+            label="Pending"
+            value={stats.pending}
+            icon={Clock}
+            tone="amber"
+          />
+          <StatTile
+            label="Approved"
+            value={stats.approved}
+            icon={Calendar}
+            tone="green"
+          />
+          <StatTile
+            label="Rejected"
+            value={stats.rejected}
+            icon={AlertCircle}
+            tone="red"
+          />
+        </StatTileGrid>
 
         <Tabs value={tab} onValueChange={handleTabChange}>
           <TabsList className="w-full">

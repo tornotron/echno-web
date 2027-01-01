@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enum-label';
 import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -216,7 +217,7 @@ export function InvoicesFeature({
         cell: (invoice) => (
           <TableCell>
             <span className="text-sm text-zinc-700 dark:text-zinc-300">
-              {invoice.paymentMethod || '—'}
+              {invoice.paymentMethod ? enumLabel(invoice.paymentMethod) : '—'}
             </span>
           </TableCell>
         ),

@@ -27,7 +27,7 @@ export function ProfileCard({
 }: ProfileCardProps) {
   const variantStyles = {
     default: 'border-border',
-    gradient: 'border-border bg-gradient-to-br from-background to-muted/20',
+    gradient: 'page-panel',
     bordered: 'border-2 border-primary/20',
     minimal: 'border-none shadow-none',
   };

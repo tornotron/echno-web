@@ -17,10 +17,10 @@ const inputVariants = cva(
     variants: {
       variant: {
         default:
-          'h-9 rounded-md border-input bg-transparent px-3 py-1 text-base shadow-xs md:text-sm file:h-7 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:aria-invalid:ring-destructive/40',
+          'h-9 rounded-lg border-input bg-card px-3 py-1 text-base shadow-well md:text-sm file:h-7 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-background dark:aria-invalid:ring-destructive/40',
         marketing:
           'rounded-sm border-stone-200 bg-stone-50 px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 dark:border-white/8 dark:bg-zinc-800 dark:text-white dark:placeholder:text-zinc-600 dark:focus:border-amber-500 dark:focus:ring-amber-500/20',
-        auth: 'h-9 rounded-md border-zinc-300 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 shadow-xs focus-visible:border-amber-500 focus-visible:ring-amber-500/30 focus-visible:ring-[3px] dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-600',
+        auth: 'h-9 rounded-lg border-zinc-300 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 shadow-xs focus-visible:border-amber-500 focus-visible:ring-amber-500/30 focus-visible:ring-[3px] dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-600',
       },
     },
     defaultVariants: {

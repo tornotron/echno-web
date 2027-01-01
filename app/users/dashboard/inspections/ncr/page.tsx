@@ -276,7 +276,7 @@ function NcrPageContent() {
         ]}
       />
 
-      <Card className="p-4">
+      <Card className="p-5">
         <div className="flex flex-wrap items-end gap-3">
           <FilterField label="Project" htmlFor="ncr-filter-project">
             <Select value={projectId} onValueChange={chooseProject}>

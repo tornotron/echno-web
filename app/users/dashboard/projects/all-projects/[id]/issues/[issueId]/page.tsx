@@ -1,5 +1,6 @@
 'use client';
 
+import { hueBadge } from '@/lib/styles/hue-badge';
 import { use, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useProject } from '@tornotron/echno-core/project/hooks';
@@ -161,11 +162,7 @@ export default function IssueDetailPage({ params }: PageProps) {
             </Badge>
             <Badge
               variant="outline"
-              style={{
-                backgroundColor: `${getIssueTypeColor(issue.type)}20`,
-                borderColor: getIssueTypeColor(issue.type),
-                color: getIssueTypeColor(issue.type),
-              }}
+              style={hueBadge(getIssueTypeColor(issue.type))}
             >
               {getIssueTypeLabel(issue.type)}
             </Badge>
@@ -175,11 +172,7 @@ export default function IssueDetailPage({ params }: PageProps) {
             {issue.priority && (
               <Badge
                 variant="outline"
-                style={{
-                  backgroundColor: `${getIssuePriorityColor(issue.priority)}20`,
-                  borderColor: getIssuePriorityColor(issue.priority),
-                  color: getIssuePriorityColor(issue.priority),
-                }}
+                style={hueBadge(getIssuePriorityColor(issue.priority))}
               >
                 {getIssuePriorityLabel(issue.priority)}
               </Badge>

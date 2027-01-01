@@ -145,7 +145,7 @@ function NewExpensePageContent() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader title="New Expense" description="Record a new expense" />
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -182,7 +182,7 @@ function NewExpensePageContent() {
                     handleInputChange('type', value as never)
                   }
                 >
-                  <SelectTrigger id="type">
+                  <SelectTrigger id="type" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -203,7 +203,7 @@ function NewExpensePageContent() {
                     handleInputChange('category', value as never)
                   }
                 >
-                  <SelectTrigger id="category">
+                  <SelectTrigger id="category" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -287,7 +287,7 @@ function NewExpensePageContent() {
                     handleInputChange('currency', value as never)
                   }
                 >
-                  <SelectTrigger id="currency">
+                  <SelectTrigger id="currency" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -348,7 +348,7 @@ function NewExpensePageContent() {
                     handleInputChange('paymentMethod', value as never)
                   }
                 >
-                  <SelectTrigger id="paymentMethod">
+                  <SelectTrigger id="paymentMethod" className="w-full">
                     <SelectValue placeholder="Select payment method" />
                   </SelectTrigger>
                   <SelectContent>

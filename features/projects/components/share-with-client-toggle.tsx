@@ -35,7 +35,7 @@ export function ShareWithClientToggle({
     return (
       <span
         className={cn(
-          'flex h-6 w-6 items-center justify-center rounded bg-emerald-600/90',
+          'flex h-6 w-6 items-center justify-center rounded-sm bg-emerald-600/90',
           className
         )}
         title={label}

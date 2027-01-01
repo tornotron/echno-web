@@ -43,7 +43,7 @@ export function ActionRibbon({ label, actions, className }: ActionRibbonProps) {
       aria-label={label}
       data-testid="action-ribbon"
       className={cn(
-        'bg-card flex flex-wrap items-center gap-1 rounded-lg border p-1 shadow-xs',
+        'bg-card [&_svg]:text-primary flex flex-wrap items-center gap-1 rounded-xl border p-1.5 shadow-sm',
         className
       )}
     >

@@ -85,14 +85,15 @@ export function AssetList({
   const endIndex = Math.min(startIndex + itemsPerPage, filteredCount);
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-1">
+    <Card className="gap-0 overflow-hidden py-0">
+      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
           <Input
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by name, ID, manufacturer…"
+            aria-label="Search by name, ID, manufacturer"
             className="h-8 pl-8 text-sm"
           />
         </div>
@@ -190,14 +191,14 @@ export function AssetList({
 
       {paginated.length > 0 ? (
         <>
-          <CardContent className="p-6">
+          <CardContent className="py-5">
             <div className="space-y-4">
               {paginated.map((asset) => (
                 <AssetListItem key={asset.id} asset={asset} />
               ))}
             </div>
           </CardContent>
-          <div className="flex items-center justify-between border-t px-4 py-2">
+          <div className="flex items-center justify-between border-t px-5 py-3">
             <span className="text-sm text-zinc-500">
               {startIndex + 1}–{endIndex} of {filteredCount} asset
               {filteredCount === 1 ? '' : 's'}
@@ -210,7 +211,7 @@ export function AssetList({
           </div>
         </>
       ) : (
-        <CardContent>
+        <CardContent className="py-5">
           <Empty variant="default">
             <EmptyMedia variant="icon">
               <Cog className="size-6" />

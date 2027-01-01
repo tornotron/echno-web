@@ -178,7 +178,7 @@ function InvitationPageContent() {
         </DetailFieldGrid>
       </DetailSummary>
 
-      <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         {/* Where the invitation stands, and what can be done about it. */}
         <Card>
           <CardHeader>

@@ -148,7 +148,7 @@ export function BillDocuments({
             <p className="text-sm font-medium">
               {DOCUMENT_TYPE_LABELS[t]} ({groups[t].length})
             </p>
-            <ul className="divide-y rounded-md border">
+            <ul className="divide-y rounded-lg border">
               {groups[t].map((doc) => (
                 <li
                   key={doc.id}

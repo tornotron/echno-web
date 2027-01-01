@@ -222,7 +222,7 @@ describe('a payment payee links to a register that can answer', () => {
     // naming that person. That is the same wrong-answer shape one step along.
     const text = flat('app/users/dashboard/finance/payments/page.tsx');
     expect(text).toContain('const narrowed = role != null;');
-    expect(text).toContain('{!narrowed && ( <Card className="gap-0 p-6">');
+    expect(text).toContain('{!narrowed && ( <StatTileGrid>');
   });
 
   test('and a filtered response cannot be served back as the unfiltered page', () => {

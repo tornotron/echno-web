@@ -30,7 +30,10 @@ import {
   CONTRACTOR_NAME_MAX_LENGTH,
   PAYABLE_NUMBER_MAX_LENGTH,
 } from '../payable-action-gates';
-import type { PayableDraft, PayableDraftProblem } from '../payable-action-gates';
+import type {
+  PayableDraft,
+  PayableDraftProblem,
+} from '../payable-action-gates';
 
 /** How the contract types read on screen, in the order the enum declares them. */
 const contractTypeLabels: Record<ContractType, string> = {
@@ -329,7 +332,7 @@ export function CreatePayableDialog({
           </div>
 
           {show && problemFor(problems, 'createdBy') && (
-            <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+            <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
               {problemFor(problems, 'createdBy')}
             </p>
           )}

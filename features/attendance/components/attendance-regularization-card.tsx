@@ -192,7 +192,7 @@ export function AttendanceRegularizationCard({ attendance }: Props) {
       {/* Request Regularization prompt */}
       {canRequestRegularization && (
         <Card className="border-orange-200 dark:border-orange-800">
-          <CardContent className="flex items-center justify-between py-5">
+          <CardContent className="flex items-center justify-between">
             <div>
               <p className="font-medium text-zinc-900 dark:text-zinc-100">
                 Missing clock events detected
@@ -300,9 +300,7 @@ export function AttendanceRegularizationCard({ attendance }: Props) {
                       rejected: 'destructive',
                       pending: 'outline',
                     }[attendance.regularization.status] || 'outline') as
-                      | 'default'
-                      | 'destructive'
-                      | 'outline'
+                      'default' | 'destructive' | 'outline'
                   }
                 >
                   {attendance.regularization.status.charAt(0).toUpperCase() +
@@ -422,6 +420,7 @@ export function AttendanceRegularizationCard({ attendance }: Props) {
                     </Label>
                     {checked && (
                       <Input
+                        aria-label="Corrected time"
                         type="time"
                         className="w-32"
                         placeholder="Corrected time"
@@ -468,6 +467,7 @@ export function AttendanceRegularizationCard({ attendance }: Props) {
           </DialogHeader>
           <div className="space-y-3 py-2">
             <Textarea
+              aria-label="Rejection reason"
               placeholder="Rejection reason (optional)…"
               rows={3}
               value={rejectReason}

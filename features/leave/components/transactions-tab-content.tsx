@@ -222,7 +222,7 @@ export function TransactionsTabContent({
   if (isLoading) {
     return (
       <Card className="gap-0 py-0">
-        <CardContent className="flex items-center justify-center py-12">
+        <CardContent className="flex items-center justify-center py-8">
           <Loader2 className="text-muted-foreground h-8 w-8 animate-spin" />
         </CardContent>
       </Card>
@@ -230,14 +230,15 @@ export function TransactionsTabContent({
   }
 
   return (
-    <Card className="gap-0 py-0">
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-1">
+    <Card className="gap-0 overflow-hidden py-0">
+      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b py-3">
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
           <Input
             value={searchQuery}
             onChange={(e) => handleSearch(e.target.value)}
             placeholder="Search by leave type or reason..."
+            aria-label="Search by leave type or reason"
             className="h-8 pl-8 text-sm"
           />
         </div>
@@ -415,7 +416,7 @@ export function TransactionsTabContent({
         </Table>
       </CardContent>
 
-      <div className="flex items-center justify-between border-t px-4 py-2">
+      <div className="flex items-center justify-between border-t px-5 py-3">
         <span className="text-xs text-zinc-500 dark:text-zinc-400">
           {selectedIds.length > 0 ? `${selectedIds.length} selected · ` : ''}
           Showing {filtered.length === 0 ? 0 : startIndex + 1}–

@@ -297,7 +297,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Edit Invoice"
         description="Update invoice information and line items"
@@ -307,7 +307,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Invoice Information Card */}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6">
                 <CardTitle>Invoice Information</CardTitle>
                 <CardDescription>
@@ -315,7 +315,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
                 </CardDescription>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Invoice Number */}
                 <div className="space-y-2">
                   <Label htmlFor="invoiceNumber">Invoice Number</Label>
@@ -341,7 +341,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
                       )
                     }
                   >
-                    <SelectTrigger id="type">
+                    <SelectTrigger id="type" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -370,7 +370,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
                       )
                     }
                   >
-                    <SelectTrigger id="status">
+                    <SelectTrigger id="status" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -396,7 +396,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
                       handleInputChange('projectId', Number(value))
                     }
                   >
-                    <SelectTrigger id="projectId">
+                    <SelectTrigger id="projectId" className="w-full">
                       <SelectValue placeholder="Select project" />
                     </SelectTrigger>
                     <SelectContent>
@@ -506,7 +506,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
 
           {/* Line Items Card */}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6 flex items-center justify-between">
                 <div>
                   <CardTitle>Line Items</CardTitle>
@@ -564,6 +564,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
                         </TableCell>
                         <TableCell>
                           <Textarea
+                            aria-label={`Description, row ${index + 1}`}
                             value={item.description}
                             onChange={(e) =>
                               handleLineItemChange(
@@ -605,6 +606,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
                         </TableCell>
                         <TableCell>
                           <Input
+                            aria-label={`Quantity, row ${index + 1}`}
                             type="number"
                             value={item.quantity}
                             onChange={(e) =>
@@ -623,6 +625,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
                         </TableCell>
                         <TableCell>
                           <Input
+                            aria-label={`Unit, row ${index + 1}`}
                             value={item.unit}
                             onChange={(e) =>
                               handleLineItemChange(
@@ -637,6 +640,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
                         </TableCell>
                         <TableCell>
                           <Input
+                            aria-label={`Unit price, row ${index + 1}`}
                             type="number"
                             value={item.unitPrice}
                             onChange={(e) =>
@@ -655,6 +659,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
                         </TableCell>
                         <TableCell>
                           <Input
+                            aria-label={`Tax rate, row ${index + 1}`}
                             type="number"
                             value={item.taxRate}
                             onChange={(e) =>
@@ -672,6 +677,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
                         </TableCell>
                         <TableCell>
                           <Input
+                            aria-label="Subtotal"
                             type="number"
                             value={item.subtotal.toFixed(2)}
                             disabled
@@ -680,6 +686,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
                         </TableCell>
                         <TableCell>
                           <Input
+                            aria-label="Tax amount"
                             type="number"
                             value={item.taxAmount.toFixed(2)}
                             disabled
@@ -694,6 +701,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
                         <TableCell>
                           {lineItems.length > 1 && (
                             <Button
+                              aria-label="Remove item"
                               type="button"
                               onClick={() => removeLineItem(index)}
                               variant="ghost"
@@ -738,7 +746,7 @@ function InvoiceEditForm({ initialData, invoiceId }: InvoiceEditFormProps) {
 
           {/* Additional Information Card */}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <div className="mb-6">
                 <CardTitle>Additional Information</CardTitle>
                 <CardDescription>Notes and terms</CardDescription>

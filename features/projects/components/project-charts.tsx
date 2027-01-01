@@ -1,19 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import {
-  AreaChart,
-  Area,
-  RadialBarChart,
-  RadialBar,
-  RadarChart,
-  Radar,
-  PolarGrid,
-  PolarAngleAxis,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-} from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from 'recharts';
 import {
   ChartCard,
   ChartTooltip,
@@ -23,7 +11,8 @@ import {
   CHART_PALETTE,
   type ChartConfig,
 } from '@/components/shadcn/chart';
-import { TreeMap } from '@/components/shadcn/tree-map';
+import { MeterList, type MeterRow } from '@/components/shared/meter-list';
+import { routes } from '@/nav';
 import { Button } from '@/components/shadcn/button';
 import {
   Select,
@@ -40,7 +29,7 @@ import type {
   ProjectActivity,
   ProjectStats,
 } from '@tornotron/echno-core/project/types';
-import { formatPercent, wholePercent } from '../lib/progress-format';
+import { wholePercent } from '../lib/progress-format';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -59,17 +48,6 @@ const MONTHS = [
   'Dec',
 ];
 
-const STATUS_COLORS: Record<ProjectStatus, string> = {
-  [ProjectStatus.open]: '#4CAF50',
-  [ProjectStatus.closed]: '#2A5797',
-  [ProjectStatus.upcoming]: '#2196F3',
-  [ProjectStatus.approved]: '#009688',
-  [ProjectStatus.completed]: '#9C27B0',
-  [ProjectStatus.onHold]: '#FF9800',
-  [ProjectStatus.cancelled]: '#9E9E9E',
-  [ProjectStatus.dropped]: '#795548',
-};
-
 type Period = 'month' | 'year';
 
 const PERIODS: { label: string; value: Period }[] = [
@@ -80,10 +58,6 @@ const PERIODS: { label: string; value: Period }[] = [
 const ACTIVITY_CONFIG: ChartConfig = {
   started: { label: 'Started', color: CHART_PALETTE[0] },
   completed: { label: 'Completed', color: CHART_PALETTE[2] },
-};
-
-const HEALTH_CONFIG: ChartConfig = {
-  value: { label: 'Score', color: CHART_PALETTE[1] },
 };
 
 // ─── Period helpers ───────────────────────────────────────────────────────────
@@ -119,24 +93,21 @@ function activityTimeline(activity: ProjectActivity | undefined) {
   }));
 }
 
-function buildRadialData(projects: Project[]) {
-  return [...projects]
+function progressRows(projects: Project[]): MeterRow[] {
+  return projects
     .filter((p) => p.tasks.length > 0 || p.progress > 0)
     .toSorted((a, b) => b.progress - a.progress)
     .slice(0, 6)
-    .map((p, i) => ({
-      name:
-        p.projectName.length > 14
-          ? `${p.projectName.slice(0, 14)}…`
-          : p.projectName,
-      // Raw value for the arc, so a project under 0.5% still draws; the
-      // label and tooltip round it.
-      value: p.progress,
-      fill: CHART_PALETTE[i % CHART_PALETTE.length],
+    .map((p) => ({
+      key: p.id,
+      label: p.projectName,
+      percent: p.progress,
+      value: `${wholePercent(p.progress)}%`,
+      href: routes.projects.allProjects.detail(p.id).href,
     }));
 }
 
-function buildHealthRadar(stats: ProjectStats | undefined) {
+function healthFigures(stats: ProjectStats | undefined) {
   if (!stats || stats.total === 0) return [];
   const share = (part: number | undefined, whole: number | undefined) =>
     whole ? Math.round(((part ?? 0) / whole) * 100) : 0;
@@ -153,15 +124,20 @@ function buildHealthRadar(stats: ProjectStats | undefined) {
   ];
 }
 
-function buildTreeMapData(projects: Project[]) {
-  return projects
-    .map((p) => ({
-      name: p.projectName,
-      value: Math.max(1, p.tasks.length + p.members.length * 2),
-      fill: STATUS_COLORS[p.status],
-    }))
-    .toSorted((a, b) => b.value - a.value)
-    .slice(0, 14);
+/** The projects with the most going on, by tasks and people together. */
+function sizeRows(projects: Project[]): MeterRow[] {
+  const sized = projects
+    .map((p) => ({ p, size: p.tasks.length + p.members.length }))
+    .toSorted((a, b) => b.size - a.size)
+    .slice(0, 6);
+  const largest = sized[0]?.size || 1;
+  return sized.map(({ p, size }) => ({
+    key: p.id,
+    label: p.projectName,
+    percent: (size / largest) * 100,
+    value: `${p.tasks.length} tasks · ${p.members.length} people`,
+    href: routes.projects.allProjects.detail(p.id).href,
+  }));
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -188,7 +164,11 @@ export function ProjectCharts({
   statsFailed = false,
 }: ProjectChartsProps) {
   const [period, setPeriod] = useState<Period>('year');
-  const [year, setYear] = useState<number>(() => new Date().getFullYear());
+  const [year, setYear] = useState<number>(() => {
+    // A year shows its finished months, so in January the last one is fuller.
+    const now = new Date();
+    return now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+  });
   const [month, setMonth] = useState<number>(() => new Date().getMonth());
 
   const activity = useProjectActivity(
@@ -201,24 +181,17 @@ export function ProjectCharts({
     () => activityTimeline(activity.data),
     [activity.data]
   );
-  const radialData = useMemo(() => buildRadialData(projects), [projects]);
-  const healthData = useMemo(() => buildHealthRadar(stats), [stats]);
-  const treeMapData = useMemo(() => buildTreeMapData(projects), [projects]);
-
-  const radialConfig = useMemo<ChartConfig>(
+  const progress = useMemo(() => progressRows(projects), [projects]);
+  const size = useMemo(() => sizeRows(projects), [projects]);
+  const health = useMemo(
     () =>
-      Object.fromEntries(
-        radialData.map((d) => [d.name, { label: d.name, color: d.fill }])
-      ),
-    [radialData]
-  );
-
-  const treeMapConfig = useMemo<ChartConfig>(
-    () =>
-      Object.fromEntries(
-        treeMapData.map((d) => [d.name, { label: d.name, color: d.fill }])
-      ),
-    [treeMapData]
+      healthFigures(stats).map(({ metric, value }) => ({
+        key: metric,
+        label: metric,
+        percent: value,
+        value: `${value}%`,
+      })),
+    [stats]
   );
 
   const activityHeaderAction = (
@@ -257,7 +230,7 @@ export function ProjectCharts({
           </SelectContent>
         </Select>
       )}
-      <div className="flex shrink-0 overflow-hidden rounded-md border">
+      <div className="flex shrink-0 overflow-hidden rounded-lg border">
         {PERIODS.map((p) => (
           <Button
             key={p.value}
@@ -360,97 +333,24 @@ export function ProjectCharts({
           </AreaChart>
         </ChartCard>
 
-        <ChartCard
-          title="Project Progress"
-          description="Top projects ranked by completion"
-          config={radialConfig}
-          isEmpty={radialData.length === 0}
-        >
-          <RadialBarChart
-            cx="50%"
-            cy="50%"
-            innerRadius="15%"
-            outerRadius="85%"
-            data={radialData}
-            startAngle={90}
-            endAngle={-270}
-            barSize={14}
-          >
-            <RadialBar
-              dataKey="value"
-              background={{ fill: 'var(--muted)' }}
-              cornerRadius={4}
-              label={{
-                position: 'insideStart',
-                fill: '#fff',
-                fontSize: 9,
-                fontWeight: 600,
-                formatter: (value: unknown) => formatPercent(value),
-              }}
-            />
-            <ChartLegend
-              content={<ChartLegendContent />}
-              wrapperStyle={{ fontSize: 10, paddingTop: 4 }}
-            />
-            <ChartTooltip
-              content={
-                <ChartTooltipContent
-                  hideLabel
-                  formatter={(value, name) => (
-                    <div className="flex min-w-[10rem] items-center justify-between gap-3">
-                      <span className="text-muted-foreground">
-                        {String(name)}
-                      </span>
-                      <span className="text-foreground font-mono font-medium tabular-nums">
-                        {formatPercent(value)}
-                      </span>
-                    </div>
-                  )}
-                />
-              }
-            />
-          </RadialBarChart>
-        </ChartCard>
+        <MeterList
+          title="Project progress"
+          description="The six furthest along"
+          rows={progress}
+        />
       </div>
 
-      {/* Row 2 — Health Radar (1/3) + Project Size Map (2/3) */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <ChartCard
-          title="Portfolio Health"
-          description="Key performance indicators across all projects"
-          config={HEALTH_CONFIG}
-          isEmpty={healthData.length === 0}
-          emptyContent={figuresNote(statsFailed, !stats)}
-        >
-          <RadarChart
-            data={healthData}
-            margin={{ top: 10, right: 10, bottom: 10, left: 10 }}
-          >
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent indicator="line" />}
-            />
-            <PolarAngleAxis
-              dataKey="metric"
-              tick={{ fontSize: 11, fontWeight: 500 }}
-            />
-            <PolarGrid />
-            <Radar
-              dataKey="value"
-              fill={`var(--color-value)`}
-              fillOpacity={0.6}
-            />
-          </RadarChart>
-        </ChartCard>
-
-        <TreeMap
-          title="Project Size Map"
-          description="Projects sized by activity (tasks + team) — colour by status"
-          config={treeMapConfig}
-          data={treeMapData}
-          className="lg:col-span-2"
-          isEmpty={treeMapData.length === 0}
-          chartClassName="px-1"
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <MeterList
+          title="Portfolio health"
+          description="Averages and shares across all projects"
+          rows={health}
+          empty={figuresNote(statsFailed, !stats)}
+        />
+        <MeterList
+          title="Largest projects"
+          description="By tasks and people"
+          rows={size}
         />
       </div>
     </div>

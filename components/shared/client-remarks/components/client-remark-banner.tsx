@@ -64,7 +64,7 @@ export function ClientRemarkBanner({
           {open.map((remark) => (
             <li
               key={remark.id}
-              className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-amber-200 bg-white/60 p-2 dark:border-amber-900 dark:bg-zinc-900/40"
+              className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-amber-200 bg-white/60 p-2 dark:border-amber-900 dark:bg-zinc-900/40"
             >
               <div className="min-w-0 flex-1">
                 <p className="text-sm whitespace-pre-wrap text-zinc-900 dark:text-zinc-100">

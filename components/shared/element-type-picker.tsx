@@ -115,7 +115,7 @@ export function ElementTypeMultiPicker({
           <p className="text-muted-foreground text-xs font-medium uppercase">
             {catalogueGroupLabel(group.groupCode)}
           </p>
-          <div className="grid gap-1.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
             {group.rows.map((type) => {
               const inputId = `element-type-${type.code}`;
               return (

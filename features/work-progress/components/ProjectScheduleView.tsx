@@ -201,12 +201,12 @@ export function ProjectScheduleView({ projectId }: ProjectScheduleViewProps) {
               { label: 'Milestones', value: summary.milestones },
             ].map((s) => (
               <Card key={s.label}>
-                <CardHeader className="pt-3 pb-1">
+                <CardHeader>
                   <CardTitle className="text-muted-foreground text-xs font-medium">
                     {s.label}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="pb-3">
+                <CardContent>
                   <span
                     className="text-2xl font-bold"
                     data-testid={`summary-${s.label.toLowerCase()}`}
@@ -218,7 +218,7 @@ export function ProjectScheduleView({ projectId }: ProjectScheduleViewProps) {
             ))}
           </div>
 
-          <div className="overflow-x-auto rounded-md border">
+          <div className="overflow-x-auto rounded-lg border">
             <Table>
               <TableHeader>
                 <TableRow>

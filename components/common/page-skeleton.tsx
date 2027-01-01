@@ -24,7 +24,7 @@ const FIELDS = [0, 1, 2, 3, 4, 5] as const;
 
 function HeaderSkeleton() {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div className="page-panel flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-2">
         <Skeleton className="h-7 w-48" />
         <Skeleton className="h-4 w-72 max-w-full" />
@@ -38,8 +38,8 @@ function TileRow() {
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {TILES.map((i) => (
-        <Card key={i} className="py-4">
-          <CardContent className="space-y-2 px-4">
+        <Card key={i}>
+          <CardContent className="space-y-2">
             <Skeleton className="h-4 w-20" />
             <Skeleton className="h-8 w-16" />
           </CardContent>
@@ -51,11 +51,11 @@ function TileRow() {
 
 function ListBody() {
   return (
-    <Card className="py-4">
-      <CardHeader className="px-4">
+    <Card>
+      <CardHeader>
         <Skeleton className="h-9 w-full max-w-sm" />
       </CardHeader>
-      <CardContent className="space-y-3 px-4">
+      <CardContent className="space-y-3">
         {ROWS.map((i) => (
           <Skeleton key={i} className="h-10 w-full" />
         ))}
@@ -67,8 +67,8 @@ function ListBody() {
 function DetailBody() {
   return (
     <>
-      <Card className="py-4">
-        <CardContent className="grid grid-cols-2 gap-4 px-4 md:grid-cols-4">
+      <Card>
+        <CardContent className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {ROWS.map((i) => (
             <div key={i} className="space-y-2">
               <Skeleton className="h-3 w-20" />
@@ -77,8 +77,8 @@ function DetailBody() {
           ))}
         </CardContent>
       </Card>
-      <Card className="py-4">
-        <CardContent className="space-y-3 px-4">
+      <Card>
+        <CardContent className="space-y-3">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-24 w-full" />
         </CardContent>
@@ -89,8 +89,8 @@ function DetailBody() {
 
 function FormBody() {
   return (
-    <Card className="py-4">
-      <CardContent className="space-y-6 px-4">
+    <Card>
+      <CardContent className="space-y-6">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {FIELDS.map((i) => (
             <div key={i} className="space-y-2">
@@ -145,7 +145,7 @@ export function PageSkeleton({
       <span className="sr-only">{label}</span>
       {withHeader &&
         (variant === 'dashboard' ? (
-          <div className="space-y-2">
+          <div className="page-panel space-y-2 p-5">
             <Skeleton className="h-7 w-64" />
             <Skeleton className="h-4 w-56" />
           </div>

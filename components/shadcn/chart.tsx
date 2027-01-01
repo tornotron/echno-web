@@ -23,16 +23,16 @@ import type * as RechartsPrimitive from 'recharts';
  * Index-stable — add new colours at the end only.
  */
 export const CHART_PALETTE = [
-  '#6366f1', // indigo
-  '#10b981', // emerald
-  '#f59e0b', // amber
-  '#ef4444', // red
-  '#ec4899', // pink
-  '#06b6d4', // cyan
-  '#84cc16', // lime
-  '#f97316', // orange
-  '#8b5cf6', // violet
-  '#14b8a6', // teal
+  'var(--chart-1)', // action
+  'var(--chart-positive)',
+  'var(--chart-2)', // signal
+  'var(--chart-negative)',
+  'var(--chart-3)', // structure
+  'var(--chart-4)',
+  'var(--chart-5)',
+  'var(--chart-caution)',
+  'var(--action-300)',
+  'var(--chart-neutral)',
 ] as const;
 
 export type ChartPaletteColor = (typeof CHART_PALETTE)[number];

@@ -6,6 +6,7 @@
 
 'use client';
 
+import { enumLabel } from '@/lib/utils/enum-label';
 import { PageSkeleton } from '@/components/common/page-skeleton';
 import { use, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -409,7 +410,7 @@ export default function LeaveRequestDetailsPage({ params }: PageProps) {
         </DetailFieldGrid>
       </DetailSummary>
 
-      <StatTileGrid className="xl:grid-cols-4">
+      <StatTileGrid>
         <StatTile
           label="Total Duration"
           icon={Clock}
@@ -427,7 +428,10 @@ export default function LeaveRequestDetailsPage({ params }: PageProps) {
           label="Start Date"
           icon={Calendar}
           value={format(request.startDate, 'MMM dd')}
-          hint={[format(request.startDate, 'yyyy'), request.startHalfDayType]
+          hint={[
+            format(request.startDate, 'yyyy'),
+            request.startHalfDayType && enumLabel(request.startHalfDayType),
+          ]
             .filter(Boolean)
             .join(' · ')}
         />
@@ -435,7 +439,10 @@ export default function LeaveRequestDetailsPage({ params }: PageProps) {
           label="End Date"
           icon={Calendar}
           value={format(request.endDate, 'MMM dd')}
-          hint={[format(request.endDate, 'yyyy'), request.endHalfDayType]
+          hint={[
+            format(request.endDate, 'yyyy'),
+            request.endHalfDayType && enumLabel(request.endHalfDayType),
+          ]
             .filter(Boolean)
             .join(' · ')}
         />
@@ -453,7 +460,7 @@ export default function LeaveRequestDetailsPage({ params }: PageProps) {
         />
       </StatTileGrid>
 
-      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Main Content */}
         <div className="space-y-4 sm:space-y-6 lg:col-span-2">
           {/* Approval Actions - shown to whoever the server names as approver */}
@@ -612,7 +619,7 @@ export default function LeaveRequestDetailsPage({ params }: PageProps) {
                         value={delegateToId}
                         onValueChange={setDelegateToId}
                       >
-                        <SelectTrigger id="delegate-to">
+                        <SelectTrigger id="delegate-to" className="w-full">
                           <SelectValue
                             placeholder={
                               managersLoading

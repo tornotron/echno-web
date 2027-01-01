@@ -14,6 +14,7 @@
 
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useRouter } from 'next/navigation';
 import {
   Card,
@@ -75,72 +76,38 @@ export function AdminDashboard() {
   return (
     <div className="space-y-6">
       {/* Organisation-Wide Metrics */}
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Requests
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {totalRequests}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <FileText className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              across organisation
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Pending</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
-                {pendingRequests}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                <Clock className="size-4 text-yellow-600 dark:text-yellow-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              awaiting approval
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Approved</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-                {approvedRequests}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <CheckCircle className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              {approvalRate}% approval rate
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Active Policies
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {activePolicies}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <Settings className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              leave types configured
-            </p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Total Requests"
+          value={totalRequests}
+          icon={FileText}
+          tone="blue"
+          hint="across organisation"
+        />
+        <StatTile
+          label="Pending"
+          value={pendingRequests}
+          icon={Clock}
+          tone="amber"
+          hint="awaiting approval"
+        />
+        <StatTile
+          label="Approved"
+          value={approvedRequests}
+          icon={CheckCircle}
+          tone="green"
+          hint={<>{approvalRate}% approval rate</>}
+        />
+        <StatTile
+          label="Active Policies"
+          value={activePolicies}
+          icon={Settings}
+          tone="blue"
+          hint="leave types configured"
+        />
+      </StatTileGrid>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Main Column - Recent Activity */}
         <div className="space-y-6 lg:col-span-2">
           {/* Recent leave requests, organisation-wide */}
@@ -166,10 +133,10 @@ export function AdminDashboard() {
             </div>
 
             {requestsLoading ? (
-              <Card>
+              <Card className="gap-0 overflow-hidden py-0">
                 <CardContent className="divide-y p-0">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="flex items-center gap-3 px-4 py-3">
+                    <div key={i} className="flex items-center gap-3 px-5 py-3">
                       <div className="flex-1 space-y-1.5">
                         <Skeleton className="h-3.5 w-32" />
                         <Skeleton className="h-3 w-44" />
@@ -180,12 +147,12 @@ export function AdminDashboard() {
                 </CardContent>
               </Card>
             ) : allRequests && allRequests.length > 0 ? (
-              <Card>
+              <Card className="gap-0 overflow-hidden py-0">
                 <CardContent className="divide-y p-0">
                   {allRequests.slice(0, 5).map((request) => (
                     <div
                       key={request.id}
-                      className="hover:bg-muted/50 flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors"
+                      className="hover:bg-muted/50 flex cursor-pointer items-center gap-3 px-5 py-3 transition-colors"
                       onClick={() =>
                         router.push(
                           `${routes.workforce.leaves.manage.requests.detail(request.id).href}?from=admin-dashboard`
@@ -215,7 +182,7 @@ export function AdminDashboard() {
               </Card>
             ) : (
               <Card>
-                <CardContent className="flex flex-col items-center justify-center py-12">
+                <CardContent className="flex flex-col items-center justify-center py-8">
                   <FileText className="text-muted-foreground mb-4 h-12 w-12" />
                   <p className="text-muted-foreground">No requests found</p>
                 </CardContent>
@@ -234,7 +201,7 @@ export function AdminDashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="space-y-2 rounded-lg border p-4">
                   <div className="flex items-center justify-between">
                     <CheckCircle className="h-5 w-5 text-green-600" />

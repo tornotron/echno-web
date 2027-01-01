@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/common/page-header';
 import { PageSkeleton } from '@/components/common/page-skeleton';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -41,21 +42,19 @@ export default function SettingsPage() {
       <div className="flex h-screen items-center justify-center">
         <div className="text-center">
           <p className="text-red-500">User not found</p>
-          <p className="text-sm text-zinc-600">Please log in again</p>
+          <p className="text-muted-foreground text-sm">Please log in again</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground">
-          Manage your account settings and preferences
-        </p>
-      </div>
+      <PageHeader
+        title="Settings"
+        description="Manage your account settings and preferences"
+      />
 
       {/* Profile Section */}
       <Card>

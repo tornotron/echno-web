@@ -103,7 +103,7 @@ export function HierarchyProposalReview({
         )}
       </div>
 
-      <div className="rounded-md border">
+      <div className="rounded-lg border">
         {proposal.buildings.map((b) => (
           <BuildingRow key={b.globalId || b.code} building={b} index={index} />
         ))}

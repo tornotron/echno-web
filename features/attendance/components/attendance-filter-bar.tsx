@@ -78,13 +78,14 @@ export function AttendanceFilterBar({
   onItemsPerPageChange,
 }: Props) {
   return (
-    <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-1">
+    <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-5 py-3">
       <div className="relative w-full max-w-xs">
         <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
         <Input
           value={searchQuery}
           onChange={(e) => onSearchQueryChange(e.target.value)}
           placeholder="Search by name or employee ID…"
+          aria-label="Search by name or employee ID"
           className="h-8 pl-8 text-sm"
         />
       </div>
@@ -170,6 +171,7 @@ export function AttendanceFilterBar({
       </Select>
 
       <Input
+        aria-label="Date"
         type="date"
         value={format(selectedDate, 'yyyy-MM-dd')}
         onChange={(e) => onSelectedDateChange(new Date(e.target.value))}

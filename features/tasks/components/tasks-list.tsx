@@ -174,8 +174,8 @@ export function TasksList({ tasks, projects }: TasksListProps) {
       />
 
       {/* ── Desktop Table (md+) ─────────────────────────────────────── */}
-      <Card className="hidden md:block">
-        <CardHeader className="flex flex-row items-center gap-3 border-b px-4 py-1">
+      <Card className="hidden gap-0 overflow-hidden py-0 md:block">
+        <CardHeader className="flex flex-row items-center gap-3 border-b py-3">
           {/* Project select */}
           <Select
             value={projectFilter}
@@ -207,6 +207,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                 setCurrentPage(1);
               }}
               placeholder="Search tasks…"
+              aria-label="Search tasks"
               className="h-8 pl-8 text-sm"
             />
           </div>
@@ -466,7 +467,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                 </TableBody>
               </Table>
             </CardContent>
-            <div className="flex items-center justify-between border-t px-4 py-2">
+            <div className="flex items-center justify-between border-t px-5 py-3">
               <span className="text-sm text-zinc-500">
                 {filteredTasks.length === 0 ? 0 : startIndex + 1}–{endIndex} of{' '}
                 {filteredTasks.length} tasks
@@ -479,7 +480,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
             </div>
           </>
         ) : (
-          <CardContent>
+          <CardContent className="py-5">
             <Empty variant="inline">
               <EmptyMedia variant="icon">
                 <ListTodo className="size-6" />
@@ -530,6 +531,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                   setCurrentPage(1);
                 }}
                 placeholder="Search tasks…"
+                aria-label="Search tasks"
                 className="h-8 pl-8 text-sm"
               />
             </div>
@@ -577,7 +579,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                     onMouseEnter={() => prefetchTask(task.id)}
                     onFocus={() => prefetchTask(task.id)}
                   >
-                    <CardContent className="p-4">
+                    <CardContent>
                       <div className="mb-2 flex items-start justify-between gap-2">
                         <p className="text-sm leading-snug font-medium text-zinc-900 dark:text-zinc-100">
                           {task.title}
@@ -660,7 +662,7 @@ export function TasksList({ tasks, projects }: TasksListProps) {
                               />
                             ))}
                             {task.assignees.length > 4 && (
-                              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-200 text-[10px] font-medium text-zinc-600 ring-2 ring-white dark:bg-zinc-700 dark:text-zinc-400 dark:ring-zinc-900">
+                              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-200 text-xs font-medium text-zinc-600 ring-2 ring-white dark:bg-zinc-700 dark:text-zinc-400 dark:ring-zinc-900">
                                 +{task.assignees.length - 4}
                               </div>
                             )}

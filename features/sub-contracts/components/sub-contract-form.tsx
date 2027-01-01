@@ -309,7 +309,7 @@ export function SubContractForm({
       />
 
       <form id={SUB_CONTRACT_FORM_ID} onSubmit={handleSubmit}>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {/* Main Form */}
           <div className="space-y-6 lg:col-span-2">
             {/* Contractor Information */}
@@ -459,7 +459,7 @@ export function SubContractForm({
                     <Label htmlFor="projectId">Project</Label>
                     <select
                       id="projectId"
-                      className="border-input bg-background h-9 w-full rounded-md border px-2 text-sm shadow-xs"
+                      className="border-input bg-background h-9 w-full rounded-lg border px-2 text-sm shadow-xs"
                       value={formData.projectId}
                       onChange={(e) => {
                         const chosen = projects.find(
@@ -771,6 +771,7 @@ export function SubContractForm({
                           Milestone {index + 1}
                         </h4>
                         <Button
+                          aria-label="Remove milestone"
                           type="button"
                           size="sm"
                           variant="ghost"
@@ -881,7 +882,7 @@ export function SubContractForm({
                           </Label>
                           <select
                             id={`milestone-schedule-${index}`}
-                            className="border-input bg-background h-9 w-full rounded-md border px-2 text-sm shadow-xs"
+                            className="border-input bg-background h-9 w-full rounded-lg border px-2 text-sm shadow-xs"
                             value={
                               milestone.wbsElementId
                                 ? String(milestone.wbsElementId)
@@ -975,6 +976,7 @@ export function SubContractForm({
               <CardContent>
                 <Textarea
                   id="notes"
+                  aria-label="Additional notes"
                   value={formData.notes}
                   onChange={(e) => handleInputChange('notes', e.target.value)}
                   placeholder="Add any additional notes or comments..."

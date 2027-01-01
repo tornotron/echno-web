@@ -26,7 +26,7 @@ function ObservationsPageContent() {
   const [projectId, setProjectId] = useState<number | undefined>();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Observations"
         description="What was seen on site, by whom or what, and what it became."

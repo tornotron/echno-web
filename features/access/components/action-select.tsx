@@ -116,7 +116,7 @@ export function ActionSelect({
         disabled={inactive}
         aria-label={`${ariaLabel}: ${label}`}
         className={cn(
-          'flex h-7 w-full min-w-24 items-center justify-between gap-1 rounded-md border px-2 text-xs font-medium whitespace-nowrap',
+          'flex h-7 w-full min-w-24 items-center justify-between gap-1 rounded-lg border px-2 text-xs font-medium whitespace-nowrap',
           'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none disabled:cursor-default',
           toneOf(shown, area.enforcedActions.length)
         )}

@@ -18,8 +18,13 @@
  * fails while printing one hangs the reporter.
  */
 import { afterEach, describe, expect, mock, test } from 'bun:test';
-import { createElement } from 'react';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { createElement, type ReactElement, type ReactNode } from 'react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render as renderBare,
+} from '@testing-library/react';
 
 const signOutCalls: unknown[] = [];
 
@@ -59,6 +64,7 @@ mock.module('@/lib/auth/keycloak/auth', () => ({
   },
 }));
 
+const { ThemeProvider } = await import('@/components/providers/theme-provider');
 const { default: WelcomePage } = await import('@/app/page');
 const { AuthErrorNotice } =
   await import('@/features/home/components/auth-error-notice');
@@ -71,6 +77,13 @@ afterEach(() => {
   cleanup();
   signOutCalls.length = 0;
 });
+
+/** The root layout supplies the theme, and the header's switcher reads it. */
+const render = (element: ReactElement) =>
+  renderBare(element, {
+    wrapper: ({ children }: { children: ReactNode }) =>
+      createElement(ThemeProvider, { initialPalette: 'blueprint' }, children),
+  });
 
 describe('every ?error= code renders a visible message', () => {
   for (const code of KNOWN_AUTH_ERROR_CODES) {

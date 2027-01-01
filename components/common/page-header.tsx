@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/components/common/section-icon';
 import { cn } from '@/lib/utils';
 
 interface PageHeaderProps {
@@ -5,7 +6,7 @@ interface PageHeaderProps {
   description?: React.ReactNode;
   /** Alias for description */
   subtitle?: React.ReactNode;
-  /** Optional avatar/icon rendered left of the title block */
+  /** Shown left of the title in place of the section's icon */
   avatar?: React.ReactNode;
   /** Optional badge rendered next to the title */
   badge?: React.ReactNode;
@@ -33,42 +34,38 @@ export function PageHeader({
   const desc = description ?? subtitle;
 
   return (
-    <div
+    <header
       className={cn(
-        'flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between',
+        'page-panel flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between',
         sticky &&
-          'sticky top-16 z-10 -mx-3 bg-slate-100 px-3 pt-3 pb-3 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 dark:bg-slate-800/50',
+          'sticky top-16 z-10 -mx-3 -mt-3 rounded-t-none py-3 sm:-mx-4 sm:-mt-4 lg:-mx-6 lg:-mt-6',
         className
       )}
     >
-      <div className="flex min-w-0 items-center gap-3">
-        {avatar}
+      <div className="flex min-w-0 items-center gap-4">
+        {avatar ?? <SectionIcon />}
         <div className="min-w-0">
-          <div className="flex items-center gap-3">
-            <h1
-              className="font-bold tracking-tight text-zinc-900 dark:text-zinc-100"
-              style={{
-                fontSize: 'var(--page-header-title-size)',
-                fontWeight: 'var(--page-header-title-weight)',
-              }}
-            >
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="page-title text-pretty [overflow-wrap:anywhere]">
               {title}
             </h1>
             {badge}
           </div>
           {desc && (
-            <p
-              className="mt-1 text-zinc-500 dark:text-zinc-400"
+            <div
+              className="text-muted-foreground mt-1 max-w-prose text-pretty"
               style={{ fontSize: 'var(--page-header-desc-size)' }}
             >
               {desc}
-            </p>
+            </div>
           )}
         </div>
       </div>
       {actions && (
-        <div className="flex shrink-0 items-center gap-2">{actions}</div>
+        <div className="flex flex-wrap items-center gap-2 sm:max-w-[60%] sm:justify-end">
+          {actions}
+        </div>
       )}
-    </div>
+    </header>
   );
 }

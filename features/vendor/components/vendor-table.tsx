@@ -97,13 +97,14 @@ export function VendorTable({
     searchValue !== '' || statusFilter !== 'all' || typeFilter !== 'all';
 
   const toolbar = (
-    <CardHeader className="flex flex-row items-center gap-3 border-b px-4 py-1">
+    <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-5 py-3">
       <div className="relative w-full max-w-xs">
         <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
         <Input
           value={searchValue}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search by name or email..."
+          aria-label="Search by name or email"
           className="h-8 pl-8 text-sm"
         />
       </div>
@@ -138,7 +139,7 @@ export function VendorTable({
     return (
       <Card>
         {toolbar}
-        <CardContent className="flex justify-center py-12">
+        <CardContent className="flex justify-center py-8">
           <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
         </CardContent>
       </Card>
@@ -200,7 +201,7 @@ export function VendorTable({
   }
 
   return (
-    <Card>
+    <Card className="gap-0 overflow-hidden py-0">
       {toolbar}
       <CardContent className="p-0">
         <Table>
@@ -226,7 +227,7 @@ export function VendorTable({
           </TableBody>
         </Table>
       </CardContent>
-      <div className="flex justify-end border-t px-4 py-2">
+      <div className="flex justify-end border-t px-5 py-3">
         <Pagination
           currentPage={pageNo + 1}
           totalPages={vendors.length < pageSize ? pageNo + 1 : pageNo + 2}

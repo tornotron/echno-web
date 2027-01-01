@@ -5,7 +5,7 @@ import { FileText, ArrowRight } from 'lucide-react';
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-white dark:bg-zinc-950">
+    <div className="public-page min-h-screen bg-white dark:bg-zinc-950">
       <MarketingNav currentPage="" />
 
       {/* Hero */}

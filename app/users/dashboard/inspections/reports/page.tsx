@@ -352,7 +352,7 @@ function InspectionReportsPageContent() {
         }
       />
 
-      <Card className="p-4">
+      <Card className="p-5">
         {/*
           The date window is offered here but not on the inspection list: this
           page derives every figure from the rows already in the query cache,
@@ -407,9 +407,9 @@ function InspectionReportsPageContent() {
         ]}
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* ── Compliance trend ───────────────────────────────────────────── */}
-        <Card className="gap-4 p-6 lg:col-span-2">
+        <Card className="gap-4 p-5 lg:col-span-2">
           <div>
             <h2 className="text-sm font-semibold">Compliance trend</h2>
             <p className="text-muted-foreground text-xs">
@@ -458,7 +458,7 @@ function InspectionReportsPageContent() {
         </Card>
 
         {/* ── Compliance ─────────────────────────────────────────────────── */}
-        <Card className="gap-4 p-6">
+        <Card className="gap-4 p-5">
           <h2 className="text-sm font-semibold">Compliance</h2>
           <div className="space-y-4">
             <ComplianceBar
@@ -477,7 +477,7 @@ function InspectionReportsPageContent() {
         </Card>
 
         {/* ── By type ────────────────────────────────────────────────────── */}
-        <Card className="gap-4 p-6">
+        <Card className="gap-4 p-5">
           <h2 className="text-sm font-semibold">Inspections by type</h2>
           <ChartContainer config={CHART_CONFIG} className="h-56 w-full">
             <BarChart data={byType} accessibilityLayer>
@@ -496,7 +496,7 @@ function InspectionReportsPageContent() {
         </Card>
 
         {/* ── NCR severity ───────────────────────────────────────────────── */}
-        <Card className="gap-4 p-6">
+        <Card className="gap-4 p-5">
           <h2 className="text-sm font-semibold">NCRs by severity</h2>
           {bySeverity.length === 0 ? (
             <p className="text-muted-foreground py-12 text-center text-sm">

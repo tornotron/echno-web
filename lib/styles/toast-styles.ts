@@ -1,27 +1,32 @@
-import { toast as sonnerToast } from 'sonner'
+import { toast as sonnerToast } from 'sonner';
 
 const toastStyles = {
   success: {
-    background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
-    color: '#ffffff',
-    border: '1px solid #16a34a',
+    background: 'var(--success-surface)',
+    color: 'var(--success)',
+    border: '1px solid color-mix(in oklab, var(--success) 35%, transparent)',
+    boxShadow: 'var(--elevation-float)',
   },
   error: {
-    background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
-    color: '#ffffff',
-    border: '1px solid #dc2626',
+    background: 'var(--destructive-surface)',
+    color: 'var(--destructive)',
+    border:
+      '1px solid color-mix(in oklab, var(--destructive) 35%, transparent)',
+    boxShadow: 'var(--elevation-float)',
   },
   warning: {
-    background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-    color: '#ffffff',
-    border: '1px solid #d97706',
+    background: 'var(--warning-surface)',
+    color: 'var(--warning)',
+    border: '1px solid color-mix(in oklab, var(--warning) 35%, transparent)',
+    boxShadow: 'var(--elevation-float)',
   },
   info: {
-    background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
-    color: '#ffffff',
-    border: '1px solid #2563eb',
+    background: 'var(--info-surface)',
+    color: 'var(--info)',
+    border: '1px solid color-mix(in oklab, var(--info) 35%, transparent)',
+    boxShadow: 'var(--elevation-float)',
   },
-} as const
+} as const;
 
 /**
  * Options forwarded to sonner.
@@ -31,10 +36,10 @@ const toastStyles = {
  * be dismissable the moment the user proves they are still there.
  */
 export interface ToastOptions {
-  description?: string
-  action?: { label: string; onClick: () => void }
-  duration?: number
-  id?: string | number
+  description?: string;
+  action?: { label: string; onClick: () => void };
+  duration?: number;
+  id?: string | number;
 }
 
 // Custom toast wrapper functions
@@ -43,25 +48,25 @@ export const toast = {
     return sonnerToast.success(message, {
       ...options,
       style: toastStyles.success,
-    })
+    });
   },
   error: (message: string, options?: ToastOptions) => {
     return sonnerToast.error(message, {
       ...options,
       style: toastStyles.error,
-    })
+    });
   },
   warning: (message: string, options?: ToastOptions) => {
     return sonnerToast.warning(message, {
       ...options,
       style: toastStyles.warning,
-    })
+    });
   },
   info: (message: string, options?: ToastOptions) => {
     return sonnerToast.info(message, {
       ...options,
       style: toastStyles.info,
-    })
+    });
   },
   dismiss: (id?: string | number) => sonnerToast.dismiss(id),
-}
+};

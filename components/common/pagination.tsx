@@ -59,14 +59,20 @@ export function Pagination({
 
   const pageNumbers = getPageNumbers();
 
+  if (totalPages < 1) return null;
+
   return (
-    <div className={`flex items-center justify-between px-6 py-4 ${className}`}>
+    <nav
+      aria-label="Pagination"
+      className={`flex items-center justify-between px-6 py-4 ${className}`}
+    >
       <div className="text-sm text-zinc-600 dark:text-zinc-400">
         Page {currentPage} of {totalPages}
       </div>
       <div className="ml-4 flex items-center space-x-1">
         {/* First Page */}
         <Button
+          aria-label="First page"
           variant="outline"
           size="sm"
           onClick={() => onPageChange(1)}
@@ -78,6 +84,7 @@ export function Pagination({
 
         {/* Previous Page */}
         <Button
+          aria-label="Previous page"
           variant="outline"
           size="sm"
           onClick={() => onPageChange(currentPage - 1)}
@@ -103,6 +110,8 @@ export function Pagination({
           return (
             <Button
               key={page}
+              aria-label={`Page ${page}`}
+              aria-current={currentPage === page ? 'page' : undefined}
               variant={currentPage === page ? 'default' : 'outline'}
               size="sm"
               onClick={() => onPageChange(page as number)}
@@ -115,6 +124,7 @@ export function Pagination({
 
         {/* Next Page */}
         <Button
+          aria-label="Next page"
           variant="outline"
           size="sm"
           onClick={() => onPageChange(currentPage + 1)}
@@ -126,6 +136,7 @@ export function Pagination({
 
         {/* Last Page */}
         <Button
+          aria-label="Last page"
           variant="outline"
           size="sm"
           onClick={() => onPageChange(totalPages)}
@@ -135,6 +146,6 @@ export function Pagination({
           <ChevronsRight className="h-4 w-4" />
         </Button>
       </div>
-    </div>
+    </nav>
   );
 }

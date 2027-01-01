@@ -179,10 +179,10 @@ export function TaskOverviewTab({
                     alt={task.category.name}
                     width={48}
                     height={48}
-                    className="h-12 w-12 rounded-md object-cover"
+                    className="h-12 w-12 rounded-lg object-cover"
                   />
                 ) : (
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-linear-to-br from-blue-500 to-blue-600 text-lg font-bold text-white shadow-sm">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-blue-500 to-blue-600 text-lg font-bold text-white shadow-sm">
                     {task.category.icon}
                   </div>
                 )}
@@ -218,7 +218,7 @@ export function TaskOverviewTab({
         </DetailFieldGrid>
       </DetailSummary>
 
-      <StatTileGrid className="xl:grid-cols-5">
+      <StatTileGrid>
         <StatTile
           label="Progress"
           icon={TrendingUp}
@@ -261,7 +261,7 @@ export function TaskOverviewTab({
         />
       </StatTileGrid>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Main content */}
         <div className="space-y-6 lg:col-span-2">
           {/* Description */}

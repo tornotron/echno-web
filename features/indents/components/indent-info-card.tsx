@@ -137,6 +137,7 @@ export function IndentInfoCard({ indent }: IndentInfoCardProps) {
             {isEditing ? (
               <div className="flex gap-1">
                 <Button
+                  aria-label="Save"
                   variant="ghost"
                   size="sm"
                   className="h-7 w-7 p-0 text-green-600 hover:text-green-700"
@@ -150,6 +151,7 @@ export function IndentInfoCard({ indent }: IndentInfoCardProps) {
                   )}
                 </Button>
                 <Button
+                  aria-label="Cancel"
                   variant="ghost"
                   size="sm"
                   className="h-7 w-7 p-0"
@@ -160,6 +162,7 @@ export function IndentInfoCard({ indent }: IndentInfoCardProps) {
               </div>
             ) : (
               <Button
+                aria-label="Edit"
                 variant="ghost"
                 size="sm"
                 className="h-7 w-7 p-0"
@@ -176,6 +179,7 @@ export function IndentInfoCard({ indent }: IndentInfoCardProps) {
               <div className="space-y-1">
                 <Label className="text-xs">Indent Number</Label>
                 <Input
+                  aria-label="Indent Number"
                   value={form.indentNumber}
                   onChange={(e) =>
                     setForm({ ...form, indentNumber: e.target.value })
@@ -205,6 +209,7 @@ export function IndentInfoCard({ indent }: IndentInfoCardProps) {
               <div className="space-y-1">
                 <Label className="text-xs">Expected On</Label>
                 <Input
+                  aria-label="Expected On"
                   type="date"
                   value={form.expectedOn}
                   onChange={(e) =>
