@@ -9,7 +9,6 @@ import { PageHeader, ActiveFilterChip } from '@/components/common';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
 import {
   Plus,
-  Loader2,
   ArrowRightLeft,
   CheckCircle2,
   Clock,
@@ -28,6 +27,7 @@ import {
   SITE_TRANSFER_CREATE_ACCESS,
 } from '@/nav/access/roles';
 import { Can } from '@/components/common/can';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 function SiteTransfersPageContent() {
   const { data: transfers = [], isLoading } = useSiteTransfers();
@@ -115,11 +115,7 @@ function SiteTransfersPageContent() {
     !!searchQuery || statusFilter !== 'all' || projectFilter !== 'all';
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   return (

@@ -78,6 +78,7 @@ import type {
 } from '@tornotron/echno-core/materials/types';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
 import { toast } from '@/lib/styles/toast-styles';
+import { ListSkeleton } from '@/components/common/page-skeleton';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -416,9 +417,9 @@ export function MaterialStockByLocationTab({
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
-      </div>
+      <Card className="py-0">
+        <ListSkeleton />
+      </Card>
     );
   }
 

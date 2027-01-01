@@ -6,14 +6,7 @@ import Link from 'next/link';
 import { routes } from '@/nav';
 import { Button } from '@/components/shadcn/button';
 import { PageHeader } from '@/components/common';
-import {
-  Package,
-  Plus,
-  Tag,
-  Ruler,
-  WarehouseIcon,
-  Loader2,
-} from 'lucide-react';
+import { Package, Plus, Tag, Ruler, WarehouseIcon } from 'lucide-react';
 import { useMaterials } from '@tornotron/echno-core/materials/hooks';
 import { MATERIAL_UNITS } from '@/features/materials/components/material-unit-selector';
 import { MaterialList } from '@/features/materials/components';
@@ -29,6 +22,7 @@ import {
 } from '@/nav/access/roles';
 import { Can } from '@/components/common/can';
 import { formatRupeesShort } from '@/lib/utils/currency';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 const UNIT_FILTER_OPTIONS = [
   { value: 'all', label: 'All Units' },
@@ -94,11 +88,7 @@ function AllMaterialsPageContent() {
   const withSku = materials.filter((m) => m.sku).length;
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   return (

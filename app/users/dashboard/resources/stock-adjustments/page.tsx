@@ -10,7 +10,6 @@ import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
 import {
   Settings,
   Plus,
-  Loader2,
   Clock,
   FileText,
   TrendingUp,
@@ -31,6 +30,7 @@ import {
   STOCK_ADJUSTMENT_READ_ACCESS,
 } from '@/nav/access/roles';
 import { useCan } from '@/hooks/use-can';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 function StockAdjustmentsPageContent() {
   // Reading the list and raising one are separate permissions.
@@ -146,11 +146,7 @@ function StockAdjustmentsPageContent() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   if (isError && stockAdjustments.length === 0) {

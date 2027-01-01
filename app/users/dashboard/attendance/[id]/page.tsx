@@ -5,14 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/shadcn/button';
 import { Card, CardContent } from '@/components/shadcn/card';
 import { PageHeader } from '@/components/common';
-import {
-  CheckCircle,
-  AlertTriangle,
-  Download,
-  History,
-  Clock,
-  Coffee,
-} from 'lucide-react';
+import { CheckCircle, Download, History, Clock, Coffee } from 'lucide-react';
 import {
   useAttendanceById,
   useApproveAttendance,
@@ -45,6 +38,7 @@ import { toast } from '@/lib/styles/toast-styles';
 import { attendanceCsvRows } from '@/features/attendance/lib/attendance-export';
 import { downloadCsv } from '@/lib/utils/csv-utils';
 import { format } from 'date-fns';
+import { EmptyState, PageSkeleton } from '@/components/common';
 
 const statusColorMap: Record<string, string> = {
   green: 'border-green-500 text-green-700 dark:text-green-400',
@@ -99,34 +93,17 @@ export default function AttendanceDetailPage({ params }: PageProps) {
     });
 
   if (isLoading) {
-    return (
-      <div className="space-y-4 sm:space-y-6">
-        <Card>
-          <CardContent className="py-8 text-center">
-            <p className="text-zinc-600 dark:text-zinc-400">
-              Loading attendance record…
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    );
+    return <PageSkeleton variant="detail" label="Loading attendance record" />;
   }
 
   if (error || !attendance) {
     return (
-      <div className="space-y-4 sm:space-y-6">
-        <Card>
-          <CardContent className="py-8 text-center">
-            <AlertTriangle className="mx-auto mb-4 h-12 w-12 text-zinc-400" />
-            <h3 className="mb-2 text-lg font-medium text-zinc-900 dark:text-zinc-100">
-              Attendance record not found
-            </h3>
-            <p className="text-zinc-600 dark:text-zinc-400">
-              The attendance record you&apos;re looking for doesn&apos;t exist.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      <Card className="py-0">
+        <EmptyState
+          title="Attendance record not found"
+          description="The record you're looking for doesn't exist, or you may not have access to it."
+        />
+      </Card>
     );
   }
 

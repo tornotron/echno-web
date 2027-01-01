@@ -39,6 +39,7 @@ import { useCurrentUserEmployee } from '@tornotron/echno-core/employee/hooks';
 import { useApprovalsForApprover } from '@tornotron/echno-core/leave/hooks';
 import { format } from 'date-fns';
 import { routes } from '@/nav';
+import { EmptyState } from '@/components/common';
 
 export function ManagerDashboard() {
   const router = useRouter();
@@ -225,16 +226,12 @@ export function ManagerDashboard() {
               )}
             </div>
           ) : (
-            <Card>
-              <CardContent className="flex flex-col items-center justify-center py-8">
-                <CheckCircle className="mb-4 h-12 w-12 text-green-500" />
-                <p className="mb-1 font-medium text-green-600">
-                  All caught up!
-                </p>
-                <p className="text-muted-foreground text-sm">
-                  No pending approvals at the moment
-                </p>
-              </CardContent>
+            <Card className="py-0">
+              <EmptyState
+                icon={CheckCircle}
+                title="All caught up"
+                description="No leave request is waiting for your decision."
+              />
             </Card>
           )}
         </div>

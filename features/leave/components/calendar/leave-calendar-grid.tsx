@@ -44,6 +44,7 @@ import {
 } from '@/components/shadcn/dialog';
 import { LeaveCalendarEntry } from '@tornotron/echno-core/leave/types';
 import { Tabs, TabsList, TabsTrigger } from '@/components/shadcn/tabs';
+import { EmptyState } from '@/components/common';
 
 export type CalendarView = 'month' | 'week' | 'day';
 
@@ -424,10 +425,7 @@ function DayView({
 }) {
   if (entries.length === 0) {
     return (
-      <div className="text-muted-foreground py-12 text-center">
-        <CalendarIcon className="mx-auto mb-4 h-12 w-12 opacity-20" />
-        <p>No employees on leave on this date</p>
-      </div>
+      <EmptyState icon={CalendarIcon} title="Nobody is on leave on this date" />
     );
   }
 

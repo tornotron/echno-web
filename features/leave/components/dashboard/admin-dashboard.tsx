@@ -48,6 +48,7 @@ import { useCurrentUserEmployee } from '@tornotron/echno-core/employee/hooks';
 import { ChevronRight } from 'lucide-react';
 import { format } from 'date-fns';
 import { routes } from '@/nav';
+import { EmptyState } from '@/components/common';
 export function AdminDashboard() {
   const router = useRouter();
   const { data: employee } = useCurrentUserEmployee();
@@ -181,11 +182,12 @@ export function AdminDashboard() {
                 </CardContent>
               </Card>
             ) : (
-              <Card>
-                <CardContent className="flex flex-col items-center justify-center py-8">
-                  <FileText className="text-muted-foreground mb-4 h-12 w-12" />
-                  <p className="text-muted-foreground">No requests found</p>
-                </CardContent>
+              <Card className="py-0">
+                <EmptyState
+                  icon={FileText}
+                  title="No leave requests yet"
+                  description="Requests appear here as people apply for leave."
+                />
               </Card>
             )}
           </div>

@@ -14,7 +14,6 @@ import {
   AtSign,
   Briefcase,
   Building2,
-  Loader2,
   User,
   type LucideIcon,
 } from 'lucide-react';
@@ -38,6 +37,7 @@ import { routes } from '@/nav';
 import { employeeFilterHref } from '@/hooks/use-employee-filter';
 import { AccessGate } from '@/components/common/access-gate';
 import { INVITATION_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 const when = (date?: Date) =>
   date ? format(date, "MMM dd, yyyy 'at' h:mm a") : undefined;
@@ -79,11 +79,7 @@ function InvitationPageContent() {
     : undefined;
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />
-      </div>
-    );
+    return <PageSkeleton variant="detail" />;
   }
 
   if (error || !invitation) {

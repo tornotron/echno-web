@@ -7,14 +7,7 @@ import { routes } from '@/nav';
 import { Button } from '@/components/shadcn/button';
 import { PageHeader, ActiveFilterChip } from '@/components/common';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
-import {
-  Activity,
-  AlertCircle,
-  Cog,
-  DollarSign,
-  Loader2,
-  Wrench,
-} from 'lucide-react';
+import { Activity, AlertCircle, Cog, DollarSign, Wrench } from 'lucide-react';
 import {
   Empty,
   EmptyErrorMedia,
@@ -34,6 +27,7 @@ import { AssetList } from '@/features/assets/components';
 import { useCan } from '@/hooks/use-can';
 import { ASSET_CREATE_ACCESS } from '@/nav/access/roles';
 import { formatRupeesShort } from '@/lib/utils/currency';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 export default function AssetsPage() {
   // Registering an asset needs assets:create on the access matrix
@@ -128,11 +122,7 @@ export default function AssetsPage() {
   );
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   if (isError) {

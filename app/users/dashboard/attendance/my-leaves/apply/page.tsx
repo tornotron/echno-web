@@ -9,6 +9,8 @@ import { useEmployeeBalanceSummary } from '@tornotron/echno-core/leave/hooks';
 import { useCurrentUserEmployee } from '@tornotron/echno-core/employee/hooks';
 import { OrgGuard } from '@/components/common';
 import { LeaveApplyForm } from '@/features/leave/components/leave-apply-form';
+import { ErrorState } from '@/components/common';
+import { Card } from '@/components/shadcn/card';
 
 export default function NewLeaveRequestPage() {
   const searchParams = useSearchParams();
@@ -45,14 +47,12 @@ export default function NewLeaveRequestPage() {
       skeleton="form"
     >
       {isEditMode && !existingRequest ? (
-        <div className="flex h-screen items-center justify-center">
-          <div className="text-center">
-            <p className="text-red-500">Leave request not found</p>
-            <p className="text-muted-foreground mt-2 text-sm">
-              The leave request you&apos;re trying to edit could not be found
-            </p>
-          </div>
-        </div>
+        <Card className="py-0">
+          <ErrorState
+            title="Leave request not found"
+            description="It may have been withdrawn or removed."
+          />
+        </Card>
       ) : (
         <LeaveApplyForm
           employeeId={employeeId!}

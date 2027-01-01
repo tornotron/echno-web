@@ -38,7 +38,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/shadcn/table';
-import { Pagination } from '@/components/common';
+import { EmptyState, ListSkeleton, Pagination } from '@/components/common';
 import { toast } from '@/lib/styles/toast-styles';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
 import {
@@ -107,13 +107,13 @@ export function EncashmentQueue() {
       <Card className="gap-0 overflow-hidden py-0">
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="flex justify-center py-8">
-              <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
-            </div>
+            <ListSkeleton label="Loading requests" />
           ) : requests.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
-              No encashment requests.
-            </p>
+            <EmptyState
+              icon={Info}
+              title="No encashment requests"
+              description="Requests to be paid for unused earned leave appear here for a decision."
+            />
           ) : (
             <Table>
               <TableHeader>

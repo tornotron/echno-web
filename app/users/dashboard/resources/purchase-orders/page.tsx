@@ -9,7 +9,6 @@ import { PageHeader, ActiveFilterChip } from '@/components/common';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
 import {
   Plus,
-  Loader2,
   ShoppingCart,
   FileText,
   CheckCircle2,
@@ -28,6 +27,7 @@ import {
   PURCHASE_ORDERS_CREATE_ACCESS,
 } from '@/nav/access/roles';
 import { Can } from '@/components/common/can';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 function PurchaseOrdersPageContent() {
   const { data: orders = [], isLoading } = usePurchaseOrders();
@@ -98,11 +98,7 @@ function PurchaseOrdersPageContent() {
     !!searchQuery || statusFilter !== 'all' || projectFilter !== 'all';
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   return (

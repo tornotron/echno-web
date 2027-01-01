@@ -9,7 +9,7 @@ import { useParams } from 'next/navigation';
 import { useProject } from '@tornotron/echno-core/project/hooks';
 import { useTasksByProject } from '@tornotron/echno-core/task/hooks';
 import { Button } from '@/components/shadcn/button';
-import { Plus, AlertCircle, ArrowLeft, Loader2 } from 'lucide-react';
+import { Plus, AlertCircle, ArrowLeft } from 'lucide-react';
 import {
   Empty,
   EmptyErrorMedia,
@@ -26,6 +26,7 @@ import { TaskTable, TaskStatsCard } from '@/features/tasks/components';
 import { routes } from '@/nav';
 import { Can } from '@/components/common/can';
 import { TASK_CREATE_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 export default function ProjectTasksPage() {
   const params = useParams();
@@ -128,11 +129,7 @@ export default function ProjectTasksPage() {
   }
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   if (isError) {
