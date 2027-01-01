@@ -1,13 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { LoadErrorNotice, PageHeader } from '@/components/common';
+import {
+  EmptyState,
+  FilterBar,
+  ListSkeleton,
+  LoadErrorNotice,
+  PageHeader,
+} from '@/components/common';
 import { Button } from '@/components/shadcn/button';
-import { Card, CardContent } from '@/components/shadcn/card';
+import { Card } from '@/components/shadcn/card';
 import { useEmailChangeRequests } from '@tornotron/echno-core/email-change-requests/hooks';
 import { useCan } from '@/hooks/use-can';
 import { EMAIL_CHANGE_ACCESS } from '@/nav/access/roles';
 import { EmailChangeTable } from './email-change-table';
+import { MailCheck } from 'lucide-react';
 
 /** The largest page the backend serves. */
 const PAGE = { pageNo: 0, pageSize: 500 } as const;
@@ -29,32 +36,60 @@ export function EmailChangeList() {
       <PageHeader
         title="Email Change Requests"
         description="People who asked to sign in with a different email address. Approving changes it in Echno and at sign-in."
-        actions={
-          <div className="flex gap-2">
-            <Button
-              variant={waitingOnly ? 'default' : 'outline'}
-              onClick={() => setWaitingOnly(true)}
-            >
-              Waiting
-            </Button>
-            <Button
-              variant={waitingOnly ? 'outline' : 'default'}
-              onClick={() => setWaitingOnly(false)}
-            >
-              All
-            </Button>
-          </div>
-        }
       />
+      <FilterBar
+        label="Which requests to show"
+        summary={
+          data && data.length > 0
+            ? `${data.length} ${data.length === 1 ? 'request' : 'requests'}`
+            : undefined
+        }
+      >
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            variant={waitingOnly ? 'default' : 'outline'}
+            aria-pressed={waitingOnly}
+            onClick={() => setWaitingOnly(true)}
+          >
+            Waiting
+          </Button>
+          <Button
+            size="sm"
+            variant={waitingOnly ? 'outline' : 'default'}
+            aria-pressed={!waitingOnly}
+            onClick={() => setWaitingOnly(false)}
+          >
+            All
+          </Button>
+        </div>
+      </FilterBar>
       {error ? (
         <LoadErrorNotice error={error} />
-      ) : isLoading ? null : data?.length ? (
+      ) : isLoading ? (
+        <Card className="py-0">
+          <ListSkeleton label="Loading requests" />
+        </Card>
+      ) : data?.length ? (
         <EmailChangeTable requests={data} />
       ) : (
-        <Card>
-          <CardContent className="text-muted-foreground py-8 text-center text-sm">
-            {waitingOnly ? 'No requests are waiting.' : 'No requests yet.'}
-          </CardContent>
+        <Card className="py-0">
+          <EmptyState
+            icon={MailCheck}
+            title={waitingOnly ? 'No requests are waiting' : 'No requests yet'}
+            description="When someone asks to sign in with a different email address, their request appears here for a decision."
+            action={
+              waitingOnly ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setWaitingOnly(false)}
+                >
+                  See all requests
+                </Button>
+              ) : undefined
+            }
+          />
         </Card>
       )}
     </div>

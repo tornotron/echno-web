@@ -16,6 +16,19 @@ import { projectTargetFieldLabel } from '../lib/labels';
 import { IngestionGate } from './IngestionGate';
 import { ProvenanceList } from './ProvenanceList';
 import { ProjectItp } from './QualityReview';
+import {
+  EmptyState,
+  ErrorState,
+  ListSkeleton,
+  Pagination,
+} from '@/components/common';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/shadcn/card';
 
 const PAGE_SIZE = 20;
 
@@ -66,47 +79,50 @@ function ProjectDocuments({
   };
 
   return (
-    <div className="flex flex-col gap-6" data-testid="project-documents">
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" disabled={create.isPending} onClick={start}>
-          {create.isPending ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : (
-            <FileInput className="size-4" />
-          )}
-          Import from documents
-        </Button>
-        <span className="text-muted-foreground text-sm">
-          Starts a package for this project, to upload its tender files.
-        </span>
-      </div>
-      {create.isError && (
-        <p role="alert" className="text-destructive text-sm">
-          {getErrorMessage(create.error)}
-        </p>
-      )}
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium">Document packages</p>
-        {packages.isLoading && (
-          <div className="text-muted-foreground flex items-center gap-2 text-sm">
-            <Loader2 className="size-4 animate-spin" />
-            Loading
+    <div className="space-y-4 sm:space-y-6" data-testid="project-documents">
+      <Card className="gap-0 overflow-hidden py-0">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b py-3">
+          <div className="space-y-1">
+            <CardTitle className="text-base">Document packages</CardTitle>
+            <CardDescription>
+              Each package holds the tender files uploaded together.
+            </CardDescription>
           </div>
-        )}
-        {packages.isError && (
-          <p role="alert" className="text-destructive text-sm">
-            {getErrorMessage(packages.error)}
+          <Button type="button" disabled={create.isPending} onClick={start}>
+            {create.isPending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <FileInput className="size-4" />
+            )}
+            Import from documents
+          </Button>
+        </CardHeader>
+        {create.isError && (
+          <p role="alert" className="text-destructive px-5 pt-4 text-sm">
+            {getErrorMessage(create.error)}
           </p>
         )}
-        {packages.data && own.length === 0 && (
-          <p className="text-muted-foreground text-sm">
-            No document package for this project yet.
-          </p>
-        )}
-        {own.length > 0 && (
-          <ul className="flex flex-col gap-1 text-sm">
+        {packages.isLoading ? (
+          <ListSkeleton rows={3} label="Loading packages" />
+        ) : packages.isError ? (
+          <ErrorState
+            title="Packages could not be loaded"
+            description={getErrorMessage(packages.error)}
+            onRetry={() => void packages.refetch()}
+          />
+        ) : own.length === 0 ? (
+          <EmptyState
+            icon={FileInput}
+            title="No document package for this project yet"
+            description="Import from documents starts a package, where you upload the tender files and check what was read from them."
+          />
+        ) : (
+          <ul className="divide-y text-sm">
             {own.map((pkg) => (
-              <li key={pkg.id}>
+              <li
+                key={pkg.id}
+                className="flex flex-wrap items-center justify-between gap-2 px-5 py-3"
+              >
                 <Link
                   href={routes.documentIngestion.detail(pkg.id).href}
                   className="text-primary font-medium hover:underline"
@@ -114,7 +130,6 @@ function ProjectDocuments({
                   {pkg.name}
                 </Link>
                 <span className="text-muted-foreground">
-                  {' '}
                   {pkg.documentCount === 1
                     ? '1 file'
                     : `${pkg.documentCount} files`}
@@ -125,42 +140,38 @@ function ProjectDocuments({
           </ul>
         )}
         {totalPages > 1 && (
-          <div className="flex items-center gap-2 text-sm">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page === 0}
-              onClick={() => setPage(page - 1)}
-            >
-              Previous
-            </Button>
-            <span>
-              Page {page + 1} of {totalPages}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page + 1 >= totalPages}
-              onClick={() => setPage(page + 1)}
-            >
-              Next
-            </Button>
+          <div className="border-t px-5 py-3">
+            <Pagination
+              currentPage={page + 1}
+              totalPages={totalPages}
+              onPageChange={(next) => setPage(next - 1)}
+            />
           </div>
         )}
-      </div>
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium">Fields read from documents</p>
-        <ProvenanceList
-          targetType={INGEST_TARGET.PROJECT}
-          targetId={String(projectId)}
-          fieldLabel={projectTargetFieldLabel}
-          emptyText="No field of this project came from a document."
-        />
-      </div>
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium">Inspection and test plan</p>
-        <ProjectItp projectId={projectId} />
-      </div>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">
+            Fields read from documents
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ProvenanceList
+            targetType={INGEST_TARGET.PROJECT}
+            targetId={String(projectId)}
+            fieldLabel={projectTargetFieldLabel}
+            emptyText="No field of this project came from a document."
+          />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Inspection and test plan</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ProjectItp projectId={projectId} />
+        </CardContent>
+      </Card>
     </div>
   );
 }

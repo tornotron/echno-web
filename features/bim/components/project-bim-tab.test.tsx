@@ -159,7 +159,7 @@ describe('ProjectBimTab', () => {
     const card = await view.findByTestId('project-bim-tab-error');
     expect(card.textContent).toContain('The BIM models could not be loaded.');
     expect(card.textContent).toContain('Project 7 is archived.');
-    expect(card.textContent).toContain('Retry');
+    expect(card.textContent).toContain('Try again');
     expect(view.queryByText(/No BIM model yet/)).toBeNull();
   });
 
@@ -177,7 +177,7 @@ describe('ProjectBimTab', () => {
     expect(link?.getAttribute('href')).toBe(
       '/errors/403?reason=module&module=bim'
     );
-    expect(card.textContent).not.toContain('Retry');
+    expect(card.textContent).not.toContain('Try again');
     expect(view.queryByText(/No BIM model yet/)).toBeNull();
   });
 });

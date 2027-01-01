@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { AlertTriangle, Box, ExternalLink, RefreshCw } from 'lucide-react';
+import { Box, ExternalLink } from 'lucide-react';
 import { ApiError } from '@tornotron/echno-core';
 import {
   useBimImportJobs,
@@ -20,7 +20,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/shadcn/card';
-import { Skeleton } from '@/components/shadcn/skeleton';
+import { EmptyState, ErrorState, ListSkeleton } from '@/components/common';
 import { moduleDeniedPath } from '@/lib/billing/paths';
 import { bimViewerHref } from '@/lib/bim/show-in-model-href';
 import { pickVersionJob } from '../lib/use-bim-source-upload';
@@ -51,7 +51,12 @@ interface ProjectBimTabProps {
 export function ProjectBimTab({ projectId }: ProjectBimTabProps) {
   const { data: models, isLoading, error, refetch } = useBimModels(projectId);
 
-  if (isLoading) return <Skeleton className="h-32 w-full" />;
+  if (isLoading)
+    return (
+      <Card className="py-0">
+        <ListSkeleton rows={3} label="Loading models" />
+      </Card>
+    );
   if (error) {
     return <BimListError error={error} onRetry={() => void refetch()} />;
   }
@@ -68,11 +73,12 @@ export function ProjectBimTab({ projectId }: ProjectBimTabProps) {
       </div>
 
       {list.length === 0 && (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-2 py-8 text-center text-sm text-zinc-500">
-            <Box className="size-8 text-zinc-400" />
-            No BIM model yet. Upload an IFC to start.
-          </CardContent>
+        <Card className="py-0">
+          <EmptyState
+            icon={Box}
+            title="No BIM model yet"
+            description="Upload an IFC file to see the building in 3D and propose its site structure."
+          />
         </Card>
       )}
 
@@ -93,32 +99,27 @@ function BimListError({
   const notInPlan = error instanceof ApiError && error.status === 402;
   return (
     <Card
+      className="py-0"
       data-testid="project-bim-tab-error"
       data-status={notInPlan ? 402 : undefined}
     >
-      <CardContent className="flex flex-col items-center gap-3 py-8 text-center text-sm">
-        <AlertTriangle className="size-8 text-amber-500" />
-        {notInPlan ? (
-          <>
-            <p className="text-zinc-700 dark:text-zinc-300">
-              BIM is not included in your organization&apos;s plan.
-            </p>
+      {notInPlan ? (
+        <EmptyState
+          icon={Box}
+          title="BIM is not included in your organization's plan."
+          action={
             <Button asChild size="sm">
               <Link href={moduleDeniedPath('bim')}>See upgrade options</Link>
             </Button>
-          </>
-        ) : (
-          <>
-            <p className="text-zinc-700 dark:text-zinc-300">
-              The BIM models could not be loaded. {error.message}
-            </p>
-            <Button variant="outline" size="sm" onClick={onRetry}>
-              <RefreshCw className="size-4" />
-              Retry
-            </Button>
-          </>
-        )}
-      </CardContent>
+          }
+        />
+      ) : (
+        <ErrorState
+          title="The BIM models could not be loaded."
+          description={error.message}
+          onRetry={onRetry}
+        />
+      )}
     </Card>
   );
 }

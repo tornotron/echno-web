@@ -34,6 +34,7 @@ import { toForm, toRequest, type ProfileForm } from '../lib/company-profile';
 import { SELECT_CLASS } from '../lib/styles';
 import { formatBytes } from '../lib/workbook';
 import { CELL, ErrorLine, Loading, RegisterTable } from './RegisterParts';
+import { EmptyState } from '@/components/common';
 
 export const evidenceSectionLabels: Record<EvidenceSection, string> = {
   TURNOVER: 'Turnover',
@@ -65,7 +66,7 @@ export function CompanyProfileEditor() {
   }
   if (profile.isError) return <ErrorLine error={profile.error} />;
   return (
-    <div className="flex flex-col gap-6" data-testid="company-profile">
+    <div className="space-y-4 sm:space-y-6" data-testid="company-profile">
       <ProfileFields
         key={profile.data?.updatedAt ?? 'new'}
         profile={profile.data}
@@ -109,7 +110,7 @@ function ProfileFields({
 
   return (
     <form
-      className="flex flex-col gap-6"
+      className="space-y-4 sm:space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -356,7 +357,9 @@ function RowSection<Row extends Record<string, string>>({
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {rows.length === 0 ? (
-          <p className="text-muted-foreground text-sm">None entered.</p>
+          <p className="text-muted-foreground rounded-lg border border-dashed px-4 py-6 text-center text-sm">
+            None entered.
+          </p>
         ) : (
           <RegisterTable headers={canEdit ? [...headers, ''] : headers}>
             {rows.map((row, i) => (
@@ -498,7 +501,12 @@ function EvidenceFiles({
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {shown.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No files yet.</p>
+          <EmptyState
+            size="compact"
+            icon={Upload}
+            title="No files yet"
+            description="Add the certificates and registers that prove the figures above."
+          />
         ) : (
           <RegisterTable
             headers={['Section', 'Label', 'File', 'Size', '']}

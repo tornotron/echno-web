@@ -4,7 +4,7 @@ import { format } from 'date-fns';
 import { Search } from 'lucide-react';
 import type { Project } from '@tornotron/echno-core/project/types';
 import { AttendanceStatus } from '@tornotron/echno-core/attendance/types';
-import { CardHeader } from '@/components/shadcn/card';
+import { FilterBar, FilterField } from '@/components/common';
 import { Input } from '@/components/shadcn/input';
 import { DatePicker } from '@/components/shadcn/date-picker';
 import { fromIsoDate } from '@/lib/utils/picker-utils';
@@ -44,6 +44,8 @@ interface Props {
   /** Rows per page, as the pager holds it. */
   itemsPerPage: number;
   onItemsPerPageChange: (value: number) => void;
+  /** Offered while a filter narrows the list. */
+  onClear?: () => void;
 }
 
 /**
@@ -78,40 +80,79 @@ export function AttendanceFilterBar({
   onSelectedDateChange,
   itemsPerPage,
   onItemsPerPageChange,
+  onClear,
 }: Props) {
   return (
-    <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-5 py-3">
-      <div className="relative w-full max-w-xs">
-        <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
-        <Input
-          value={searchQuery}
-          onChange={(e) => onSearchQueryChange(e.target.value)}
-          placeholder="Search by name or employee ID…"
-          aria-label="Search by name or employee ID"
-          className="h-8 pl-8 text-sm"
-        />
-      </div>
-
-      <Select
-        value={statusFilter}
-        onValueChange={(value) => onStatusFilterChange(value)}
+    <FilterBar label="Attendance filters" onClear={onClear}>
+      <FilterField
+        label="Project"
+        htmlFor="attendance-project"
+        className="sm:w-56"
       >
-        <SelectTrigger className="h-8 w-[130px] text-xs">
-          <SelectValue placeholder="All Status" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All Status</SelectItem>
-          <SelectItem value={AttendanceStatus.present}>Present</SelectItem>
-          <SelectItem value={AttendanceStatus.absent}>Absent</SelectItem>
-          <SelectItem value={AttendanceStatus.late}>Late</SelectItem>
-          <SelectItem value={AttendanceStatus.halfDay}>Half Day</SelectItem>
-          <SelectItem value={AttendanceStatus.overtime}>Overtime</SelectItem>
-          <SelectItem value={AttendanceStatus.pendingRegularization}>
-            Pending
-          </SelectItem>
-        </SelectContent>
-      </Select>
-
+        <Select
+          value={projectFilter === 'all' ? '' : projectFilter}
+          onValueChange={onProjectFilterChange}
+        >
+          <SelectTrigger id="attendance-project" className="w-full">
+            <SelectValue placeholder="Choose a project" />
+          </SelectTrigger>
+          <SelectContent>
+            {projects.map((project) => (
+              <SelectItem key={project.id} value={project.id.toString()}>
+                {project.projectName}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FilterField>
+      <FilterField label="Date" htmlFor="attendance-date">
+        <DatePicker
+          id="attendance-date"
+          aria-label="Date"
+          value={format(selectedDate, 'yyyy-MM-dd')}
+          clearable={false}
+          onChange={(next) => {
+            const day = fromIsoDate(next);
+            if (day) onSelectedDateChange(day);
+          }}
+          className="w-full"
+        />
+      </FilterField>
+      <FilterField
+        label="Employee"
+        htmlFor="attendance-search"
+        className="sm:w-64"
+      >
+        <div className="relative">
+          <Search className="text-muted-foreground absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2" />
+          <Input
+            id="attendance-search"
+            value={searchQuery}
+            onChange={(e) => onSearchQueryChange(e.target.value)}
+            placeholder="Name or employee ID"
+            aria-label="Search by name or employee ID"
+            className="pl-9"
+          />
+        </div>
+      </FilterField>
+      <FilterField label="Status" htmlFor="attendance-status">
+        <Select value={statusFilter} onValueChange={onStatusFilterChange}>
+          <SelectTrigger id="attendance-status" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All statuses</SelectItem>
+            <SelectItem value={AttendanceStatus.present}>Present</SelectItem>
+            <SelectItem value={AttendanceStatus.absent}>Absent</SelectItem>
+            <SelectItem value={AttendanceStatus.late}>Late</SelectItem>
+            <SelectItem value={AttendanceStatus.halfDay}>Half day</SelectItem>
+            <SelectItem value={AttendanceStatus.overtime}>Overtime</SelectItem>
+            <SelectItem value={AttendanceStatus.pendingRegularization}>
+              Pending
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FilterField>
       {/*
         The two geofence filters, deliberately two controls. `held` is the
         selective one; a pending decision is the state every record is
@@ -119,79 +160,55 @@ export function AttendanceFilterBar({
         approver can ask for the days that were held and have since been
         approved, which one combined control could not express.
       */}
-      <Select
-        value={geofenceHoldFilter}
-        onValueChange={(value) =>
-          onGeofenceHoldFilterChange(value as GeofenceHoldFilter)
-        }
-      >
-        <SelectTrigger
-          className="h-8 w-[190px] text-xs"
-          title="A day is marked away from site when the employee punched in or out from outside the project's site boundary and gave a reason for it."
+      <FilterField label="Marked from" htmlFor="attendance-geofence">
+        <Select
+          value={geofenceHoldFilter}
+          onValueChange={(value) =>
+            onGeofenceHoldFilterChange(value as GeofenceHoldFilter)
+          }
         >
-          <SelectValue placeholder="Marked from anywhere" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">Marked from anywhere</SelectItem>
-          <SelectItem value="held">Marked away from site</SelectItem>
-          <SelectItem value="withinBoundary">Marked on site only</SelectItem>
-        </SelectContent>
-      </Select>
-
-      <Select
-        value={decisionFilter}
-        onValueChange={(value) =>
-          onDecisionFilterChange(value as ApprovalDecisionFilter)
-        }
+          <SelectTrigger
+            id="attendance-geofence"
+            className="w-full"
+            title="A day is marked away from site when the employee punched in or out from outside the project's site boundary and gave a reason for it."
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Anywhere</SelectItem>
+            <SelectItem value="held">Away from site</SelectItem>
+            <SelectItem value="withinBoundary">On site only</SelectItem>
+          </SelectContent>
+        </Select>
+      </FilterField>
+      <FilterField label="Decision" htmlFor="attendance-decision">
+        <Select
+          value={decisionFilter}
+          onValueChange={(value) =>
+            onDecisionFilterChange(value as ApprovalDecisionFilter)
+          }
+        >
+          <SelectTrigger id="attendance-decision" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Any decision</SelectItem>
+            <SelectItem value="pending">Awaiting a decision</SelectItem>
+            <SelectItem value="approved">Approved</SelectItem>
+            <SelectItem value="rejected">Rejected</SelectItem>
+          </SelectContent>
+        </Select>
+      </FilterField>
+      <FilterField
+        label="Rows per page"
+        htmlFor="attendance-rows"
+        className="sm:w-28"
       >
-        <SelectTrigger className="h-8 w-[150px] text-xs">
-          <SelectValue placeholder="Any decision" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">Any decision</SelectItem>
-          <SelectItem value="pending">Awaiting a decision</SelectItem>
-          <SelectItem value="approved">Approved</SelectItem>
-          <SelectItem value="rejected">Rejected</SelectItem>
-        </SelectContent>
-      </Select>
-
-      <Select
-        value={projectFilter}
-        onValueChange={(value) => onProjectFilterChange(value)}
-      >
-        <SelectTrigger className="h-8 w-[150px] text-xs">
-          <SelectValue placeholder="All Projects" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All Projects</SelectItem>
-          {projects.map((project) => (
-            <SelectItem key={project.id} value={project.id.toString()}>
-              {project.projectName}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-
-      <DatePicker
-        aria-label="Date"
-        value={format(selectedDate, 'yyyy-MM-dd')}
-        clearable={false}
-        onChange={(next) => {
-          const day = fromIsoDate(next);
-          if (day) onSelectedDateChange(day);
-        }}
-        className="h-8 w-[150px] text-xs"
-      />
-
-      <div className="ml-auto flex items-center gap-2 border-l pl-3">
-        <span className="text-xs whitespace-nowrap text-zinc-500">
-          Rows per page
-        </span>
         <Select
           value={itemsPerPage.toString()}
           onValueChange={(v) => onItemsPerPageChange(Number(v))}
         >
-          <SelectTrigger className="h-8 w-[60px] text-xs">
+          <SelectTrigger id="attendance-rows" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -202,7 +219,7 @@ export function AttendanceFilterBar({
             ))}
           </SelectContent>
         </Select>
-      </div>
-    </CardHeader>
+      </FilterField>
+    </FilterBar>
   );
 }

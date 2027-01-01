@@ -32,6 +32,7 @@ import {
 import { Textarea } from '@/components/shadcn/textarea';
 import { toast } from '@/lib/styles/toast-styles';
 import { EmailChangeStatusBadge } from './email-change-status-badge';
+import { Card } from '@/components/shadcn/card';
 
 const formatWhen = (date?: Date) =>
   date ? format(date, 'MMM dd, yyyy h:mm a') : '—';
@@ -162,7 +163,7 @@ export function EmailChangeTable({
   requests: EmailChangeRequest[];
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border">
+    <Card className="overflow-x-auto py-0">
       <Table data-testid="email-change-table">
         <TableHeader>
           <TableRow>
@@ -210,6 +211,6 @@ export function EmailChangeTable({
           ))}
         </TableBody>
       </Table>
-    </div>
+    </Card>
   );
 }
