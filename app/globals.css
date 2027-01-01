@@ -1023,6 +1023,17 @@
      */
     scrollbar-gutter: stable;
   }
+
+  /*
+   * Without this, scrolling past either end on a Mac trackpad stretches the
+   * page and drags the sticky top bar with it. Touch screens keep theirs, so
+   * pull to refresh still works on phones.
+   */
+  @media (hover: hover) and (pointer: fine) {
+    html {
+      overscroll-behavior-y: none;
+    }
+  }
   * {
     @apply border-border outline-ring/50;
   }
