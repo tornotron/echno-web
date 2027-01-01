@@ -334,6 +334,7 @@ export function AssetForm(props: AssetFormProps) {
                   name="purchasePrice"
                   required
                   type="number"
+                  prefix="₹"
                   min="0"
                   placeholder="e.g., 8500000"
                   value={form.purchasePrice}
@@ -345,6 +346,7 @@ export function AssetForm(props: AssetFormProps) {
                   label="Depreciation Rate (%)"
                   name="depreciationRate"
                   type="number"
+                  suffix="%"
                   step="0.1"
                   min="0"
                   placeholder="e.g., 10"
@@ -377,6 +379,7 @@ export function AssetForm(props: AssetFormProps) {
                     label="Current Usage Hours"
                     name="usageHours"
                     type="number"
+                    suffix="hrs"
                     min="0"
                     placeholder="e.g., 4200"
                     value={form.usageHours}
@@ -388,6 +391,7 @@ export function AssetForm(props: AssetFormProps) {
                   label="Max Usage Hours"
                   name="maxUsageHours"
                   type="number"
+                  suffix="hrs"
                   min="0"
                   placeholder="e.g., 15000"
                   value={form.maxUsageHours}

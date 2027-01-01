@@ -549,6 +549,8 @@ function NewInvoicePageContent() {
                           <Input
                             aria-label={`Unit price, row ${index + 1}`}
                             type="number"
+                            blankZero
+                            prefix="₹"
                             value={item.unitPrice}
                             onChange={(e) =>
                               handleLineItemChange(
@@ -568,6 +570,7 @@ function NewInvoicePageContent() {
                           <Input
                             aria-label={`Tax rate, row ${index + 1}`}
                             type="number"
+                            suffix="%"
                             value={item.taxRate}
                             onChange={(e) =>
                               handleLineItemChange(
@@ -586,6 +589,7 @@ function NewInvoicePageContent() {
                           <Input
                             aria-label="Subtotal"
                             type="number"
+                            prefix="₹"
                             value={item.subtotal.toFixed(2)}
                             disabled
                             className="h-9"
@@ -595,6 +599,7 @@ function NewInvoicePageContent() {
                           <Input
                             aria-label="Tax amount"
                             type="number"
+                            prefix="₹"
                             value={item.taxAmount.toFixed(2)}
                             disabled
                             className="h-9"

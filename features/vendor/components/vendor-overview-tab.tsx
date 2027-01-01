@@ -351,6 +351,7 @@ export function VendorOverviewTab({
                 <Input
                   aria-label="Credit Limit (₹)"
                   type="number"
+                  prefix="₹"
                   min={0}
                   value={ptForm.creditLimit ?? ''}
                   onChange={(e) =>
@@ -369,6 +370,7 @@ export function VendorOverviewTab({
                 <Input
                   aria-label="Credit Days"
                   type="number"
+                  suffix="days"
                   min={0}
                   value={ptForm.creditDays ?? ''}
                   onChange={(e) =>

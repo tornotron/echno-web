@@ -25,14 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/shadcn/select';
-import {
-  Briefcase,
-  Building2,
-  DollarSign,
-  Calendar,
-  Save,
-  X,
-} from 'lucide-react';
+import { Briefcase, Building2, Calendar, Save, X } from 'lucide-react';
 import { routes } from '@/nav';
 import {
   Department,
@@ -270,12 +263,11 @@ export function EditEmployeeForm({ employee }: EditEmployeeFormProps) {
               <div className="space-y-2">
                 <Label htmlFor="salary">Monthly Salary</Label>
                 <div className="relative">
-                  <DollarSign className="absolute top-3 left-3 h-4 w-4 text-zinc-400" />
                   <Input
                     id="salary"
                     type="number"
+                    prefix="₹"
                     placeholder="e.g., 50000"
-                    className="pl-9"
                     min="0"
                     value={formData.salary}
                     onChange={(e) =>

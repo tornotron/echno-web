@@ -169,6 +169,7 @@ export function BudgetAllocationPanel({
             <Input
               id="allocation-amount"
               type="number"
+              prefix="₹"
               min="0"
               step="0.01"
               inputMode="decimal"

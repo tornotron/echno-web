@@ -1249,3 +1249,18 @@
 .reveal-right-hidden[data-visible='true'] {
   animation: echno-fade-right 0.65s ease-out forwards;
 }
+
+/** Number fields draw their own steppers, so the browser's are hidden. */
+.number-field {
+  appearance: textfield;
+}
+.number-field::-webkit-inner-spin-button,
+.number-field::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+/** Native checkboxes and radios take the palette's action colour. */
+input:is([type='checkbox'], [type='radio']) {
+  accent-color: var(--primary);
+}

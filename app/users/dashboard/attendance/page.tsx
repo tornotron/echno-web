@@ -1123,6 +1123,7 @@ function AttendancePage() {
                 <Input
                   id="distance"
                   type="number"
+                  suffix="km"
                   placeholder="0"
                   value={newMovement.distanceKm || ''}
                   onChange={(e) =>

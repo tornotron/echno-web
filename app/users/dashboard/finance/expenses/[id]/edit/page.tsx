@@ -14,6 +14,7 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { currencySymbol } from '@/lib/utils/currency';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -336,6 +337,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                 <Input
                   id="amount"
                   type="number"
+                  prefix={currencySymbol(formData.currency)}
                   value={formData.amount || 0}
                   onChange={(e) =>
                     handleInputChange('amount', Number(e.target.value) as never)
@@ -352,6 +354,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                 <Input
                   id="taxRate"
                   type="number"
+                  suffix="%"
                   step="0.01"
                   value={formData.taxRate || 0}
                   onChange={(e) =>
@@ -470,6 +473,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                 <Input
                   id="paidAmount"
                   type="number"
+                  prefix={currencySymbol(formData.currency)}
                   value={formData.paidAmount || 0}
                   onChange={(e) =>
                     handleInputChange(

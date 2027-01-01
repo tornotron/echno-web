@@ -694,6 +694,8 @@ export function TaskForm(props: TaskFormProps) {
                       <Input
                         aria-label="Progress"
                         type="number"
+                        blankZero={!isEdit}
+                        suffix="%"
                         min="0"
                         max="100"
                         value={form.progress}

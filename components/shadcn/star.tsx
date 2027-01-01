@@ -27,7 +27,7 @@ type StarLayerProps = HTMLMotionProps<'div'> & {
 function seededRandom(seed: number) {
   let state = seed >>> 0;
   return () => {
-    state = (state + 0x6D_2B_79_F5) >>> 0;
+    state = (state + 0x6d_2b_79_f5) >>> 0;
     let t = state;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);

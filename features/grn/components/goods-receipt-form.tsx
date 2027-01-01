@@ -518,6 +518,7 @@ export function GoodsReceiptForm({
               <Input
                 id="invoiceAmount"
                 type="number"
+                prefix="₹"
                 min="0"
                 step="0.01"
                 value={form.invoiceAmount}
@@ -720,6 +721,7 @@ export function GoodsReceiptForm({
                         <Input
                           aria-label={`Unit cost, row ${index + 1}`}
                           type="number"
+                          prefix="₹"
                           min="0"
                           step="0.01"
                           value={item.unitCost || ''}

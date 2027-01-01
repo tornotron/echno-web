@@ -14,6 +14,7 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { currencySymbol } from '@/lib/utils/currency';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -250,6 +251,8 @@ function NewExpensePageContent() {
                 <Input
                   id="amount"
                   type="number"
+                  blankZero
+                  prefix={currencySymbol(formData.currency)}
                   placeholder="0"
                   value={formData.amount || 0}
                   onChange={(e) =>
@@ -267,6 +270,8 @@ function NewExpensePageContent() {
                 <Input
                   id="taxRate"
                   type="number"
+                  suffix="%"
+                  blankZero
                   placeholder="0"
                   step="0.01"
                   value={formData.taxRate || 0}

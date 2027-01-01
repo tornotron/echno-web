@@ -302,6 +302,7 @@ export function StorageLocationForm({
                 id="latitude"
                 name="latitude"
                 type="number"
+                allowSigned
                 step="any"
                 placeholder="e.g., 19.0760"
                 value={formData.latitude}
@@ -314,6 +315,7 @@ export function StorageLocationForm({
                 id="longitude"
                 name="longitude"
                 type="number"
+                allowSigned
                 step="any"
                 placeholder="e.g., 72.8777"
                 value={formData.longitude}

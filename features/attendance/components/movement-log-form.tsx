@@ -296,6 +296,7 @@ export function MovementLogForm({
             <Input
               aria-label="Distance (km)"
               type="number"
+              suffix="km"
               min="0"
               step="0.1"
               placeholder="0.0"
@@ -343,6 +344,7 @@ export function MovementLogForm({
                   <Input
                     aria-label="Start latitude"
                     type="number"
+                    allowSigned
                     step="any"
                     placeholder="Latitude"
                     value={form.startLatitude}
@@ -356,6 +358,7 @@ export function MovementLogForm({
                   <Input
                     aria-label="Start longitude"
                     type="number"
+                    allowSigned
                     step="any"
                     placeholder="Longitude"
                     value={form.startLongitude}
@@ -393,6 +396,7 @@ export function MovementLogForm({
                   <Input
                     aria-label="End latitude"
                     type="number"
+                    allowSigned
                     step="any"
                     placeholder="Latitude"
                     value={form.endLatitude}
@@ -406,6 +410,7 @@ export function MovementLogForm({
                   <Input
                     aria-label="End longitude"
                     type="number"
+                    allowSigned
                     step="any"
                     placeholder="Longitude"
                     value={form.endLongitude}

@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { currencySymbol } from '@/lib/utils/currency';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -49,7 +50,6 @@ import {
   Save,
   X,
   CreditCard,
-  DollarSign,
   Hash,
   FileText,
   Calendar,
@@ -669,10 +669,10 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
                     Amount <span className="text-destructive">*</span>
                   </Label>
                   <div className="relative">
-                    <DollarSign className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
                     <Input
                       id="amount"
                       type="number"
+                      prefix={currencySymbol(formData.currency)}
                       value={formData.amount}
                       onChange={(e) =>
                         handleInputChange(
@@ -682,7 +682,6 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
                       }
                       placeholder="0.00"
                       step="0.01"
-                      className="pl-10"
                     />
                   </div>
                 </div>

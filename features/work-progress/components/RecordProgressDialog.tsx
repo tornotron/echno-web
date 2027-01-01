@@ -173,6 +173,7 @@ export function RecordProgressDialog({
                 <Input
                   id="wpi-percent"
                   type="number"
+                  suffix="%"
                   min={1}
                   max={99}
                   step="0.01"

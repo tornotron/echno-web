@@ -933,6 +933,7 @@ export function StockAdjustmentForm({
                         <Input
                           aria-label="Unit Cost (₹)"
                           type="number"
+                          prefix="₹"
                           value={item.unitCost || ''}
                           onChange={(e) =>
                             updateItem(

@@ -332,6 +332,7 @@ export function ActivityFormDialog({
               <Input
                 id="act-budget"
                 type="number"
+                prefix="₹"
                 min={0}
                 step="0.01"
                 value={budget}

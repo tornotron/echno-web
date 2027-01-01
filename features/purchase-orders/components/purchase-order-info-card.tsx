@@ -244,6 +244,7 @@ export function POInfoCard({ po }: POInfoCardProps) {
                 <Input
                   aria-label="Total Amount (₹)"
                   type="number"
+                  prefix="₹"
                   min="0"
                   step="0.01"
                   value={form.totalAmount}

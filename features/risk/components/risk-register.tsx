@@ -512,6 +512,7 @@ function RiskFormDialog({
               <Input
                 aria-label="Cost Impact (optional)"
                 type="number"
+                prefix="₹"
                 value={form.costImpact ?? ''}
                 onChange={(e) =>
                   set(
@@ -527,6 +528,7 @@ function RiskFormDialog({
               <Input
                 aria-label="Schedule Impact (days)"
                 type="number"
+                suffix="days"
                 value={form.scheduleImpact ?? ''}
                 onChange={(e) =>
                   set(

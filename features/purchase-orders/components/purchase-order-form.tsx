@@ -576,6 +576,7 @@ export function PurchaseOrderForm({
                         <Input
                           aria-label={`Unit price, row ${index + 1}`}
                           type="number"
+                          prefix="₹"
                           min="0"
                           step="0.01"
                           value={item.unitPrice || ''}

@@ -577,6 +577,7 @@ export function SubContractForm({
                     <Input
                       id="completionPercentage"
                       type="number"
+                      suffix="%"
                       min="0"
                       max="100"
                       value={formData.completionPercentage}
@@ -619,6 +620,7 @@ export function SubContractForm({
                     <Input
                       id="contractValue"
                       type="number"
+                      prefix="₹"
                       value={formData.contractValue ?? ''}
                       onChange={(e) =>
                         handleInputChange(
@@ -676,6 +678,7 @@ export function SubContractForm({
                     <Input
                       id="totalPaid"
                       type="number"
+                      prefix="₹"
                       value={formData.totalPaid ?? ''}
                       onChange={(e) =>
                         handleInputChange(
@@ -691,6 +694,7 @@ export function SubContractForm({
                     <Input
                       id="totalDue"
                       type="number"
+                      prefix="₹"
                       value={formData.totalDue ?? ''}
                       disabled
                       placeholder="Auto-calculated"
@@ -806,6 +810,7 @@ export function SubContractForm({
                           <Input
                             id={`milestone-percentage-${index}`}
                             type="number"
+                            suffix="%"
                             min="0"
                             max="100"
                             value={milestone.percentage}
@@ -825,6 +830,7 @@ export function SubContractForm({
                           <Input
                             id={`milestone-amount-${index}`}
                             type="number"
+                            prefix="₹"
                             value={milestone.amount ?? ''}
                             onChange={(e) =>
                               handleMilestoneChange(

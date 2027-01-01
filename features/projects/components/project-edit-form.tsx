@@ -172,6 +172,7 @@ export function ProjectEditForm({
               id="projectLatitude"
               name="projectLatitude"
               type="number"
+              allowSigned
               step="any"
               value={formData.projectLatitude}
               onChange={onInputChange}
@@ -184,6 +185,7 @@ export function ProjectEditForm({
               id="projectLongitude"
               name="projectLongitude"
               type="number"
+              allowSigned
               step="any"
               value={formData.projectLongitude}
               onChange={onInputChange}

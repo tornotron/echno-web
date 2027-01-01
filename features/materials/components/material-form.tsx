@@ -388,6 +388,7 @@ export function MaterialForm(props: MaterialFormProps) {
                   <Input
                     id="gstRate"
                     type="number"
+                    suffix="%"
                     min="0"
                     step="any"
                     placeholder="e.g. 18"
@@ -621,6 +622,7 @@ export function MaterialForm(props: MaterialFormProps) {
                       <Input
                         id="unitCost"
                         type="number"
+                        prefix="₹"
                         min="0"
                         step="any"
                         placeholder="0.00"

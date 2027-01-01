@@ -56,26 +56,98 @@ export function stripLeadingZeros(raw: string): string {
 }
 
 /**
- * The text a controlled number field should show for a numeric `value`.
+ * The text a controlled number field should show for its `value`.
  *
  * A field bound to a number cannot hold the in-between states typing goes
  * through: emptied, the form stores 0 and the 0 comes straight back, so it
  * could never be deleted. The field keeps what the user typed as `draft` and
- * shows it while it still means the stored number; an empty draft stands for
- * the 0 or NaN a cleared field is parsed to. Once the value is changed from
- * elsewhere (a reset, a computed total) the stored number wins.
+ * shows it while it still means the stored value. An empty draft stands for
+ * the 0 or NaN a cleared field is parsed to, and a typed 0 stands for the
+ * empty string of a field bound to `value || ''`, so `0.05` can be typed there.
  *
- * @param value - The number the form holds.
+ * @param value - The number the form holds, or the same as text.
  * @param draft - What the user last typed, if anything.
  * @returns The text to render.
  */
 export function numberFieldDisplay(
-  value: number,
+  value: number | string,
   draft: string | undefined
 ): string {
+  const stored = typeof value === 'string' ? Number(value) : value;
   if (draft !== undefined) {
-    if (draft === '' && (value === 0 || Number.isNaN(value))) return '';
-    if (draft !== '' && Number(draft) === value) return draft;
+    if (draft === '' && (stored === 0 || Number.isNaN(stored))) return '';
+    if (draft !== '' && Number(draft) === stored) return draft;
   }
-  return Number.isNaN(value) ? '' : String(value);
+  return Number.isNaN(stored) ? '' : String(value);
+}
+
+/** Digits after the decimal point, reading `1e-7` as seven. */
+function decimalPlaces(value: number): number {
+  const [mantissa, exponent = '0'] = String(value).split('e');
+  const places = mantissa.split('.')[1]?.length ?? 0;
+  return Math.min(Math.max(places - Number(exponent), 0), 20);
+}
+
+function toBound(bound: number | string | undefined, fallback: number): number {
+  if (bound === undefined || bound === '') return fallback;
+  const number = Number(bound);
+  return Number.isNaN(number) ? fallback : number;
+}
+
+/**
+ * Moves a number field's text by a count of steps, inside its bounds. The sum
+ * is rounded to the decimals of the value and the step, so 0.1 and 0.2 make
+ * 0.3. A value already past a bound is never moved the other way.
+ *
+ * @param current - The text in the field; empty counts as 0.
+ * @param count - Steps to take, negative for down.
+ * @param bounds - The field's own `step`, `min` and `max`.
+ * @returns The new text, or `current` when there is nowhere to go.
+ */
+export function stepNumber(
+  current: string,
+  count: number,
+  bounds: {
+    step?: number | string;
+    min?: number | string;
+    max?: number | string;
+  }
+): string {
+  const parsedStep = Number(bounds.step ?? 1);
+  const step = parsedStep > 0 ? parsedStep : 1;
+  const min = toBound(bounds.min, Number.NEGATIVE_INFINITY);
+  const max = toBound(bounds.max, Number.POSITIVE_INFINITY);
+  const from = Number(current) || 0;
+  const places = Math.max(decimalPlaces(from), decimalPlaces(step));
+  const target = Math.min(
+    max,
+    Math.max(min, Number((from + step * count).toFixed(places)))
+  );
+  const wrongWay = count > 0 ? target < from : target > from;
+  if (current !== '' && wrongWay) return current;
+  return Math.abs(target) < 1e-6 || Math.abs(target) >= 1e21
+    ? target.toFixed(Math.min(decimalPlaces(target), 20))
+    : String(target);
+}
+
+/**
+ * Reads a pasted amount such as `₹ 1,23,456.50` or `18 %`.
+ *
+ * @param text - The clipboard text.
+ * @param allowSigned - Whether the field takes a minus sign.
+ * @returns The bare number, or undefined when the text is not one.
+ */
+export function cleanPastedNumber(
+  text: string,
+  allowSigned = false
+): string | undefined {
+  const bare = text
+    .trim()
+    .replace(/^([+-]?)\s*(?:₹|rs\.?|inr)\s*/i, '$1')
+    .replaceAll(/[,\s]/g, '')
+    .replace(/%$/, '');
+  const pattern = allowSigned
+    ? /^[+-]?(\d+\.?\d*|\.\d+)$/
+    : /^(\d+\.?\d*|\.\d+)$/;
+  return pattern.test(bare) ? bare.replace(/^\+/, '') : undefined;
 }

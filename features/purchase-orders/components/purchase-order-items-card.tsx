@@ -325,10 +325,11 @@ export function POItemsCard({ po }: POItemsCardProps) {
                       <Input
                         aria-label="Unit price"
                         type="number"
+                        prefix="₹"
                         min="0"
                         step="0.01"
                         className="w-28"
-                        value={editItemRow.unitPrice || ''}
+                        value={editItemRow.unitPrice}
                         onChange={(e) =>
                           setEditItemRow({
                             ...editItemRow,
@@ -477,10 +478,12 @@ export function POItemsCard({ po }: POItemsCardProps) {
                     <Input
                       aria-label="Unit price"
                       type="number"
+                      blankZero
+                      prefix="₹"
                       min="0"
                       step="0.01"
                       className="w-28"
-                      value={newItemRow.unitPrice || ''}
+                      value={newItemRow.unitPrice}
                       onChange={(e) =>
                         setNewItemRow({
                           ...newItemRow,

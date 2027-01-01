@@ -693,6 +693,7 @@ export function ProjectForm(props: ProjectFormProps) {
                 <Input
                   id="projectLatitude"
                   type="number"
+                  allowSigned
                   step="any"
                   value={form.projectLatitude}
                   onChange={(e) => setField('projectLatitude', e.target.value)}
@@ -710,6 +711,7 @@ export function ProjectForm(props: ProjectFormProps) {
                 <Input
                   id="projectLongitude"
                   type="number"
+                  allowSigned
                   step="any"
                   value={form.projectLongitude}
                   onChange={(e) => setField('projectLongitude', e.target.value)}

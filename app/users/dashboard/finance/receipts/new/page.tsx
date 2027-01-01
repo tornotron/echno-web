@@ -24,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/shadcn/select';
-import { Save, X, Calendar, DollarSign } from 'lucide-react';
+import { Save, X, Calendar } from 'lucide-react';
 import { PageHeader } from '@/components/common';
 import { format } from 'date-fns';
 import { toast } from '@/lib/styles/toast-styles';
@@ -209,15 +209,15 @@ function NewReceiptPageContent() {
                 <div className="space-y-2">
                   <Label htmlFor="amount">Amount</Label>
                   <div className="relative">
-                    <DollarSign className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
                     <Input
                       id="amount"
                       type="number"
+                      blankZero
+                      prefix="₹"
                       value={formData.amount}
                       onChange={(e) =>
                         handleInputChange('amount', Number(e.target.value || 0))
                       }
-                      className="pl-10"
                     />
                   </div>
                 </div>

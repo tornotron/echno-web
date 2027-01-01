@@ -440,6 +440,7 @@ export function InvitationForm() {
                   <Input
                     id="salary"
                     type="number"
+                    prefix="₹"
                     placeholder="e.g., 50000"
                     value={details.salary}
                     onChange={(e) =>
