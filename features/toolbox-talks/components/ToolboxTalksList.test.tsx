@@ -96,10 +96,12 @@ describe('ToolboxTalksList', () => {
     });
     fireEvent.change(getByLabelText('Project'), { target: { value: '7' } });
     fireEvent.change(getByLabelText('Status'), { target: { value: 'DRAFT' } });
-    fireEvent.change(getByLabelText('From'), {
+    fireEvent.change(getByLabelText('From date'), {
       target: { value: '2026-09-01' },
     });
-    fireEvent.change(getByLabelText('To'), { target: { value: '2026-09-30' } });
+    fireEvent.change(getByLabelText('To date'), {
+      target: { value: '2026-09-30' },
+    });
     expect(useToolboxTalks.mock.calls.at(-1)?.[0]).toEqual({
       projectId: 7,
       status: 'DRAFT',

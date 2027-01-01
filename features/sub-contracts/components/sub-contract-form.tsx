@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { PhoneInput } from '@/components/shadcn/phone-input';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
@@ -550,24 +551,18 @@ export function SubContractForm({
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="startDate">Start Date *</Label>
-                    <Input
+                    <DatePicker
                       id="startDate"
-                      type="date"
                       value={formData.startDate}
-                      onChange={(e) =>
-                        handleInputChange('startDate', e.target.value)
-                      }
+                      onChange={(next) => handleInputChange('startDate', next)}
                     />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="endDate">End Date *</Label>
-                    <Input
+                    <DatePicker
                       id="endDate"
-                      type="date"
                       value={formData.endDate}
-                      onChange={(e) =>
-                        handleInputChange('endDate', e.target.value)
-                      }
+                      onChange={(next) => handleInputChange('endDate', next)}
                     />
                   </div>
                   <div className="space-y-2">
@@ -869,16 +864,11 @@ export function SubContractForm({
                           <Label htmlFor={`milestone-date-${index}`}>
                             Due Date
                           </Label>
-                          <Input
+                          <DatePicker
                             id={`milestone-date-${index}`}
-                            type="date"
                             value={milestone.date}
-                            onChange={(e) =>
-                              handleMilestoneChange(
-                                index,
-                                'date',
-                                e.target.value
-                              )
+                            onChange={(next) =>
+                              handleMilestoneChange(index, 'date', next)
                             }
                           />
                         </div>

@@ -14,6 +14,8 @@ import type { ToolboxTalk } from '@tornotron/echno-core/toolbox-talks/types';
 import { Button } from '@/components/shadcn/button';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input } from '@/components/shadcn/input';
+import { TimePicker } from '@/components/shadcn/time-picker';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import { SpatialLocationPicker } from '@/components/shared/spatial-location-picker';
@@ -215,21 +217,19 @@ export function ToolboxTalksForm({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <Label htmlFor="toolbox-talk-date">Date</Label>
-          <Input
+          <DatePicker
             id="toolbox-talk-date"
-            type="date"
             value={talkDate}
-            onChange={(event) => setTalkDate(event.target.value)}
+            onChange={(next) => setTalkDate(next)}
             required
           />
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="toolbox-talk-time">Time</Label>
-          <Input
+          <TimePicker
             id="toolbox-talk-time"
-            type="time"
             value={talkTime}
-            onChange={(event) => setTalkTime(event.target.value)}
+            onChange={(next) => setTalkTime(next)}
           />
         </div>
       </div>

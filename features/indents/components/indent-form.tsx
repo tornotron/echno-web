@@ -11,6 +11,7 @@ import {
 } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -315,11 +316,10 @@ export function IndentForm({ onSubmit }: IndentFormProps) {
                   (optional)
                 </span>
               </Label>
-              <Input
+              <DatePicker
                 id="expectedOn"
-                type="date"
                 value={form.expectedOn}
-                onChange={(e) => setField('expectedOn', e.target.value)}
+                onChange={(next) => setField('expectedOn', next)}
               />
             </div>
 

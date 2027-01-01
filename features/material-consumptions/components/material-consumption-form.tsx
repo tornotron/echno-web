@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -270,11 +271,10 @@ export function MaterialConsumptionForm({
               <Label htmlFor="consumptionDate">
                 Date <span className="text-red-500">*</span>
               </Label>
-              <Input
+              <DatePicker
                 id="consumptionDate"
-                type="date"
                 value={form.consumptionDate}
-                onChange={(e) => setField('consumptionDate', e.target.value)}
+                onChange={(next) => setField('consumptionDate', next)}
                 className={errors.consumptionDate ? 'border-red-500' : ''}
               />
               {errors.consumptionDate && (

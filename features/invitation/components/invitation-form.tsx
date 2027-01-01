@@ -13,6 +13,7 @@ import {
 import { Button } from '@/components/shadcn/button';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -423,12 +424,11 @@ export function InvitationForm() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="joiningDate">Joining Date</Label>
-                  <Input
+                  <DatePicker
                     id="joiningDate"
-                    type="date"
                     value={details.joiningDate}
-                    onChange={(e) =>
-                      setDetails({ ...details, joiningDate: e.target.value })
+                    onChange={(next) =>
+                      setDetails({ ...details, joiningDate: next })
                     }
                   />
                 </div>

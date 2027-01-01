@@ -16,6 +16,8 @@ import {
 import { Badge } from '@/components/shadcn/badge';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
+import { TimePicker } from '@/components/shadcn/time-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -1092,28 +1094,26 @@ function AttendancePage() {
             <div className="grid grid-cols-3 gap-4">
               <div>
                 <Label htmlFor="startTime">Start Time *</Label>
-                <Input
+                <TimePicker
                   id="startTime"
-                  type="time"
                   value={newMovement.startTime}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     setNewMovement({
                       ...newMovement,
-                      startTime: e.target.value,
+                      startTime: next,
                     })
                   }
                 />
               </div>
               <div>
                 <Label htmlFor="endTime">End Time *</Label>
-                <Input
+                <TimePicker
                   id="endTime"
-                  type="time"
                   value={newMovement.endTime}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     setNewMovement({
                       ...newMovement,
-                      endTime: e.target.value,
+                      endTime: next,
                     })
                   }
                 />
@@ -1287,14 +1287,13 @@ function AttendancePage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="date">Date *</Label>
-                <Input
+                <DatePicker
                   id="date"
-                  type="date"
                   value={manualAttendanceData.date}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     setManualAttendanceData((prev) => ({
                       ...prev,
-                      date: e.target.value,
+                      date: next,
                     }))
                   }
                 />

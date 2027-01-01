@@ -27,7 +27,8 @@ import {
 } from '@/components/shadcn/table';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Badge } from '@/components/shadcn/badge';
-import { Input } from '@/components/shadcn/input';
+import { TimePicker } from '@/components/shadcn/time-picker';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import { AlertTriangle, UserCheck, UserX, Users } from 'lucide-react';
@@ -376,11 +377,10 @@ export function MarkAttendanceForm({
 
             <div className="space-y-2">
               <Label htmlFor="date">Date</Label>
-              <Input
+              <DatePicker
                 id="date"
-                type="date"
                 value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
+                onChange={(next) => setSelectedDate(next)}
                 disabled={loading}
               />
             </div>
@@ -546,22 +546,20 @@ export function MarkAttendanceForm({
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="clockInTime">Clock-In Time</Label>
-                <Input
+                <TimePicker
                   id="clockInTime"
-                  type="time"
                   value={clockInTime}
-                  onChange={(e) => setClockInTime(e.target.value)}
+                  onChange={(next) => setClockInTime(next)}
                   disabled={loading}
                 />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="clockOutTime">Clock-Out Time</Label>
-                <Input
+                <TimePicker
                   id="clockOutTime"
-                  type="time"
                   value={clockOutTime}
-                  onChange={(e) => setClockOutTime(e.target.value)}
+                  onChange={(next) => setClockOutTime(next)}
                   disabled={loading}
                 />
               </div>

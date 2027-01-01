@@ -21,6 +21,7 @@ import {
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import {
   Select,
   SelectContent,
@@ -488,20 +489,18 @@ function RiskFormDialog({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Identified Date</Label>
-              <Input
+              <DatePicker
                 aria-label="Identified Date"
-                type="date"
                 value={form.identifiedDate}
-                onChange={(e) => set('identifiedDate', e.target.value)}
+                onChange={(next) => set('identifiedDate', next)}
               />
             </div>
             <div className="space-y-2">
               <Label>Review Date</Label>
-              <Input
+              <DatePicker
                 aria-label="Review Date"
-                type="date"
                 value={form.reviewDate}
-                onChange={(e) => set('reviewDate', e.target.value)}
+                onChange={(next) => set('reviewDate', next)}
               />
             </div>
           </div>

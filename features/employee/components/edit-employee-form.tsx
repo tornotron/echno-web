@@ -17,6 +17,7 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -25,7 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/shadcn/select';
-import { Briefcase, Building2, Calendar, Save, X } from 'lucide-react';
+import { Briefcase, Building2, Save, X } from 'lucide-react';
 import { routes } from '@/nav';
 import {
   Department,
@@ -215,23 +216,16 @@ export function EditEmployeeForm({ employee }: EditEmployeeFormProps) {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="joiningDate">Joining Date</Label>
-                <div className="relative">
-                  <Calendar className="absolute top-3 left-3 h-4 w-4 text-zinc-400" />
-                  <Input
-                    id="joiningDate"
-                    type="date"
-                    className="pl-9"
-                    value={formatDateForInput(
-                      formData.joiningDate ?? undefined
-                    )}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        joiningDate: parseLocalDate(e.target.value),
-                      })
-                    }
-                  />
-                </div>
+                <DatePicker
+                  id="joiningDate"
+                  value={formatDateForInput(formData.joiningDate ?? undefined)}
+                  onChange={(next) =>
+                    setFormData({
+                      ...formData,
+                      joiningDate: parseLocalDate(next),
+                    })
+                  }
+                />
               </div>
 
               <div className="space-y-2">

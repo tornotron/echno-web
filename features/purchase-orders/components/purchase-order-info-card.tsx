@@ -13,6 +13,7 @@ import {
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -230,12 +231,11 @@ export function POInfoCard({ po }: POInfoCardProps) {
               </div>
               <div className="space-y-1">
                 <Label className="text-xs">Expected Delivery</Label>
-                <Input
+                <DatePicker
                   aria-label="Expected Delivery"
-                  type="date"
                   value={form.expectedDeliveryDate}
-                  onChange={(e) =>
-                    setForm({ ...form, expectedDeliveryDate: e.target.value })
+                  onChange={(next) =>
+                    setForm({ ...form, expectedDeliveryDate: next })
                   }
                 />
               </div>

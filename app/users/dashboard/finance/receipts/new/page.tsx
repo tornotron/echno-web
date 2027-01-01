@@ -15,6 +15,8 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
+import { formatDateForInput } from '@/lib/utils/date-utils';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -24,9 +26,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/shadcn/select';
-import { Save, X, Calendar } from 'lucide-react';
+import { Save, X } from 'lucide-react';
 import { PageHeader } from '@/components/common';
-import { format } from 'date-fns';
 import { toast } from '@/lib/styles/toast-styles';
 import { AccessGate } from '@/components/common/access-gate';
 import { EXPENSE_CREATE_ACCESS } from '@/nav/access/roles';
@@ -189,21 +190,12 @@ function NewReceiptPageContent() {
 
                 <div className="space-y-2">
                   <Label htmlFor="receiptDate">Receipt Date</Label>
-                  <div className="relative">
-                    <Calendar className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
-                    <Input
-                      id="receiptDate"
-                      type="date"
-                      value={format(
-                        new Date(formData.receiptDate || ''),
-                        'yyyy-MM-dd'
-                      )}
-                      onChange={(e) =>
-                        handleInputChange('receiptDate', e.target.value)
-                      }
-                      className="pl-10"
-                    />
-                  </div>
+                  <DatePicker
+                    clearable={false}
+                    id="receiptDate"
+                    value={formatDateForInput(formData.receiptDate)}
+                    onChange={(next) => handleInputChange('receiptDate', next)}
+                  />
                 </div>
 
                 <div className="space-y-2">

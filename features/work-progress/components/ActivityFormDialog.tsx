@@ -24,6 +24,7 @@ import {
   DialogTitle,
 } from '@/components/shadcn/dialog';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { useSubContracts } from '@/hooks/sub-contracts';
 import { toast } from '@/lib/styles/toast-styles';
@@ -278,11 +279,10 @@ export function ActivityFormDialog({
             {!isMilestone && (
               <div className="space-y-1.5">
                 <Label htmlFor="act-start">Planned start</Label>
-                <Input
+                <DatePicker
                   id="act-start"
-                  type="date"
                   value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
+                  onChange={(next) => setStartDate(next)}
                 />
               </div>
             )}
@@ -290,25 +290,23 @@ export function ActivityFormDialog({
               <Label htmlFor="act-end">
                 {isMilestone ? 'Milestone date' : 'Planned finish'}
               </Label>
-              <Input
+              <DatePicker
                 id="act-end"
-                type="date"
                 min={isMilestone ? undefined : startDate || undefined}
                 value={endDate}
-                onChange={(e) => {
-                  setEndDate(e.target.value);
-                  if (isMilestone) setStartDate(e.target.value);
+                onChange={(next) => {
+                  setEndDate(next);
+                  if (isMilestone) setStartDate(next);
                 }}
               />
             </div>
             {editing && (
               <div className="space-y-1.5">
                 <Label htmlFor="act-forecast">Revised finish (forecast)</Label>
-                <Input
+                <DatePicker
                   id="act-forecast"
-                  type="date"
                   value={forecastEndDate}
-                  onChange={(e) => setForecastEndDate(e.target.value)}
+                  onChange={(next) => setForecastEndDate(next)}
                 />
               </div>
             )}

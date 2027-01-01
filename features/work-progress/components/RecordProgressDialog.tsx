@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from '@/components/shadcn/dialog';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import { toast } from '@/lib/styles/toast-styles';
@@ -158,12 +159,11 @@ export function RecordProgressDialog({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="wpi-date">Inspection date</Label>
-              <Input
+              <DatePicker
                 id="wpi-date"
-                type="date"
                 max={today}
                 value={inspectionDate}
-                onChange={(e) => setInspectionDate(e.target.value)}
+                onChange={(next) => setInspectionDate(next)}
                 required
               />
             </div>
@@ -186,12 +186,11 @@ export function RecordProgressDialog({
             {needsStart && (
               <div className="space-y-1.5">
                 <Label htmlFor="wpi-start">Actual start</Label>
-                <Input
+                <DatePicker
                   id="wpi-start"
-                  type="date"
                   max={inspectionDate}
                   value={actualStart}
-                  onChange={(e) => setActualStart(e.target.value)}
+                  onChange={(next) => setActualStart(next)}
                   required
                 />
               </div>
@@ -199,12 +198,11 @@ export function RecordProgressDialog({
             {done && (
               <div className="space-y-1.5">
                 <Label htmlFor="wpi-finish">Actual finish</Label>
-                <Input
+                <DatePicker
                   id="wpi-finish"
-                  type="date"
                   max={inspectionDate}
                   value={actualFinish}
-                  onChange={(e) => setActualFinish(e.target.value)}
+                  onChange={(next) => setActualFinish(next)}
                   required
                 />
               </div>
@@ -212,12 +210,11 @@ export function RecordProgressDialog({
             {!done && (
               <div className="space-y-1.5">
                 <Label htmlFor="wpi-forecast">Revised finish (forecast)</Label>
-                <Input
+                <DatePicker
                   id="wpi-forecast"
-                  type="date"
                   min={inspectionDate}
                   value={forecast}
-                  onChange={(e) => setForecast(e.target.value)}
+                  onChange={(next) => setForecast(next)}
                 />
               </div>
             )}

@@ -6,6 +6,8 @@ import type { Project } from '@tornotron/echno-core/project/types';
 import { AttendanceStatus } from '@tornotron/echno-core/attendance/types';
 import { CardHeader } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
+import { fromIsoDate } from '@/lib/utils/picker-utils';
 import {
   Select,
   SelectContent,
@@ -170,11 +172,14 @@ export function AttendanceFilterBar({
         </SelectContent>
       </Select>
 
-      <Input
+      <DatePicker
         aria-label="Date"
-        type="date"
         value={format(selectedDate, 'yyyy-MM-dd')}
-        onChange={(e) => onSelectedDateChange(new Date(e.target.value))}
+        clearable={false}
+        onChange={(next) => {
+          const day = fromIsoDate(next);
+          if (day) onSelectedDateChange(day);
+        }}
         className="h-8 w-[150px] text-xs"
       />
 

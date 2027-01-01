@@ -10,6 +10,8 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { TimePicker } from '@/components/shadcn/time-picker';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -614,11 +616,10 @@ export function InspectionForm(props: InspectionFormProps) {
                 <Label htmlFor="scheduledDate">
                   Scheduled Date <span className="text-red-600">*</span>
                 </Label>
-                <Input
+                <DatePicker
                   id="scheduledDate"
-                  type="date"
                   value={form.scheduledDate}
-                  onChange={(e) => setField('scheduledDate', e.target.value)}
+                  onChange={(next) => setField('scheduledDate', next)}
                   className={errors.scheduledDate ? 'border-red-500' : ''}
                 />
                 {errors.scheduledDate && (
@@ -628,11 +629,10 @@ export function InspectionForm(props: InspectionFormProps) {
 
               <div className="space-y-2">
                 <Label htmlFor="scheduledTime">Scheduled Time (Optional)</Label>
-                <Input
+                <TimePicker
                   id="scheduledTime"
-                  type="time"
                   value={form.scheduledTime}
-                  onChange={(e) => setField('scheduledTime', e.target.value)}
+                  onChange={(next) => setField('scheduledTime', next)}
                 />
               </div>
             </div>

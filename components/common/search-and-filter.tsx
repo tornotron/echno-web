@@ -1,6 +1,7 @@
 'use client';
 
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import {
   Select,
   SelectContent,
@@ -90,12 +91,11 @@ export function SearchAndFilter({
             <div className="flex flex-wrap gap-2">
               {filters.map((filter, index) =>
                 filter.type === 'date' ? (
-                  <Input
+                  <DatePicker
                     aria-label={filter.placeholder ?? 'Date'}
                     key={index}
-                    type="date"
                     value={filter.value}
-                    onChange={(e) => filter.onChange(e.target.value)}
+                    onChange={(next) => filter.onChange(next)}
                     className={filter.width || 'w-full sm:w-[160px]'}
                   />
                 ) : (
@@ -146,12 +146,11 @@ export function SearchAndFilter({
       {/* Filters */}
       {filters.map((filter, index) =>
         filter.type === 'date' ? (
-          <Input
+          <DatePicker
             aria-label={filter.placeholder ?? 'Date'}
             key={index}
-            type="date"
             value={filter.value}
-            onChange={(e) => filter.onChange(e.target.value)}
+            onChange={(next) => filter.onChange(next)}
             className={filter.width || 'w-full sm:w-[160px]'}
           />
         ) : (

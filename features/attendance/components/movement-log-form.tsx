@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
+import { DateTimePicker } from '@/components/shadcn/time-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -252,24 +253,18 @@ export function MovementLogForm({
               <Label>
                 Start Time <span className="text-red-500">*</span>
               </Label>
-              <Input
+              <DateTimePicker
                 aria-label="Start Time"
-                type="datetime-local"
                 value={form.startTime}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, startTime: e.target.value }))
-                }
+                onChange={(next) => setForm((f) => ({ ...f, startTime: next }))}
               />
             </div>
             <div className="space-y-2">
               <Label>End Time</Label>
-              <Input
+              <DateTimePicker
                 aria-label="End Time"
-                type="datetime-local"
                 value={form.endTime}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, endTime: e.target.value }))
-                }
+                onChange={(next) => setForm((f) => ({ ...f, endTime: next }))}
               />
             </div>
           </div>

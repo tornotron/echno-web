@@ -15,6 +15,8 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
+import { formatDateForInput } from '@/lib/utils/date-utils';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -40,9 +42,8 @@ import {
   invoiceTypeLabels,
   invoiceStatusLabels,
 } from '@/types/finance/invoice';
-import { Save, X, Plus, Trash2, Hash, Calendar } from 'lucide-react';
+import { Save, X, Plus, Trash2, Hash } from 'lucide-react';
 import { PageHeader, AccessGate } from '@/components/common';
-import { format } from 'date-fns';
 import { toast } from '@/lib/styles/toast-styles';
 import { FINANCE_CREATE_ACCESS } from '@/nav/access/roles';
 
@@ -109,8 +110,8 @@ function NewInvoicePageContent() {
       {
         type: formData.type,
         projectId: formData.projectId,
-        issueDate: format(new Date(formData.issueDate), 'yyyy-MM-dd'),
-        dueDate: format(new Date(formData.dueDate), 'yyyy-MM-dd'),
+        issueDate: formatDateForInput(formData.issueDate),
+        dueDate: formatDateForInput(formData.dueDate),
         paymentTerms: formData.paymentTerms.trim() || undefined,
         paymentMethod: formData.paymentMethod.trim() || undefined,
         gstNumber: formData.gstNumber.trim() || undefined,
@@ -337,22 +338,13 @@ function NewInvoicePageContent() {
                   <Label htmlFor="issueDate">
                     Issue Date <span className="text-destructive">*</span>
                   </Label>
-                  <div className="relative">
-                    <Calendar className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
-                    <Input
-                      id="issueDate"
-                      type="date"
-                      value={format(
-                        new Date(formData.issueDate || ''),
-                        'yyyy-MM-dd'
-                      )}
-                      onChange={(e) =>
-                        handleInputChange('issueDate', e.target.value)
-                      }
-                      className="pl-10"
-                      required
-                    />
-                  </div>
+                  <DatePicker
+                    clearable={false}
+                    id="issueDate"
+                    value={formatDateForInput(formData.issueDate)}
+                    onChange={(next) => handleInputChange('issueDate', next)}
+                    required
+                  />
                 </div>
 
                 {/* Due Date */}
@@ -360,22 +352,13 @@ function NewInvoicePageContent() {
                   <Label htmlFor="dueDate">
                     Due Date <span className="text-destructive">*</span>
                   </Label>
-                  <div className="relative">
-                    <Calendar className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
-                    <Input
-                      id="dueDate"
-                      type="date"
-                      value={format(
-                        new Date(formData.dueDate || ''),
-                        'yyyy-MM-dd'
-                      )}
-                      onChange={(e) =>
-                        handleInputChange('dueDate', e.target.value)
-                      }
-                      className="pl-10"
-                      required
-                    />
-                  </div>
+                  <DatePicker
+                    clearable={false}
+                    id="dueDate"
+                    value={formatDateForInput(formData.dueDate)}
+                    onChange={(next) => handleInputChange('dueDate', next)}
+                    required
+                  />
                 </div>
 
                 {/* Payment Terms */}

@@ -11,6 +11,8 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
+import { formatDateForInput } from '@/lib/utils/date-utils';
 import { currencySymbol } from '@/lib/utils/currency';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
@@ -52,7 +54,6 @@ import {
   CreditCard,
   Hash,
   FileText,
-  Calendar,
   Building,
   Users,
   Loader2,
@@ -66,7 +67,6 @@ import {
 } from '@/components/shadcn/empty';
 import { PageHeader } from '@/components/common';
 import Link from 'next/link';
-import { format } from 'date-fns';
 import { toast } from '@/lib/styles/toast-styles';
 import { AccessGate } from '@/components/common/access-gate';
 import { FINANCE_EDIT_ACCESS } from '@/nav/access/roles';
@@ -243,7 +243,7 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
           projectId: formData.projectId,
           amount: formData.amount,
           currency: formData.currency.trim() || undefined,
-          paymentDate: format(new Date(formData.paymentDate), 'yyyy-MM-dd'),
+          paymentDate: formatDateForInput(formData.paymentDate),
           vendorId: formData.vendorId,
           employeeId: formData.employeeId,
           subContractId: formData.subContractId,
@@ -474,21 +474,12 @@ function PaymentEditForm({ initialData, paymentId }: PaymentEditFormProps) {
                   <Label htmlFor="paymentDate">
                     Payment Date <span className="text-destructive">*</span>
                   </Label>
-                  <div className="relative">
-                    <Calendar className="text-muted-foreground pointer-events-none absolute top-3 left-3 h-4 w-4" />
-                    <Input
-                      id="paymentDate"
-                      type="date"
-                      value={format(
-                        new Date(formData.paymentDate || ''),
-                        'yyyy-MM-dd'
-                      )}
-                      onChange={(e) =>
-                        handleInputChange('paymentDate', e.target.value)
-                      }
-                      className="pl-10"
-                    />
-                  </div>
+                  <DatePicker
+                    clearable={false}
+                    id="paymentDate"
+                    value={formatDateForInput(formData.paymentDate)}
+                    onChange={(next) => handleInputChange('paymentDate', next)}
+                  />
                 </div>
 
                 {/* Payment Method */}

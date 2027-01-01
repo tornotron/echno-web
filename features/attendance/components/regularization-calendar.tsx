@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/shadcn/dialog';
-import { Input } from '@/components/shadcn/input';
+import { TimePicker } from '@/components/shadcn/time-picker';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -424,21 +424,19 @@ export function RegularizeByDateDialog({
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label htmlFor="reg-in">Clock-in</Label>
-              <Input
+              <TimePicker
                 id="reg-in"
-                type="time"
                 required
                 value={clockIn}
-                onChange={(e) => setClockIn(e.target.value)}
+                onChange={(next) => setClockIn(next)}
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="reg-out">Clock-out</Label>
-              <Input
+              <TimePicker
                 id="reg-out"
-                type="time"
                 value={clockOut}
-                onChange={(e) => setClockOut(e.target.value)}
+                onChange={(next) => setClockOut(next)}
                 aria-invalid={timesInvalid}
               />
             </div>

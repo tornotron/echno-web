@@ -68,7 +68,9 @@ function rows(n: number, value: number, unit = 'bag'): Material[] {
 }
 
 /** A summary as the server totals it, for the whole organization. */
-function totals(over: Partial<MaterialStockSummary> = {}): MaterialStockSummary {
+function totals(
+  over: Partial<MaterialStockSummary> = {}
+): MaterialStockSummary {
   return {
     materialCount: 743,
     distinctUnits: 9,

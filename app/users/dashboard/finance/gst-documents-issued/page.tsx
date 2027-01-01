@@ -5,7 +5,7 @@ import { Download, Loader2 } from 'lucide-react';
 import { useDocumentsIssued } from '@tornotron/echno-core/finance/hooks';
 import { Button } from '@/components/shadcn/button';
 import { Card } from '@/components/shadcn/card';
-import { Input } from '@/components/shadcn/input';
+import { DateRangePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { PageHeader } from '@/components/common';
 import { AccessGate } from '@/components/common/access-gate';
@@ -56,27 +56,14 @@ function GstDocumentsIssuedContent() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="space-y-1">
-          <Label htmlFor="documents-issued-from">From</Label>
-          <Input
-            id="documents-issued-from"
-            type="date"
-            className="w-full sm:w-44"
-            value={range.from}
-            onChange={(event) =>
-              setRange((current) => ({ ...current, from: event.target.value }))
-            }
-          />
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="documents-issued-to">To</Label>
-          <Input
-            id="documents-issued-to"
-            type="date"
-            className="w-full sm:w-44"
-            value={range.to}
-            onChange={(event) =>
-              setRange((current) => ({ ...current, to: event.target.value }))
-            }
+          <Label htmlFor="documents-issued-from">Invoice dates</Label>
+          <DateRangePicker
+            fromId="documents-issued-from"
+            className="sm:w-64"
+            clearable={false}
+            from={range.from}
+            to={range.to}
+            onChange={setRange}
           />
         </div>
       </div>

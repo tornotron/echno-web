@@ -14,6 +14,8 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
+import { fromIsoDate } from '@/lib/utils/picker-utils';
 import { currencySymbol } from '@/lib/utils/currency';
 import { Label } from '@/components/shadcn/label';
 import {
@@ -228,15 +230,12 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
 
               <div className="space-y-2">
                 <Label htmlFor="expenseDate">Expense Date</Label>
-                <Input
+                <DatePicker
+                  clearable={false}
                   id="expenseDate"
-                  type="date"
                   value={getDateString(formData.expenseDate || new Date())}
-                  onChange={(e) =>
-                    handleInputChange(
-                      'expenseDate',
-                      new Date(e.target.value) as never
-                    )
+                  onChange={(next) =>
+                    handleInputChange('expenseDate', fromIsoDate(next) as never)
                   }
                 />
               </div>

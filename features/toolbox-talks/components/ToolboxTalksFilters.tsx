@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
 import { ToolboxTalkStatus } from '@tornotron/echno-core/toolbox-talks/types';
 import { Button } from '@/components/shadcn/button';
-import { Input } from '@/components/shadcn/input';
+import { DateRangePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { toolboxTalkStatusLabels } from '../lib/labels';
 
@@ -84,22 +84,13 @@ export function ToolboxTalksFilters({
           ))}
         </select>
       </Field>
-      <Field label="From" htmlFor="filter-from">
-        <Input
-          id="filter-from"
-          type="date"
-          className="w-full sm:w-40"
-          value={filters.fromDate}
-          onChange={(event) => patch({ fromDate: event.target.value })}
-        />
-      </Field>
-      <Field label="To" htmlFor="filter-to">
-        <Input
-          id="filter-to"
-          type="date"
-          className="w-full sm:w-40"
-          value={filters.toDate}
-          onChange={(event) => patch({ toDate: event.target.value })}
+      <Field label="Dates" htmlFor="filter-from">
+        <DateRangePicker
+          fromId="filter-from"
+          className="sm:w-64"
+          from={filters.fromDate}
+          to={filters.toDate}
+          onChange={({ from, to }) => patch({ fromDate: from, toDate: to })}
         />
       </Field>
       {hasActiveFilters(filters) && (

@@ -27,6 +27,7 @@ import {
   DialogTitle,
 } from '@/components/shadcn/dialog';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import { Checkbox } from '@/components/shadcn/checkbox';
@@ -362,13 +363,10 @@ export function HolidaysManager() {
           <div className="space-y-4 py-2">
             <div className="space-y-2">
               <Label htmlFor="holidayDate">Date</Label>
-              <Input
+              <DatePicker
                 id="holidayDate"
-                type="date"
                 value={form.holidayDate}
-                onChange={(e) =>
-                  setForm({ ...form, holidayDate: e.target.value })
-                }
+                onChange={(next) => setForm({ ...form, holidayDate: next })}
               />
             </div>
             <div className="space-y-2">

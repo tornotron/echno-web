@@ -10,7 +10,7 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
-import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { PhoneInput } from '@/components/shadcn/phone-input';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
@@ -784,13 +784,10 @@ export function LeaveApplyForm({
                     <Label htmlFor="startDate">
                       From Date <span className="text-destructive">*</span>
                     </Label>
-                    <Input
+                    <DatePicker
                       id="startDate"
-                      type="date"
                       value={formData.startDate}
-                      onChange={(e) =>
-                        updateDates(e.target.value, formData.endDate)
-                      }
+                      onChange={(next) => updateDates(next, formData.endDate)}
                       min={earliestStart}
                     />
                   </div>
@@ -798,13 +795,10 @@ export function LeaveApplyForm({
                     <Label htmlFor="endDate">
                       To Date <span className="text-destructive">*</span>
                     </Label>
-                    <Input
+                    <DatePicker
                       id="endDate"
-                      type="date"
                       value={formData.endDate}
-                      onChange={(e) =>
-                        updateDates(formData.startDate, e.target.value)
-                      }
+                      onChange={(next) => updateDates(formData.startDate, next)}
                       min={formData.startDate || earliestStart}
                     />
                   </div>

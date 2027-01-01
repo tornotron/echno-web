@@ -9,7 +9,7 @@ import {
 } from '@tornotron/echno-core/finance/hooks';
 import { CustomerPaymentStatus } from '@tornotron/echno-core/finance/types';
 import { Card } from '@/components/shadcn/card';
-import { Input } from '@/components/shadcn/input';
+import { DateRangePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -121,23 +121,13 @@ function CustomerPaymentsPageContent() {
           </Select>
         </div>
         <div className="space-y-1">
-          <Label htmlFor="customer-payment-from">From</Label>
-          <Input
-            id="customer-payment-from"
-            type="date"
-            className="w-full sm:w-44"
-            value={filters.from}
-            onChange={(event) => change({ from: event.target.value })}
-          />
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="customer-payment-to">To</Label>
-          <Input
-            id="customer-payment-to"
-            type="date"
-            className="w-full sm:w-44"
-            value={filters.to}
-            onChange={(event) => change({ to: event.target.value })}
+          <Label htmlFor="customer-payment-from">Payment date</Label>
+          <DateRangePicker
+            fromId="customer-payment-from"
+            className="sm:w-64"
+            from={filters.from}
+            to={filters.to}
+            onChange={change}
           />
         </div>
       </div>

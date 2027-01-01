@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from '@/components/shadcn/dialog';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { toast } from '@/lib/styles/toast-styles';
 import { routes } from '@/nav';
@@ -200,20 +201,18 @@ export function NewBillDialog({
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <Label htmlFor="period-from">Period from</Label>
-                  <Input
+                  <DatePicker
                     id="period-from"
-                    type="date"
                     value={periodFrom}
-                    onChange={(e) => setPeriodFrom(e.target.value)}
+                    onChange={(next) => setPeriodFrom(next)}
                   />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="period-to">Period to</Label>
-                  <Input
+                  <DatePicker
                     id="period-to"
-                    type="date"
                     value={periodTo}
-                    onChange={(e) => setPeriodTo(e.target.value)}
+                    onChange={(next) => setPeriodTo(next)}
                   />
                 </div>
               </div>
