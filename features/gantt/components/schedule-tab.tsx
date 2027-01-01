@@ -2,12 +2,9 @@
 
 import { isTaskComplete } from '@/lib/tasks/is-task-complete';
 import { GanttChart as GanttIcon, AlertCircle } from 'lucide-react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/shadcn/card';
+import { Card } from '@/components/shadcn/card';
+import { EmptyState } from '@/components/common';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { GanttChart } from './gantt-chart';
 import { useRescheduleTask } from '../hooks/use-reschedule-task';
 import { useCan } from '@/hooks/use-can';
@@ -57,14 +54,12 @@ export function ScheduleTab({ project }: ScheduleTabProps) {
       </div>
 
       {tasks.length === 0 ? (
-        <Card>
-          <CardContent className="py-8 text-center">
-            <GanttIcon className="dark:text-muted-foreground mx-auto mb-3 h-12 w-12 text-zinc-300" />
-            <p className="text-zinc-500">
-              No tasks found. Create tasks with start and end dates to see the
-              Gantt chart.
-            </p>
-          </CardContent>
+        <Card className="py-0">
+          <EmptyState
+            icon={GanttIcon}
+            title="No tasks yet"
+            description="Tasks with a start and end date appear here as a chart of the whole project."
+          />
         </Card>
       ) : (
         <GanttChart
@@ -77,7 +72,7 @@ export function ScheduleTab({ project }: ScheduleTabProps) {
       )}
 
       {tasks.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatTileGrid>
           {[
             { label: 'Total Tasks', value: tasks.length },
             { label: 'With Dates', value: tasksWithDates.length },
@@ -87,20 +82,9 @@ export function ScheduleTab({ project }: ScheduleTabProps) {
             },
             { label: 'Set the Finish Date', value: finishCount },
           ].map((s) => (
-            <Card key={s.label}>
-              <CardHeader>
-                <CardTitle className="text-xs font-medium text-zinc-500">
-                  {s.label}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <span className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-                  {s.value}
-                </span>
-              </CardContent>
-            </Card>
+            <StatTile key={s.label} label={s.label} value={s.value} />
           ))}
-        </div>
+        </StatTileGrid>
       )}
     </div>
   );

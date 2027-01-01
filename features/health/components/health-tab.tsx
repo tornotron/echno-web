@@ -28,7 +28,6 @@ function ragClass(status: RAGStatus) {
   switch (status) {
     case 'green': {
       return {
-        bg: 'bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800',
         dot: 'bg-green-500',
         text: 'text-green-700 dark:text-green-300',
         badge:
@@ -37,7 +36,6 @@ function ragClass(status: RAGStatus) {
     }
     case 'amber': {
       return {
-        bg: 'bg-amber-50 border-amber-200 dark:bg-amber-950 dark:border-amber-800',
         dot: 'bg-amber-500',
         text: 'text-amber-700 dark:text-amber-300',
         badge:
@@ -46,7 +44,6 @@ function ragClass(status: RAGStatus) {
     }
     case 'red': {
       return {
-        bg: 'bg-red-50 border-red-200 dark:bg-red-950 dark:border-red-800',
         dot: 'bg-red-500',
         text: 'text-red-700 dark:text-red-300',
         badge: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
@@ -54,7 +51,6 @@ function ragClass(status: RAGStatus) {
     }
     default: {
       return {
-        bg: 'bg-zinc-50 border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800',
         dot: 'bg-zinc-400',
         text: 'text-zinc-500',
         badge: 'bg-zinc-100 text-zinc-600',
@@ -197,11 +193,9 @@ export function HealthTab({ project }: HealthTabProps) {
   const overallColors = ragClass(overall);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Overall banner */}
-      <div
-        className={`flex items-center gap-4 rounded-xl border p-4 ${overallColors.bg}`}
-      >
+      <div className="bg-card flex items-center gap-4 rounded-xl border p-4">
         <div className={`h-4 w-4 rounded-full ${overallColors.dot}`} />
         <div>
           <p className={`font-bold ${overallColors.text}`}>
@@ -223,10 +217,7 @@ export function HealthTab({ project }: HealthTabProps) {
         {indicators.map((ind) => {
           const colors = ragClass(ind.status);
           return (
-            <div
-              key={ind.label}
-              className={`rounded-xl border p-4 ${colors.bg}`}
-            >
+            <div key={ind.label} className="bg-card rounded-xl border p-4">
               <div className="mb-3 flex items-center justify-between">
                 <ind.icon className={`h-5 w-5 ${colors.text}`} />
                 <span

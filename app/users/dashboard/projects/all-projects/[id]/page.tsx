@@ -33,7 +33,6 @@ import {
 } from '@/components/shadcn/tabs';
 import {
   FolderKanban,
-  Loader2,
   Briefcase,
   Edit,
   MapPin,
@@ -78,7 +77,7 @@ import {
   ShareWithClientToggle,
   TeamMembersSection,
 } from '@/features/projects/components';
-import { AttachmentsUploader } from '@/components/common';
+import { AttachmentsUploader, EmptyState } from '@/components/common';
 import { ScheduleTab } from '@/features/gantt/components/schedule-tab';
 import { WBSTree } from '@/features/wbs/components/wbs-tree';
 import { ProjectScheduleView } from '@/features/work-progress';
@@ -137,6 +136,7 @@ import {
 } from '@/nav/access/roles';
 import { Can } from '@/components/common/can';
 import { ClientRemarksPanel } from '@/components/shared/client-remarks';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -242,11 +242,7 @@ export default function ProjectDashboardPage() {
   };
 
   if (isLoading || isTasksLoading || isIssuesLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="detail" />;
   }
 
   if (error) {
@@ -740,12 +736,12 @@ export default function ProjectDashboardPage() {
                       })}
                     </div>
                   ) : (
-                    <div className="py-8 text-center">
-                      <Paperclip className="mx-auto mb-2 h-8 w-8 text-zinc-400" />
-                      <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                        No attachments yet
-                      </p>
-                    </div>
+                    <EmptyState
+                      size="compact"
+                      icon={Paperclip}
+                      title="No attachments yet"
+                      description="Drawings, photos and letters added to this project appear here."
+                    />
                   )}
                 </CardContent>
               </Card>

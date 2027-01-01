@@ -4,6 +4,7 @@ import { useId, useRef, useState } from 'react';
 import {
   Archive,
   ArchiveRestore,
+  Building2,
   ChevronDown,
   ChevronRight,
   Loader2,
@@ -43,6 +44,7 @@ import {
 import { toast } from '@/lib/styles/toast-styles';
 import { cn } from '@/lib/utils/index';
 import { importSummary, parseSpatialImportText } from '../lib/import-rows';
+import { EmptyState, ListSkeleton } from '@/components/common';
 
 interface SiteStructureTabProps {
   projectId: number;
@@ -570,17 +572,20 @@ export function SiteStructureTab({ projectId }: SiteStructureTabProps) {
             </div>
           )}
           {isPending ? (
-            <div className="text-muted-foreground flex items-center gap-2 text-sm">
-              <Loader2 className="h-4 w-4 animate-spin" /> Loading site
-              structure
-            </div>
+            <ListSkeleton
+              rows={3}
+              label="Loading site structure"
+              className="p-0"
+            />
           ) : error ? (
             <p className="text-sm text-red-600">{getErrorMessage(error)}</p>
           ) : buildings.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              No buildings yet. Add one above, or paste rows below to import a
-              whole structure.
-            </p>
+            <EmptyState
+              size="compact"
+              icon={Building2}
+              title="No buildings yet"
+              description="Add a building above, or paste rows below to import a whole structure."
+            />
           ) : (
             <ul data-testid="spatial-tree">
               {buildings.map((building) => (
