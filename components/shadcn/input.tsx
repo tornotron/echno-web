@@ -107,15 +107,15 @@ function FieldBox({
   prefix,
   suffix,
   children,
-}: {
-  className?: string;
+  ...props
+}: Omit<React.ComponentProps<'div'>, 'prefix'> & {
   prefix?: React.ReactNode;
   suffix?: React.ReactNode;
-  children: React.ReactNode;
 }) {
   return (
     <div
       data-slot="field-box"
+      {...props}
       className={cn(
         'group/field relative flex h-9 w-full min-w-0 items-center gap-1.5 overflow-hidden px-3 text-base md:text-sm',
         FIELD_SURFACE,

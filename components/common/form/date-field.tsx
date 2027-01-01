@@ -1,10 +1,15 @@
 'use client';
 
-import { Input, type InputProps } from '@/components/shadcn/input';
+import {
+  DatePicker,
+  type DatePickerProps,
+} from '@/components/shadcn/date-picker';
 import { FormField } from './form-field';
 
-export interface DateFieldProps<K extends string>
-  extends Omit<InputProps, 'value' | 'onChange' | 'name' | 'className' | 'type'> {
+export interface DateFieldProps<K extends string> extends Omit<
+  DatePickerProps,
+  'value' | 'onChange' | 'name' | 'className'
+> {
   /** Field label text. */
   label: string;
   /** Field key; used as the control `id` and passed back to `set`. */
@@ -24,7 +29,7 @@ export interface DateFieldProps<K extends string>
 /**
  * DateField
  *
- * A labelled `type="date"` input wired to `useEntityForm`.
+ * A labelled `DatePicker` wired to `useEntityForm`.
  */
 export function DateField<K extends string>({
   label,
@@ -46,12 +51,11 @@ export function DateField<K extends string>({
       error={error}
       className={className}
     >
-      <Input
+      <DatePicker
         id={fieldId}
-        type="date"
         value={value}
-        onChange={(e) => set(name, e.target.value)}
-        className={error ? 'border-red-500' : ''}
+        onChange={(next) => set(name, next)}
+        aria-invalid={error ? true : undefined}
         {...props}
       />
     </FormField>
