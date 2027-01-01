@@ -26,10 +26,10 @@ import type {
 } from '@tornotron/echno-core/materials/types';
 import { useMaterialsSummary } from '@/features/materials/hooks/use-materials-summary';
 import {
-  formatStockValue,
   stockValueCaption,
   unavailableCaption,
 } from '@/features/materials/lib/stock-summary-captions';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 interface MaterialsKpiStripProps {
   materials: Material[];
@@ -127,7 +127,7 @@ export function MaterialsKpiStrip({
           value={
             totalStockValue === undefined
               ? '—'
-              : formatStockValue(totalStockValue)
+              : formatRupeesShort(totalStockValue)
           }
           hint={stockValueCaption({
             totalStockValue,

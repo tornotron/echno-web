@@ -146,7 +146,7 @@ describe('Total Stock Value', () => {
 
     const text = strip(rows(500, 100_000));
 
-    expect(text).toContain('₹5.0Cr');
+    expect(text).toContain('₹5.01Cr');
     expect(text).toContain('current inventory value');
     expect(text).not.toContain('not shown');
   });
@@ -158,7 +158,7 @@ describe('Total Stock Value', () => {
 
     const text = strip(rows(3, 100_000));
 
-    expect(text).toContain('₹5.0Cr');
+    expect(text).toContain('₹5.01Cr');
     expect(text).not.toContain('₹3.0L');
   });
 
@@ -187,7 +187,7 @@ describe('Total Stock Value', () => {
 
     const text = strip(rows(500, 100_000));
 
-    expect(text).toContain('₹5.0Cr');
+    expect(text).toContain('₹5.01Cr');
     expect(text).toContain('excludes 4 unpriced holdings');
     expect(text).not.toContain('current inventory value');
   });

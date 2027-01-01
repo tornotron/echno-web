@@ -33,6 +33,7 @@ import { useStorageLocations } from '@tornotron/echno-core/storage-locations/hoo
 import { AssetList } from '@/features/assets/components';
 import { useCan } from '@/hooks/use-can';
 import { ASSET_CREATE_ACCESS } from '@/nav/access/roles';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 export default function AssetsPage() {
   // Registering an asset needs assets:create on the access matrix
@@ -176,7 +177,7 @@ export default function AssetsPage() {
         />
         <StatTile
           label="Total Value"
-          value={`₹${(totalValue / 10_000_000).toFixed(1)}Cr`}
+          value={formatRupeesShort(totalValue)}
           icon={DollarSign}
           tone="blue"
           hint="current book value"

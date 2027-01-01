@@ -19,9 +19,7 @@ import { figureText } from '@/lib/utils/server-figure';
 import { SubContractTable } from '@/features/sub-contracts';
 import { useCan } from '@/hooks/use-can';
 import { SUB_CONTRACT_CREATE_ACCESS } from '@/nav/access/roles';
-
-/** A rupee amount in crore, to one decimal place. */
-const crore = (n: number) => `₹${(n / 10_000_000).toFixed(1)}Cr`;
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 export default function SubContractsPage() {
   // Creating a sub-contract is the project pair's (echno-backend #853); any
@@ -75,12 +73,12 @@ export default function SubContractsPage() {
     totalValue: figureText(
       figures.data?.committedValue,
       figures.isError,
-      crore
+      formatRupeesShort
     ),
     totalOutstanding: figureText(
       figures.data?.totalDue,
       figures.isError,
-      crore
+      formatRupeesShort
     ),
   };
 

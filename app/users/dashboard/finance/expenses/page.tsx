@@ -12,6 +12,7 @@ import { ExpenseStatus } from '@/types/finance/expense';
 import { ExpensesTable } from '@/features/expenses';
 import { Can } from '@/components/common/can';
 import { EXPENSE_CREATE_ACCESS } from '@/nav/access/roles';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 export default function ExpensesPage() {
   const { data: expenses = [], isLoading, isError } = useExpenses();
@@ -76,7 +77,7 @@ export default function ExpensesPage() {
         />
         <StatTile
           label="Total Value"
-          value={`₹${(totalAmount / 100_000).toFixed(2)}L`}
+          value={formatRupeesShort(totalAmount)}
           icon={DollarSign}
           hint="all expenses"
         />

@@ -19,7 +19,6 @@ import { MATERIAL_UNITS } from '@/features/materials/components/material-unit-se
 import { MaterialList } from '@/features/materials/components';
 import { useMaterialsSummary } from '@/features/materials/hooks/use-materials-summary';
 import {
-  formatStockValue,
   stockValueCaption,
   unavailableCaption,
 } from '@/features/materials/lib/stock-summary-captions';
@@ -29,6 +28,7 @@ import {
   MATERIALS_CREATE_ACCESS,
 } from '@/nav/access/roles';
 import { Can } from '@/components/common/can';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 const UNIT_FILTER_OPTIONS = [
   { value: 'all', label: 'All Units' },
@@ -134,7 +134,7 @@ function AllMaterialsPageContent() {
           value={
             totalStockValue === undefined
               ? '—'
-              : formatStockValue(totalStockValue)
+              : formatRupeesShort(totalStockValue)
           }
           icon={WarehouseIcon}
           tone="blue"

@@ -12,6 +12,7 @@ import {
   isMaintenanceDue,
   type Asset,
 } from '@/types/resource';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 const getUtilizationColor = (utilization: number) => {
   if (utilization >= 80) return 'bg-red-500';
@@ -103,7 +104,7 @@ export function AssetListItem({ asset }: AssetListItemProps) {
               <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 {asset.currentValue === undefined
                   ? '—'
-                  : `₹${(asset.currentValue / 100_000).toFixed(1)}L`}
+                  : formatRupeesShort(asset.currentValue)}
               </div>
             </div>
             {asset.usageHours != null && asset.maxUsageHours != null && (

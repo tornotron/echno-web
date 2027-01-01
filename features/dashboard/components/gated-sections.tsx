@@ -31,7 +31,6 @@ import { formatDateMedium } from '@/lib/utils/date-utils';
 import {
   expenseBreakdown,
   formatRupeesFull,
-  formatRupeesShort,
   leaveDaysByType,
   percentChange,
   recentLeaveRequests,
@@ -51,6 +50,7 @@ import {
   LEAVE_ORG_READ_ACCESS,
   MATERIALS_READ_ACCESS,
 } from '@/nav/access/roles';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 /** Income this month from the profit and loss report, against last month. */
 export function IncomeStatCard() {

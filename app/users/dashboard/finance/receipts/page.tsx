@@ -14,6 +14,7 @@ import { ReceiptStatus } from '@/types/finance/receipt';
 import { ReceiptsTable } from '@/features/receipts';
 import { Can } from '@/components/common/can';
 import { EXPENSE_CREATE_ACCESS } from '@/nav/access/roles';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 export default function ReceiptsPage() {
   const { data: receipts = [], isLoading, isError } = useReceipts();
@@ -82,7 +83,7 @@ export default function ReceiptsPage() {
         />
         <StatTile
           label="Total Amount"
-          value={`₹${(totalAmount / 1_000_000).toFixed(1)}M`}
+          value={formatRupeesShort(totalAmount)}
           icon={DollarSign}
           hint="issued receipts"
         />

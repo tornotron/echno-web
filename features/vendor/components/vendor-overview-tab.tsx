@@ -76,6 +76,7 @@ import {
   VENDOR_EDIT_ACCESS,
   VENDOR_FINANCIALS_ACCESS,
 } from '@/nav/access/roles';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 interface VendorOverviewTabProps {
   vendorId: number;
@@ -212,7 +213,7 @@ export function VendorOverviewTab({
             tone={vendor.totalOutstanding ? 'amber' : 'neutral'}
             value={
               vendor.totalOutstanding
-                ? `₹${(vendor.totalOutstanding / 1000).toFixed(0)}K`
+                ? formatRupeesShort(vendor.totalOutstanding)
                 : '—'
             }
           />
@@ -220,7 +221,7 @@ export function VendorOverviewTab({
             label="Total Purchase"
             value={
               vendor.totalPurchaseValue
-                ? `₹${(vendor.totalPurchaseValue / 100_000).toFixed(2)}L`
+                ? formatRupeesShort(vendor.totalPurchaseValue)
                 : '—'
             }
           />
