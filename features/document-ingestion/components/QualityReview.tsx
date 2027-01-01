@@ -1,5 +1,7 @@
 'use client';
 
+import { Checkbox } from '@/components/shadcn/checkbox';
+import { useRowSelection } from '@/hooks/use-row-selection';
 import {
   Select,
   SelectContent,
@@ -138,25 +140,28 @@ export function QualityRequirementsTable({
   selection,
 }: {
   rows: QualityRequirementEntry[];
-  selection?: {
-    ids: string[];
-    toggle: (id: string) => void;
-  };
+  selection?: ReturnType<typeof useRowSelection<string>>;
 }) {
   return (
     <RegisterTable
       testId="quality-requirements"
-      headers={selection ? ['', ...HEADERS] : HEADERS}
+      headers={HEADERS}
+      selectionHeader={
+        selection && (
+          <Checkbox
+            aria-label="Pick all requirements"
+            {...selection.headerProps}
+          />
+        )
+      }
     >
       {rows.map((q) => (
         <tr key={q.id} className="border-t">
           {selection && (
             <td className={CELL}>
-              <input
-                type="checkbox"
+              <Checkbox
                 aria-label={`Pick ${rowName(q)}`}
-                checked={selection.ids.includes(q.id)}
-                onChange={() => selection.toggle(q.id)}
+                {...selection.rowProps(q.id)}
               />
             </td>
           )}
@@ -231,13 +236,17 @@ export function QualityRegister({ packageId }: { packageId: string }) {
   const copy = useCopyQualityRequirementsToTemplate();
   const { allowed: canCopy } = useCan(INGEST_CHECKLIST_ACCESS);
   const trades = useOrgTrades(false, canCopy);
-  const [ids, setIds] = useState<string[]>([]);
   const [tradeId, setTradeId] = useState('');
   const [result, setResult] = useState<CopyToTemplateResult | null>(null);
 
+  const rows = data?.content ?? [];
+  const selection = useRowSelection(
+    rows.map((row) => row.id),
+    packageId
+  );
+  const ids = selection.selected;
   if (isLoading) return <Loading text="Loading the ITP" />;
   if (isError) return <ErrorLine error={error} />;
-  const rows = data?.content ?? [];
   if (rows.length === 0) {
     return (
       <p className="text-muted-foreground text-sm">
@@ -246,24 +255,31 @@ export function QualityRegister({ packageId }: { packageId: string }) {
       </p>
     );
   }
-  const toggle = (id: string) =>
-    setIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
 
   return (
     <div className="flex flex-col gap-3">
       <QualityRequirementsTable
         rows={rows}
-        selection={canCopy ? { ids, toggle } : undefined}
+        selection={canCopy ? selection : undefined}
       />
       {canCopy && (
         <div className="flex flex-wrap items-center gap-2">
+          {ids.length > 0 && (
+            <>
+              <span aria-live="polite">{ids.length} selected</span>
+              <Button type="button" onClick={selection.clear} variant="ghost">
+                Clear
+              </Button>
+              <span className="text-muted-foreground text-xs">
+                Shift-click to select a range
+              </span>
+            </>
+          )}
           <Select
             value={String(tradeId ?? '')}
             onValueChange={(nextValue) => setTradeId(nextValue)}
           >
-            <SelectTrigger className="w-full" aria-label="Trade">
+            <SelectTrigger className="w-full sm:w-56" aria-label="Trade">
               <SelectValue placeholder={<>Trade of each row</>} />
             </SelectTrigger>
             <SelectContent>
@@ -287,7 +303,7 @@ export function QualityRegister({ packageId }: { packageId: string }) {
                 })
                 .then((outcome) => {
                   if (outcome) setResult(outcome);
-                  setIds([]);
+                  selection.clear();
                 })
                 .catch(() => {});
             }}
@@ -318,9 +334,9 @@ export function ProjectItp({ projectId }: { projectId: number }) {
     projectId,
     { size: QUALITY_PAGE_SIZE }
   );
+  const rows = data?.content ?? [];
   if (isLoading) return <Loading text="Loading the ITP" />;
   if (isError) return <ErrorLine error={error} />;
-  const rows = data?.content ?? [];
   if (rows.length === 0) {
     return (
       <p className="text-muted-foreground text-sm">

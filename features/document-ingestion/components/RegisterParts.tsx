@@ -1,6 +1,13 @@
 'use client';
 
 import {
+  Table,
+  TableBody,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/shadcn/table';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -63,26 +70,27 @@ export function ErrorLine({ error }: { error: unknown }) {
 export function RegisterTable({
   headers,
   children,
+  selectionHeader,
   testId,
 }: {
   headers: string[];
   children: ReactNode;
+  selectionHeader?: ReactNode;
   testId?: string;
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <table className="w-full text-sm" data-testid={testId}>
-        <thead>
-          <tr className="bg-muted/50 text-left">
+    <div className="overflow-hidden rounded-lg border">
+      <Table data-testid={testId} scrollClassName="max-h-[70vh]">
+        <TableHeader>
+          <TableRow>
+            {selectionHeader && <TableHead>{selectionHeader}</TableHead>}
             {headers.map((header) => (
-              <th key={header} className="px-2 py-2 font-medium">
-                {header}
-              </th>
+              <TableHead key={header}>{header}</TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
+          </TableRow>
+        </TableHeader>
+        <TableBody>{children}</TableBody>
+      </Table>
     </div>
   );
 }

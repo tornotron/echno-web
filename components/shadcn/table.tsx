@@ -12,8 +12,12 @@ export * from '@/components/ui/table';
 function Table({
   className,
   scrollClassName,
+  stickyFirstColumn,
   ...props
-}: ComponentProps<'table'> & { scrollClassName?: string }) {
+}: ComponentProps<'table'> & {
+  scrollClassName?: string;
+  stickyFirstColumn?: boolean;
+}) {
   return (
     <div
       className={cn(
@@ -26,6 +30,8 @@ function Table({
       <table
         className={cn(
           'w-full caption-bottom text-sm [&_td.text-right]:tabular-nums',
+          stickyFirstColumn &&
+            '[&_tr>td:first-child]:bg-card [&_tr>th:first-child]:bg-muted [&_tr>td:first-child]:sticky [&_tr>td:first-child]:start-0 [&_tr>td:first-child]:z-1 sm:[&_tr>td:first-child]:static [&_tr>th:first-child]:sticky [&_tr>th:first-child]:start-0 [&_tr>th:first-child]:z-1 sm:[&_tr>th:first-child]:static',
           scrollClassName &&
             '[&>thead]:bg-muted [&>thead]:sticky [&>thead]:top-0 [&>thead]:z-10',
           className

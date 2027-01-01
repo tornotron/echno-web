@@ -311,7 +311,10 @@ export function DataTable<T>({
                     : 'transition-opacity'
                 }
               >
-                <Table>
+                <Table
+                  scrollClassName="max-h-[70vh]"
+                  stickyFirstColumn={!enableSelection}
+                >
                   {enableSelection && (
                     <TableSelectionBar
                       count={selectedIds.length}
