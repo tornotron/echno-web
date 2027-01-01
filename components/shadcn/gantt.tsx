@@ -1,5 +1,6 @@
 'use client';
 
+import { ChartEmpty } from '@/components/shadcn/chart';
 import { isTaskComplete } from '@/lib/tasks/is-task-complete';
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
@@ -264,8 +265,17 @@ export function ProjectGanttChart({
     onTaskMove?.(id, startAt, endAt);
   };
 
+  if (features.length === 0) {
+    return (
+      <ChartEmpty className={cn('min-h-56 rounded-lg border', className)}>
+        Tasks with scheduled dates will appear here.
+      </ChartEmpty>
+    );
+  }
+
   return (
-    <div className={cn('overflow-hidden rounded-lg border', className)}>
+    <div className={cn('min-w-0 overflow-hidden rounded-lg border', className)}>
+      (
       <div className="bg-muted/30 flex flex-wrap items-center gap-4 border-b px-4 py-2">
         {LEGEND_ITEMS.map((item) => (
           <div
@@ -287,7 +297,6 @@ export function ProjectGanttChart({
           </Badge>
         )}
       </div>
-
       <GanttProvider
         className="rounded-none border-0"
         range={range}
@@ -349,7 +358,6 @@ export function ProjectGanttChart({
           )}
         </GanttTimeline>
       </GanttProvider>
-
       {tasksWithoutDatesCount > 0 && (
         <div className="bg-muted/20 text-muted-foreground border-t px-4 py-2 text-xs">
           {tasksWithoutDatesCount} task(s) have no start/end dates and are not
@@ -420,8 +428,17 @@ export function WbsGanttChart(props: ProjectGanttChartProps) {
     });
   };
 
+  if (features.length === 0) {
+    return (
+      <ChartEmpty className={cn('min-h-56 rounded-lg border', className)}>
+        Tasks with scheduled dates will appear here.
+      </ChartEmpty>
+    );
+  }
+
   return (
-    <div className={cn('overflow-hidden rounded-lg border', className)}>
+    <div className={cn('min-w-0 overflow-hidden rounded-lg border', className)}>
+      (
       <div className="bg-muted/30 flex flex-wrap items-center gap-4 border-b px-4 py-2">
         {LEGEND_ITEMS.map((item) => (
           <div
@@ -441,7 +458,6 @@ export function WbsGanttChart(props: ProjectGanttChartProps) {
           {groups.length} WBS group{groups.length === 1 ? '' : 's'}
         </Badge>
       </div>
-
       <GanttProvider
         className="rounded-none border-0"
         range={range}
@@ -532,7 +548,6 @@ export function WbsGanttChart(props: ProjectGanttChartProps) {
           )}
         </GanttTimeline>
       </GanttProvider>
-
       {tasksWithoutDatesCount > 0 && (
         <div className="bg-muted/20 text-muted-foreground border-t px-4 py-2 text-xs">
           {tasksWithoutDatesCount} task(s) have no start/end dates and are not

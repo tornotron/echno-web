@@ -13,8 +13,195 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/shadcn/card';
-import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
-import type * as RechartsPrimitive from 'recharts';
+import {
+  ChartContainer as BaseChartContainer,
+  type ChartConfig,
+} from '@/components/ui/chart';
+import * as RechartsPrimitive from 'recharts';
+
+type ChartProps = React.ComponentProps<typeof BaseChartContainer>;
+type ChartDatum = Record<string, unknown>;
+const compactNumber = new Intl.NumberFormat('en-IN', {
+  maximumFractionDigits: 1,
+  notation: 'compact',
+});
+
+type ChartElementProps = {
+  children?: React.ReactNode;
+  data?: ChartDatum[];
+  dataKey?: string | ((row: ChartDatum) => unknown);
+  dot?: unknown;
+  isAnimationActive?: boolean;
+  minTickGap?: number;
+  tickFormatter?: (value: unknown, index: number) => string;
+  type?: 'category' | 'number';
+};
+
+const seriesTypes = new Set<React.ElementType>([
+  RechartsPrimitive.Area,
+  RechartsPrimitive.Bar,
+  RechartsPrimitive.Line,
+  RechartsPrimitive.Pie,
+  RechartsPrimitive.RadialBar,
+  RechartsPrimitive.Scatter,
+  RechartsPrimitive.Treemap,
+]);
+
+function chartDataStatus(
+  node: React.ReactNode,
+  parentData?: ChartDatum[]
+): boolean | undefined {
+  if (!React.isValidElement<ChartElementProps>(node)) return;
+  const data = node.props.data ?? parentData;
+  const key = node.props.dataKey;
+  if (data && key && seriesTypes.has(node.type as React.ElementType)) {
+    return data.some((row) => {
+      const value = typeof key === 'function' ? key(row) : row[key];
+      return typeof value === 'number' && Number.isFinite(value) && value !== 0;
+    });
+  }
+  const states: boolean[] = [];
+  React.Children.forEach(node.props.children, (child) => {
+    const status = chartDataStatus(child, data);
+    if (status !== undefined) states.push(status);
+  });
+  if (states.length > 0) return states.includes(true);
+  if (node.props.data?.length === 0) return false;
+}
+
+function prepareChart(
+  node: React.ReactNode,
+  width: number,
+  parentData?: ChartDatum[]
+): React.ReactNode {
+  if (!React.isValidElement<ChartElementProps>(node)) return node;
+  const data = node.props.data ?? parentData;
+  const isSeries = seriesTypes.has(node.type as React.ElementType);
+  const isAxis =
+    node.type === RechartsPrimitive.XAxis ||
+    node.type === RechartsPrimitive.YAxis;
+  const maxLabelLength = width < 400 ? 10 : 17;
+  const tickFormatter = (value: unknown, index: number) => {
+    if (node.props.tickFormatter) return node.props.tickFormatter(value, index);
+    if (typeof value === 'number')
+      return Math.abs(value) >= 100_000
+        ? compactNumber.format(value)
+        : String(value);
+    const label = typeof value === 'string' ? value : '';
+    return label.length > maxLabelLength
+      ? label.slice(0, maxLabelLength - 1) + '…'
+      : label;
+  };
+  return React.cloneElement(node, {
+    ...(node.props.data
+      ? {
+          data: node.props.data.map((row) =>
+            Object.fromEntries(
+              Object.entries(row).map(([key, value]) => [
+                key,
+                typeof value === 'number' && !Number.isFinite(value)
+                  ? null
+                  : value,
+              ])
+            )
+          ),
+        }
+      : {}),
+    ...(isAxis && { minTickGap: node.props.minTickGap ?? 8, tickFormatter }),
+    ...(isSeries && { isAnimationActive: false }),
+    ...(data?.length === 1 &&
+      (node.type === RechartsPrimitive.Line ||
+        node.type === RechartsPrimitive.Area) && { dot: { r: 4 } }),
+    ...(node.props.children && {
+      children: React.Children.map(node.props.children, (child) =>
+        prepareChart(child, width, data)
+      ),
+    }),
+  });
+}
+
+function ChartEmpty({ className, children }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      className={cn(
+        'text-muted-foreground flex min-h-0 items-center justify-center px-4 text-center text-sm',
+        className
+      )}
+      role="status"
+    >
+      {children}
+    </div>
+  );
+}
+
+function ChartContainer({ children, className, config, ...props }: ChartProps) {
+  const summary = Object.values(config)
+    .flatMap(({ label }) => (typeof label === 'string' ? [label] : []))
+    .join(', ');
+  if (chartDataStatus(children) === false) {
+    return (
+      <ChartEmpty className={cn('aspect-video w-full', className)}>
+        {summary ? `No data for ${summary}` : 'No chart data available'}
+      </ChartEmpty>
+    );
+  }
+
+  return (
+    <MeasuredChart
+      className={className}
+      label={summary || 'Chart'}
+      config={config}
+      {...props}
+    >
+      {children}
+    </MeasuredChart>
+  );
+}
+
+function MeasuredChart({
+  children,
+  className,
+  label,
+  ...props
+}: ChartProps & { label: string }) {
+  const [size, setSize] = React.useState({ width: 0, height: 0 });
+  const measure = React.useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    const update = ({ height, width }: { height: number; width: number }) => {
+      const next = { height: Math.round(height), width: Math.round(width) };
+      setSize((previous) =>
+        previous.height === next.height && previous.width === next.width
+          ? previous
+          : next
+      );
+    };
+    update(node.getBoundingClientRect());
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => update(entry.contentRect));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      aria-label={props['aria-label'] ?? label}
+      className={cn('relative aspect-video w-full min-w-0', className)}
+      ref={measure}
+      role="group"
+    >
+      {size.width > 0 && size.height > 0 && (
+        <RechartsPrimitive.ResponsiveContainer
+          width={size.width}
+          height={size.height}
+        >
+          <BaseChartContainer {...props} className="absolute inset-0 size-full">
+            {prepareChart(children, size.width) as ChartProps['children']}
+          </BaseChartContainer>
+        </RechartsPrimitive.ResponsiveContainer>
+      )}
+    </div>
+  );
+}
 
 // ─── Shared palette ───────────────────────────────────────────────────────────
 
@@ -90,6 +277,8 @@ interface ChartCardProps {
   chartClassName?: string;
   /** When true, renders emptyContent instead of the chart */
   isEmpty?: boolean;
+  isLoading?: boolean;
+  error?: string;
   /** Shown when isEmpty=true — defaults to a "No data" message */
   emptyContent?: React.ReactNode;
 }
@@ -114,10 +303,12 @@ function ChartCard({
   className,
   chartClassName,
   isEmpty,
+  isLoading,
+  error,
   emptyContent,
 }: ChartCardProps) {
   const header = (
-    <div className="flex flex-row items-start justify-between gap-4 px-5 pt-5 pb-4">
+    <div className="flex flex-row flex-wrap items-start justify-between gap-4 px-5 pt-5 pb-4">
       <div className="space-y-1">
         <p className="text-sm leading-none font-semibold tracking-tight">
           {title}
@@ -130,30 +321,27 @@ function ChartCard({
     </div>
   );
 
-  const body = isEmpty ? (
-    <div
-      className={cn(
-        'flex items-center justify-center px-2 pb-4',
-        CHART_SIZES[size],
-        chartClassName
-      )}
-    >
-      {emptyContent ?? <p className="text-muted-foreground text-xs">No data</p>}
-    </div>
-  ) : (
-    <div className="px-2 pb-4">
-      <ChartContainer
-        config={config}
-        className={cn('w-full', CHART_SIZES[size], chartClassName)}
-      >
+  const chartSize = cn('w-full min-w-0', CHART_SIZES[size], chartClassName);
+  const empty = isEmpty || chartDataStatus(children) === false;
+  const content =
+    error || isLoading || empty ? (
+      <ChartEmpty className={chartSize}>
+        {error ||
+          (isLoading
+            ? 'Loading chart…'
+            : (emptyContent ??
+              `${title} will appear here when data is available.`))}
+      </ChartEmpty>
+    ) : (
+      <ChartContainer aria-label={title} config={config} className={chartSize}>
         {children}
       </ChartContainer>
-    </div>
-  );
+    );
+  const body = <div className="min-w-0 px-2 pb-4">{content}</div>;
 
   if (variant === 'ghost') {
     return (
-      <div className={cn('flex flex-col', className)}>
+      <div className={cn('flex min-w-0 flex-col', className)}>
         {header}
         {body}
       </div>
@@ -164,7 +352,7 @@ function ChartCard({
     return (
       <div
         className={cn(
-          'flex flex-col rounded-xl border bg-transparent',
+          'flex min-w-0 flex-col rounded-xl border bg-transparent',
           className
         )}
       >
@@ -176,8 +364,8 @@ function ChartCard({
 
   // default — panel card
   return (
-    <Card variant="panel" className={cn('flex flex-col', className)}>
-      <CardHeader className="flex flex-row items-start justify-between gap-4 px-5 pt-5 pb-4">
+    <Card variant="panel" className={cn('flex min-w-0 flex-col', className)}>
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4 px-5 pt-5 pb-4">
         <div className="space-y-1">
           <CardTitle className="text-sm font-semibold">{title}</CardTitle>
           {description && (
@@ -186,30 +374,9 @@ function ChartCard({
         </div>
         {headerAction}
       </CardHeader>
-      <CardContent className="px-2 pb-4">
-        {isEmpty ? (
-          <div
-            className={cn(
-              'flex items-center justify-center',
-              CHART_SIZES[size],
-              chartClassName
-            )}
-          >
-            {emptyContent ?? (
-              <p className="text-muted-foreground text-xs">No data</p>
-            )}
-          </div>
-        ) : (
-          <ChartContainer
-            config={config}
-            className={cn('w-full', CHART_SIZES[size], chartClassName)}
-          >
-            {children}
-          </ChartContainer>
-        )}
-      </CardContent>
+      <CardContent className="px-2 pb-4">{content}</CardContent>
     </Card>
   );
 }
 
-export { ChartCard };
+export { ChartCard, ChartContainer, ChartEmpty };

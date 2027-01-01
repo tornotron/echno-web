@@ -298,7 +298,7 @@ export function EmployeeCharts({ employees = [] }: EmployeeChartsProps) {
           value={String(trendMonth)}
           onValueChange={(v) => setTrendMonth(Number(v))}
         >
-          <SelectTrigger className="h-7 w-28 text-xs">
+          <SelectTrigger size="sm" className="w-28">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -318,7 +318,7 @@ export function EmployeeCharts({ employees = [] }: EmployeeChartsProps) {
           value={String(trendYear)}
           onValueChange={(v) => setTrendYear(Number(v))}
         >
-          <SelectTrigger className="h-7 w-20 text-xs">
+          <SelectTrigger size="sm" className="w-20">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -355,7 +355,7 @@ export function EmployeeCharts({ employees = [] }: EmployeeChartsProps) {
       value={String(selectedYear)}
       onValueChange={(v) => setSelectedYear(Number(v))}
     >
-      <SelectTrigger className="h-7 w-24 text-xs">
+      <SelectTrigger size="sm" className="w-24">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

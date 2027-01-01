@@ -201,7 +201,7 @@ export function ProjectCharts({
           value={String(month)}
           onValueChange={(v) => setMonth(Number(v))}
         >
-          <SelectTrigger className="h-7 w-28 text-xs">
+          <SelectTrigger size="sm" className="w-28">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -218,7 +218,7 @@ export function ProjectCharts({
         </Select>
       ) : (
         <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
-          <SelectTrigger className="h-7 w-20 text-xs">
+          <SelectTrigger size="sm" className="w-20">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -268,32 +268,6 @@ export function ProjectCharts({
           emptyContent={figuresNote(activity.isError, activity.isPending)}
         >
           <AreaChart data={activityData} margin={{ left: -8, right: 8 }}>
-            <defs>
-              <linearGradient id="fillStarted" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor={CHART_PALETTE[0]}
-                  stopOpacity={0.4}
-                />
-                <stop
-                  offset="95%"
-                  stopColor={CHART_PALETTE[0]}
-                  stopOpacity={0.05}
-                />
-              </linearGradient>
-              <linearGradient id="fillCompleted" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor={CHART_PALETTE[2]}
-                  stopOpacity={0.4}
-                />
-                <stop
-                  offset="95%"
-                  stopColor={CHART_PALETTE[2]}
-                  stopOpacity={0.05}
-                />
-              </linearGradient>
-            </defs>
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis
               dataKey="month"
@@ -317,7 +291,8 @@ export function ProjectCharts({
               dataKey="started"
               stroke={CHART_PALETTE[0]}
               strokeWidth={2}
-              fill="url(#fillStarted)"
+              fill={CHART_PALETTE[0]}
+              fillOpacity={0.15}
               dot={false}
               activeDot={{ r: 3 }}
             />
@@ -326,7 +301,8 @@ export function ProjectCharts({
               dataKey="completed"
               stroke={CHART_PALETTE[2]}
               strokeWidth={2}
-              fill="url(#fillCompleted)"
+              fill={CHART_PALETTE[2]}
+              fillOpacity={0.15}
               dot={false}
               activeDot={{ r: 3 }}
             />

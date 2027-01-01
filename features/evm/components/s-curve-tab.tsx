@@ -1,5 +1,6 @@
 'use client';
 
+import { ChartContainer } from '@/components/shadcn/chart';
 import { isTaskComplete } from '@/lib/tasks/is-task-complete';
 import { TrendingUp } from 'lucide-react';
 import {
@@ -23,7 +24,6 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
-  ResponsiveContainer,
   ReferenceLine,
 } from 'recharts';
 import {
@@ -224,49 +224,18 @@ export function SCurveTab({ project }: SCurveTabProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={360}>
+            <ChartContainer
+              config={{
+                planned: { label: 'Planned' },
+                actual: { label: 'Actual' },
+                forecast: { label: 'Forecast' },
+              }}
+              className="h-[360px] w-full"
+            >
               <AreaChart
                 data={chartData}
                 margin={{ top: 10, right: 20, left: 0, bottom: 0 }}
               >
-                <defs>
-                  <linearGradient id="gPlanned" x1="0" y1="0" x2="0" y2="1">
-                    <stop
-                      offset="5%"
-                      stopColor="var(--chart-1)"
-                      stopOpacity={0.15}
-                    />
-                    <stop
-                      offset="95%"
-                      stopColor="var(--chart-1)"
-                      stopOpacity={0}
-                    />
-                  </linearGradient>
-                  <linearGradient id="gActual" x1="0" y1="0" x2="0" y2="1">
-                    <stop
-                      offset="5%"
-                      stopColor="var(--chart-positive)"
-                      stopOpacity={0.2}
-                    />
-                    <stop
-                      offset="95%"
-                      stopColor="var(--chart-positive)"
-                      stopOpacity={0}
-                    />
-                  </linearGradient>
-                  <linearGradient id="gForecast" x1="0" y1="0" x2="0" y2="1">
-                    <stop
-                      offset="5%"
-                      stopColor="var(--chart-caution)"
-                      stopOpacity={0.1}
-                    />
-                    <stop
-                      offset="95%"
-                      stopColor="var(--chart-caution)"
-                      stopOpacity={0}
-                    />
-                  </linearGradient>
-                </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                 <XAxis
                   dataKey="date"
@@ -306,8 +275,8 @@ export function SCurveTab({ project }: SCurveTabProps) {
                   dataKey="planned"
                   stroke="var(--chart-1)"
                   strokeWidth={2}
-                  fill="url(#gPlanned)"
-                  connectNulls
+                  fill="var(--chart-1)"
+                  fillOpacity={0.15}
                   dot={false}
                 />
                 <Area
@@ -315,8 +284,8 @@ export function SCurveTab({ project }: SCurveTabProps) {
                   dataKey="actual"
                   stroke="var(--chart-positive)"
                   strokeWidth={2.5}
-                  fill="url(#gActual)"
-                  connectNulls
+                  fill="var(--chart-positive)"
+                  fillOpacity={0.15}
                   dot={false}
                 />
                 <Area
@@ -325,12 +294,12 @@ export function SCurveTab({ project }: SCurveTabProps) {
                   stroke="var(--chart-caution)"
                   strokeWidth={1.5}
                   strokeDasharray="5 4"
-                  fill="url(#gForecast)"
-                  connectNulls
+                  fill="var(--chart-caution)"
+                  fillOpacity={0.15}
                   dot={false}
                 />
               </AreaChart>
-            </ResponsiveContainer>
+            </ChartContainer>
           </CardContent>
         </Card>
       )}

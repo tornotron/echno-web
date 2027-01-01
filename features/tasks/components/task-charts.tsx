@@ -217,7 +217,7 @@ export function TaskCharts({ tasks = [] }: TaskChartsProps) {
           value={String(month)}
           onValueChange={(v) => setMonth(Number(v))}
         >
-          <SelectTrigger className="h-7 w-28 text-xs">
+          <SelectTrigger size="sm" className="w-28">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -234,7 +234,7 @@ export function TaskCharts({ tasks = [] }: TaskChartsProps) {
         </Select>
       ) : (
         <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
-          <SelectTrigger className="h-7 w-20 text-xs">
+          <SelectTrigger size="sm" className="w-20">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -282,32 +282,6 @@ export function TaskCharts({ tasks = [] }: TaskChartsProps) {
           className="lg:col-span-2"
         >
           <AreaChart data={activityData} margin={{ left: -8, right: 8 }}>
-            <defs>
-              <linearGradient id="taskCreated" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor={CHART_PALETTE[0]}
-                  stopOpacity={0.4}
-                />
-                <stop
-                  offset="95%"
-                  stopColor={CHART_PALETTE[0]}
-                  stopOpacity={0.05}
-                />
-              </linearGradient>
-              <linearGradient id="taskCompleted" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor={CHART_PALETTE[1]}
-                  stopOpacity={0.4}
-                />
-                <stop
-                  offset="95%"
-                  stopColor={CHART_PALETTE[1]}
-                  stopOpacity={0.05}
-                />
-              </linearGradient>
-            </defs>
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis
               dataKey="month"
@@ -331,7 +305,8 @@ export function TaskCharts({ tasks = [] }: TaskChartsProps) {
               dataKey="created"
               stroke={CHART_PALETTE[0]}
               strokeWidth={2}
-              fill="url(#taskCreated)"
+              fill={CHART_PALETTE[0]}
+              fillOpacity={0.15}
               dot={false}
               activeDot={{ r: 3 }}
             />
@@ -340,7 +315,8 @@ export function TaskCharts({ tasks = [] }: TaskChartsProps) {
               dataKey="completed"
               stroke={CHART_PALETTE[1]}
               strokeWidth={2}
-              fill="url(#taskCompleted)"
+              fill={CHART_PALETTE[1]}
+              fillOpacity={0.15}
               dot={false}
               activeDot={{ r: 3 }}
             />

@@ -219,7 +219,7 @@ export function IssueCharts({ issues = [] }: IssueChartsProps) {
           value={String(month)}
           onValueChange={(v) => setMonth(Number(v))}
         >
-          <SelectTrigger className="h-7 w-28 text-xs">
+          <SelectTrigger size="sm" className="w-28">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -236,7 +236,7 @@ export function IssueCharts({ issues = [] }: IssueChartsProps) {
         </Select>
       ) : (
         <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
-          <SelectTrigger className="h-7 w-20 text-xs">
+          <SelectTrigger size="sm" className="w-20">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

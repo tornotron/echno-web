@@ -37,6 +37,8 @@ describe('GanttChart', () => {
     const tasks = [task(1, { startDate: undefined, endDate: undefined })];
     const { rerender, getByText } = render(<GanttChart tasks={tasks} />);
     rerender(<GanttChart tasks={tasks} />);
-    expect(getByText('0 WBS groups')).toBeInTheDocument();
+    expect(
+      getByText('Tasks with scheduled dates will appear here.')
+    ).toBeInTheDocument();
   });
 });
