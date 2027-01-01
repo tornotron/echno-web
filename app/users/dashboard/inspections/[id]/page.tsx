@@ -352,22 +352,11 @@ function InspectionDetailsPageContent() {
         </TabsList>
 
         <TabsContent value="observations">
-          <Card>
-            <CardHeader>
-              <CardTitle>Observations</CardTitle>
-              <CardDescription>
-                What was recorded on this inspection, by a person or a device,
-                and what each became.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ObservationQueue
-                projectId={inspection.projectId}
-                inspectionId={inspection.id}
-                initialStatus="ALL"
-              />
-            </CardContent>
-          </Card>
+          <ObservationQueue
+            projectId={inspection.projectId}
+            inspectionId={inspection.id}
+            initialStatus="ALL"
+          />
         </TabsContent>
 
         <TabsContent value="overview" className="space-y-4 sm:space-y-6">

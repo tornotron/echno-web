@@ -83,6 +83,8 @@ mock.module('@/hooks/inspection', () => ({
     );
   },
   useInspectionById: () => ({ data: undefined }),
+  useResponsibleName: () => (id?: number | null) =>
+    id === 12 ? 'Site engineer' : undefined,
   useReviewObservation: () => ({
     isPending: false,
     mutateAsync: (args: { id: string; req: Record<string, unknown> }) => {
@@ -283,6 +285,50 @@ describe('ObservationQueue', () => {
       container.querySelector('[data-testid="observation-row"]')!
     );
     expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+  });
+});
+
+describe('ObservationQueue, redesigned', () => {
+  test('a row names the person who saw it, and the title opens the drawer', () => {
+    rows = [{ ...pending, reportedById: 12, locationNote: 'North stair' }];
+    const { container } = renderWithClient(
+      createElement(ObservationQueue, { projectId: 7 })
+    );
+    const row = container.querySelector('[data-testid="observation-row"]')!;
+    expect(row.textContent).toContain('Site engineer');
+    expect(row.textContent).toContain('North stair');
+    fireEvent.click(
+      row.querySelector('[aria-label="Review Crack at column C-14"]')!
+    );
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+  });
+
+  test('an empty review queue offers the whole list', () => {
+    rows = [];
+    renderWithClient(createElement(ObservationQueue, { projectId: 7 }));
+    expect(document.body.textContent).toContain(
+      'Nothing is waiting for review'
+    );
+    fireEvent.click(button('Show all observations'));
+    expect(listCalls.at(-1)?.reviewStatus).toBeUndefined();
+    expect(document.body.textContent).toContain('No observations yet');
+  });
+
+  test('a headline figure is the total of its own list and filters by it', () => {
+    renderWithClient(
+      createElement(ObservationQueue, { projectId: 7, showSummary: true })
+    );
+    expect(
+      listCalls.filter((call) => call.size === 1).map((c) => c.reviewStatus)
+    ).toEqual(['pending', 'accepted', 'modified', 'rejected']);
+    fireEvent.click(
+      [...document.querySelectorAll('button')].find((b) =>
+        b.textContent?.startsWith('Rejected')
+      )!
+    );
+    expect(
+      listCalls.filter((call) => call.size !== 1).at(-1)?.reviewStatus
+    ).toBe('rejected');
   });
 });
 

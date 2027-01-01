@@ -234,7 +234,7 @@ export function ObservationGrid({
 
   return (
     <div className="space-y-3" data-testid="observation-grid">
-      <div className="bg-background sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-lg border p-2">
+      <div className="bg-card sticky top-16 z-10 flex flex-wrap items-center gap-3 rounded-lg border p-2">
         <div className="flex items-center gap-2">
           <Checkbox
             id="grid-select-page"
@@ -334,8 +334,8 @@ export function ObservationGrid({
                 );
               }}
               className={cn(
-                'relative flex cursor-pointer flex-col items-center gap-1 rounded-lg border p-2 outline-none select-none focus-visible:ring-2 focus-visible:ring-blue-500',
-                checked && 'border-blue-500 bg-blue-50 dark:bg-blue-950',
+                'focus-visible:ring-ring relative flex cursor-pointer flex-col items-center gap-1 rounded-lg border p-2 outline-none select-none focus-visible:ring-2',
+                checked && 'border-primary bg-accent',
                 failure && 'border-destructive'
               )}
             >
