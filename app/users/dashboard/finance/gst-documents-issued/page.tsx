@@ -1,13 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { Download, Loader2 } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { useDocumentsIssued } from '@tornotron/echno-core/finance/hooks';
 import { Button } from '@/components/shadcn/button';
 import { Card } from '@/components/shadcn/card';
 import { DateRangePicker } from '@/components/shadcn/date-picker';
-import { Label } from '@/components/shadcn/label';
-import { PageHeader } from '@/components/common';
+import {
+  ErrorState,
+  FilterBar,
+  FilterField,
+  ListSkeleton,
+  PageHeader,
+} from '@/components/common';
 import { AccessGate } from '@/components/common/access-gate';
 import { routes } from '@/nav';
 import { FINANCE_REPORTS_ACCESS } from '@/nav/access/roles';
@@ -34,11 +39,31 @@ function GstDocumentsIssuedContent() {
     <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="GST Documents Issued"
-        description="The invoice numbers issued in a period, for GSTR-1 Table 13: each series with its first and last number, how many were issued, how many were cancelled, and the net. Customer invoices and construction sales and service invoices are covered; purchase and expense bills are other parties' invoices and are left out. The customer invoice an approved construction invoice raises is only its receivable record, so it is shown as not counted: those records are now numbered on their own (for example SCH-AR-0001/2027), and ranges from before that change may show gaps in the customer invoice series where they took numbers. The dates are the invoice dates."
+        description="The invoice numbers issued in a period, by series, for GSTR-1 Table 13."
+        help={
+          <>
+            <p>
+              Each series shows its first and last number, how many were issued,
+              how many were cancelled, and the net. The dates are the invoice
+              dates.
+            </p>
+            <p>
+              Customer invoices and construction sales and service invoices are
+              covered. Purchase and expense bills are other parties&apos;
+              invoices and are left out.
+            </p>
+            <p>
+              The customer invoice an approved construction invoice raises is
+              only its receivable record, so it is shown as not counted. Those
+              records are now numbered on their own (for example
+              SCH-AR-0001/2027), and ranges from before that change may show
+              gaps in the customer invoice series where they took numbers.
+            </p>
+          </>
+        }
         actions={
           <Button
             variant="outline"
-            size="sm"
             disabled={!report || report.rows.length === 0 || !!rangeError}
             onClick={() =>
               report &&
@@ -54,37 +79,43 @@ function GstDocumentsIssuedContent() {
         }
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="space-y-1">
-          <Label htmlFor="documents-issued-from">Invoice dates</Label>
+      <FilterBar
+        label="Period"
+        summary={report && !rangeError && `${report.rows.length} series`}
+      >
+        <FilterField
+          label="Invoice dates"
+          htmlFor="documents-issued-from"
+          className="sm:w-64"
+        >
           <DateRangePicker
             fromId="documents-issued-from"
-            className="sm:w-64"
+            className="w-full"
             clearable={false}
             from={range.from}
             to={range.to}
             onChange={setRange}
           />
-        </div>
-      </div>
+        </FilterField>
+      </FilterBar>
       {rangeError && (
         <p role="alert" className="text-destructive text-sm">
           {rangeError}
         </p>
       )}
 
-      <Card className="p-0">
+      <Card className="gap-0 overflow-hidden py-0">
         {rangeError ? null : query.isPending ? (
-          <div className="flex items-center justify-center p-12">
-            <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
-          </div>
+          <ListSkeleton label="Loading the documents issued" />
         ) : query.isError ? (
-          <p role="alert" className="text-destructive p-6 text-sm">
-            {userFacingErrorMessage(
+          <ErrorState
+            title="Could not load the documents issued"
+            description={userFacingErrorMessage(
               query.error,
-              'Could not load the documents issued. Please try again.'
+              'Please try again.'
             )}
-          </p>
+            onRetry={() => void query.refetch()}
+          />
         ) : (
           <DocumentsIssuedTable rows={report?.rows ?? []} />
         )}

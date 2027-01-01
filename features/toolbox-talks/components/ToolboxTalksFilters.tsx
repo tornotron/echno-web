@@ -1,11 +1,9 @@
 'use client';
 
-import { X } from 'lucide-react';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
 import { ToolboxTalkStatus } from '@tornotron/echno-core/toolbox-talks/types';
-import { Button } from '@/components/shadcn/button';
+import { FilterBar, FilterField } from '@/components/common/filter-bar';
 import { DateRangePicker } from '@/components/shadcn/date-picker';
-import { Label } from '@/components/shadcn/label';
 import { toolboxTalkStatusLabels } from '../lib/labels';
 
 export const ALL = 'ALL';
@@ -34,7 +32,7 @@ export function hasActiveFilters(filters: ToolboxTalkFilterState): boolean {
 }
 
 const SELECT_CLASS =
-  'border-input bg-background h-9 w-full rounded-lg border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none sm:w-44';
+  'border-input bg-background h-9 w-full rounded-lg border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
 
 interface ToolboxTalksFiltersProps {
   filters: ToolboxTalkFilterState;
@@ -50,11 +48,12 @@ export function ToolboxTalksFilters({
     onChange({ ...filters, ...changes });
 
   return (
-    <div
-      className="flex flex-wrap items-end gap-3"
-      data-testid="toolbox-talks-filters"
+    <FilterBar
+      onClear={
+        hasActiveFilters(filters) ? () => onChange(EMPTY_FILTERS) : undefined
+      }
     >
-      <Field label="Project" htmlFor="filter-project">
+      <FilterField label="Project" htmlFor="filter-project" className="sm:w-64">
         <select
           id="filter-project"
           className={SELECT_CLASS}
@@ -68,8 +67,8 @@ export function ToolboxTalksFilters({
             </option>
           ))}
         </select>
-      </Field>
-      <Field label="Status" htmlFor="filter-status">
+      </FilterField>
+      <FilterField label="Status" htmlFor="filter-status">
         <select
           id="filter-status"
           className={SELECT_CLASS}
@@ -83,45 +82,16 @@ export function ToolboxTalksFilters({
             </option>
           ))}
         </select>
-      </Field>
-      <Field label="Dates" htmlFor="filter-from">
+      </FilterField>
+      <FilterField label="Dates" htmlFor="filter-from" className="sm:w-64">
         <DateRangePicker
           fromId="filter-from"
-          className="sm:w-64"
+          className="w-full"
           from={filters.fromDate}
           to={filters.toDate}
           onChange={({ from, to }) => patch({ fromDate: from, toDate: to })}
         />
-      </Field>
-      {hasActiveFilters(filters) && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => onChange(EMPTY_FILTERS)}
-        >
-          <X className="size-4" />
-          Clear
-        </Button>
-      )}
-    </div>
-  );
-}
-
-function Field({
-  label,
-  htmlFor,
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={htmlFor} className="text-muted-foreground text-xs">
-        {label}
-      </Label>
-      {children}
-    </div>
+      </FilterField>
+    </FilterBar>
   );
 }

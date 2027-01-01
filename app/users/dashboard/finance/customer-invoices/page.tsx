@@ -48,7 +48,19 @@ export default function CustomerInvoicesPage() {
     <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Customer Invoices"
-        description="Receivables raised to a customer. A draft posts nothing until it is issued; issuing debits Accounts Receivable, and cancelling an issued invoice reverses that entry. An invoice with a payment against it is corrected with a credit note instead."
+        description="Receivables raised to customers, from draft to payment."
+        help={
+          <>
+            <p>
+              A draft posts nothing until it is issued. Issuing debits Accounts
+              Receivable, and cancelling an issued invoice reverses that entry.
+            </p>
+            <p>
+              An invoice with a payment against it is corrected with a credit
+              note instead.
+            </p>
+          </>
+        }
       />
       <CustomerInvoicesView
         renderInvoiceDetail={(invoice) =>

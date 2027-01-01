@@ -164,3 +164,27 @@ export function PageSkeleton({
     </div>
   );
 }
+
+/** Rows inside a list's own card, while only the rows are loading. */
+export function ListSkeleton({
+  rows = 5,
+  label = 'Loading',
+  className,
+}: {
+  rows?: number;
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      className={cn('space-y-3 p-5', className)}
+    >
+      <span className="sr-only">{label}</span>
+      {Array.from({ length: rows }, (_, i) => (
+        <Skeleton key={i} className="h-10 w-full" />
+      ))}
+    </div>
+  );
+}

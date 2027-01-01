@@ -3,7 +3,6 @@
 import { useRef, useState } from 'react';
 import { Card } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
-import { Skeleton } from '@/components/shadcn/skeleton';
 import {
   Plus,
   Download,
@@ -36,10 +35,21 @@ import { DeactivateAccountDialog } from './deactivate-account-dialog';
 import { ImportSummaryDialog } from './import-summary-dialog';
 import { useSeedDefaultChart } from '../hooks/use-seed-default-chart';
 import { findParentId } from '@/lib/finance/account-tree';
+import {
+  EmptyState,
+  ErrorState,
+  ListSkeleton,
+  PageHeader,
+} from '@/components/common';
 
 export function ChartOfAccountsView() {
   const { isSystemAdmin } = useAuthorization();
-  const { data: tree = [], isLoading, isError } = useFinanceAccountTree();
+  const {
+    data: tree = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useFinanceAccountTree();
 
   const deactivateAccount = useDeactivateAccount();
   const importChart = useImportChartOfAccounts();
@@ -175,7 +185,7 @@ export function ChartOfAccountsView() {
   const isEmpty = !isLoading && !isError && tree.length === 0;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 sm:space-y-6">
       <input
         ref={fileInputRef}
         type="file"
@@ -184,94 +194,11 @@ export function ChartOfAccountsView() {
         onChange={handleFileSelected}
       />
 
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={openCreate}>
-          <Plus className="mr-2 h-4 w-4" />
-          New account
-        </Button>
-        {isSystemAdmin && (
-          <Button
-            variant="outline"
-            onClick={handleSeedDefaults}
-            disabled={seedDefaults.isPending}
-          >
-            {seedDefaults.isPending ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="mr-2 h-4 w-4" />
-            )}
-            Seed defaults
-          </Button>
-        )}
-        <Button
-          variant="outline"
-          onClick={handleImportClick}
-          disabled={importChart.isPending}
-        >
-          {importChart.isPending ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <Upload className="mr-2 h-4 w-4" />
-          )}
-          Import CSV
-        </Button>
-        <Button
-          variant="outline"
-          onClick={handleExportCoa}
-          disabled={isExportingCoa}
-        >
-          {isExportingCoa ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <Download className="mr-2 h-4 w-4" />
-          )}
-          Export CSV
-        </Button>
-        <Button
-          variant="outline"
-          onClick={handleExportJournal}
-          disabled={isExportingJournal}
-        >
-          {isExportingJournal ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <BookOpen className="mr-2 h-4 w-4" />
-          )}
-          Export journal (CSV)
-        </Button>
-      </div>
-
-      {isLoading && (
-        <Card className="p-5">
-          <div className="space-y-3">
-            <Skeleton className="h-8 w-full" />
-            <Skeleton className="h-8 w-full" />
-            <Skeleton className="h-8 w-full" />
-          </div>
-        </Card>
-      )}
-
-      {isError && (
-        <Card className="p-5">
-          <p className="text-destructive text-sm">
-            Failed to load the chart of accounts. Please try again.
-          </p>
-        </Card>
-      )}
-
-      {isEmpty && (
-        <Card className="flex flex-col items-center justify-center gap-3 p-5 text-center">
-          <FolderTree className="text-muted-foreground h-10 w-10" />
-          <div>
-            <p className="font-medium">No accounts yet</p>
-            <p className="text-muted-foreground text-sm">
-              {isSystemAdmin
-                ? 'Seed the default chart of accounts to get started, or add accounts manually.'
-                : 'Add your first ledger account to get started.'}
-            </p>
-          </div>
-          <div className="flex gap-2">
+      <PageHeader
+        title="Chart of Accounts"
+        description="The ledger accounts used for double-entry bookkeeping."
+        actions={
+          <>
             {isSystemAdmin && (
               <Button
                 variant="outline"
@@ -286,11 +213,98 @@ export function ChartOfAccountsView() {
                 Seed defaults
               </Button>
             )}
+            <Button
+              variant="outline"
+              onClick={handleImportClick}
+              disabled={importChart.isPending}
+            >
+              {importChart.isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Upload className="mr-2 h-4 w-4" />
+              )}
+              Import CSV
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleExportCoa}
+              disabled={isExportingCoa}
+            >
+              {isExportingCoa ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="mr-2 h-4 w-4" />
+              )}
+              Export CSV
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleExportJournal}
+              disabled={isExportingJournal}
+            >
+              {isExportingJournal ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <BookOpen className="mr-2 h-4 w-4" />
+              )}
+              Export journal (CSV)
+            </Button>
             <Button onClick={openCreate}>
               <Plus className="mr-2 h-4 w-4" />
               New account
             </Button>
-          </div>
+          </>
+        }
+      />
+
+      {isLoading && (
+        <Card className="py-0">
+          <ListSkeleton label="Loading accounts" />
+        </Card>
+      )}
+
+      {isError && (
+        <Card className="py-0">
+          <ErrorState
+            title="The chart of accounts could not be loaded"
+            onRetry={() => void refetch()}
+          />
+        </Card>
+      )}
+
+      {isEmpty && (
+        <Card className="py-0">
+          <EmptyState
+            icon={FolderTree}
+            title="No accounts yet"
+            description={
+              isSystemAdmin
+                ? 'Seed the default chart of accounts to get started, or add accounts manually.'
+                : 'Add your first ledger account to get started.'
+            }
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                {isSystemAdmin && (
+                  <Button
+                    variant="outline"
+                    onClick={handleSeedDefaults}
+                    disabled={seedDefaults.isPending}
+                  >
+                    {seedDefaults.isPending ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Sparkles className="mr-2 h-4 w-4" />
+                    )}
+                    Seed defaults
+                  </Button>
+                )}
+                <Button onClick={openCreate}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  New account
+                </Button>
+              </div>
+            }
+          />
         </Card>
       )}
 

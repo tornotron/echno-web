@@ -2,7 +2,6 @@
 
 import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
 import {
   useFinanceCustomers,
   useFinancePayments,
@@ -10,7 +9,6 @@ import {
 import { CustomerPaymentStatus } from '@tornotron/echno-core/finance/types';
 import { Card } from '@/components/shadcn/card';
 import { DateRangePicker } from '@/components/shadcn/date-picker';
-import { Label } from '@/components/shadcn/label';
 import {
   Select,
   SelectContent,
@@ -18,7 +16,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/shadcn/select';
-import { PageHeader, Pagination } from '@/components/common';
+import {
+  ErrorState,
+  FilterBar,
+  FilterField,
+  ListSkeleton,
+  PageHeader,
+  PageSkeleton,
+  Pagination,
+} from '@/components/common';
 import { AccessGate } from '@/components/common/access-gate';
 import { ActiveFilterChip } from '@/components/common/active-filter-chip';
 import { routes } from '@/nav';
@@ -56,7 +62,7 @@ function CustomerPaymentsPageContent() {
 
   const rangeError = dateRangeError(filters.from, filters.to);
   const applied = { ...filters, invoiceId };
-  const { data, isLoading, isError } = useFinancePayments(
+  const { data, isLoading, isError, refetch } = useFinancePayments(
     filtersToParams(applied, page, PAGE_SIZE),
     { enabled: !rangeError }
   );
@@ -70,22 +76,30 @@ function CustomerPaymentsPageContent() {
     <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Customer Payments"
-        description="Payments received from customers and the invoices each one settled. Open a payment to see its allocations or to ask for it to be reversed."
+        description="Payments received from customers and the invoices each one settled."
+        help={
+          <p>
+            Open a payment to see its allocations or to ask for it to be
+            reversed.
+          </p>
+        }
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="space-y-1">
-          <Label htmlFor="customer-payment-status">Status</Label>
+      <FilterBar
+        onClear={isFiltered(filters) ? () => change(NO_FILTERS) : undefined}
+      >
+        <FilterField
+          label="Status"
+          htmlFor="customer-payment-status"
+          className="sm:w-44"
+        >
           <Select
             value={filters.status}
             onValueChange={(value) =>
               change({ status: value as CustomerPaymentStatus | typeof ALL })
             }
           >
-            <SelectTrigger
-              id="customer-payment-status"
-              className="w-full sm:w-44"
-            >
+            <SelectTrigger id="customer-payment-status" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -97,17 +111,17 @@ function CustomerPaymentsPageContent() {
               ))}
             </SelectContent>
           </Select>
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="customer-payment-customer">Customer</Label>
+        </FilterField>
+        <FilterField
+          label="Customer"
+          htmlFor="customer-payment-customer"
+          className="sm:w-56"
+        >
           <Select
             value={filters.customerId}
             onValueChange={(value) => change({ customerId: value })}
           >
-            <SelectTrigger
-              id="customer-payment-customer"
-              className="w-full sm:w-56"
-            >
+            <SelectTrigger id="customer-payment-customer" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -119,18 +133,21 @@ function CustomerPaymentsPageContent() {
               ))}
             </SelectContent>
           </Select>
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="customer-payment-from">Payment date</Label>
+        </FilterField>
+        <FilterField
+          label="Payment date"
+          htmlFor="customer-payment-from"
+          className="sm:w-64"
+        >
           <DateRangePicker
             fromId="customer-payment-from"
-            className="sm:w-64"
+            className="w-full"
             from={filters.from}
             to={filters.to}
             onChange={change}
           />
-        </div>
-      </div>
+        </FilterField>
+      </FilterBar>
 
       {invoiceId && (
         <ActiveFilterChip
@@ -148,15 +165,14 @@ function CustomerPaymentsPageContent() {
         </p>
       )}
 
-      <Card className="p-0">
+      <Card className="gap-0 overflow-hidden py-0">
         {rangeError ? null : isLoading ? (
-          <div className="flex items-center justify-center p-12">
-            <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
-          </div>
+          <ListSkeleton label="Loading customer payments" />
         ) : isError ? (
-          <p role="alert" className="text-destructive p-6 text-sm">
-            Could not load the customer payments. Please try again.
-          </p>
+          <ErrorState
+            title="Could not load the customer payments"
+            onRetry={() => void refetch()}
+          />
         ) : (
           <CustomerPaymentsTable
             payments={data?.content ?? []}
@@ -189,13 +205,7 @@ export default function CustomerPaymentsPage() {
       backHref={routes.finance.href}
       backLabel="Back to Finance"
     >
-      <Suspense
-        fallback={
-          <div className="flex justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-          </div>
-        }
-      >
+      <Suspense fallback={<PageSkeleton />}>
         <CustomerPaymentsPageContent />
       </Suspense>
     </AccessGate>

@@ -74,7 +74,7 @@ describe('ToolboxTalksList', () => {
       totalElements: 0,
     });
     const { getByText } = render(createElement(ToolboxTalksList));
-    expect(getByText('No talks recorded yet.')).toBeInTheDocument();
+    expect(getByText('No talks recorded yet')).toBeInTheDocument();
   });
 
   test('the filters reach the hook as the backend query and reset the page', () => {

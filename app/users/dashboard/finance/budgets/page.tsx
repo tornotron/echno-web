@@ -5,10 +5,15 @@ import { useMemo } from 'react';
 import Link from 'next/link';
 import { useQueries } from '@tanstack/react-query';
 import { routes } from '@/nav';
-import { PageHeader } from '@/components/common';
-import { Card, CardContent } from '@/components/shadcn/card';
+import {
+  EmptyState,
+  ErrorState,
+  ListSkeleton,
+  PageHeader,
+} from '@/components/common';
+import { Button } from '@/components/shadcn/button';
+import { Card } from '@/components/shadcn/card';
 import { Badge } from '@/components/shadcn/badge';
-import { Skeleton } from '@/components/shadcn/skeleton';
 import {
   Table,
   TableBody,
@@ -43,6 +48,7 @@ function BudgetsPageContent() {
     data: projects = [],
     isLoading: projectsLoading,
     isError: projectsError,
+    refetch,
   } = useProjects();
 
   // One cost-control roll-up per project, fetched in parallel. The queries reuse
@@ -140,118 +146,118 @@ function BudgetsPageContent() {
         />
       </StatTileGrid>
 
-      <Card>
-        <CardContent>
-          {isLoading && (
-            <div className="space-y-3">
-              <Skeleton className="h-8 w-full" />
-              <Skeleton className="h-8 w-full" />
-              <Skeleton className="h-8 w-full" />
-              <Skeleton className="h-8 w-full" />
-            </div>
-          )}
+      <Card className="gap-0 overflow-hidden py-0">
+        {isLoading && <ListSkeleton label="Loading budgets" />}
 
-          {!isLoading && projectsError && (
-            <p className="text-destructive text-sm">
-              Failed to load projects. Please try again.
-            </p>
-          )}
+        {!isLoading && projectsError && (
+          <ErrorState
+            title="The projects could not be loaded"
+            onRetry={() => void refetch()}
+          />
+        )}
 
-          {!isLoading && !projectsError && rows.length === 0 && (
-            <p className="text-muted-foreground py-10 text-center text-sm">
-              No project budgets yet. Create a project and allocate a budget in
-              its Budget tab to see it here.
-            </p>
-          )}
+        {!isLoading && !projectsError && rows.length === 0 && (
+          <EmptyState
+            icon={PieChart}
+            title="No project budgets yet"
+            description="Create a project and allocate a budget in its Budget tab to see it here."
+            action={
+              <Button asChild size="sm">
+                <Link href={routes.projects.allProjects.href}>
+                  Go to projects
+                </Link>
+              </Button>
+            }
+          />
+        )}
 
-          {!isLoading && !projectsError && rows.length > 0 && (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="min-w-[200px]">Project</TableHead>
-                    <TableHead className="min-w-[120px] text-right">
-                      Allocated
-                    </TableHead>
-                    <TableHead className="min-w-[120px] text-right">
-                      Committed
-                    </TableHead>
-                    <TableHead className="min-w-[120px] text-right">
-                      Spent
-                    </TableHead>
-                    <TableHead className="min-w-[120px] text-right">
-                      Remaining
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((row) => (
-                    <TableRow key={row.projectId}>
-                      <TableCell className="font-medium">
-                        <div className="flex items-center gap-2">
-                          <Link
-                            href={
-                              routes.projects.allProjects.detail(row.projectId)
-                                .href
-                            }
-                            className="hover:text-primary hover:underline"
-                          >
-                            {row.projectName}
-                          </Link>
-                          {row.overBudget && (
-                            <Badge variant="destructive" className="text-xs">
-                              Over budget
-                            </Badge>
-                          )}
-                          {row.isError && (
-                            <span className="text-muted-foreground text-xs">
-                              unavailable
-                            </span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {formatBudgetAmount(row.allocated)}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {formatBudgetAmount(row.committed)}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {formatBudgetAmount(row.spent)}
-                      </TableCell>
-                      <TableCell
-                        className={
-                          row.overBudget
-                            ? 'text-right font-semibold text-red-600 tabular-nums dark:text-red-400'
-                            : 'text-right text-emerald-600 tabular-nums dark:text-emerald-400'
-                        }
-                      >
-                        {formatBudgetAmount(row.remaining)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-                <TableFooter>
-                  <TableRow className="font-semibold">
-                    <TableCell>Total</TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatBudgetAmount(orgTotals.allocated)}
+        {!isLoading && !projectsError && rows.length > 0 && (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="min-w-[200px]">Project</TableHead>
+                  <TableHead className="min-w-[120px] text-right">
+                    Allocated
+                  </TableHead>
+                  <TableHead className="min-w-[120px] text-right">
+                    Committed
+                  </TableHead>
+                  <TableHead className="min-w-[120px] text-right">
+                    Spent
+                  </TableHead>
+                  <TableHead className="min-w-[120px] text-right">
+                    Remaining
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((row) => (
+                  <TableRow key={row.projectId}>
+                    <TableCell className="font-medium">
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={
+                            routes.projects.allProjects.detail(row.projectId)
+                              .href
+                          }
+                          className="hover:text-primary hover:underline"
+                        >
+                          {row.projectName}
+                        </Link>
+                        {row.overBudget && (
+                          <Badge variant="destructive" className="text-xs">
+                            Over budget
+                          </Badge>
+                        )}
+                        {row.isError && (
+                          <span className="text-muted-foreground text-xs">
+                            unavailable
+                          </span>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      {formatBudgetAmount(orgTotals.committed)}
+                      {formatBudgetAmount(row.allocated)}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      {formatBudgetAmount(orgTotals.spent)}
+                      {formatBudgetAmount(row.committed)}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      {formatBudgetAmount(orgTotals.remaining)}
+                      {formatBudgetAmount(row.spent)}
+                    </TableCell>
+                    <TableCell
+                      className={
+                        row.overBudget
+                          ? 'text-right font-semibold text-red-600 tabular-nums dark:text-red-400'
+                          : 'text-right text-emerald-600 tabular-nums dark:text-emerald-400'
+                      }
+                    >
+                      {formatBudgetAmount(row.remaining)}
                     </TableCell>
                   </TableRow>
-                </TableFooter>
-              </Table>
-            </div>
-          )}
-        </CardContent>
+                ))}
+              </TableBody>
+              <TableFooter>
+                <TableRow className="font-semibold">
+                  <TableCell>Total</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatBudgetAmount(orgTotals.allocated)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatBudgetAmount(orgTotals.committed)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatBudgetAmount(orgTotals.spent)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatBudgetAmount(orgTotals.remaining)}
+                  </TableCell>
+                </TableRow>
+              </TableFooter>
+            </Table>
+          </div>
+        )}
       </Card>
     </div>
   );

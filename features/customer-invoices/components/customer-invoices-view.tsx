@@ -25,19 +25,12 @@ import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Card } from '@/components/shadcn/card';
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from '@/components/shadcn/empty';
-import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/shadcn/select';
-import { Skeleton } from '@/components/shadcn/skeleton';
 import {
   Table,
   TableBody,
@@ -59,6 +52,13 @@ import {
   CancelInvoiceDialog,
   IssueInvoiceDialog,
 } from './customer-invoice-dialogs';
+import {
+  EmptyState,
+  ErrorState,
+  FilterBar,
+  FilterField,
+  ListSkeleton,
+} from '@/components/common';
 
 const amountFormat = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -170,7 +170,7 @@ export function CustomerInvoicesView({
     pageSize: INVOICE_PAGE_SIZE,
     ...filterToParams(filter),
   };
-  const { data, isLoading, isError } = useCustomerInvoices(params);
+  const { data, isLoading, isError, refetch } = useCustomerInvoices(params);
   const issueInvoice = useIssueInvoice();
   const cancelInvoice = useCancelInvoice();
 
@@ -256,7 +256,7 @@ export function CustomerInvoicesView({
         setPageNo(0);
       }}
     >
-      <SelectTrigger className="w-[200px]" aria-label="Filter invoices">
+      <SelectTrigger className="w-full" aria-label="Filter invoices">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -269,55 +269,49 @@ export function CustomerInvoicesView({
     </Select>
   );
 
-  if (isLoading) {
-    return (
-      <Card className="p-5">
-        <div className="space-y-3">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Skeleton key={i} className="h-10 w-full" />
-          ))}
-        </div>
-      </Card>
-    );
-  }
-
-  if (isError) {
-    return (
-      <Card className="p-5">
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>Invoices could not be loaded</EmptyTitle>
-            <EmptyDescription>
-              The receivables ledger did not respond. Refresh the page to try
-              again.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      </Card>
-    );
-  }
-
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3">{filterControl}</div>
+    <div className="space-y-4 sm:space-y-6">
+      <FilterBar
+        onClear={
+          filter === ALL
+            ? undefined
+            : () => {
+                setFilter(ALL);
+                setPageNo(0);
+              }
+        }
+      >
+        <FilterField label="Status" className="sm:w-56">
+          {filterControl}
+        </FilterField>
+      </FilterBar>
 
-      {rows.length === 0 ? (
-        <Card className="p-5">
-          <Empty>
-            <EmptyHeader>
-              <FileSpreadsheet className="h-8 w-8 text-zinc-400" />
-              <EmptyTitle>
-                {filter === ALL
-                  ? 'No customer invoices yet'
-                  : 'No invoices match this filter'}
-              </EmptyTitle>
-              <EmptyDescription>
-                {filter === ALL
-                  ? 'Invoices raised to a customer appear here, along with the ones a construction invoice raises on approval.'
-                  : 'Change the filter to see the invoices that are there.'}
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+      {isLoading ? (
+        <Card className="py-0">
+          <ListSkeleton label="Loading invoices" />
+        </Card>
+      ) : isError ? (
+        <Card className="py-0">
+          <ErrorState
+            title="Invoices could not be loaded"
+            onRetry={() => void refetch()}
+          />
+        </Card>
+      ) : rows.length === 0 ? (
+        <Card className="py-0">
+          <EmptyState
+            icon={FileSpreadsheet}
+            title={
+              filter === ALL
+                ? 'No customer invoices yet'
+                : 'No invoices match this filter'
+            }
+            description={
+              filter === ALL
+                ? 'Invoices raised to a customer appear here, along with the ones a construction invoice raises on approval.'
+                : 'Change the filter to see the invoices that are there.'
+            }
+          />
         </Card>
       ) : (
         <Card className="overflow-x-auto p-0">
