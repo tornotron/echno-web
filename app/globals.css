@@ -990,6 +990,21 @@
   color: var(--destructive);
 }
 
+/**
+ * Status in a list reads at a glance without shouting: a solid badge becomes a
+ * tint of the same colour inside a table.
+ */
+[data-slot='table-cell']
+  [data-slot='badge'][data-variant='default'].bg-primary {
+  background-color: color-mix(in oklab, var(--primary) 14%, var(--card));
+  color: color-mix(in oklab, var(--primary) 82%, var(--foreground));
+}
+[data-slot='table-cell']
+  [data-slot='badge'][data-variant='destructive'].bg-destructive {
+  background-color: color-mix(in oklab, var(--destructive) 13%, var(--card));
+  color: color-mix(in oklab, var(--destructive) 88%, var(--foreground));
+}
+
 /** One level of elevation at a time: a card inside a card lies flat. */
 [data-slot='card'] [data-slot='card'] {
   box-shadow: none;
