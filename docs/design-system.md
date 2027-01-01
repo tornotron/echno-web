@@ -124,3 +124,32 @@ failed request says so and never shows a zero.
 - Colours that come from data, such as an issue type: `hueBadge`.
 - Stored codes without a label map: `enumLabel`. Never show `BANK_TRANSFER`.
 - An icon-only button always has an `aria-label` that says what it does.
+
+## Dropdowns
+
+Use `Select` from `components/shadcn/select.tsx` for single-choice fields
+and local filters. The trigger uses the same field styling as `Input`. Use
+`size="sm"` for compact toolbars. Keep an explicit field label or give the
+trigger an accessible name. Set `SelectValue`'s placeholder for empty or
+unavailable values.
+
+Lists of eight or more options get a search field. Use the `searchable`
+prop to override that threshold. Use `SelectGroup` and `SelectLabel` to
+group related choices.
+
+## Table selection
+
+Pass IDs in displayed order to `useRowSelection`. Pass a view key derived
+from search, filters, sorting and paging, and pass a null ID for any row that
+cannot be selected. The shared checkbox props support Shift-click,
+Option-click, Shift-Space and Shift-arrow selection. Use `TableSelectionBar`
+for the count, clear action and bulk actions.
+
+## Charts
+
+Use `ChartCard` when a chart has its own title and `ChartContainer` to
+embed a chart inside existing content. Reserve chart height with a chart
+size or a height class. Use `ChartEmpty` when a chart needs a specific
+empty message. Set loading and error messages independently of the plotted
+data. Use the chart palette, and pair each series colour with a readable
+label, symbol or line pattern.
