@@ -76,23 +76,16 @@ their device. A new palette has to be added to the list in `appearance.js`.
 
 ## Deploy it
 
-1. Build Keycloak with the theme inside, and tag it with the Keycloak version
-   and the commit:
-
-   ```sh
-   docker build -t <registry>/echno-keycloak:<keycloak version>-<commit> keycloak-theme
-   ```
-
-   Mounting `keycloak-theme/echno` at `/opt/keycloak/themes/echno` in the stock
-   image also works.
-
-2. Run that image in place of the stock one. Nothing looks different yet.
-3. In the realm, set the login, account and email themes to `echno` (**Realm
+1. Mount `keycloak-theme/echno` read-only at `/opt/keycloak/themes/echno` in the
+   stock Keycloak image, and restart Keycloak. It caches themes until it
+   restarts. Our deployment repo keeps a copy of the folder for this, so copy it
+   across again after a change here.
+2. In the realm, set the login, account and email themes to `echno` (**Realm
    settings**, then **Themes**), or `loginTheme`, `accountTheme` and `emailTheme`
-   in the realm's JSON.
+   in the realm's JSON. The backend can set these at startup.
 
-Keep that order: a realm that names a theme the server does not have falls back
-to the stock look. To undo, set the three themes back to empty.
+The order does not matter: a realm that names a theme the server does not have
+gets the stock look. To undo, set the three themes back to empty.
 
 Sign-up, terms and conditions, and two-step sign in stay as the realm has them.
 The terms page shows Keycloak's placeholder until `termsText` is set in
@@ -100,8 +93,7 @@ The terms page shows Keycloak's placeholder until `termsText` is set in
 
 ## Upgrade Keycloak
 
-1. Change the version in `keycloak-theme/Dockerfile` and
-   `keycloak-theme/docker-compose.yml`.
+1. Change the version in `keycloak-theme/docker-compose.yml`.
 2. Compare `theme.properties` in the new `keycloak.v2` login theme with ours, and
    add any new class names.
 3. Compare the new `base/email/html/template.ftl` with ours.
