@@ -1,25 +1,17 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { routes } from '@/nav';
-import { Card } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { PageHeader } from '@/components/common';
-import {
-  Package,
-  Plus,
-  Tag,
-  Ruler,
-  WarehouseIcon,
-  Loader2,
-} from 'lucide-react';
+import { Package, Plus, Tag, Ruler, WarehouseIcon } from 'lucide-react';
 import { useMaterials } from '@tornotron/echno-core/materials/hooks';
 import { MATERIAL_UNITS } from '@/features/materials/components/material-unit-selector';
 import { MaterialList } from '@/features/materials/components';
 import { useMaterialsSummary } from '@/features/materials/hooks/use-materials-summary';
 import {
-  formatStockValue,
   stockValueCaption,
   unavailableCaption,
 } from '@/features/materials/lib/stock-summary-captions';
@@ -29,6 +21,8 @@ import {
   MATERIALS_CREATE_ACCESS,
 } from '@/nav/access/roles';
 import { Can } from '@/components/common/can';
+import { formatRupeesShort } from '@/lib/utils/currency';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 const UNIT_FILTER_OPTIONS = [
   { value: 'all', label: 'All Units' },
@@ -94,11 +88,7 @@ function AllMaterialsPageContent() {
   const withSku = materials.filter((m) => m.sku).length;
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   return (
@@ -118,84 +108,55 @@ function AllMaterialsPageContent() {
         }
       />
 
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Materials
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {materialCount ?? '—'}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                <Package className="size-4 text-zinc-600 dark:text-zinc-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              {materialCount === undefined
-                ? unavailableCaption(isSummaryLoading)
-                : 'across all categories'}
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Stock Value
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-                {totalStockValue === undefined
-                  ? '—'
-                  : formatStockValue(totalStockValue)}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <WarehouseIcon className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              {stockValueCaption({
-                totalStockValue,
-                unvaluedHoldingCount,
-                isLoading: isSummaryLoading,
-              })}
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Unique Units
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-green-600 dark:text-green-400">
-                {distinctUnits ?? '—'}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <Ruler className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              {distinctUnits === undefined
-                ? unavailableCaption(isSummaryLoading)
-                : 'unit types in use'}
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">With SKU</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-orange-600 dark:text-orange-400">
-                {withSku}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-950/30">
-                <Tag className="size-4 text-orange-600 dark:text-orange-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              {holdsWholeCatalogue
-                ? 'have SKU assigned'
-                : `of the ${materials.length} loaded`}
-            </p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Total Materials"
+          value={materialCount ?? '—'}
+          icon={Package}
+          hint={
+            materialCount === undefined
+              ? unavailableCaption(isSummaryLoading)
+              : 'across all categories'
+          }
+        />
+        <StatTile
+          label="Stock Value"
+          value={
+            totalStockValue === undefined
+              ? '—'
+              : formatRupeesShort(totalStockValue)
+          }
+          icon={WarehouseIcon}
+          tone="blue"
+          hint={stockValueCaption({
+            totalStockValue,
+            unvaluedHoldingCount,
+            isLoading: isSummaryLoading,
+          })}
+        />
+        <StatTile
+          label="Unique Units"
+          value={distinctUnits ?? '—'}
+          icon={Ruler}
+          tone="green"
+          hint={
+            distinctUnits === undefined
+              ? unavailableCaption(isSummaryLoading)
+              : 'unit types in use'
+          }
+        />
+        <StatTile
+          label="With SKU"
+          value={withSku}
+          icon={Tag}
+          tone="amber"
+          hint={
+            holdsWholeCatalogue
+              ? 'have SKU assigned'
+              : `of the ${materials.length} loaded`
+          }
+        />
+      </StatTileGrid>
 
       <MaterialList
         paginated={paginated}

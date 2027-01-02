@@ -105,8 +105,8 @@ export function RegularizationRegisterCard({
         : null;
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center gap-2 border-b px-4 py-2">
+    <Card className="gap-0 overflow-hidden py-0">
+      <CardHeader className="flex flex-row flex-wrap items-center gap-2 border-b py-3">
         {outcomes.map((o) => (
           <Button
             key={o.label}
@@ -125,14 +125,14 @@ export function RegularizationRegisterCard({
       </CardHeader>
 
       {isLoading ? (
-        <CardContent className="flex items-center justify-center py-16">
+        <CardContent className="flex items-center justify-center py-8">
           <Loader2 className="mr-2 h-5 w-5 animate-spin text-zinc-400" />
           <p className="text-zinc-600 dark:text-zinc-400">
             Loading decided requests…
           </p>
         </CardContent>
       ) : isError ? (
-        <CardContent>
+        <CardContent className="py-5">
           <Empty variant="inline">
             <EmptyHeader>
               <EmptyTitle>Could not load decided requests</EmptyTitle>
@@ -141,7 +141,7 @@ export function RegularizationRegisterCard({
           </Empty>
         </CardContent>
       ) : rows.length === 0 ? (
-        <CardContent>
+        <CardContent className="py-5">
           <Empty variant="inline">
             <EmptyMedia variant="icon">
               <CheckCircle className="size-6 text-zinc-400" />

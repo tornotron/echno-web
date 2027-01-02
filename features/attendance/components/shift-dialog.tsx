@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from '@/components/shadcn/dialog';
 import { Input } from '@/components/shadcn/input';
+import { TimePicker } from '@/components/shadcn/time-picker';
 import { Label } from '@/components/shadcn/label';
 import { Separator } from '@/components/shadcn/separator';
 import type { ShiftTiming } from '@tornotron/echno-core/shift-timing/types';
@@ -58,23 +59,21 @@ export function ShiftDialog({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="start-time">Start Time</Label>
-              <Input
+              <TimePicker
                 id="start-time"
-                type="time"
                 value={shiftForm.startTime}
-                onChange={(e) =>
-                  setShiftForm((f) => ({ ...f, startTime: e.target.value }))
+                onChange={(next) =>
+                  setShiftForm((f) => ({ ...f, startTime: next }))
                 }
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="end-time">End Time</Label>
-              <Input
+              <TimePicker
                 id="end-time"
-                type="time"
                 value={shiftForm.endTime}
-                onChange={(e) =>
-                  setShiftForm((f) => ({ ...f, endTime: e.target.value }))
+                onChange={(next) =>
+                  setShiftForm((f) => ({ ...f, endTime: next }))
                 }
               />
             </div>
@@ -83,28 +82,26 @@ export function ShiftDialog({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="lunch-start">Lunch Break Start</Label>
-              <Input
+              <TimePicker
                 id="lunch-start"
-                type="time"
                 value={shiftForm.lunchBreakStart}
-                onChange={(e) =>
+                onChange={(next) =>
                   setShiftForm((f) => ({
                     ...f,
-                    lunchBreakStart: e.target.value,
+                    lunchBreakStart: next,
                   }))
                 }
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="lunch-end">Lunch Break End</Label>
-              <Input
+              <TimePicker
                 id="lunch-end"
-                type="time"
                 value={shiftForm.lunchBreakEnd}
-                onChange={(e) =>
+                onChange={(next) =>
                   setShiftForm((f) => ({
                     ...f,
-                    lunchBreakEnd: e.target.value,
+                    lunchBreakEnd: next,
                   }))
                 }
               />

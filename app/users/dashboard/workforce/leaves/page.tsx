@@ -33,18 +33,18 @@ function LeaveOverviewPageContent() {
       organizationId={employee?.organizationId}
     >
       <div className="space-y-4 sm:space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <PageHeader
-            title="Leave Overview"
-            description="Organisation-wide leave analytics and upcoming schedules"
-          />
-          <Button
-            onClick={() => router.push(routes.workforce.leaves.manage.href)}
-          >
-            <LayoutDashboard className="mr-2 h-4 w-4" />
-            Leave Dashboard
-          </Button>
-        </div>
+        <PageHeader
+          title="Leave Overview"
+          description="Organisation-wide leave analytics and upcoming schedules"
+          actions={
+            <Button
+              onClick={() => router.push(routes.workforce.leaves.manage.href)}
+            >
+              <LayoutDashboard className="mr-2 h-4 w-4" />
+              Leave Dashboard
+            </Button>
+          }
+        />
         <LeaveOverview requests={orgRequests ?? []} policies={policies ?? []} />
         <LeaveCharts requests={orgRequests ?? []} />
       </div>

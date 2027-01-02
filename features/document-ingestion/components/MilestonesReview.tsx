@@ -96,7 +96,7 @@ function ScheduleChecks({ rows }: { rows: Candidate[] }) {
   if (standing.length === 0) return null;
   return (
     <ul
-      className="flex flex-col gap-1 rounded-md border p-3 text-sm"
+      className="flex flex-col gap-1 rounded-lg border p-3 text-sm"
       data-testid="schedule-checks"
     >
       {counted > 0 && (

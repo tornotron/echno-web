@@ -1,20 +1,23 @@
 'use client';
 
+import { useRowSelection } from '@/hooks/use-row-selection';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useState, useEffect, useMemo } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Pagination, PageHeader } from '@/components/common';
+import {
+  EmptyState,
+  ErrorState,
+  ListSkeleton,
+  PageHeader,
+  Pagination,
+} from '@/components/common';
 import { Button } from '@/components/shadcn/button';
 import { Card, CardContent } from '@/components/shadcn/card';
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/shadcn/empty';
 import { Badge } from '@/components/shadcn/badge';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
+import { TimePicker } from '@/components/shadcn/time-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import {
@@ -39,6 +42,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  ListFooter,
 } from '@/components/shadcn/table';
 import {
   Tooltip,
@@ -112,6 +116,12 @@ import {
 import { EmployeeDashboard } from '@/features/attendance/components/dashboard/employee-dashboard';
 import { AttendanceDashboardSwitcher } from '@/features/attendance/components/dashboard/attendance-dashboard-switcher';
 import { AttendanceFilterBar } from '@/features/attendance/components/attendance-filter-bar';
+import {
+  parseProjectId,
+  pickDefaultProject,
+  readLastProject,
+  rememberLastProject,
+} from '@/lib/utils/default-project';
 
 const ATTENDANCE_DASHBOARD_PREFERENCE_KEY = 'attendance-dashboard-preference';
 
@@ -172,7 +182,7 @@ function AttendancePage() {
   const [statusFilter, setStatusFilter] = useState<string>(
     initialFilters.statusFilter
   );
-  const [projectFilter, setProjectFilter] = useState<string>(
+  const [chosenProject, setChosenProject] = useState<string>(
     initialFilters.projectFilter
   );
   const [geofenceHoldFilter, setGeofenceHoldFilter] =
@@ -182,6 +192,22 @@ function AttendancePage() {
   );
   const [currentPage, setCurrentPage] = useState(initialFilters.page);
   const [itemsPerPage, setItemsPerPage] = useState(initialFilters.pageSize);
+
+  // The list reads one project at a time, so it opens on a project instead of
+  // asking for one first.
+  const {
+    data: projects = [],
+    isLoading: projectsLoading,
+    isError: projectsFailed,
+    refetch: refetchProjects,
+  } = useProjects();
+  const projectFilter = useMemo(() => {
+    const id = pickDefaultProject(projects, {
+      fromUrl: parseProjectId(chosenProject),
+      lastUsed: readLastProject(),
+    });
+    return id === undefined ? chosenProject : String(id);
+  }, [projects, chosenProject]);
 
   useEffect(() => {
     const next = attendanceFiltersToSearchParams({
@@ -211,8 +237,6 @@ function AttendancePage() {
     // set; re-running here writes them back so the URL keeps matching.
     searchParams,
   ]);
-
-  const [selectedAttendance, setSelectedAttendance] = useState<number[]>([]);
 
   // Movement tracking dialog state
   const [movementDialogOpen, setMovementDialogOpen] = useState(false);
@@ -245,7 +269,6 @@ function AttendancePage() {
   });
 
   // ── Server data ──────────────────────────────────────────────────────────
-  const { data: projects = [] } = useProjects();
   const { data: employees = [] } = useEmployeeLookup();
   const { data: viewer } = useCurrentUserEmployee();
   const approveMutation = useApproveAttendance();
@@ -263,8 +286,12 @@ function AttendancePage() {
     pageSize: itemsPerPage,
   });
 
-  const { data: pagedResult, isLoading: attendanceLoading } =
-    useAttendanceByProject(apiParams);
+  const {
+    data: pagedResult,
+    isLoading: attendanceLoading,
+    isError: attendanceFailed,
+    refetch: refetchAttendance,
+  } = useAttendanceByProject(apiParams);
 
   // Held stable across renders so the approval gate below is not recomputed on
   // every one: `?? []` is a fresh array each time and would defeat the memo.
@@ -334,23 +361,21 @@ function AttendancePage() {
     [paginatedAttendance, viewer?.id, canApprove]
   );
 
-  // Selection handlers
-  const handleSelectAll = () => {
-    const selectable = [...decidableIds];
-    if (selectedAttendance.length === selectable.length) {
-      setSelectedAttendance([]);
-    } else {
-      setSelectedAttendance(selectable);
-    }
-  };
-
-  const handleSelectOne = (id: number) => {
-    if (selectedAttendance.includes(id)) {
-      setSelectedAttendance(selectedAttendance.filter((attId) => attId !== id));
-    } else if (decidableIds.has(id)) {
-      setSelectedAttendance([...selectedAttendance, id]);
-    }
-  };
+  const selection = useRowSelection(
+    [...decidableIds],
+    JSON.stringify([
+      currentView,
+      selectedDate,
+      searchQuery,
+      statusFilter,
+      projectFilter,
+      geofenceHoldFilter,
+      decisionFilter,
+      currentPage,
+      itemsPerPage,
+    ])
+  );
+  const selectedAttendance = selection.selected;
 
   // Approval/Rejection handlers.
   //
@@ -387,7 +412,7 @@ function AttendancePage() {
     // Drop only successful ids from selection; failed ones stay selected so
     // the user can retry without re-picking them.
     const failedSet = new Set(failedIds);
-    setSelectedAttendance((prev) => prev.filter((id) => failedSet.has(id)));
+    selection.replace((prev) => prev.filter((id) => failedSet.has(id)));
   };
 
   const handleApprove = (ids: number[]) => {
@@ -430,11 +455,18 @@ function AttendancePage() {
     );
   };
 
-  const isAllSelected =
-    decidableIds.size > 0 && selectedAttendance.length === decidableIds.size;
-  const isSomeSelected =
-    selectedAttendance.length > 0 &&
-    selectedAttendance.length < decidableIds.size;
+  const hasFilters =
+    searchQuery !== '' ||
+    statusFilter !== 'all' ||
+    geofenceHoldFilter !== 'all' ||
+    decisionFilter !== 'all';
+  const clearFilters = () => {
+    setSearchQuery('');
+    setStatusFilter('all');
+    setGeofenceHoldFilter('all');
+    setDecisionFilter('all');
+    setCurrentPage(1);
+  };
 
   // Employee view — return early so we don't call attendance-management hooks unnecessarily
   if (activeView === AttendanceRole.EMPLOYEE) {
@@ -498,86 +530,87 @@ function AttendancePage() {
       />
 
       {/* Statistics */}
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Employees
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {stats.total}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <Users className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              with records today
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Present Today
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-                {stats.present}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <UserCheck className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              {attendanceRate.toFixed(1)}% attendance rate
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Late / Absent
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
-                {stats.late + stats.absent}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                <AlertCircle className="size-4 text-yellow-600 dark:text-yellow-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              {stats.late} late, {stats.absent} absent
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Avg Work Hours
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-purple-600 dark:text-purple-400">
-                {stats.avgWorkHours.toFixed(1)}h
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950/30">
-                <Clock className="size-4 text-purple-600 dark:text-purple-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              {stats.pending} pending approval
-            </p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Total Employees"
+          value={stats.total}
+          icon={Users}
+          tone="blue"
+          hint="with a record on this day"
+        />
+        <StatTile
+          label="Present"
+          value={stats.present}
+          icon={UserCheck}
+          tone="green"
+          hint={`${attendanceRate.toFixed(1)}% attendance rate`}
+        />
+        <StatTile
+          label="Late / Absent"
+          value={stats.late + stats.absent}
+          icon={AlertCircle}
+          tone="amber"
+          hint={`${stats.late} late, ${stats.absent} absent`}
+        />
+        <StatTile
+          label="Avg Work Hours"
+          value={`${stats.avgWorkHours.toFixed(1)}h`}
+          icon={Clock}
+          tone="violet"
+          hint={`${stats.pending} pending approval`}
+        />
+      </StatTileGrid>
+
+      <AttendanceFilterBar
+        searchQuery={searchQuery}
+        onSearchQueryChange={(value) => {
+          setSearchQuery(value);
+          setCurrentPage(1);
+        }}
+        statusFilter={statusFilter}
+        onStatusFilterChange={(value) => {
+          setStatusFilter(value);
+          setCurrentPage(1);
+        }}
+        geofenceHoldFilter={geofenceHoldFilter}
+        onGeofenceHoldFilterChange={(value) => {
+          setGeofenceHoldFilter(value);
+          setCurrentPage(1);
+        }}
+        decisionFilter={decisionFilter}
+        onDecisionFilterChange={(value) => {
+          setDecisionFilter(value);
+          setCurrentPage(1);
+        }}
+        projectFilter={projectFilter}
+        onProjectFilterChange={(value) => {
+          setChosenProject(value);
+          const id = parseProjectId(value);
+          if (id !== undefined) rememberLastProject(id);
+          setCurrentPage(1);
+        }}
+        projects={projects}
+        selectedDate={selectedDate}
+        onSelectedDateChange={setSelectedDate}
+        itemsPerPage={itemsPerPage}
+        onItemsPerPageChange={(value) => {
+          setItemsPerPage(value);
+          setCurrentPage(1);
+        }}
+        onClear={hasFilters ? clearFilters : undefined}
+      />
 
       {/* Bulk Action Bar — visible only when rows are selected */}
       {selectedAttendance.length > 0 && (
-        <div className="mb-4 flex flex-col gap-3 rounded-lg border border-blue-200 bg-blue-50 p-3 sm:flex-row sm:items-center sm:justify-between dark:border-blue-900/40 dark:bg-blue-900/20">
-          <p className="text-sm font-medium text-blue-900 dark:text-blue-100">
+        <Card className="flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm font-medium">
             {selectedAttendance.length} record(s) selected
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
               variant="outline"
-              onClick={() => setSelectedAttendance([])}
+              onClick={selection.clear}
               disabled={approveMutation.isPending}
             >
               Clear
@@ -602,82 +635,125 @@ function AttendancePage() {
               Approve Selected
             </Button>
           </div>
-        </div>
+        </Card>
+      )}
+
+      {paginatedAttendance.length === 0 && (
+        <Card className="py-0">
+          {projectsLoading || attendanceLoading ? (
+            <ListSkeleton label="Loading attendance" />
+          ) : projectsFailed || attendanceFailed ? (
+            <ErrorState
+              title="Attendance could not be loaded"
+              onRetry={() => {
+                void (projectsFailed ? refetchProjects() : refetchAttendance());
+              }}
+            />
+          ) : projects.length === 0 ? (
+            <EmptyState
+              icon={Building}
+              title="No projects yet"
+              description="Attendance is kept for each project. It appears here once you are on a project."
+            />
+          ) : hasFilters ? (
+            <EmptyState
+              icon={UserCheck}
+              title="No attendance matches these filters"
+              description="Clear the filters to see everyone recorded on this day."
+              action={
+                <Button variant="outline" size="sm" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              icon={UserCheck}
+              title="No attendance on this day"
+              description="Records appear here as people mark their attendance on this project. Choose another day above to see earlier records."
+              action={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    router.push('/users/dashboard/attendance/mark')
+                  }
+                >
+                  Mark attendance
+                </Button>
+              }
+            />
+          )}
+        </Card>
       )}
 
       {/* Mobile Card View */}
       <div className="space-y-3 lg:hidden">
-        {projectFilter !== 'all' &&
-          paginatedAttendance.length > 0 &&
-          paginatedAttendance.map((attendance) => (
-            <Card
-              key={attendance.id}
-              className="cursor-pointer transition-shadow hover:shadow-md"
-              onClick={() =>
-                router.push(`/users/dashboard/attendance/${attendance.id}`)
-              }
-            >
-              <CardContent className="p-4">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-blue-600">
-                      <User className="h-5 w-5 text-white" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                        {attendance.employeeName}
-                      </p>
-                      <p className="text-sm text-zinc-500 dark:text-zinc-500">
-                        {attendance.employeeId}
-                      </p>
-                    </div>
+        {paginatedAttendance.map((attendance) => (
+          <Card
+            key={attendance.id}
+            className="cursor-pointer transition-shadow hover:shadow-md"
+            onClick={() =>
+              router.push(`/users/dashboard/attendance/${attendance.id}`)
+            }
+          >
+            <CardContent>
+              <div className="flex items-start justify-between">
+                <div className="flex items-center space-x-3">
+                  <div className="bg-accent text-accent-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
+                    <User className="h-5 w-5" />
                   </div>
-                  <Badge
-                    variant="outline"
-                    className={getAttendanceStatusColor(attendance.status)}
-                  >
-                    {getAttendanceStatusLabel(attendance.status)}
-                  </Badge>
-                </div>
-                <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
                   <div>
-                    <p className="text-zinc-500 dark:text-zinc-500">Date</p>
                     <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                      {format(attendance.date, 'dd MMM yyyy')}
+                      {attendance.employeeName}
                     </p>
-                  </div>
-                  <div>
-                    <p className="text-zinc-500 dark:text-zinc-500">
-                      Work Hours
-                    </p>
-                    <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                      {attendance.workDuration.hours}h{' '}
-                      {attendance.workDuration.minutes}m
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-zinc-500 dark:text-zinc-500">Check In</p>
-                    <p className="font-medium text-zinc-700 dark:text-zinc-300">
-                      {attendance.morningClockIn
-                        ? format(attendance.morningClockIn.timestamp, 'HH:mm')
-                        : '\u2014'}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-zinc-500 dark:text-zinc-500">
-                      Check Out
-                    </p>
-                    <p className="font-medium text-zinc-700 dark:text-zinc-300">
-                      {attendance.eveningClockOut
-                        ? format(attendance.eveningClockOut.timestamp, 'HH:mm')
-                        : '\u2014'}
+                    <p className="text-sm text-zinc-500 dark:text-zinc-500">
+                      {attendance.employeeId}
                     </p>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        {projectFilter !== 'all' && paginatedAttendance.length > 0 && (
+                <Badge
+                  variant="outline"
+                  className={getAttendanceStatusColor(attendance.status)}
+                >
+                  {getAttendanceStatusLabel(attendance.status)}
+                </Badge>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
+                <div>
+                  <p className="text-zinc-500 dark:text-zinc-500">Date</p>
+                  <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                    {format(attendance.date, 'dd MMM yyyy')}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-zinc-500 dark:text-zinc-500">Work Hours</p>
+                  <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                    {attendance.workDuration.hours}h{' '}
+                    {attendance.workDuration.minutes}m
+                  </p>
+                </div>
+                <div>
+                  <p className="text-zinc-500 dark:text-zinc-500">Check In</p>
+                  <p className="font-medium text-zinc-700 dark:text-zinc-300">
+                    {attendance.morningClockIn
+                      ? format(attendance.morningClockIn.timestamp, 'HH:mm')
+                      : '\u2014'}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-zinc-500 dark:text-zinc-500">Check Out</p>
+                  <p className="font-medium text-zinc-700 dark:text-zinc-300">
+                    {attendance.eveningClockOut
+                      ? format(attendance.eveningClockOut.timestamp, 'HH:mm')
+                      : '\u2014'}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+        {paginatedAttendance.length > 0 && (
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
@@ -687,112 +763,30 @@ function AttendancePage() {
       </div>
 
       {/* Desktop table */}
-      <Card className="hidden lg:block">
-        <AttendanceFilterBar
-          searchQuery={searchQuery}
-          onSearchQueryChange={(value) => {
-            setSearchQuery(value);
-            setCurrentPage(1);
-          }}
-          statusFilter={statusFilter}
-          onStatusFilterChange={(value) => {
-            setStatusFilter(value);
-            setCurrentPage(1);
-          }}
-          geofenceHoldFilter={geofenceHoldFilter}
-          onGeofenceHoldFilterChange={(value) => {
-            setGeofenceHoldFilter(value);
-            setCurrentPage(1);
-          }}
-          decisionFilter={decisionFilter}
-          onDecisionFilterChange={(value) => {
-            setDecisionFilter(value);
-            setCurrentPage(1);
-          }}
-          projectFilter={projectFilter}
-          onProjectFilterChange={(value) => {
-            setProjectFilter(value);
-            setCurrentPage(1);
-          }}
-          projects={projects}
-          selectedDate={selectedDate}
-          onSelectedDateChange={setSelectedDate}
-          itemsPerPage={itemsPerPage}
-          onItemsPerPageChange={(value) => {
-            setItemsPerPage(value);
-            setCurrentPage(1);
-          }}
-        />
-
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[50px]">
-                  <Checkbox
-                    checked={isAllSelected}
-                    onCheckedChange={handleSelectAll}
-                    aria-label="Select all"
-                    className={
-                      isSomeSelected ? 'data-[state=checked]:bg-primary/50' : ''
-                    }
-                  />
-                </TableHead>
-                <TableHead>Employee</TableHead>
-                <TableHead>Project</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Clock In</TableHead>
-                <TableHead>Clock Out</TableHead>
-                <TableHead>Work Hours</TableHead>
-                <TableHead>Captured</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {projectFilter === 'all' ? (
+      {paginatedAttendance.length > 0 && (
+        <Card className="hidden gap-0 overflow-hidden py-0 lg:block">
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={9}>
-                    <Empty variant="inline">
-                      <EmptyMedia variant="icon">
-                        <AlertCircle className="size-6" />
-                      </EmptyMedia>
-                      <EmptyHeader>
-                        <EmptyTitle>Select a project</EmptyTitle>
-                        <EmptyDescription>
-                          Pick a project from the filter above to view its
-                          attendance
-                        </EmptyDescription>
-                      </EmptyHeader>
-                    </Empty>
-                  </TableCell>
+                  <TableHead className="w-[50px]">
+                    <Checkbox
+                      {...selection.headerProps}
+                      aria-label="Select all"
+                    />
+                  </TableHead>
+                  <TableHead>Employee</TableHead>
+                  <TableHead>Project</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Clock In</TableHead>
+                  <TableHead>Clock Out</TableHead>
+                  <TableHead>Work Hours</TableHead>
+                  <TableHead>Captured</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ) : attendanceLoading ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={9}
-                    className="py-12 text-center text-zinc-600 dark:text-zinc-400"
-                  >
-                    Loading attendance…
-                  </TableCell>
-                </TableRow>
-              ) : paginatedAttendance.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={9}>
-                    <Empty variant="inline">
-                      <EmptyMedia variant="icon">
-                        <AlertCircle className="size-6" />
-                      </EmptyMedia>
-                      <EmptyHeader>
-                        <EmptyTitle>No attendance records</EmptyTitle>
-                        <EmptyDescription>
-                          Try changing the date or clearing filters
-                        </EmptyDescription>
-                      </EmptyHeader>
-                    </Empty>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                paginatedAttendance.map((attendance) => (
+              </TableHeader>
+              <TableBody>
+                {paginatedAttendance.map((attendance) => (
                   <TableRow
                     key={attendance.id}
                     className="hover:bg-accent cursor-pointer"
@@ -809,9 +803,7 @@ function AttendancePage() {
                   >
                     <TableCell onClick={(e) => e.stopPropagation()}>
                       <Checkbox
-                        checked={selectedAttendance.includes(attendance.id)}
-                        onCheckedChange={() => handleSelectOne(attendance.id)}
-                        disabled={!decidableIds.has(attendance.id)}
+                        {...selection.rowProps(attendance.id)}
                         aria-label={`Select ${attendance.employeeName}`}
                       />
                     </TableCell>
@@ -825,8 +817,8 @@ function AttendancePage() {
                           )
                         }
                       >
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-blue-600">
-                          <User className="h-5 w-5 text-white" />
+                        <div className="bg-accent text-accent-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
+                          <User className="h-5 w-5" />
                         </div>
                         <div>
                           <p className="font-medium text-zinc-900 group-hover:text-blue-600 group-hover:underline dark:text-zinc-100 dark:group-hover:text-blue-400">
@@ -921,6 +913,7 @@ function AttendancePage() {
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <Button
+                                    aria-label="Approve"
                                     variant="ghost"
                                     size="sm"
                                     className="h-8 w-8 p-0 text-green-600 hover:bg-green-50 hover:text-green-700 dark:hover:bg-green-900/20"
@@ -938,6 +931,7 @@ function AttendancePage() {
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <Button
+                                    aria-label="Reject"
                                     variant="ghost"
                                     size="sm"
                                     className="h-8 w-8 p-0 text-red-600 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-900/20"
@@ -957,6 +951,7 @@ function AttendancePage() {
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <Button
+                                aria-label="View movements"
                                 variant="ghost"
                                 size="sm"
                                 onClick={(e) => {
@@ -970,7 +965,7 @@ function AttendancePage() {
                                 <Route className="h-4 w-4" />
                                 {attendance.movements &&
                                   attendance.movements.length > 0 && (
-                                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-blue-500 text-[10px] font-bold text-white">
+                                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-blue-500 text-xs font-bold text-white">
                                       {attendance.movements.length}
                                     </span>
                                   )}
@@ -989,14 +984,12 @@ function AttendancePage() {
                       </div>
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
 
-        {paginatedAttendance.length > 0 && (
-          <div className="flex items-center justify-between border-t px-4 py-2">
+          <ListFooter>
             <span className="text-xs text-zinc-500 dark:text-zinc-400">
               Showing {(currentPage - 1) * itemsPerPage + 1}–
               {Math.min(currentPage * itemsPerPage, stats.total)} of{' '}
@@ -1007,9 +1000,9 @@ function AttendancePage() {
               totalPages={totalPages}
               onPageChange={setCurrentPage}
             />
-          </div>
-        )}
-      </Card>
+          </ListFooter>
+        </Card>
+      )}
 
       {/* Movement Tracking Dialog */}
       <Dialog
@@ -1047,7 +1040,7 @@ function AttendancePage() {
                     })
                   }
                 >
-                  <SelectTrigger id="movementType">
+                  <SelectTrigger id="movementType" className="w-full">
                     <SelectValue placeholder="Select movement type" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1122,28 +1115,26 @@ function AttendancePage() {
             <div className="grid grid-cols-3 gap-4">
               <div>
                 <Label htmlFor="startTime">Start Time *</Label>
-                <Input
+                <TimePicker
                   id="startTime"
-                  type="time"
                   value={newMovement.startTime}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     setNewMovement({
                       ...newMovement,
-                      startTime: e.target.value,
+                      startTime: next,
                     })
                   }
                 />
               </div>
               <div>
                 <Label htmlFor="endTime">End Time *</Label>
-                <Input
+                <TimePicker
                   id="endTime"
-                  type="time"
                   value={newMovement.endTime}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     setNewMovement({
                       ...newMovement,
-                      endTime: e.target.value,
+                      endTime: next,
                     })
                   }
                 />
@@ -1153,6 +1144,7 @@ function AttendancePage() {
                 <Input
                   id="distance"
                   type="number"
+                  suffix="km"
                   placeholder="0"
                   value={newMovement.distanceKm || ''}
                   onChange={(e) =>
@@ -1316,14 +1308,13 @@ function AttendancePage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="date">Date *</Label>
-                <Input
+                <DatePicker
                   id="date"
-                  type="date"
                   value={manualAttendanceData.date}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     setManualAttendanceData((prev) => ({
                       ...prev,
-                      date: e.target.value,
+                      date: next,
                     }))
                   }
                 />

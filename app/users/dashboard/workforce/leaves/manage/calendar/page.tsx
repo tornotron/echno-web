@@ -99,7 +99,7 @@ export default function LeaveCalendarPage() {
         />
 
         {/* Stats */}
-        <Card className="gap-0 p-6">
+        <Card className="gap-0 p-5">
           <div className="divide-border grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {canViewOrganization && (
               <div className="flex flex-col gap-1 py-6 sm:py-0 sm:pr-6">
@@ -107,7 +107,7 @@ export default function LeaveCalendarPage() {
                   Organisation
                 </p>
                 <div className="flex items-center justify-between">
-                  <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+                  <p className="min-w-0 text-lg font-bold tracking-tight [overflow-wrap:anywhere] text-zinc-900 sm:text-2xl dark:text-zinc-100">
                     {orgCalendar?.length || 0}
                   </p>
                   <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
@@ -124,7 +124,7 @@ export default function LeaveCalendarPage() {
                 My Team
               </p>
               <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-violet-600 dark:text-violet-400">
+                <p className="min-w-0 text-lg font-bold tracking-tight [overflow-wrap:anywhere] text-violet-600 sm:text-2xl dark:text-violet-400">
                   {teamCalendar?.length || 0}
                 </p>
                 <div className="flex size-8 items-center justify-center rounded-lg bg-violet-50 dark:bg-violet-950/30">
@@ -140,7 +140,7 @@ export default function LeaveCalendarPage() {
                 Unique Employees
               </p>
               <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+                <p className="min-w-0 text-lg font-bold tracking-tight [overflow-wrap:anywhere] text-emerald-600 sm:text-2xl dark:text-emerald-400">
                   {new Set(
                     (canViewOrganization ? orgCalendar : teamCalendar)?.map(
                       (e) => e.employeeId
@@ -176,7 +176,7 @@ export default function LeaveCalendarPage() {
           <TabsContent value="organization" className="space-y-4">
             {orgLoading ? (
               <Card>
-                <CardContent className="space-y-4 p-6">
+                <CardContent className="space-y-4">
                   <Skeleton className="h-8 w-48" />
                   <Skeleton className="h-[400px] w-full" />
                 </CardContent>
@@ -195,7 +195,7 @@ export default function LeaveCalendarPage() {
           <TabsContent value="team" className="space-y-4">
             {teamLoading ? (
               <Card>
-                <CardContent className="space-y-4 p-6">
+                <CardContent className="space-y-4">
                   <Skeleton className="h-8 w-48" />
                   <Skeleton className="h-[400px] w-full" />
                 </CardContent>
@@ -244,7 +244,7 @@ export default function LeaveCalendarPage() {
             {selectedDepartment !== 'all' &&
               (deptLoading ? (
                 <Card>
-                  <CardContent className="space-y-4 p-6">
+                  <CardContent className="space-y-4">
                     <Skeleton className="h-8 w-48" />
                     <Skeleton className="h-[400px] w-full" />
                   </CardContent>

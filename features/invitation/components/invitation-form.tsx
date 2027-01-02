@@ -13,6 +13,7 @@ import {
 import { Button } from '@/components/shadcn/button';
 import { Checkbox } from '@/components/shadcn/checkbox';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -215,7 +216,7 @@ export function InvitationForm() {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <div className="lg:col-span-2">
         <form onSubmit={handleSubmit} className="space-y-6" noValidate>
           <Card>
@@ -409,7 +410,7 @@ export function InvitationForm() {
                       setDetails({ ...details, department: value })
                     }
                   >
-                    <SelectTrigger id="department">
+                    <SelectTrigger id="department" className="w-full">
                       <SelectValue placeholder="Select department" />
                     </SelectTrigger>
                     <SelectContent>
@@ -423,12 +424,11 @@ export function InvitationForm() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="joiningDate">Joining Date</Label>
-                  <Input
+                  <DatePicker
                     id="joiningDate"
-                    type="date"
                     value={details.joiningDate}
-                    onChange={(e) =>
-                      setDetails({ ...details, joiningDate: e.target.value })
+                    onChange={(next) =>
+                      setDetails({ ...details, joiningDate: next })
                     }
                   />
                 </div>
@@ -440,6 +440,7 @@ export function InvitationForm() {
                   <Input
                     id="salary"
                     type="number"
+                    prefix="₹"
                     placeholder="e.g., 50000"
                     value={details.salary}
                     onChange={(e) =>
@@ -458,7 +459,7 @@ export function InvitationForm() {
                       })
                     }
                   >
-                    <SelectTrigger id="shiftTiming">
+                    <SelectTrigger id="shiftTiming" className="w-full">
                       <SelectValue placeholder="Select shift" />
                     </SelectTrigger>
                     <SelectContent>

@@ -198,6 +198,7 @@ export function RecordPaymentDialog({
           <Input
             id="payment-amount"
             type="number"
+            prefix="₹"
             min="0"
             step="0.01"
             inputMode="decimal"

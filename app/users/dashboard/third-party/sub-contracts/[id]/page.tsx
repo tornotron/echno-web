@@ -1,6 +1,6 @@
 'use client';
 
-import { formatLakhs } from '@/lib/utils/currency';
+import { formatRupeesShort } from '@/lib/utils/currency';
 import { Button } from '@/components/shadcn/button';
 import {
   Card,
@@ -266,17 +266,17 @@ export default function SubContractDetailPage() {
         <StatTile
           label="Contract Value"
           icon={DollarSign}
-          value={formatLakhs(subContract.contractValue, 2)}
+          value={formatRupeesShort(subContract.contractValue)}
         />
         <StatTile
           label="Paid"
           tone="green"
-          value={formatLakhs(subContract.totalPaid, 2)}
+          value={formatRupeesShort(subContract.totalPaid)}
         />
         <StatTile
           label="Pending"
           tone={(subContract.totalDue ?? 0) > 0 ? 'amber' : 'neutral'}
-          value={formatLakhs(subContract.totalDue, 2)}
+          value={formatRupeesShort(subContract.totalDue)}
         />
         <StatTile
           label="Completion"
@@ -330,7 +330,7 @@ export default function SubContractDetailPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
             {milestones.map((milestone, idx) => {
               const StatusIcon =
                 milestoneStatusIcons[milestone.status] ?? AlertCircle;
@@ -353,7 +353,7 @@ export default function SubContractDetailPage() {
                     </span>
                     <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                       {milestone.paymentPercentage}% •{' '}
-                      {formatLakhs(milestone.amount, 2)}
+                      {formatRupeesShort(milestone.amount)}
                     </span>
                   </div>
                 </div>

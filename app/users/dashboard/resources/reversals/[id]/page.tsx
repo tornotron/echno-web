@@ -135,7 +135,7 @@ export default function ReversalDetailPage({
         </p>
       )}
 
-      <Card className="space-y-4 p-6">
+      <Card className="space-y-4 p-5">
         <Field label="Requested by">
           {reversal.requestedByName ?? 'Creator'}
         </Field>

@@ -86,11 +86,11 @@ export function BalanceCard({
     progressClassName = 'h-3 [&>[data-slot=progress-indicator]]:bg-yellow-500';
   }
 
-  let compactProgressColor = '#22c55e';
+  let compactProgressColor = 'var(--chart-positive)';
   if (isDepleted) {
-    compactProgressColor = '#ef4444';
+    compactProgressColor = 'var(--chart-negative)';
   } else if (isLow) {
-    compactProgressColor = '#eab308';
+    compactProgressColor = 'var(--chart-caution)';
   }
 
   const borderClass = cn(
@@ -119,7 +119,7 @@ export function BalanceCard({
   if (compact) {
     return (
       <Card className={cn('transition-all', borderClass)}>
-        <CardContent className="p-4">
+        <CardContent>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex items-center gap-1.5">
@@ -174,7 +174,7 @@ export function BalanceCard({
 
   return (
     <Card className={cn('transition-all hover:shadow-md', borderClass)}>
-      <CardHeader className="pb-3">
+      <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CardTitle className="text-base font-medium">

@@ -23,7 +23,7 @@ interface GRNItemsCardProps {
 
 export function GRNItemsCard({ grn }: GRNItemsCardProps) {
   return (
-    <Card>
+    <Card className="pb-0">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Package className="h-5 w-5" />

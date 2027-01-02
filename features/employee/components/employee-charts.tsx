@@ -50,13 +50,13 @@ import { cn } from '@/lib/utils/index';
 // ─── Status colours + static ChartConfig ─────────────────────────────────────
 
 const STATUS_COLORS: Record<EmployeeStatus, string> = {
-  [EmployeeStatus.active]: '#10b981',
-  [EmployeeStatus.inactive]: '#71717a',
-  [EmployeeStatus.onLeave]: '#f59e0b',
-  [EmployeeStatus.probation]: '#6366f1',
-  [EmployeeStatus.terminated]: '#ef4444',
-  [EmployeeStatus.resigned]: '#ec4899',
-  [EmployeeStatus.suspended]: '#8b5cf6',
+  [EmployeeStatus.active]: 'var(--chart-positive)',
+  [EmployeeStatus.inactive]: 'var(--chart-neutral)',
+  [EmployeeStatus.onLeave]: 'var(--chart-caution)',
+  [EmployeeStatus.probation]: 'var(--chart-1)',
+  [EmployeeStatus.terminated]: 'var(--chart-negative)',
+  [EmployeeStatus.resigned]: 'var(--chart-5)',
+  [EmployeeStatus.suspended]: 'var(--chart-3)',
 };
 
 /**
@@ -298,7 +298,7 @@ export function EmployeeCharts({ employees = [] }: EmployeeChartsProps) {
           value={String(trendMonth)}
           onValueChange={(v) => setTrendMonth(Number(v))}
         >
-          <SelectTrigger className="h-7 w-28 text-xs">
+          <SelectTrigger size="sm" className="w-28">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -318,7 +318,7 @@ export function EmployeeCharts({ employees = [] }: EmployeeChartsProps) {
           value={String(trendYear)}
           onValueChange={(v) => setTrendYear(Number(v))}
         >
-          <SelectTrigger className="h-7 w-20 text-xs">
+          <SelectTrigger size="sm" className="w-20">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -330,7 +330,7 @@ export function EmployeeCharts({ employees = [] }: EmployeeChartsProps) {
           </SelectContent>
         </Select>
       )}
-      <div className="flex shrink-0 overflow-hidden rounded-md border">
+      <div className="flex shrink-0 overflow-hidden rounded-lg border">
         {PERIODS.map((p) => (
           <Button
             key={p.value}
@@ -355,7 +355,7 @@ export function EmployeeCharts({ employees = [] }: EmployeeChartsProps) {
       value={String(selectedYear)}
       onValueChange={(v) => setSelectedYear(Number(v))}
     >
-      <SelectTrigger className="h-7 w-24 text-xs">
+      <SelectTrigger size="sm" className="w-24">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -419,7 +419,7 @@ export function EmployeeCharts({ employees = [] }: EmployeeChartsProps) {
          * card shell manually and use ChartContainer directly for the pie.
          */}
         <Card variant="panel">
-          <CardHeader className="px-5 pt-5 pb-4">
+          <CardHeader className="py-4">
             <div className="space-y-1">
               <CardTitle className="text-sm font-semibold">
                 Department Distribution
@@ -429,7 +429,7 @@ export function EmployeeCharts({ employees = [] }: EmployeeChartsProps) {
               </CardDescription>
             </div>
           </CardHeader>
-          <CardContent className="px-4 pb-4">
+          <CardContent className="py-5">
             <div className="flex items-center gap-2">
               <ChartContainer
                 config={deptConfig}

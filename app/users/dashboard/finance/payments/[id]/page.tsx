@@ -21,7 +21,6 @@ import {
   Hash,
   User,
   Briefcase,
-  Loader2,
 } from 'lucide-react';
 import {
   Empty,
@@ -67,6 +66,7 @@ import {
 import { Can, GatedLink } from '@/components/common/can';
 import { ReversiblePaymentType } from '@tornotron/echno-core/payment-reversals/types';
 import { RequestPaymentReversalButton } from '@/components/shared/payment-reversals';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 interface PaymentDetailPageProps {
   params: Promise<{
@@ -81,12 +81,7 @@ function PaymentDetailPageContent({ params }: PaymentDetailPageProps) {
   const { data: employees = [] } = useEmployeeLookup();
   const payeeEmployee = employees.find((e) => e.id === payment?.employeeId);
 
-  if (isLoading)
-    return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+  if (isLoading) return <PageSkeleton variant="detail" />;
   if (isError)
     return (
       <Empty variant="default">
@@ -243,7 +238,7 @@ function PaymentDetailPageContent({ params }: PaymentDetailPageProps) {
         />
       </StatTileGrid>
 
-      <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
         {/* Related Records */}
         <Card>
           <CardHeader>

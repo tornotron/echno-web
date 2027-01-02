@@ -3,6 +3,7 @@
  * and only sends an accept for a flagged row with the flag codes the person
  * ticked. Bulk accept takes the unflagged rows only.
  */
+import { pickSelectOption } from '@/test/pick-select-option';
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { cleanup, fireEvent, waitFor } from '@testing-library/react';
@@ -83,9 +84,7 @@ describe('BoqReviewGrid', () => {
       'pkg-1',
       { kind: 'BOQ_ITEM', status: undefined, page: 0, size: 200 },
     ]);
-    fireEvent.change(screen.getByLabelText('Status'), {
-      target: { value: 'APPLY_FAILED' },
-    });
+    pickSelectOption(screen.getByLabelText('Status'), 'APPLY_FAILED');
     await waitFor(() =>
       expect(ingest.listCandidates.mock.calls.at(-1)?.[1]).toEqual({
         kind: 'BOQ_ITEM',
@@ -150,9 +149,10 @@ describe('BoqReviewGrid', () => {
 
   test('accepting by a chosen flag code sends that code for the rows with only that flag', async () => {
     const screen = open();
-    fireEvent.change(await screen.findByLabelText('Flag I have checked'), {
-      target: { value: 'LUMP_SUM' },
-    });
+    pickSelectOption(
+      await screen.findByLabelText('Flag I have checked'),
+      'LUMP_SUM'
+    );
     fireEvent.click(
       screen.getByRole('button', { name: 'Accept 1 row with only this flag' })
     );

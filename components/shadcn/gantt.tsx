@@ -1,5 +1,6 @@
 'use client';
 
+import { ChartEmpty } from '@/components/shadcn/chart';
 import { isTaskComplete } from '@/lib/tasks/is-task-complete';
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
@@ -48,19 +49,19 @@ type LegendItem = {
 };
 
 const LEGEND_ITEMS: LegendItem[] = [
-  { label: 'Sets the finish date', color: '#EF4444' },
-  { label: 'Within 7 days of the finish', color: '#F59E0B' },
-  { label: 'In progress', color: '#3B82F6' },
-  { label: 'Completed', color: '#22C55E' },
-  { label: 'Upcoming', color: '#94A3B8' },
-  { label: 'Today', color: '#F43F5E', marker: true },
+  { label: 'Sets the finish date', color: 'var(--chart-negative)' },
+  { label: 'Within 7 days of the finish', color: 'var(--chart-caution)' },
+  { label: 'In progress', color: 'var(--chart-1)' },
+  { label: 'Completed', color: 'var(--chart-positive)' },
+  { label: 'Upcoming', color: 'var(--chart-neutral)' },
+  { label: 'Today', color: 'var(--chart-negative)', marker: true },
 ];
 
 const STATUS_COLORS: Record<TaskStatus, string> = {
-  [TaskStatus.upcoming]: '#94A3B8',
-  [TaskStatus.onGoing]: '#3B82F6',
-  [TaskStatus.onHold]: '#F59E0B',
-  [TaskStatus.completed]: '#22C55E',
+  [TaskStatus.upcoming]: 'var(--chart-neutral)',
+  [TaskStatus.onGoing]: 'var(--chart-1)',
+  [TaskStatus.onHold]: 'var(--chart-caution)',
+  [TaskStatus.completed]: 'var(--chart-positive)',
 };
 
 /** Adds the chart id to each task, with the finish marks shared with the Schedule tab banner. */
@@ -72,10 +73,10 @@ function markFinishingTasks(tasks: Task[]): ProjectGanttTask[] {
 }
 
 function getTaskDisplayColor(task: ProjectGanttTask): string {
-  if (task.setsFinish) return '#EF4444';
-  if (task.endsNearFinish) return '#F59E0B';
+  if (task.setsFinish) return 'var(--chart-negative)';
+  if (task.endsNearFinish) return 'var(--chart-caution)';
   if (isTaskComplete(task)) return STATUS_COLORS[TaskStatus.completed];
-  return STATUS_COLORS[task.status] ?? '#94A3B8';
+  return STATUS_COLORS[task.status] ?? 'var(--chart-neutral)';
 }
 
 function toGanttFeature(task: ProjectGanttTask): GanttFeature | null {
@@ -264,8 +265,17 @@ export function ProjectGanttChart({
     onTaskMove?.(id, startAt, endAt);
   };
 
+  if (features.length === 0) {
+    return (
+      <ChartEmpty className={cn('min-h-56 rounded-lg border', className)}>
+        Tasks with scheduled dates will appear here.
+      </ChartEmpty>
+    );
+  }
+
   return (
-    <div className={cn('overflow-hidden rounded-lg border', className)}>
+    <div className={cn('min-w-0 overflow-hidden rounded-lg border', className)}>
+      (
       <div className="bg-muted/30 flex flex-wrap items-center gap-4 border-b px-4 py-2">
         {LEGEND_ITEMS.map((item) => (
           <div
@@ -274,7 +284,7 @@ export function ProjectGanttChart({
           >
             <span
               className={cn(
-                item.marker ? 'h-3 w-0.5 rounded-none' : 'h-3 w-5 rounded-md'
+                item.marker ? 'h-3 w-0.5 rounded-none' : 'h-3 w-5 rounded-lg'
               )}
               style={{ backgroundColor: item.color }}
             />
@@ -287,7 +297,6 @@ export function ProjectGanttChart({
           </Badge>
         )}
       </div>
-
       <GanttProvider
         className="rounded-none border-0"
         range={range}
@@ -349,7 +358,6 @@ export function ProjectGanttChart({
           )}
         </GanttTimeline>
       </GanttProvider>
-
       {tasksWithoutDatesCount > 0 && (
         <div className="bg-muted/20 text-muted-foreground border-t px-4 py-2 text-xs">
           {tasksWithoutDatesCount} task(s) have no start/end dates and are not
@@ -420,8 +428,17 @@ export function WbsGanttChart(props: ProjectGanttChartProps) {
     });
   };
 
+  if (features.length === 0) {
+    return (
+      <ChartEmpty className={cn('min-h-56 rounded-lg border', className)}>
+        Tasks with scheduled dates will appear here.
+      </ChartEmpty>
+    );
+  }
+
   return (
-    <div className={cn('overflow-hidden rounded-lg border', className)}>
+    <div className={cn('min-w-0 overflow-hidden rounded-lg border', className)}>
+      (
       <div className="bg-muted/30 flex flex-wrap items-center gap-4 border-b px-4 py-2">
         {LEGEND_ITEMS.map((item) => (
           <div
@@ -430,7 +447,7 @@ export function WbsGanttChart(props: ProjectGanttChartProps) {
           >
             <span
               className={cn(
-                item.marker ? 'h-3 w-0.5 rounded-none' : 'h-3 w-5 rounded-md'
+                item.marker ? 'h-3 w-0.5 rounded-none' : 'h-3 w-5 rounded-lg'
               )}
               style={{ backgroundColor: item.color }}
             />
@@ -441,7 +458,6 @@ export function WbsGanttChart(props: ProjectGanttChartProps) {
           {groups.length} WBS group{groups.length === 1 ? '' : 's'}
         </Badge>
       </div>
-
       <GanttProvider
         className="rounded-none border-0"
         range={range}
@@ -466,7 +482,7 @@ export function WbsGanttChart(props: ProjectGanttChartProps) {
                   <span className="truncate text-xs font-semibold">
                     {group.name}
                   </span>
-                  <span className="text-muted-foreground ml-auto text-[10px]">
+                  <span className="text-muted-foreground ml-auto text-xs">
                     {group.done}/{group.total} · {group.progress}%
                   </span>
                 </button>
@@ -532,7 +548,6 @@ export function WbsGanttChart(props: ProjectGanttChartProps) {
           )}
         </GanttTimeline>
       </GanttProvider>
-
       {tasksWithoutDatesCount > 0 && (
         <div className="bg-muted/20 text-muted-foreground border-t px-4 py-2 text-xs">
           {tasksWithoutDatesCount} task(s) have no start/end dates and are not

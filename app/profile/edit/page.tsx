@@ -17,19 +17,19 @@ function EditProfileSkeleton() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <div className="bg-muted h-10 w-10 animate-pulse rounded" />
+        <div className="bg-muted h-10 w-10 animate-pulse rounded-sm" />
         <div className="flex-1">
-          <div className="bg-muted h-8 w-48 animate-pulse rounded" />
-          <div className="bg-muted mt-2 h-4 w-64 animate-pulse rounded" />
+          <div className="bg-muted h-8 w-48 animate-pulse rounded-sm" />
+          <div className="bg-muted mt-2 h-4 w-64 animate-pulse rounded-sm" />
         </div>
       </div>
 
       <Card>
-        <CardContent className="space-y-6 pt-6">
+        <CardContent className="space-y-6">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="space-y-2">
-              <div className="bg-muted h-4 w-24 animate-pulse rounded" />
-              <div className="bg-muted h-10 w-full animate-pulse rounded" />
+              <div className="bg-muted h-4 w-24 animate-pulse rounded-sm" />
+              <div className="bg-muted h-10 w-full animate-pulse rounded-sm" />
             </div>
           ))}
         </CardContent>

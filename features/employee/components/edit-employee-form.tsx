@@ -17,6 +17,7 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -25,14 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/shadcn/select';
-import {
-  Briefcase,
-  Building2,
-  DollarSign,
-  Calendar,
-  Save,
-  X,
-} from 'lucide-react';
+import { Briefcase, Building2, Save, X } from 'lucide-react';
 import { routes } from '@/nav';
 import {
   Department,
@@ -191,7 +185,7 @@ export function EditEmployeeForm({ employee }: EditEmployeeFormProps) {
                     })
                   }
                 >
-                  <SelectTrigger id="department">
+                  <SelectTrigger id="department" className="w-full">
                     <SelectValue placeholder="Select department" />
                   </SelectTrigger>
                   <SelectContent>
@@ -222,23 +216,16 @@ export function EditEmployeeForm({ employee }: EditEmployeeFormProps) {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="joiningDate">Joining Date</Label>
-                <div className="relative">
-                  <Calendar className="absolute top-3 left-3 h-4 w-4 text-zinc-400" />
-                  <Input
-                    id="joiningDate"
-                    type="date"
-                    className="pl-9"
-                    value={formatDateForInput(
-                      formData.joiningDate ?? undefined
-                    )}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        joiningDate: parseLocalDate(e.target.value),
-                      })
-                    }
-                  />
-                </div>
+                <DatePicker
+                  id="joiningDate"
+                  value={formatDateForInput(formData.joiningDate ?? undefined)}
+                  onChange={(next) =>
+                    setFormData({
+                      ...formData,
+                      joiningDate: parseLocalDate(next),
+                    })
+                  }
+                />
               </div>
 
               <div className="space-y-2">
@@ -254,7 +241,7 @@ export function EditEmployeeForm({ employee }: EditEmployeeFormProps) {
                     })
                   }
                 >
-                  <SelectTrigger id="status">
+                  <SelectTrigger id="status" className="w-full">
                     <SelectValue placeholder="Select status" />
                   </SelectTrigger>
                   <SelectContent>
@@ -270,12 +257,11 @@ export function EditEmployeeForm({ employee }: EditEmployeeFormProps) {
               <div className="space-y-2">
                 <Label htmlFor="salary">Monthly Salary</Label>
                 <div className="relative">
-                  <DollarSign className="absolute top-3 left-3 h-4 w-4 text-zinc-400" />
                   <Input
                     id="salary"
                     type="number"
+                    prefix="₹"
                     placeholder="e.g., 50000"
-                    className="pl-9"
                     min="0"
                     value={formData.salary}
                     onChange={(e) =>
@@ -296,7 +282,7 @@ export function EditEmployeeForm({ employee }: EditEmployeeFormProps) {
                     })
                   }
                 >
-                  <SelectTrigger id="shiftTiming">
+                  <SelectTrigger id="shiftTiming" className="w-full">
                     <SelectValue placeholder="Select shift" />
                   </SelectTrigger>
                   <SelectContent>

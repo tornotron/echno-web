@@ -405,7 +405,7 @@ function BillWorkspace({
         measuring={can('saveMeasurement')}
       />
 
-      <StatTileGrid className="lg:grid-cols-4 xl:grid-cols-4">
+      <StatTileGrid>
         {figure('Net payable', bill.netPayable, { tone: 'blue' })}
         {figure('Gross amount claimed', bill.grossClaimed, { tab: claimTab })}
         {figure('Gross amount of this bill', bill.grossAmount, {

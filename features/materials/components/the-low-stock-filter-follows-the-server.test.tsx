@@ -89,7 +89,6 @@ async function filterToLowStock(view: Screen) {
   const triggers = [...view.container.querySelectorAll('[role="combobox"]')];
   expect(triggers.length).toBeGreaterThanOrEqual(2);
   const trigger = triggers[1] as HTMLElement;
-  fireEvent.pointerDown(trigger, { button: 0 });
   fireEvent.click(trigger);
   fireEvent.click(await view.findByRole('option', { name: 'Low Stock' }));
 }

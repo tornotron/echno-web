@@ -1,0 +1,177 @@
+/* Generated from app/globals.css by scripts/sync-keycloak-theme.ts. Do not edit. */
+
+:root {
+  --ink-h: 250;
+  --action-h: 250;
+  --action-c: 0.145;
+  --signal-h: 48;
+  --signal-c: 0.18;
+  --deep: oklch(0.28 0.066 243);
+  --deep-raised: oklch(0.36 0.075 243);
+  --primary: oklch(0.49 0.13 250);
+  --signal: oklch(0.755 0.172 52);
+}
+
+:root[data-palette='harbour'] {
+  --ink-h: 215;
+  --action-h: 208;
+  --action-c: 0.075;
+  --signal-h: 45;
+  --signal-c: 0.1;
+  --deep: oklch(0.29 0.04 212);
+  --deep-raised: oklch(0.37 0.046 212);
+  --primary: oklch(0.47 0.068 210);
+  --signal: oklch(0.78 0.085 48);
+}
+
+:root[data-palette='sage'] {
+  --ink-h: 155;
+  --action-h: 160;
+  --action-c: 0.07;
+  --signal-h: 72;
+  --signal-c: 0.09;
+  --deep: oklch(0.29 0.034 162);
+  --deep-raised: oklch(0.37 0.04 162);
+  --primary: oklch(0.47 0.062 160);
+  --signal: oklch(0.8 0.075 76);
+}
+
+:root[data-palette='dusk'] {
+  --ink-h: 275;
+  --action-h: 275;
+  --action-c: 0.085;
+  --signal-h: 60;
+  --signal-c: 0.09;
+  --deep: oklch(0.285 0.044 277);
+  --deep-raised: oklch(0.365 0.05 277);
+  --primary: oklch(0.48 0.08 275);
+  --signal: oklch(0.8 0.075 62);
+}
+
+:root[data-palette='heather'] {
+  --ink-h: 315;
+  --action-h: 318;
+  --action-c: 0.075;
+  --signal-h: 65;
+  --signal-c: 0.09;
+  --deep: oklch(0.29 0.036 315);
+  --deep-raised: oklch(0.37 0.042 315);
+  --primary: oklch(0.48 0.07 318);
+  --signal: oklch(0.81 0.07 66);
+}
+
+:root[data-palette='clay'] {
+  --ink-h: 55;
+  --action-h: 42;
+  --action-c: 0.08;
+  --signal-h: 85;
+  --signal-c: 0.08;
+  --deep: oklch(0.29 0.022 42);
+  --deep-raised: oklch(0.37 0.028 42);
+  --primary: oklch(0.49 0.078 42);
+  --signal: oklch(0.82 0.065 85);
+}
+
+:root[data-palette='slate'] {
+  --ink-h: 250;
+  --action-h: 250;
+  --action-c: 0.04;
+  --signal-h: 78;
+  --signal-c: 0.085;
+  --deep: oklch(0.29 0.016 252);
+  --deep-raised: oklch(0.37 0.022 252);
+  --primary: oklch(0.45 0.034 252);
+  --signal: oklch(0.8 0.07 80);
+}
+
+:root {
+  --action-50: oklch(0.975 calc(var(--action-c) * 0.08) var(--action-h));
+  --action-100: oklch(0.945 calc(var(--action-c) * 0.18) var(--action-h));
+  --action-300: oklch(0.815 calc(var(--action-c) * 0.62) var(--action-h));
+  --action-600: oklch(0.54 calc(var(--action-c) * 1) var(--action-h));
+  --action-700: oklch(0.475 calc(var(--action-c) * 0.92) var(--action-h));
+  --action-800: oklch(0.405 calc(var(--action-c) * 0.78) var(--action-h));
+  --action-950: oklch(0.26 calc(var(--action-c) * 0.42) var(--action-h));
+  --background: oklch(0.952 0.014 var(--ink-h));
+  --card: oklch(0.997 0.002 var(--ink-h));
+  --muted: oklch(0.945 0.012 var(--ink-h));
+  --foreground: oklch(0.235 0.03 var(--ink-h));
+  --muted-foreground: oklch(0.465 0.03 var(--ink-h));
+  --primary-foreground: oklch(0.99 0.004 var(--action-h));
+  --accent: var(--action-100);
+  --accent-foreground: var(--action-800);
+  --border: oklch(0.89 0.016 var(--ink-h));
+  --input: oklch(0.62 0.03 var(--ink-h));
+  --ring: var(--primary);
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --destructive-surface: #fef1f0;
+  --warning: #92500a;
+  --warning-surface: #fff6e0;
+  --success: #166534;
+  --success-surface: #ecf8f0;
+  --info: var(--action-700);
+  --info-surface: var(--action-50);
+  --shade: oklch(0.3 0.06 var(--ink-h));
+  --elevation-rest: 0 1px 2px color-mix(in oklab, var(--shade) 10%, transparent);
+  --elevation-raised: 0 1px 2px color-mix(in oklab, var(--shade) 9%, transparent), 0 6px 16px -4px color-mix(in oklab, var(--shade) 13%, transparent);
+  --elevation-float: 0 4px 10px color-mix(in oklab, var(--shade) 12%, transparent), 0 28px 56px -14px color-mix(in oklab, var(--shade) 38%, transparent);
+  --elevation-well: inset 0 1px 2px color-mix(in oklab, var(--shade) 14%, transparent);
+}
+
+:root:not([data-palette='blueprint']) {
+  --background: oklch(0.955 0.007 var(--ink-h));
+  --muted: oklch(0.948 0.007 var(--ink-h));
+  --border: oklch(0.89 0.01 var(--ink-h));
+}
+
+:root.dark {
+  --tint: 0.015;
+  --action-c: 0.08;
+  --signal-c: 0.075;
+  --deep: oklch(0.205 var(--tint) var(--ink-h));
+  --deep-raised: oklch(0.33 var(--tint) var(--ink-h));
+  --background: oklch(0.24 var(--tint) var(--ink-h));
+  --card: oklch(0.282 var(--tint) var(--ink-h));
+  --muted: oklch(0.322 var(--tint) var(--ink-h));
+  --border: oklch(0.375 var(--tint) var(--ink-h));
+  --input: oklch(0.57 var(--tint) var(--ink-h));
+  --muted-foreground: oklch(0.765 0.02 var(--ink-h));
+  --foreground: oklch(0.91 0.012 var(--ink-h));
+  --primary: oklch(0.75 var(--action-c) var(--action-h));
+  --accent: oklch(0.35 calc(var(--action-c) * 0.55) var(--action-h));
+  --accent-foreground: oklch(0.86 calc(var(--action-c) * 0.6) var(--action-h));
+  --signal: oklch(0.75 var(--signal-c) var(--signal-h));
+  --primary-foreground: oklch(0.2 0.03 var(--action-h));
+  --info: var(--action-300);
+  --info-surface: var(--action-950);
+  --shade: oklch(0.04 0.005 var(--ink-h));
+  --elevation-rest: 0 1px 2px color-mix(in oklab, var(--shade) 50%, transparent);
+  --elevation-raised: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 6px 16px -4px color-mix(in oklab, var(--shade) 65%, transparent);
+  --elevation-float: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 28px 56px -14px color-mix(in oklab, var(--shade) 92%, transparent);
+  --elevation-well: inset 0 1px 3px color-mix(in oklab, var(--shade) 60%, transparent);
+}
+
+:root[data-palette='blueprint'].dark {
+  --tint: 0.03;
+  --signal-h: 58;
+}
+
+:root[data-palette='clay'].dark {
+  --tint: 0.01;
+}
+
+:root[data-palette='slate'].dark {
+  --tint: 0.007;
+  --action-c: 0.04;
+}
+
+:root.dark {
+  --destructive: oklch(0.78 0.095 24);
+  --destructive-foreground: oklch(0.22 0.04 24);
+  --destructive-surface: oklch(0.31 0.045 24);
+  --warning: oklch(0.84 0.085 82);
+  --warning-surface: oklch(0.32 0.04 82);
+  --success: oklch(0.81 0.085 155);
+  --success-surface: oklch(0.31 0.035 155);
+}

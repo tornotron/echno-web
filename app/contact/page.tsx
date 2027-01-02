@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useState } from 'react';
 import { MarketingNav } from '@/features/home/components/marketing-nav';
 import { MarketingFooter } from '@/features/home/components/marketing-footer';
@@ -11,10 +18,9 @@ import { useInView } from '@/hooks/use-in-view';
 import { Mail, Phone, MapPin, Send, CheckCircle2 } from 'lucide-react';
 import { Card } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
-import { Input, inputVariants } from '@/components/shadcn/input';
+import { Input } from '@/components/shadcn/input';
 import { Textarea } from '@/components/shadcn/textarea';
 import { Label } from '@/components/shadcn/label';
-import { cn } from '@/lib/utils/index';
 
 export default function ContactPage() {
   const { ref, isInView } = useInView<HTMLDivElement>({ threshold: 0.1 });
@@ -81,7 +87,7 @@ export default function ContactPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-zinc-950">
+    <div className="public-page min-h-screen bg-stone-50 dark:bg-zinc-950">
       <MarketingNav currentPage="Contact" />
 
       {/* Hero */}
@@ -113,17 +119,7 @@ export default function ContactPage() {
           <h1 className="mb-6 text-5xl leading-tight font-black text-zinc-900 sm:text-6xl dark:text-white">
             Let&apos;s Build
             <br />
-            <span
-              className="text-transparent"
-              style={{
-                backgroundImage:
-                  'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)',
-                WebkitBackgroundClip: 'text',
-                backgroundClip: 'text',
-              }}
-            >
-              Something Together.
-            </span>
+            <span className="text-primary">Something Together.</span>
           </h1>
           <p className="text-lg text-zinc-600 dark:text-zinc-400">
             Questions about Echno? Need a demo? Planning an enterprise rollout?
@@ -215,6 +211,7 @@ export default function ContactPage() {
                       Full Name *
                     </Label>
                     <Input
+                      aria-label="Full Name"
                       variant="marketing"
                       type="text"
                       required
@@ -231,6 +228,7 @@ export default function ContactPage() {
                       Email Address *
                     </Label>
                     <Input
+                      aria-label="Email Address"
                       variant="marketing"
                       type="email"
                       required
@@ -249,6 +247,7 @@ export default function ContactPage() {
                       Company
                     </Label>
                     <Input
+                      aria-label="Company"
                       variant="marketing"
                       type="text"
                       value={form.company}
@@ -263,19 +262,25 @@ export default function ContactPage() {
                     <Label className="mb-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
                       Subject
                     </Label>
-                    <select
-                      value={form.subject}
-                      onChange={(e) =>
-                        setForm({ ...form, subject: e.target.value })
+                    <Select
+                      value={String(form.subject ?? '')}
+                      onValueChange={(nextValue) =>
+                        setForm({ ...form, subject: nextValue })
                       }
-                      className={cn(inputVariants({ variant: 'marketing' }))}
                     >
-                      <option value="general">General Inquiry</option>
-                      <option value="sales">Sales</option>
-                      <option value="support">Technical Support</option>
-                      <option value="partnership">Partnership</option>
-                      <option value="other">Other</option>
-                    </select>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="general">General Inquiry</SelectItem>
+                        <SelectItem value="sales">Sales</SelectItem>
+                        <SelectItem value="support">
+                          Technical Support
+                        </SelectItem>
+                        <SelectItem value="partnership">Partnership</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
                 <div>
@@ -283,6 +288,7 @@ export default function ContactPage() {
                     Message *
                   </Label>
                   <Textarea
+                    aria-label="Message"
                     variant="marketing"
                     required
                     rows={5}

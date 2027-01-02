@@ -26,7 +26,8 @@ import {
 import { getErrorMessage } from '@tornotron/echno-core';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
-import { Card } from '@/components/shadcn/card';
+import { ErrorState } from '@/components/common';
+import { Card, CardHeader } from '@/components/shadcn/card';
 import {
   Dialog,
   DialogContent,
@@ -137,32 +138,40 @@ export function CatalogueSettings({
     );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-muted-foreground text-sm">
-          {`${all.filter((row) => row.active).length} active of ${all.length} ${noun}s. `}
-          Disabling one removes it from pickers without touching what already
-          references it.
-        </p>
-        <AddRowDialog
-          noun={noun}
-          codeHint={codeHint}
-          existingCodes={
-            // Product codes are reserved too: an org-defined row with a
-            // catalogue code would hide that entry from restoration.
-            new Set([
-              ...all.map((row) => row.code),
-              ...(catalogue.data ?? []).map((entry) => entry.code),
-            ])
-          }
-          create={create}
-        />
-      </div>
-
-      {rows.isLoading ? (
-        <Skeleton className="h-64 w-full" />
-      ) : (
-        <Card variant="panel" className="overflow-x-auto p-0">
+    <div className="space-y-4 sm:space-y-6">
+      <Card className="gap-0 overflow-hidden py-0">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-3 border-b py-3">
+          <p className="text-muted-foreground max-w-prose text-sm">
+            {`${all.filter((row) => row.active).length} active of ${all.length} ${noun}s. `}
+            Disabling one removes it from pickers without touching what already
+            references it.
+          </p>
+          <AddRowDialog
+            noun={noun}
+            codeHint={codeHint}
+            existingCodes={
+              // Product codes are reserved too: an org-defined row with a
+              // catalogue code would hide that entry from restoration.
+              new Set([
+                ...all.map((row) => row.code),
+                ...(catalogue.data ?? []).map((entry) => entry.code),
+              ])
+            }
+            create={create}
+          />
+        </CardHeader>
+        {rows.isLoading ? (
+          <div className="space-y-3 p-5">
+            {['a', 'b', 'c', 'd', 'e'].map((key) => (
+              <Skeleton key={key} className="h-10 w-full" />
+            ))}
+          </div>
+        ) : rows.isError ? (
+          <ErrorState
+            title={`The ${noun}s could not be loaded`}
+            onRetry={() => void rows.refetch()}
+          />
+        ) : (
           <Table>
             <TableHeader>
               <TableRow>
@@ -191,11 +200,11 @@ export function CatalogueSettings({
               )}
             </TableBody>
           </Table>
-        </Card>
-      )}
+        )}
+      </Card>
 
       {missing.length > 0 && (
-        <Card variant="panel" className="space-y-2 p-4">
+        <Card variant="panel" className="space-y-2 p-5">
           <p className="text-sm font-medium">From the product catalogue</p>
           <p className="text-muted-foreground text-xs">
             These {noun}s ship with the product and are not in your list yet.

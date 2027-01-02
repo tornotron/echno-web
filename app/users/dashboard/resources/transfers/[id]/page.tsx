@@ -1,10 +1,10 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { use, useCallback, useState } from 'react';
 import Link from 'next/link';
 import { routes } from '@/nav';
 import { employeeFilterHref } from '@/hooks/use-employee-filter';
-import { Card } from '@/components/shadcn/card';
 import {
   Empty,
   EmptyMedia,
@@ -210,85 +210,55 @@ function SiteTransferDetailPageContent({
       <TransferInTransitNotice transfer={transfer} />
 
       {/* Key Metrics */}
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Items
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-                {transfer.items.length}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                <Package className="size-4 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              line items
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Issue Date
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-green-600 dark:text-green-400">
-                {format(new Date(transfer.issueDate), 'dd MMM')}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <CalendarDays className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              transfer date
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Sending Person
-            </p>
-            <div className="flex min-w-0 items-center justify-between gap-2">
-              <p className="min-w-0 truncate text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {transfer.sendingPerson?.id ? (
-                  <Link
-                    href={employeeFilterHref(
-                      routes.resources.transfers.href,
-                      transfer.sendingPerson.id,
-                      'sender'
-                    )}
-                    className="hover:underline"
-                  >
-                    {transfer.sendingPerson.name}
-                  </Link>
-                ) : (
-                  transfer.sendingPerson?.name
-                )}
-              </p>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-950/30">
-                <User className="size-4 text-orange-600 dark:text-orange-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              dispatched by
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 rounded-lg p-3 sm:rounded-none sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Status</p>
-            <div className="flex items-center justify-between">
-              <Badge className={siteTransferStatusBadgeColors[transfer.status]}>
-                {siteTransferStatusLabels[transfer.status]}
-              </Badge>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                <ArrowRightLeft className="size-4 text-zinc-600 dark:text-zinc-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              current state
-            </p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Total Items"
+          value={transfer.items.length}
+          icon={Package}
+          tone="blue"
+          hint="line items"
+        />
+        <StatTile
+          label="Issue Date"
+          value={format(new Date(transfer.issueDate), 'dd MMM')}
+          icon={CalendarDays}
+          tone="green"
+          hint="transfer date"
+        />
+        <StatTile
+          label="Sending Person"
+          icon={User}
+          hint="dispatched by"
+          value={
+            <span className="text-base">
+              {transfer.sendingPerson?.id ? (
+                <Link
+                  href={employeeFilterHref(
+                    routes.resources.transfers.href,
+                    transfer.sendingPerson.id,
+                    'sender'
+                  )}
+                  className="hover:underline"
+                >
+                  {transfer.sendingPerson.name}
+                </Link>
+              ) : (
+                transfer.sendingPerson?.name
+              )}
+            </span>
+          }
+        />
+        <StatTile
+          label="Status"
+          icon={ArrowRightLeft}
+          hint="current state"
+          value={
+            <span className="text-lg">
+              {siteTransferStatusLabels[transfer.status]}
+            </span>
+          }
+        />
+      </StatTileGrid>
 
       <SiteTransferItemsCard
         transfer={transfer}

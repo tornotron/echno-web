@@ -304,7 +304,7 @@ export function MaterialForm(props: MaterialFormProps) {
 
   return (
     <form id={MATERIAL_FORM_ID} onSubmit={handleSubmit} className="space-y-6">
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* Left — main content (2 cols) */}
         <div className="space-y-6 md:col-span-2">
           {/* Basic Information */}
@@ -318,7 +318,7 @@ export function MaterialForm(props: MaterialFormProps) {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2 md:col-span-2">
                   <Label htmlFor="materialName">
                     Material Name <span className="text-red-500">*</span>
@@ -388,6 +388,7 @@ export function MaterialForm(props: MaterialFormProps) {
                   <Input
                     id="gstRate"
                     type="number"
+                    suffix="%"
                     min="0"
                     step="any"
                     placeholder="e.g. 18"
@@ -408,7 +409,7 @@ export function MaterialForm(props: MaterialFormProps) {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="moq">Min. Order Quantity (MOQ)</Label>
                   <Input
@@ -465,7 +466,7 @@ export function MaterialForm(props: MaterialFormProps) {
                       <button
                         type="button"
                         onClick={() => resetDerived('minStock')}
-                        className="flex items-center gap-1 text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+                        className="hover:text-muted-foreground flex items-center gap-1 text-xs text-zinc-400 dark:hover:text-zinc-300"
                       >
                         <RotateCcw className="size-3" />
                         Auto
@@ -505,7 +506,7 @@ export function MaterialForm(props: MaterialFormProps) {
                       <button
                         type="button"
                         onClick={() => resetDerived('reorderLevel')}
-                        className="flex items-center gap-1 text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+                        className="hover:text-muted-foreground flex items-center gap-1 text-xs text-zinc-400 dark:hover:text-zinc-300"
                       >
                         <RotateCcw className="size-3" />
                         Auto
@@ -545,7 +546,7 @@ export function MaterialForm(props: MaterialFormProps) {
                       <button
                         type="button"
                         onClick={() => resetDerived('maxStock')}
-                        className="flex items-center gap-1 text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+                        className="hover:text-muted-foreground flex items-center gap-1 text-xs text-zinc-400 dark:hover:text-zinc-300"
                       >
                         <RotateCcw className="size-3" />
                         Auto
@@ -621,6 +622,7 @@ export function MaterialForm(props: MaterialFormProps) {
                       <Input
                         id="unitCost"
                         type="number"
+                        prefix="₹"
                         min="0"
                         step="any"
                         placeholder="0.00"
@@ -645,7 +647,10 @@ export function MaterialForm(props: MaterialFormProps) {
                           set('storageLocationId', v === 'none' ? '' : v)
                         }
                       >
-                        <SelectTrigger id="storageLocationId">
+                        <SelectTrigger
+                          id="storageLocationId"
+                          className="w-full"
+                        >
                           <SelectValue placeholder="None" />
                         </SelectTrigger>
                         <SelectContent>
@@ -667,7 +672,7 @@ export function MaterialForm(props: MaterialFormProps) {
                           set('projectId', v === 'none' ? '' : v)
                         }
                       >
-                        <SelectTrigger id="projectId">
+                        <SelectTrigger id="projectId" className="w-full">
                           <SelectValue placeholder="None" />
                         </SelectTrigger>
                         <SelectContent>

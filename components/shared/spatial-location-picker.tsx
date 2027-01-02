@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useId, useMemo } from 'react';
 import type {
   SpatialLevel,
@@ -39,9 +46,6 @@ function findPath(
   }
   return undefined;
 }
-
-const SELECT_CLASS =
-  'border-input bg-background h-9 w-full rounded-md border px-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
 
 /**
  * Cascading `Building > Floor > Zone > Element` selects over a project's site
@@ -117,27 +121,37 @@ export function SpatialLocationPicker({
         return (
           <div key={level} className="space-y-1.5">
             <Label htmlFor={id}>{spatialLevelLabels[level]}</Label>
-            <select
-              id={id}
-              aria-label={spatialLevelLabels[level]}
-              className={SELECT_CLASS}
+            <Select
               disabled={!enabled}
-              value={selected?.id ?? ''}
-              onChange={(e) => pick(depth, e.target.value)}
+              value={String(selected?.id ?? '')}
+              onValueChange={(nextValue) => pick(depth, nextValue)}
             >
-              <option value="">
-                {depth === 0 ? 'None' : parent ? 'Any' : ''}
-              </option>
-              {options.map((node) => (
-                <option key={node.id} value={node.id}>
-                  {node.code}
-                  {node.name && node.name !== node.code
-                    ? ` · ${node.name}`
-                    : ''}
-                  {node.archivedAt ? ' (archived)' : ''}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger
+                id={id}
+                aria-label={spatialLevelLabels[level]}
+                className="w-full"
+              >
+                <SelectValue
+                  placeholder={
+                    <>{depth === 0 ? 'None' : parent ? 'Any' : ''}</>
+                  }
+                />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">
+                  {depth === 0 ? 'None' : parent ? 'Any' : ''}
+                </SelectItem>
+                {options.map((node) => (
+                  <SelectItem key={node.id} value={String(node.id)}>
+                    {node.code}
+                    {node.name && node.name !== node.code
+                      ? ` · ${node.name}`
+                      : ''}
+                    {node.archivedAt ? ' (archived)' : ''}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         );
       })}

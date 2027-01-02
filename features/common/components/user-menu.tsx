@@ -15,7 +15,7 @@ import {
   AvatarImage,
   AvatarFallback,
 } from '@/components/shadcn/avatar';
-import { Building, User, LogOut } from 'lucide-react';
+import { Building, User, LogOut, Settings } from 'lucide-react';
 import { routes } from '@/nav';
 import { handleSignOut } from '@/lib/auth/auth-utils';
 import { useUser } from '@tornotron/echno-core/user/hooks';
@@ -40,10 +40,15 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="size-8 rounded-full p-0">
-          <Avatar className="size-8">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-10 p-0"
+          aria-label="Account menu"
+        >
+          <Avatar className="size-8 rounded-lg">
             <AvatarImage src={user?.profilePicture?.file} alt={userName} />
-            <AvatarFallback className="bg-zinc-500 text-sm font-medium text-white">
+            <AvatarFallback className="bg-deep text-deep-foreground dark:bg-accent dark:text-accent-foreground rounded-lg text-sm font-semibold">
               {userInitial}
             </AvatarFallback>
           </Avatar>
@@ -53,7 +58,7 @@ export function UserMenu() {
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
             <p className="text-sm leading-none font-medium">{userName}</p>
-            <p className="text-xs leading-none text-zinc-500 dark:text-zinc-400">
+            <p className="text-muted-foreground text-xs leading-none">
               {userEmail}
             </p>
           </div>
@@ -65,8 +70,7 @@ export function UserMenu() {
             <span>Profile</span>
           </Link>
         </DropdownMenuItem>
-        {/* The header's Organizations button is hidden on phones. */}
-        <DropdownMenuItem asChild className="sm:hidden">
+        <DropdownMenuItem asChild>
           <Link
             href={routes.organizations.href}
             className="flex cursor-pointer items-center"
@@ -75,13 +79,23 @@ export function UserMenu() {
             <span>Organizations</span>
           </Link>
         </DropdownMenuItem>
+        <DropdownMenuItem asChild className="lg:hidden">
+          <Link
+            href={routes.settings}
+            className="flex cursor-pointer items-center"
+          >
+            <Settings className="mr-2 size-4" />
+            <span>Settings</span>
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          className="cursor-pointer text-red-600 dark:text-red-400"
+          variant="destructive"
+          className="cursor-pointer"
           onClick={onSignOut}
         >
           <LogOut className="mr-2 h-4 w-4" />
-          <span>Sign Out</span>
+          <span>Sign out</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Pagination } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
 import {
   Select,
@@ -19,6 +19,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import {
   Empty,
@@ -73,19 +75,20 @@ export function GoodsReceiptTable({
   const endIndex = Math.min(startIndex + itemsPerPage, filteredCount);
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center gap-3 border-b px-4 py-1">
+    <Card className="gap-0 overflow-hidden py-0">
+      <ListToolbar>
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
           <Input
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by GRN number, vendor, PO or project…"
+            aria-label="Search by GRN number, vendor, PO or project"
             className="h-8 pl-8 text-sm"
           />
         </div>
         <Select value={projectFilter} onValueChange={onProjectChange}>
-          <SelectTrigger className="h-8 w-36 text-xs">
+          <SelectTrigger size="sm" className="w-36">
             <SelectValue placeholder="Project" />
           </SelectTrigger>
           <SelectContent>
@@ -105,7 +108,7 @@ export function GoodsReceiptTable({
             value={String(itemsPerPage)}
             onValueChange={(v) => onItemsPerPageChange(Number(v))}
           >
-            <SelectTrigger className="h-8 w-16 text-xs">
+            <SelectTrigger size="sm" className="w-20">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -117,7 +120,7 @@ export function GoodsReceiptTable({
             </SelectContent>
           </Select>
         </div>
-      </CardHeader>
+      </ListToolbar>
 
       {paginated.length > 0 ? (
         <>
@@ -149,7 +152,7 @@ export function GoodsReceiptTable({
               </TableBody>
             </Table>
           </CardContent>
-          <div className="flex items-center justify-between border-t px-4 py-2">
+          <ListFooter>
             <span className="text-sm text-zinc-500">
               {startIndex + 1}–{endIndex} of {filteredCount} GRN
               {filteredCount === 1 ? '' : 's'}
@@ -159,10 +162,10 @@ export function GoodsReceiptTable({
               totalPages={totalPages}
               onPageChange={onPageChange}
             />
-          </div>
+          </ListFooter>
         </>
       ) : (
-        <CardContent>
+        <CardContent className="py-5">
           <Empty variant="default">
             <EmptyMedia variant="icon">
               <Receipt className="size-6" />

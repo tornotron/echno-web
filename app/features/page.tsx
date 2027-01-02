@@ -1156,7 +1156,7 @@ export default function FeaturesPage() {
   const [selected, setSelected] = useState<Feature | null>(null);
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-zinc-950">
+    <div className="public-page min-h-screen bg-stone-50 dark:bg-zinc-950">
       <MarketingNav currentPage="Features" />
 
       {/* ── Hero ───────────────────────────────────────────────────── */}

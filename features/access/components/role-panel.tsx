@@ -124,7 +124,7 @@ export function RolePanel({
       aria-label={`${role.name} details`}
       className="flex min-w-0 flex-col border-t lg:border-t-0 lg:border-l"
     >
-      <div className="flex items-start gap-2 border-b px-4 py-3">
+      <div className="flex items-start gap-2 border-b px-5 py-3">
         <div className="min-w-0 flex-1">
           <h3 className="flex items-center gap-1.5 truncate text-base font-semibold text-zinc-900 dark:text-zinc-100">
             {role.system && <Lock className="size-3.5 text-zinc-400" />}
@@ -202,7 +202,7 @@ export function RolePanel({
       </div>
 
       {role.description && (
-        <p className="border-b px-4 py-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="border-b px-5 py-3 text-sm text-zinc-600 dark:text-zinc-400">
           {role.description}
         </p>
       )}
@@ -212,7 +212,7 @@ export function RolePanel({
         onValueChange={(v) => onTabChange(v as RolePanelTab)}
         className="flex min-h-0 flex-1 flex-col gap-0"
       >
-        <div className="border-b px-4 py-2">
+        <div className="border-b px-5 py-3">
           <TabsList variant="line">
             <TabsTrigger value="permissions">Module Permissions</TabsTrigger>
             <TabsTrigger value="users">

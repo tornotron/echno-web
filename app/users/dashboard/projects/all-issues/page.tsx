@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useIssueStats } from '@tornotron/echno-core/issue/hooks';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
 import { Button } from '@/components/shadcn/button';
-import { Loader2, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { IssueTable, IssueStatsCard } from '@/features/issues/components';
 import { PageHeader } from '@/components/common/page-header';
@@ -15,6 +15,7 @@ import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
 import { routes } from '@/nav';
 import { useCan } from '@/hooks/use-can';
 import { ISSUE_CREATE_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 export default function AllIssuesPage() {
   // Raising an issue is the project pair's (echno-backend #853), so the
@@ -87,11 +88,7 @@ export default function AllIssuesPage() {
     projectFilter !== 'all';
 
   if (isLoading && paginatedIssues.length === 0) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   return (

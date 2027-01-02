@@ -204,7 +204,7 @@ export function MyLeaveCalendar({
                 </div>
                 {/* Holidays plug in from the organisation's holiday list. */}
                 {holiday && (
-                  <div className="mt-0.5 truncate text-[10px] text-zinc-500">
+                  <div className="mt-0.5 truncate text-xs text-zinc-500">
                     {holiday}
                   </div>
                 )}
@@ -218,7 +218,7 @@ export function MyLeaveCalendar({
                         openRequest(request.id);
                       }}
                       className={cn(
-                        'block w-full truncate rounded-sm px-1 text-left text-[10px] leading-4',
+                        'block w-full truncate rounded-sm px-1 text-left text-xs leading-4',
                         getLeaveStatusClasses(request.status),
                         (request.status === LeaveStatus.CANCELLED ||
                           request.status === LeaveStatus.WITHDRAWN ||

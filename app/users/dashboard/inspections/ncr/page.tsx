@@ -10,11 +10,15 @@ import {
 } from 'lucide-react';
 import { useEmployeeLookup } from '@tornotron/echno-core/employee/hooks';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
-import { ActiveFilterChip, PageHeader, Pagination } from '@/components/common';
+import {
+  ActiveFilterChip,
+  FilterBar,
+  FilterField,
+  PageHeader,
+  Pagination,
+} from '@/components/common';
 import { Input } from '@/components/shadcn/input';
 import { useDebounce } from '@/hooks/use-debounce';
-import { Card } from '@/components/shadcn/card';
-import { Label } from '@/components/shadcn/label';
 import {
   Select,
   SelectContent,
@@ -174,6 +178,19 @@ function NcrPageContent() {
     ]
   );
 
+  const filtered =
+    searchText !== '' || Object.values(params).some((value) => value != null);
+  const clearFilters = () => {
+    setProjectId(ALL);
+    setInspectionId(ALL);
+    setType(ALL);
+    setStatus(ALL);
+    setEngineerChoice(ALL);
+    setOpenOnly(false);
+    setSearchText('');
+    if (employeeId != null) clear();
+  };
+
   // A filter change starts again from the first page. Tracked during render
   // rather than in an effect, so the stale page is never requested.
   const filterKey = JSON.stringify([params, search]);
@@ -183,7 +200,12 @@ function NcrPageContent() {
     setPage(1);
   }
 
-  const { data: pageData, isLoading } = useNcrPage({
+  const {
+    data: pageData,
+    isLoading,
+    isError,
+    refetch,
+  } = useNcrPage({
     ...params,
     ...(search ? { search } : {}),
     page: page - 1,
@@ -276,127 +298,145 @@ function NcrPageContent() {
         ]}
       />
 
-      <Card className="p-4">
-        <div className="flex flex-wrap items-end gap-3">
-          <FilterField label="Project" htmlFor="ncr-filter-project">
-            <Select value={projectId} onValueChange={chooseProject}>
-              <SelectTrigger id="ncr-filter-project" className="w-full sm:w-56">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>All Projects</SelectItem>
-                {projects.map((project) => (
-                  <SelectItem key={project.id} value={String(project.id)}>
-                    {project.projectName}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FilterField>
+      <FilterBar onClear={filtered ? clearFilters : undefined}>
+        <FilterField
+          label="Project"
+          htmlFor="ncr-filter-project"
+          className="sm:w-56"
+        >
+          <Select value={projectId} onValueChange={chooseProject}>
+            <SelectTrigger id="ncr-filter-project" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All Projects</SelectItem>
+              {projects.map((project) => (
+                <SelectItem key={project.id} value={String(project.id)}>
+                  {project.projectName}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FilterField>
 
-          <FilterField label="Search" htmlFor="ncr-filter-search">
-            <Input
-              id="ncr-filter-search"
-              type="search"
-              value={searchText}
-              onChange={(event) => setSearchText(event.target.value)}
-              placeholder="NCR number or title"
-              className="w-full sm:w-56"
-            />
-          </FilterField>
+        <FilterField
+          label="Search"
+          htmlFor="ncr-filter-search"
+          className="sm:w-56"
+        >
+          <Input
+            id="ncr-filter-search"
+            type="search"
+            value={searchText}
+            onChange={(event) => setSearchText(event.target.value)}
+            placeholder="NCR number or title"
+            className="w-full"
+          />
+        </FilterField>
 
-          <FilterField label="Inspection" htmlFor="ncr-filter-inspection">
-            <Select value={inspectionId} onValueChange={setInspectionId}>
-              <SelectTrigger
-                id="ncr-filter-inspection"
-                className="w-full sm:w-64"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>All Inspections</SelectItem>
-                {inspectionChoices.map((inspection) => (
-                  <SelectItem key={inspection.id} value={inspection.id}>
-                    {inspection.inspectionNumber} · {inspection.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FilterField>
+        <FilterField
+          label="Inspection"
+          htmlFor="ncr-filter-inspection"
+          className="sm:w-64"
+        >
+          <Select value={inspectionId} onValueChange={setInspectionId}>
+            <SelectTrigger id="ncr-filter-inspection" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All Inspections</SelectItem>
+              {inspectionChoices.map((inspection) => (
+                <SelectItem key={inspection.id} value={inspection.id}>
+                  {inspection.inspectionNumber} · {inspection.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FilterField>
 
-          <FilterField label="Type" htmlFor="ncr-filter-type">
-            <Select value={type} onValueChange={setType}>
-              <SelectTrigger id="ncr-filter-type" className="w-full sm:w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>All Types</SelectItem>
-                {Object.values(NcrType).map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {ncrTypeLabels[value]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FilterField>
+        <FilterField label="Type" htmlFor="ncr-filter-type" className="sm:w-40">
+          <Select value={type} onValueChange={setType}>
+            <SelectTrigger id="ncr-filter-type" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All Types</SelectItem>
+              {Object.values(NcrType).map((value) => (
+                <SelectItem key={value} value={value}>
+                  {ncrTypeLabels[value]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FilterField>
 
-          <FilterField label="Status" htmlFor="ncr-filter-status">
-            <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger id="ncr-filter-status" className="w-full sm:w-52">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>All Statuses</SelectItem>
-                {Object.values(NcrStatus).map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {ncrStatusLabels[value]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FilterField>
+        <FilterField
+          label="Status"
+          htmlFor="ncr-filter-status"
+          className="sm:w-52"
+        >
+          <Select value={status} onValueChange={setStatus}>
+            <SelectTrigger id="ncr-filter-status" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All Statuses</SelectItem>
+              {Object.values(NcrStatus).map((value) => (
+                <SelectItem key={value} value={value}>
+                  {ncrStatusLabels[value]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FilterField>
 
-          <FilterField label="Site Engineer" htmlFor="ncr-filter-engineer">
-            <Select value={siteEngineerId} onValueChange={chooseEngineer}>
-              <SelectTrigger
-                id="ncr-filter-engineer"
-                className="w-full sm:w-52"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>Anyone</SelectItem>
-                {employees.map((employee) => (
-                  <SelectItem key={employee.id} value={String(employee.id)}>
-                    {employee.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FilterField>
+        <FilterField
+          label="Site Engineer"
+          htmlFor="ncr-filter-engineer"
+          className="sm:w-52"
+        >
+          <Select value={siteEngineerId} onValueChange={chooseEngineer}>
+            <SelectTrigger id="ncr-filter-engineer" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>Anyone</SelectItem>
+              {employees.map((employee) => (
+                <SelectItem key={employee.id} value={String(employee.id)}>
+                  {employee.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FilterField>
 
-          {/*
+        {/*
             The punch list. Kept as its own control rather than folded into
             Status, because "not closed" spans six of the seven statuses.
           */}
-          <FilterField label="Show" htmlFor="ncr-filter-open">
-            <Select
-              value={openOnly ? 'OPEN' : ALL}
-              onValueChange={(value) => setOpenOnly(value === 'OPEN')}
-            >
-              <SelectTrigger id="ncr-filter-open" className="w-full sm:w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>Everything</SelectItem>
-                <SelectItem value="OPEN">Not Closed</SelectItem>
-              </SelectContent>
-            </Select>
-          </FilterField>
-        </div>
-      </Card>
+        <FilterField label="Show" htmlFor="ncr-filter-open" className="sm:w-40">
+          <Select
+            value={openOnly ? 'OPEN' : ALL}
+            onValueChange={(value) => setOpenOnly(value === 'OPEN')}
+          >
+            <SelectTrigger id="ncr-filter-open" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>Everything</SelectItem>
+              <SelectItem value="OPEN">Not Closed</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
+      </FilterBar>
 
-      <NcrTable ncrs={pageData?.content ?? []} isLoading={isLoading} />
+      <NcrTable
+        ncrs={pageData?.content ?? []}
+        isLoading={isLoading}
+        filtered={filtered}
+        emptyAction={<CreateNcrDialog />}
+        onRetry={isError ? () => void refetch() : undefined}
+      />
 
       {(pageData?.totalPages ?? 0) > 1 && (
         <Pagination
@@ -405,25 +445,6 @@ function NcrPageContent() {
           onPageChange={setPage}
         />
       )}
-    </div>
-  );
-}
-
-function FilterField({
-  label,
-  htmlFor,
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={htmlFor} className="text-muted-foreground text-xs">
-        {label}
-      </Label>
-      {children}
     </div>
   );
 }

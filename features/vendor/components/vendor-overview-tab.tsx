@@ -76,6 +76,7 @@ import {
   VENDOR_EDIT_ACCESS,
   VENDOR_FINANCIALS_ACCESS,
 } from '@/nav/access/roles';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 interface VendorOverviewTabProps {
   vendorId: number;
@@ -205,14 +206,14 @@ export function VendorOverviewTab({
           </DetailFieldGrid>
         </DetailSummary>
 
-        <StatTileGrid className="xl:grid-cols-4">
+        <StatTileGrid>
           <StatTile
             label="Outstanding"
             icon={DollarSign}
             tone={vendor.totalOutstanding ? 'amber' : 'neutral'}
             value={
               vendor.totalOutstanding
-                ? `₹${(vendor.totalOutstanding / 1000).toFixed(0)}K`
+                ? formatRupeesShort(vendor.totalOutstanding)
                 : '—'
             }
           />
@@ -220,7 +221,7 @@ export function VendorOverviewTab({
             label="Total Purchase"
             value={
               vendor.totalPurchaseValue
-                ? `₹${(vendor.totalPurchaseValue / 100_000).toFixed(2)}L`
+                ? formatRupeesShort(vendor.totalPurchaseValue)
                 : '—'
             }
           />
@@ -235,12 +236,13 @@ export function VendorOverviewTab({
         {/* Payment Terms */}
         {canReadFinancials && (
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-3">
+            <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="flex items-center gap-2 text-base">
                 <Receipt className="h-4 w-4" /> Payment Terms
               </CardTitle>
               {canEdit && (
                 <Button
+                  aria-label="Edit payment terms"
                   size="sm"
                   variant="ghost"
                   onClick={() => openSetPaymentTerms(paymentTerms ?? undefined)}
@@ -348,7 +350,9 @@ export function VendorOverviewTab({
               <div>
                 <Label>Credit Limit (₹)</Label>
                 <Input
+                  aria-label="Credit Limit (₹)"
                   type="number"
+                  prefix="₹"
                   min={0}
                   value={ptForm.creditLimit ?? ''}
                   onChange={(e) =>
@@ -365,7 +369,9 @@ export function VendorOverviewTab({
               <div>
                 <Label>Credit Days</Label>
                 <Input
+                  aria-label="Credit Days"
                   type="number"
+                  suffix="days"
                   min={0}
                   value={ptForm.creditDays ?? ''}
                   onChange={(e) =>

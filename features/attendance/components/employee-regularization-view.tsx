@@ -1,11 +1,12 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
 import { PageHeader } from '@/components/common';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import {
   Empty,
   EmptyDescription,
@@ -28,6 +29,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
 } from '@/components/shadcn/table';
 import {
   Tooltip,
@@ -162,72 +164,44 @@ export function EmployeeRegularizationView({
       <RegularizationCalendar employeeId={employeeId} />
 
       {/* Stats */}
-      <Card className="gap-0 p-6">
-        <div className="sm:divide-border grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-          <div className="flex flex-col gap-1 sm:pr-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Total Requests
-            </p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {stats.total}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                <FileEdit className="size-4 text-zinc-700 dark:text-zinc-300" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">all-time</p>
-          </div>
-          <div className="flex flex-col gap-1 sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Pending</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
-                {stats.pending}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                <Clock className="size-4 text-yellow-600 dark:text-yellow-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              awaiting review
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:px-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Approved</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-                {stats.approved}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                <CheckCircle className="size-4 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
-              successfully processed
-            </p>
-          </div>
-          <div className="flex flex-col gap-1 sm:pl-6">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Rejected</p>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold tracking-tight text-red-600 dark:text-red-400">
-                {stats.rejected}
-              </p>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-red-50 dark:bg-red-950/30">
-                <XCircle className="size-4 text-red-600 dark:text-red-400" />
-              </div>
-            </div>
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">declined</p>
-          </div>
-        </div>
-      </Card>
+      <StatTileGrid>
+        <StatTile
+          label="Total Requests"
+          value={stats.total}
+          icon={FileEdit}
+          hint="all-time"
+        />
+        <StatTile
+          label="Pending"
+          value={stats.pending}
+          icon={Clock}
+          tone="amber"
+          hint="awaiting review"
+        />
+        <StatTile
+          label="Approved"
+          value={stats.approved}
+          icon={CheckCircle}
+          tone="green"
+          hint="successfully processed"
+        />
+        <StatTile
+          label="Rejected"
+          value={stats.rejected}
+          icon={XCircle}
+          tone="red"
+          hint="declined"
+        />
+      </StatTileGrid>
 
       {/* List */}
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-1">
+      <Card className="gap-0 overflow-hidden py-0">
+        <ListToolbar>
           <div className="relative w-full max-w-xs">
             <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
             <Input
               placeholder="Search by date, project, reason…"
+              aria-label="Search by date, project, reason"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="h-8 pl-8 text-sm"
@@ -237,7 +211,7 @@ export function EmployeeRegularizationView({
             value={statusFilter}
             onValueChange={(v) => setStatusFilter(v as FilterStatus)}
           >
-            <SelectTrigger className="h-8 w-[130px] text-xs">
+            <SelectTrigger size="sm" className="w-[130px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -250,7 +224,7 @@ export function EmployeeRegularizationView({
           <span className="ml-auto text-xs text-zinc-500">
             {stats.total} total · {stats.pending} pending
           </span>
-        </CardHeader>
+        </ListToolbar>
 
         <CardContent className="p-0">
           {isLoading ? (
@@ -443,6 +417,7 @@ export function EmployeeRegularizationView({
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <Button
+                                  aria-label="View attendance"
                                   size="icon"
                                   variant="ghost"
                                   className="h-8 w-8"

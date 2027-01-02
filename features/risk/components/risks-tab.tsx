@@ -23,7 +23,7 @@ export function RisksTab({ projectId }: RisksTabProps) {
   const { allowed: canWrite } = useCan(RISK_CREATE_ACCESS);
   const { allowed: canEdit } = useCan(RISK_EDIT_ACCESS);
   const { allowed: canDelete } = useCan(RISK_DELETE_ACCESS);
-  const { data: risks = [], isLoading } = useRisks(projectId);
+  const { data: risks = [], isLoading, isError, refetch } = useRisks(projectId);
 
   return (
     <div className="space-y-4">
@@ -35,6 +35,7 @@ export function RisksTab({ projectId }: RisksTabProps) {
         canEdit={canEdit}
         canDelete={canDelete}
         isLoading={isLoading}
+        onRetry={isError ? () => void refetch() : undefined}
       />
     </div>
   );

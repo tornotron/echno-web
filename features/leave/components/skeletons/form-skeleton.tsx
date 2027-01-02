@@ -10,7 +10,7 @@ export function FormSkeleton() {
         <Skeleton className="mt-2 h-4 w-72" />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader>
@@ -24,7 +24,7 @@ export function FormSkeleton() {
                 <Skeleton className="h-10 w-full" />
               </div>
               {/* Date fields */}
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Skeleton className="h-4 w-20" />
                   <Skeleton className="h-10 w-full" />

@@ -4,6 +4,7 @@ import { useId, useRef, useState } from 'react';
 import {
   Archive,
   ArchiveRestore,
+  Building2,
   ChevronDown,
   ChevronRight,
   Loader2,
@@ -43,6 +44,7 @@ import {
 import { toast } from '@/lib/styles/toast-styles';
 import { cn } from '@/lib/utils/index';
 import { importSummary, parseSpatialImportText } from '../lib/import-rows';
+import { EmptyState, ListSkeleton } from '@/components/common';
 
 interface SiteStructureTabProps {
   projectId: number;
@@ -104,7 +106,7 @@ function NodeEditor({
   return (
     <form
       onSubmit={submit}
-      className="flex flex-wrap items-end gap-2 rounded-md border border-dashed border-zinc-300 p-2 dark:border-zinc-700"
+      className="flex flex-wrap items-end gap-2 rounded-lg border border-dashed border-zinc-300 p-2 dark:border-zinc-700"
       aria-label={`${initial ? 'Rename' : 'Add'} ${label}`}
     >
       <div className="space-y-1">
@@ -200,7 +202,7 @@ function NodeRow({ node, depth, projectId, showArchived }: NodeRowProps) {
     <li data-testid={`spatial-node-${node.code}`}>
       <div
         className={cn(
-          'flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/60',
+          'flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/60',
           archived && 'opacity-60'
         )}
         style={{ paddingLeft: `${depth * 20 + 8}px` }}
@@ -220,7 +222,7 @@ function NodeRow({ node, depth, projectId, showArchived }: NodeRowProps) {
             <ChevronRight className="h-4 w-4" />
           )}
         </button>
-        <Badge variant="outline" className="text-[10px] uppercase">
+        <Badge variant="outline" className="text-xs uppercase">
           {spatialLevelLabels[node.level]}
         </Badge>
         <span className="font-medium">{node.code}</span>
@@ -238,7 +240,7 @@ function NodeRow({ node, depth, projectId, showArchived }: NodeRowProps) {
           </span>
         )}
         {archived && (
-          <Badge variant="secondary" className="text-[10px]">
+          <Badge variant="secondary" className="text-xs">
             Archived
           </Badge>
         )}
@@ -570,17 +572,20 @@ export function SiteStructureTab({ projectId }: SiteStructureTabProps) {
             </div>
           )}
           {isPending ? (
-            <div className="text-muted-foreground flex items-center gap-2 text-sm">
-              <Loader2 className="h-4 w-4 animate-spin" /> Loading site
-              structure
-            </div>
+            <ListSkeleton
+              rows={3}
+              label="Loading site structure"
+              className="p-0"
+            />
           ) : error ? (
             <p className="text-sm text-red-600">{getErrorMessage(error)}</p>
           ) : buildings.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              No buildings yet. Add one above, or paste rows below to import a
-              whole structure.
-            </p>
+            <EmptyState
+              size="compact"
+              icon={Building2}
+              title="No buildings yet"
+              description="Add a building above, or paste rows below to import a whole structure."
+            />
           ) : (
             <ul data-testid="spatial-tree">
               {buildings.map((building) => (

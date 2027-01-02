@@ -4,6 +4,7 @@
  * is offered only to a role that defines checklists, and the project's ITP
  * lists the rows of all its packages.
  */
+import { pickSelectOption } from '@/test/pick-select-option';
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { cleanup, fireEvent, waitFor } from '@testing-library/react';
@@ -117,9 +118,7 @@ describe('QualityRegister', () => {
     expect(screen.getByText('Cube compressive strength: copied')).toBeTruthy();
 
     fireEvent.click(screen.getByLabelText('Pick Tensile test of bars'));
-    fireEvent.change(screen.getByLabelText('Trade'), {
-      target: { value: 'trade-conc' },
-    });
+    pickSelectOption(screen.getByLabelText('Trade'), 'trade-conc');
     fireEvent.click(
       screen.getByRole('button', {
         name: 'Copy 1 row to a checklist template',

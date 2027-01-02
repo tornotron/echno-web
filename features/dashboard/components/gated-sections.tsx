@@ -18,12 +18,6 @@ import {
   TrendingUp,
   Wallet,
 } from 'lucide-react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { useProfitAndLoss } from '@tornotron/echno-core/finance/hooks';
 import { useOrganizationRequests } from '@tornotron/echno-core/leave/hooks';
@@ -37,7 +31,6 @@ import { formatDateMedium } from '@/lib/utils/date-utils';
 import {
   expenseBreakdown,
   formatRupeesFull,
-  formatRupeesShort,
   leaveDaysByType,
   percentChange,
   recentLeaveRequests,
@@ -45,6 +38,7 @@ import {
 } from '../lib/dashboard-metrics';
 import {
   BreakdownBars,
+  HeadlineMetric,
   MetricTile,
   WidgetCard,
   WidgetEmpty,
@@ -56,6 +50,7 @@ import {
   LEAVE_ORG_READ_ACCESS,
   MATERIALS_READ_ACCESS,
 } from '@/nav/access/roles';
+import { formatRupeesShort } from '@/lib/utils/currency';
 
 /** Income this month from the profit and loss report, against last month. */
 export function IncomeStatCard() {
@@ -66,46 +61,32 @@ export function IncomeStatCard() {
   const income = current.data?.totalIncome;
   const change = percentChange(income, previous.data?.totalIncome);
 
-  let figure = '—';
-  if (current.isLoading) figure = '…';
-  else if (income !== undefined) figure = formatRupeesShort(income);
-
-  let note = 'this month';
-  if (current.isError) note = 'could not load';
-  else if (income === 0) note = 'none recorded this month';
-
   return (
-    <Card>
-      <CardHeader className="pb-2 sm:pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-medium sm:text-base">
-            Income
-          </CardTitle>
-          <IndianRupee className="h-4 w-4 text-green-600" />
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div
-          className="text-2xl font-bold text-zinc-900 sm:text-3xl dark:text-zinc-100"
-          data-testid="income-figure"
-        >
-          {figure}
-        </div>
-        <p className="mt-1 text-xs text-zinc-600 sm:text-sm dark:text-zinc-400">
-          {change === undefined ? (
-            note
+    <HeadlineMetric
+      label="Income"
+      icon={IndianRupee}
+      value={income === undefined ? '—' : formatRupeesShort(income)}
+      testId="income-figure"
+      loading={current.isLoading}
+      failed={current.isError}
+      note={
+        change === undefined ? (
+          income === 0 ? (
+            'none recorded this month'
           ) : (
-            <>
-              <span className={change >= 0 ? 'text-green-600' : 'text-red-600'}>
-                {change >= 0 ? '+' : ''}
-                {change}%
-              </span>{' '}
-              from last month
-            </>
-          )}
-        </p>
-      </CardContent>
-    </Card>
+            'this month'
+          )
+        ) : (
+          <>
+            <span className="text-card-foreground font-medium tabular-nums">
+              {change >= 0 ? '+' : ''}
+              {change}%
+            </span>{' '}
+            from last month
+          </>
+        )
+      }
+    />
   );
 }
 
@@ -131,7 +112,7 @@ export function FinanceSection() {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <WidgetCard
-        title="Financial Summary"
+        title="Financial summary"
         description="Last six months, from posted journal entries"
         action={
           <Button variant="ghost" size="sm" asChild>
@@ -177,7 +158,7 @@ export function FinanceSection() {
       </WidgetCard>
 
       <WidgetCard
-        title="Expense Breakdown"
+        title="Expense breakdown"
         description="By expense account, last six months (₹)"
       >
         {body(
@@ -229,7 +210,7 @@ export function LeaveSection() {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <WidgetCard
-        title="Recent Leave Requests"
+        title="Recent leave requests"
         description="Latest requests across the organization"
         action={
           <Can config={LEAVE_ORG_READ_ACCESS}>
@@ -243,17 +224,17 @@ export function LeaveSection() {
       >
         {body(
           recent.length > 0 ? (
-            <ul className="space-y-3">
+            <ul className="divide-border divide-y">
               {recent.map((r) => (
                 <li
                   key={r.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
+                  className="flex items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                    <p className="text-card-foreground truncate text-sm font-medium">
                       {r.employeeName ?? `Employee #${r.employeeId}`}
                     </p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-muted-foreground text-xs">
                       {r.leaveTypeName ?? 'Leave'} ·{' '}
                       {formatDateMedium(r.startDate)} · {r.totalDays} day
                       {r.totalDays === 1 ? '' : 's'}
@@ -262,7 +243,7 @@ export function LeaveSection() {
                   <span
                     className={`shrink-0 rounded px-2 py-1 text-xs font-medium ${
                       LEAVE_STATUS_CLASS[r.status] ??
-                      'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
+                      'bg-muted text-muted-foreground'
                     }`}
                   >
                     {LEAVE_STATUS_LABEL[r.status] ?? r.status}
@@ -280,7 +261,7 @@ export function LeaveSection() {
       </WidgetCard>
 
       <WidgetCard
-        title="Leave Days by Type"
+        title="Leave days by type"
         description="Approved leave days, all requests on record"
       >
         {body(

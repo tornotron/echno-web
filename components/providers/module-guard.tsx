@@ -57,7 +57,7 @@ export function ModuleGuard({ moduleId, children }: ModuleGuardProps) {
 function PlanUnknownPanel({ onRetry }: { onRetry: () => void }) {
   return (
     <div
-      className="mx-auto mt-10 flex max-w-md flex-col items-center gap-3 rounded-md border p-6 text-center"
+      className="mx-auto mt-10 flex max-w-md flex-col items-center gap-3 rounded-lg border p-6 text-center"
       role="alert"
       data-testid="module-guard-error"
     >

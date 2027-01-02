@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
@@ -24,10 +31,10 @@ import {
   DialogTitle,
 } from '@/components/shadcn/dialog';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { useSubContracts } from '@/hooks/sub-contracts';
 import { toast } from '@/lib/styles/toast-styles';
-import { SELECT_CLASS } from '../lib/form-styles';
 import { formatInr } from '../lib/money';
 
 interface ActivityFormDialogProps {
@@ -182,7 +189,7 @@ export function ActivityFormDialog({
             submit();
           }}
         >
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="act-code">WBS code</Label>
               <Input
@@ -208,7 +215,7 @@ export function ActivityFormDialog({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="act-schedule-id">Schedule ID</Label>
               <Input
@@ -249,19 +256,22 @@ export function ActivityFormDialog({
           {!editing && (
             <div className="space-y-1.5">
               <Label htmlFor="act-parent">Under</Label>
-              <select
-                id="act-parent"
-                className={SELECT_CLASS}
-                value={parentId}
-                onChange={(e) => setParentId(e.target.value)}
+              <Select
+                value={String(parentId ?? '')}
+                onValueChange={(nextValue) => setParentId(nextValue)}
               >
-                <option value="">Top level</option>
-                {parents.map((a) => (
-                  <option key={a.id} value={String(a.id)}>
-                    {a.wbsCode} {a.title}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="act-parent" className="w-full">
+                  <SelectValue placeholder={<>Top level</>} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Top level</SelectItem>
+                  {parents.map((a) => (
+                    <SelectItem key={a.id} value={String(String(a.id))}>
+                      {a.wbsCode} {a.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           )}
 
@@ -274,15 +284,14 @@ export function ActivityFormDialog({
             Milestone (one date: planned start equals planned finish)
           </label>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {!isMilestone && (
               <div className="space-y-1.5">
                 <Label htmlFor="act-start">Planned start</Label>
-                <Input
+                <DatePicker
                   id="act-start"
-                  type="date"
                   value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
+                  onChange={(next) => setStartDate(next)}
                 />
               </div>
             )}
@@ -290,31 +299,29 @@ export function ActivityFormDialog({
               <Label htmlFor="act-end">
                 {isMilestone ? 'Milestone date' : 'Planned finish'}
               </Label>
-              <Input
+              <DatePicker
                 id="act-end"
-                type="date"
                 min={isMilestone ? undefined : startDate || undefined}
                 value={endDate}
-                onChange={(e) => {
-                  setEndDate(e.target.value);
-                  if (isMilestone) setStartDate(e.target.value);
+                onChange={(next) => {
+                  setEndDate(next);
+                  if (isMilestone) setStartDate(next);
                 }}
               />
             </div>
             {editing && (
               <div className="space-y-1.5">
                 <Label htmlFor="act-forecast">Revised finish (forecast)</Label>
-                <Input
+                <DatePicker
                   id="act-forecast"
-                  type="date"
                   value={forecastEndDate}
-                  onChange={(e) => setForecastEndDate(e.target.value)}
+                  onChange={(next) => setForecastEndDate(next)}
                 />
               </div>
             )}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="act-weight">Weight</Label>
               <Input
@@ -332,6 +339,7 @@ export function ActivityFormDialog({
               <Input
                 id="act-budget"
                 type="number"
+                prefix="₹"
                 min={0}
                 step="0.01"
                 value={budget}
@@ -345,38 +353,44 @@ export function ActivityFormDialog({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="act-employee">Responsible person</Label>
-              <select
-                id="act-employee"
-                className={SELECT_CLASS}
-                value={employeeId}
-                onChange={(e) => setEmployeeId(e.target.value)}
+              <Select
+                value={String(employeeId ?? '')}
+                onValueChange={(nextValue) => setEmployeeId(nextValue)}
               >
-                <option value="">Not assigned</option>
-                {activeEmployees.map((e) => (
-                  <option key={e.id} value={String(e.id)}>
-                    {e.name}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="act-employee" className="w-full">
+                  <SelectValue placeholder={<>Not assigned</>} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Not assigned</SelectItem>
+                  {activeEmployees.map((e) => (
+                    <SelectItem key={e.id} value={String(String(e.id))}>
+                      {e.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="act-contract">Sub-contractor</Label>
-              <select
-                id="act-contract"
-                className={SELECT_CLASS}
-                value={subContractId}
-                onChange={(e) => setSubContractId(e.target.value)}
+              <Select
+                value={String(subContractId ?? '')}
+                onValueChange={(nextValue) => setSubContractId(nextValue)}
               >
-                <option value="">None</option>
-                {projectContracts.map((sc) => (
-                  <option key={sc.id} value={String(sc.id)}>
-                    {sc.contractorName} ({sc.contractName})
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="act-contract" className="w-full">
+                  <SelectValue placeholder={<>None</>} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">None</SelectItem>
+                  {projectContracts.map((sc) => (
+                    <SelectItem key={sc.id} value={String(String(sc.id))}>
+                      {sc.contractorName} ({sc.contractName})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 

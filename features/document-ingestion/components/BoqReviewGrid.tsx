@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { Fragment, useMemo, useState } from 'react';
 import { Check, Loader2, Pencil, X } from 'lucide-react';
 import { getErrorMessage } from '@tornotron/echno-core';
@@ -31,7 +38,6 @@ import {
   flagLabel,
   REVIEW_STATUSES,
 } from '../lib/labels';
-import { SELECT_CLASS } from '../lib/styles';
 import { DecisionSummary, FlagList } from './ReviewParts';
 
 export const REVIEW_PAGE_SIZE = 200;
@@ -133,22 +139,25 @@ export function BoqReviewGrid({ packageId, fileNames }: BoqReviewGridProps) {
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="review-status">Status</Label>
-          <select
-            id="review-status"
-            className={SELECT_CLASS}
-            value={status}
-            onChange={(event) => {
-              setStatus(event.target.value as CandidateStatus | '');
+          <Select
+            value={String(status ?? '')}
+            onValueChange={(nextValue) => {
+              setStatus(nextValue as CandidateStatus | '');
               changePage(0);
             }}
           >
-            <option value="">All rows</option>
-            {REVIEW_STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {candidateStatusLabels[value]}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id="review-status" className="w-full">
+              <SelectValue placeholder={<>All rows</>} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">All rows</SelectItem>
+              {REVIEW_STATUSES.map((value) => (
+                <SelectItem key={value} value={String(value)}>
+                  {candidateStatusLabels[value]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <Button
           type="button"
@@ -164,19 +173,22 @@ export function BoqReviewGrid({ packageId, fileNames }: BoqReviewGridProps) {
           <div className="flex flex-wrap items-end gap-2">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="ack-code">Flag I have checked</Label>
-              <select
-                id="ack-code"
-                className={SELECT_CLASS}
-                value={chosenCode}
-                onChange={(event) => setAckCode(event.target.value)}
+              <Select
+                value={String(chosenCode ?? '')}
+                onValueChange={(nextValue) => setAckCode(nextValue)}
               >
-                <option value="">Choose a flag</option>
-                {flagCodes.map((code) => (
-                  <option key={code} value={code}>
-                    {flagLabel(code)}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="ack-code" className="w-full">
+                  <SelectValue placeholder={<>Choose a flag</>} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Choose a flag</SelectItem>
+                  {flagCodes.map((code) => (
+                    <SelectItem key={code} value={String(code)}>
+                      {flagLabel(code)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <Button
               type="button"
@@ -232,7 +244,7 @@ export function BoqReviewGrid({ packageId, fileNames }: BoqReviewGridProps) {
 
       {data && (
         <>
-          <div className="overflow-x-auto rounded-md border">
+          <div className="overflow-x-auto rounded-lg border">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-muted/50 text-left">

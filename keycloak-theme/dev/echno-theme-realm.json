@@ -1,0 +1,33 @@
+{
+  "realm": "echno-theme",
+  "displayName": "Echno",
+  "enabled": true,
+  "sslRequired": "none",
+  "loginTheme": "echno",
+  "accountTheme": "echno",
+  "emailTheme": "echno",
+  "registrationAllowed": true,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "verifyEmail": true,
+  "loginWithEmailAllowed": true,
+  "organizationsEnabled": true,
+  "passwordPolicy": "length(10) and digits(1)",
+  "smtpServer": {
+    "host": "mail",
+    "port": "1025",
+    "from": "no-reply@echno.example",
+    "fromDisplayName": "Echno"
+  },
+  "clients": [
+    {
+      "clientId": "echno-web",
+      "name": "Echno",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["http://localhost:3000/*", "http://localhost:3001/*"],
+      "webOrigins": ["+"],
+      "baseUrl": "http://localhost:3000/"
+    }
+  ]
+}

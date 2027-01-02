@@ -1,5 +1,7 @@
 'use client';
 
+import { formatDateMedium } from '@/lib/utils/date-utils';
+import { enumLabel } from '@/lib/utils/enum-label';
 import { Fragment, useState } from 'react';
 import {
   useJournalEntries,
@@ -19,13 +21,6 @@ import {
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Card } from '@/components/shadcn/card';
-import { Skeleton } from '@/components/shadcn/skeleton';
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from '@/components/shadcn/empty';
 import {
   Table,
   TableBody,
@@ -41,6 +36,7 @@ import { journalEntryReversalGate } from '../reversal-gate';
 import Link from 'next/link';
 import { routes } from '@/nav';
 import { ReverseJournalEntryDialog } from './reverse-journal-entry-dialog';
+import { EmptyState, ErrorState, ListSkeleton } from '@/components/common';
 
 /**
  * The source type a customer payment's receipt entry is posted under, with
@@ -105,6 +101,7 @@ export function JournalEntriesView() {
     data: entries = [],
     isLoading,
     isError,
+    refetch,
   } = useJournalEntries(pageNo, PAGE_SIZE);
   const reverseEntry = useReverseJournalEntry();
 
@@ -135,55 +132,49 @@ export function JournalEntriesView() {
 
   if (isLoading) {
     return (
-      <Card className="p-4">
-        <div className="space-y-3">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Skeleton key={i} className="h-10 w-full" />
-          ))}
-        </div>
+      <Card className="py-0">
+        <ListSkeleton label="Loading journal entries" />
       </Card>
     );
   }
 
   if (isError) {
     return (
-      <Card className="p-6">
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>Journal entries could not be loaded</EmptyTitle>
-            <EmptyDescription>
-              The ledger did not respond. Refresh the page to try again.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+      <Card className="py-0">
+        <ErrorState
+          title="Journal entries could not be loaded"
+          onRetry={() => void refetch()}
+        />
       </Card>
     );
   }
 
   if (entries.length === 0) {
     return (
-      <Card className="p-6">
-        <Empty>
-          <EmptyHeader>
-            <BookOpen className="h-8 w-8 text-zinc-400" />
-            <EmptyTitle>
-              {pageNo === 0
-                ? 'No journal entries yet'
-                : 'No entries on this page'}
-            </EmptyTitle>
-            <EmptyDescription>
-              {pageNo === 0
-                ? 'Entries appear here as invoices, payments and manual postings reach the ledger.'
-                : 'Go back a page to see the entries that are there.'}
-            </EmptyDescription>
-          </EmptyHeader>
-          {pageNo > 0 && (
-            <Button variant="outline" onClick={() => setPageNo(pageNo - 1)}>
-              <ChevronLeft className="mr-2 h-4 w-4" />
-              Previous page
-            </Button>
-          )}
-        </Empty>
+      <Card className="py-0">
+        <EmptyState
+          icon={BookOpen}
+          title={
+            pageNo === 0 ? 'No journal entries yet' : 'No entries on this page'
+          }
+          description={
+            pageNo === 0
+              ? 'Entries appear here as invoices, payments and manual postings reach the ledger.'
+              : 'Go back a page to see the entries that are there.'
+          }
+          action={
+            pageNo > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPageNo(pageNo - 1)}
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Previous page
+              </Button>
+            )
+          }
+        />
       </Card>
     );
   }
@@ -235,7 +226,9 @@ export function JournalEntriesView() {
                     <TableCell className="font-medium">
                       {entry.entryNumber}
                     </TableCell>
-                    <TableCell>{entry.entryDate ?? '—'}</TableCell>
+                    <TableCell>
+                      {formatDateMedium(entry.entryDate, '—')}
+                    </TableCell>
                     <TableCell className="max-w-xs truncate">
                       {entry.description ?? '—'}
                     </TableCell>
@@ -250,10 +243,12 @@ export function JournalEntriesView() {
                           }
                           className="underline-offset-2 hover:underline"
                         >
-                          {entry.sourceType}
+                          {entry.sourceType && enumLabel(entry.sourceType)}
                         </Link>
+                      ) : entry.sourceType ? (
+                        enumLabel(entry.sourceType)
                       ) : (
-                        (entry.sourceType ?? '—')
+                        '—'
                       )}
                     </TableCell>
                     <TableCell>{statusBadge(entry.status)}</TableCell>

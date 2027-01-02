@@ -174,7 +174,7 @@ export function ChatComposer({
     <div className="bg-background border-t px-3 py-2 sm:px-4 sm:py-3">
       {/* Reply preview strip */}
       {replyTo && (
-        <div className="border-primary/50 bg-muted mb-2 flex items-center gap-2 rounded-md border-l-2 py-1.5 pr-2 pl-2">
+        <div className="border-primary/50 bg-muted mb-2 flex items-center gap-2 rounded-lg border-l-2 py-1.5 pr-2 pl-2">
           <div className="text-muted-foreground flex-1 truncate text-xs">
             <span className="text-foreground font-medium">
               Replying to {replyTo.sender?.name ?? `User ${replyTo.senderId}`}:
@@ -196,7 +196,7 @@ export function ChatComposer({
 
       {/* Edit mode indicator */}
       {isEditing && (
-        <div className="mb-2 flex items-center gap-2 rounded-md border-l-2 border-yellow-500/60 bg-yellow-50 py-1.5 pr-2 pl-2 text-xs text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border-l-2 border-yellow-500/60 bg-yellow-50 py-1.5 pr-2 pl-2 text-xs text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400">
           <span className="flex-1 font-medium">Editing message</span>
           <Button
             variant="ghost"
@@ -216,7 +216,7 @@ export function ChatComposer({
           {files.map((file, i) => (
             <div
               key={`${file.name}-${i}`}
-              className="bg-muted flex max-w-[220px] items-center gap-1.5 rounded-md border py-1 pr-1 pl-2 text-xs"
+              className="bg-muted flex max-w-[220px] items-center gap-1.5 rounded-lg border py-1 pr-1 pl-2 text-xs"
             >
               <Paperclip className="text-muted-foreground h-3 w-3 shrink-0" />
               <span className="truncate font-medium">{file.name}</span>
@@ -269,6 +269,7 @@ export function ChatComposer({
         />
 
         <Textarea
+          aria-label="Message"
           ref={textareaRef}
           value={value}
           onChange={handleChange}
@@ -293,15 +294,15 @@ export function ChatComposer({
 
       {/* Keyboard hint — desktop only */}
       <p className="text-muted-foreground/60 mt-1.5 hidden text-[11px] sm:block">
-        <kbd className="bg-muted rounded border px-1 font-mono text-[10px]">
+        <kbd className="bg-muted rounded-sm border px-1 font-mono text-xs">
           Enter
         </kbd>{' '}
         send ·{' '}
-        <kbd className="bg-muted rounded border px-1 font-mono text-[10px]">
+        <kbd className="bg-muted rounded-sm border px-1 font-mono text-xs">
           Shift+Enter
         </kbd>{' '}
         newline ·{' '}
-        <kbd className="bg-muted rounded border px-1 font-mono text-[10px]">
+        <kbd className="bg-muted rounded-sm border px-1 font-mono text-xs">
           @
         </kbd>{' '}
         mention

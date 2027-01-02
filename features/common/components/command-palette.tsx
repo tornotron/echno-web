@@ -169,7 +169,7 @@ function toSearchEntry(hit: SearchHit): SearchEntry | null {
  * Everything that fetches lives in {@link CommandPaletteBody}, which is mounted only while the
  * dialog is open, so a session that never presses Alt+Space never issues a request at all.
  */
-export function CommandPalette() {
+export function CommandPalette({ trigger }: { trigger?: React.ReactElement }) {
   const [open, setOpen] = React.useState(false);
 
   React.useEffect(() => {
@@ -203,7 +203,8 @@ export function CommandPalette() {
       // that are in the list precisely because they matched.
       shouldFilter={false}
       showCloseButton={false}
-      title="Quick Navigation"
+      title="Quick navigation"
+      trigger={trigger}
     >
       {open && <CommandPaletteBody onClose={() => setOpen(false)} />}
     </CommandDialog>
@@ -294,6 +295,7 @@ function CommandPaletteBody({ onClose }: { onClose: () => void }) {
       <CommandInput
         onValueChange={setQuery}
         placeholder="Search pages, projects, tasks, issues..."
+        aria-label="Search pages, projects, tasks, issues"
         value={query}
       />
       <CommandList>

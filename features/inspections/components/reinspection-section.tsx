@@ -29,7 +29,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/shadcn/dialog';
-import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -159,7 +159,7 @@ function ReinspectionRow({
   const pending = attempt.outcome === ReinspectionOutcome.PENDING;
 
   return (
-    <Card variant="panel" className="space-y-2 p-3">
+    <Card variant="panel" className="space-y-2 p-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-medium">Attempt {attempt.sequence}</span>
         <ReinspectionOutcomeBadge outcome={attempt.outcome} />
@@ -307,11 +307,10 @@ export function ScheduleReinspectionDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="reinspection-target">Due date</Label>
-            <Input
+            <DatePicker
               id="reinspection-target"
-              type="date"
               value={targetDate}
-              onChange={(event) => setTargetDate(event.target.value)}
+              onChange={(next) => setTargetDate(next)}
             />
           </div>
 

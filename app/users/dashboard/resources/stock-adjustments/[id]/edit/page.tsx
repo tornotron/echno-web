@@ -43,7 +43,7 @@ function EditStockAdjustmentPageContent({
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         <div className="flex h-96 items-center justify-center">
           <div className="text-zinc-500 dark:text-zinc-400">
             Loading adjustment...

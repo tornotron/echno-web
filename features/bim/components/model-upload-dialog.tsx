@@ -151,7 +151,7 @@ export function ModelUploadDialog({
           <div className="space-y-1.5">
             <Label htmlFor="bim-model">Model</Label>
             <Select value={choice} onValueChange={setChoice} disabled={busy}>
-              <SelectTrigger id="bim-model">
+              <SelectTrigger id="bim-model" className="w-full">
                 <SelectValue placeholder="Choose a model" />
               </SelectTrigger>
               <SelectContent>

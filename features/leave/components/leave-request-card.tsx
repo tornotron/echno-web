@@ -103,7 +103,7 @@ export function LeaveRequestCard({
       )}
       onClick={handleCardClick}
     >
-      <CardContent className="p-6">
+      <CardContent>
         <div className="space-y-4">
           {/* Header Section */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -127,7 +127,7 @@ export function LeaveRequestCard({
               </div>
 
               {/* Date Info */}
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 <div className="flex items-center gap-2 text-sm">
                   <Calendar className="text-muted-foreground h-4 w-4" />
                   <span className="text-muted-foreground">From:</span>

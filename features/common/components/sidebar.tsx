@@ -233,10 +233,10 @@ export function AppSidebar({
             className="cursor-not-allowed opacity-60"
             disabled
           >
-            {Icon && <Icon className="text-zinc-400" />}
-            <span className="text-zinc-500">{item.label}</span>
+            {Icon && <Icon className="text-muted-foreground" />}
+            <span className="text-muted-foreground">{item.label}</span>
             {state !== 'collapsed' && (
-              <Lock className="ml-auto h-3 w-3 text-zinc-400" />
+              <Lock className="text-muted-foreground ml-auto h-3 w-3" />
             )}
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -365,35 +365,32 @@ export function AppSidebar({
 
   return (
     <SidebarPrimitive collapsible="icon">
-      <SidebarHeader>
-        {/* Expanded state */}
-        <div className="flex items-center gap-2 px-2 py-1 group-data-[collapsible=icon]:hidden">
-          <div className="flex items-center gap-2">
-            <Image
-              src="/echno-logo.svg"
-              alt="Echno Logo"
-              width={110}
-              height={43}
-              priority
-              style={{ width: '110px', height: 'auto' }}
-              className="dark:invert"
-            />
-          </div>
-        </div>
-        {/* Collapsed state - centered bigger logo */}
-        <div className="relative hidden items-center justify-center py-1 group-data-[collapsible=icon]:flex">
+      <SidebarHeader className="border-sidebar-border h-16 justify-center border-b px-3 group-data-[collapsible=icon]:px-1">
+        <Link
+          href="/users/dashboard"
+          aria-label="Echno home"
+          onClick={closeDrawer}
+          className="focus-visible:outline-ring flex min-h-10 items-center rounded-lg px-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <Image
+            src="/echno-logo.svg"
+            alt=""
+            width={106}
+            height={42}
+            priority
+            className="h-auto group-data-[collapsible=icon]:hidden dark:invert"
+          />
           <Image
             src="/echno-mark.svg"
-            alt="Echno Logo"
-            width={40}
-            height={40}
-            style={{ width: 'auto', height: 'auto' }}
-            className="dark:invert"
+            alt=""
+            width={29}
+            height={29}
+            className="hidden group-data-[collapsible=icon]:block dark:invert"
           />
-        </div>
+        </Link>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="gap-1">
         {navPending && (
           <SidebarGroup data-testid="sidebar-skeleton" aria-busy="true">
             <SidebarGroupContent>
@@ -413,7 +410,9 @@ export function AppSidebar({
         {!navPending &&
           sections.map((group) => (
             <SidebarGroup key={group.section.id}>
-              <SidebarGroupLabel>{group.section.label}</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-muted-foreground text-xs font-semibold">
+                {group.section.label}
+              </SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {group.items.map((item) => renderItem(item))}
@@ -423,7 +422,7 @@ export function AppSidebar({
           ))}
       </SidebarContent>
 
-      <SidebarFooter>
+      <SidebarFooter className="border-sidebar-border border-t">
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
@@ -432,18 +431,18 @@ export function AppSidebar({
                   size="lg"
                   className="data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
                 >
-                  <Avatar className="size-8 shrink-0">
+                  <Avatar className="size-8 shrink-0 rounded-lg">
                     <AvatarImage
                       src={employee?.profilePicture?.file}
                       alt={userName}
                     />
-                    <AvatarFallback className="bg-zinc-500 text-xs font-semibold text-white">
+                    <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground rounded-lg text-xs font-semibold">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 overflow-hidden text-left group-data-[collapsible=icon]:hidden">
                     <p className="truncate text-sm font-semibold">{userName}</p>
-                    <p className="truncate text-xs opacity-50">
+                    <p className="text-muted-foreground truncate text-xs">
                       {session.user?.email || ''}
                     </p>
                   </div>

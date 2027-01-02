@@ -46,7 +46,7 @@ export function PageViewer({
       <figcaption className="font-medium">{place}</figcaption>
       {!sheet && source.page !== undefined && (
         <div
-          className="bg-background relative w-full overflow-hidden rounded-md border"
+          className="bg-background relative w-full overflow-hidden rounded-lg border"
           style={{ aspectRatio: '1 / 1.414' }}
         >
           {imageUrl && !failed ? (

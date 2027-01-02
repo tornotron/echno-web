@@ -125,7 +125,7 @@ function ElementMarkers({ element }: { element: ChecklistElement }) {
 
   return (
     <div className="mb-2 flex flex-wrap items-center gap-1.5">
-      <Badge variant="secondary" className="text-[10px]">
+      <Badge variant="secondary" className="text-xs">
         Required
       </Badge>
     </div>
@@ -196,7 +196,7 @@ function ItemChrome({
         // before the TouchSensor's press delay elapses — without it the handle
         // is inert on touch no matter which sensor is registered.
         className={cn(
-          'text-muted-foreground hover:text-foreground hover:bg-muted mt-1.5 block shrink-0 cursor-grab touch-none rounded-md p-1.5 active:cursor-grabbing',
+          'text-muted-foreground hover:text-foreground hover:bg-muted mt-1.5 block shrink-0 cursor-grab touch-none rounded-lg p-1.5 active:cursor-grabbing',
           gutterVisibility
         )}
         onClick={(event) => event.stopPropagation()}
@@ -366,7 +366,7 @@ function SectionNode({
             ))}
 
             {(element.children?.length ?? 0) === 0 && (
-              <p className="border-muted-foreground/25 text-muted-foreground rounded-md border border-dashed px-3 py-6 text-center text-xs">
+              <p className="border-muted-foreground/25 text-muted-foreground rounded-lg border border-dashed px-3 py-6 text-center text-xs">
                 Drop elements here
               </p>
             )}

@@ -10,6 +10,7 @@ import {
 } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { Textarea } from '@/components/shadcn/textarea';
 import { Badge } from '@/components/shadcn/badge';
@@ -478,7 +479,7 @@ export function TaskForm(props: TaskFormProps) {
           onDiscard={discardDraft}
           label="task"
         />
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {/* Main Form */}
           <div className="space-y-6 lg:col-span-2">
             {/* Basic Details Card */}
@@ -538,19 +539,18 @@ export function TaskForm(props: TaskFormProps) {
                 </div>
 
                 {/* Date Range */}
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="startDate">
                       Start Date <span className="text-red-500">*</span>
                     </Label>
-                    <Input
+                    <DatePicker
                       id="startDate"
-                      type="date"
                       value={form.startDate}
-                      onChange={(e) => {
+                      onChange={(next) => {
                         setForm((prev) => ({
                           ...prev,
-                          startDate: e.target.value,
+                          startDate: next,
                         }));
                         clearError('startDate');
                         clearError('endDate');
@@ -566,14 +566,13 @@ export function TaskForm(props: TaskFormProps) {
                     <Label htmlFor="endDate">
                       End Date <span className="text-red-500">*</span>
                     </Label>
-                    <Input
+                    <DatePicker
                       id="endDate"
-                      type="date"
                       value={form.endDate}
-                      onChange={(e) => {
+                      onChange={(next) => {
                         setForm((prev) => ({
                           ...prev,
-                          endDate: e.target.value,
+                          endDate: next,
                         }));
                         clearError('endDate');
                       }}
@@ -587,7 +586,7 @@ export function TaskForm(props: TaskFormProps) {
                 </div>
 
                 {/* Category and Status */}
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="category">
                       Work Category <span className="text-red-500">*</span>
@@ -670,7 +669,7 @@ export function TaskForm(props: TaskFormProps) {
                         handleStatusChange(value as TaskStatus)
                       }
                     >
-                      <SelectTrigger id="status">
+                      <SelectTrigger id="status" className="w-full">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -692,7 +691,10 @@ export function TaskForm(props: TaskFormProps) {
                     </Label>
                     <div className="flex items-center gap-2">
                       <Input
+                        aria-label="Progress"
                         type="number"
+                        blankZero={!isEdit}
+                        suffix="%"
                         min="0"
                         max="100"
                         value={form.progress}
@@ -886,6 +888,7 @@ export function TaskForm(props: TaskFormProps) {
                   ))}
                 </div>
                 <Input
+                  aria-label="Tags"
                   placeholder="Type a tag and press Enter or comma..."
                   value={tagInput}
                   onChange={(e) => setTagInput(e.target.value)}

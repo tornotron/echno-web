@@ -255,7 +255,7 @@ export function RolesMatrix({
                             >
                               <div
                                 className={cn(
-                                  'flex justify-center rounded-md',
+                                  'flex justify-center rounded-lg',
                                   changed &&
                                     'ring-2 ring-blue-400 ring-offset-1 dark:ring-blue-500'
                                 )}
@@ -303,7 +303,7 @@ function RoleColumnHeader({
       onClick={onSelect}
       aria-pressed={selected}
       aria-label={`Open ${role.name}`}
-      className="focus-visible:ring-ring flex w-full min-w-0 flex-col items-center rounded-md px-1 py-1 text-center hover:bg-zinc-100 focus-visible:ring-2 focus-visible:outline-none dark:hover:bg-zinc-800"
+      className="focus-visible:ring-ring flex w-full min-w-0 flex-col items-center rounded-lg px-1 py-1 text-center hover:bg-zinc-100 focus-visible:ring-2 focus-visible:outline-none dark:hover:bg-zinc-800"
     >
       <span className="flex items-center gap-1 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
         {role.system && (

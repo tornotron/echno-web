@@ -59,7 +59,7 @@ export function AccountTreeView({
                 >
                   <span className="font-medium">{node.name}</span>
                   {node.postable && (
-                    <Badge variant="secondary" className="text-[10px]">
+                    <Badge variant="secondary" className="text-xs">
                       Postable
                     </Badge>
                   )}

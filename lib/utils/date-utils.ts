@@ -19,7 +19,13 @@ export { parseUTCDate } from '@/types/date-helpers';
 function safeDate(date: Date | string | undefined): Date | null {
   if (!date) return null;
   try {
-    const d = typeof date === 'string' ? new Date(date) : date;
+    // A date without a time is a calendar day, not midnight UTC, which west of
+    // Greenwich would show as the day before.
+    const text =
+      typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)
+        ? `${date}T00:00:00`
+        : date;
+    const d = typeof text === 'string' ? new Date(text) : text;
     return Number.isNaN(d.getTime()) ? null : d;
   } catch {
     return null;

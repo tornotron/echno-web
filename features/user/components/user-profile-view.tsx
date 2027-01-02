@@ -51,11 +51,7 @@ export function UserProfileView({
   return (
     <div className={cn('space-y-6', className)}>
       {/* Profile Header */}
-      <ProfileCard
-        title="Profile Overview"
-        variant="gradient"
-        className="border-none shadow-lg"
-      >
+      <ProfileCard title="Profile Overview">
         <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
           <UserAvatar
             user={user}
@@ -146,7 +142,7 @@ export function UserProfileView({
       </ProfileCard>
 
       {/* Information Grid */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Personal Information */}
         <ProfileCard
           title="Personal Information"

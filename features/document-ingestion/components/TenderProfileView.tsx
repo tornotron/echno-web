@@ -63,7 +63,7 @@ export function TenderProfileView({
   const filled = ROWS.filter((row) => row.text(data));
   return (
     <div className="flex flex-col gap-4" data-testid="tender-profile">
-      <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[12rem_1fr]">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[12rem_1fr]">
         {filled.map((row) => (
           <div key={row.label} className="contents">
             <dt className="text-muted-foreground">{row.label}</dt>

@@ -68,7 +68,6 @@ describe('SelectField handleChange (outbound)', () => {
       />
     );
     const trigger = getByRole('combobox');
-    fireEvent.pointerDown(trigger, { button: 0 });
     fireEvent.click(trigger);
     fireEvent.click(await findByRole('option', { name: 'No selection' }));
     expect(calls).toEqual([['status', '']]);
@@ -87,7 +86,6 @@ describe('SelectField handleChange (outbound)', () => {
       />
     );
     const trigger = getByRole('combobox');
-    fireEvent.pointerDown(trigger, { button: 0 });
     fireEvent.click(trigger);
     fireEvent.click(await findByRole('option', { name: 'On Hold' }));
     expect(calls).toEqual([['status', 'onHold']]);

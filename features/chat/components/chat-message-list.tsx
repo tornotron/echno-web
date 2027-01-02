@@ -39,8 +39,8 @@ function MessageSkeleton({ wide = false }: { wide?: boolean }) {
       <div className="bg-muted h-10 w-10 shrink-0 rounded-full" />
       <div className="flex-1 space-y-1.5">
         <div className="flex items-center gap-2">
-          <div className="bg-muted h-3.5 w-24 rounded" />
-          <div className="bg-muted h-3 w-12 rounded" />
+          <div className="bg-muted h-3.5 w-24 rounded-sm" />
+          <div className="bg-muted h-3 w-12 rounded-sm" />
         </div>
         <div className={`bg-muted h-4 rounded ${wide ? 'w-4/5' : 'w-3/5'}`} />
         <div className={`bg-muted h-4 rounded ${wide ? 'w-3/5' : 'w-2/5'}`} />

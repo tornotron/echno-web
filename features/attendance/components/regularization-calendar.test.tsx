@@ -64,8 +64,8 @@ function day(
 
 function cell(container: HTMLElement, dateKey: string) {
   const d = Number(dateKey.slice(-2));
-  return [...container.querySelectorAll('button[data-state]')].find(
-    (b) => b.textContent?.trim() === String(d)
+  return [...container.querySelectorAll('button[data-state]')].find((b) =>
+    b.getAttribute('aria-label')?.startsWith(`${d} `)
   ) as HTMLButtonElement | undefined;
 }
 

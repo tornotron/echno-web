@@ -44,7 +44,7 @@ function FeaturePill({
 }) {
   return (
     <div
-      className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium ${
+      className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
         active
           ? 'bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200'
           : 'bg-zinc-50 text-zinc-400 line-through dark:bg-zinc-900 dark:text-zinc-600'
@@ -112,7 +112,7 @@ export function AttendanceProfiles({
             key={profile.id}
             className="border-zinc-200 dark:border-zinc-800"
           >
-            <CardHeader className="pb-3">
+            <CardHeader>
               <div className="flex items-start justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -150,7 +150,12 @@ export function AttendanceProfiles({
                 </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <Button
+                      aria-label="More actions"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                    >
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>

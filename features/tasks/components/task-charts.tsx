@@ -2,19 +2,7 @@
 
 import { isTaskComplete } from '@/lib/tasks/is-task-complete';
 import { useMemo, useState } from 'react';
-import {
-  AreaChart,
-  Area,
-  RadialBarChart,
-  RadialBar,
-  RadarChart,
-  Radar,
-  PolarGrid,
-  PolarAngleAxis,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-} from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from 'recharts';
 import {
   ChartCard,
   ChartTooltip,
@@ -24,7 +12,11 @@ import {
   CHART_PALETTE,
   type ChartConfig,
 } from '@/components/shadcn/chart';
-import { TreeMap } from '@/components/shadcn/tree-map';
+import {
+  MeterList,
+  countRows,
+  percentRows,
+} from '@/components/shared/meter-list';
 import { Button } from '@/components/shadcn/button';
 import {
   Select,
@@ -63,10 +55,6 @@ const PERIODS: { label: string; value: Period }[] = [
 const ACTIVITY_CONFIG: ChartConfig = {
   created: { label: 'Created', color: CHART_PALETTE[0] },
   completed: { label: 'Completed', color: CHART_PALETTE[1] },
-};
-
-const HEALTH_CONFIG: ChartConfig = {
-  value: { label: 'Score', color: CHART_PALETTE[0] },
 };
 
 // ─── Period helpers ───────────────────────────────────────────────────────────
@@ -139,19 +127,19 @@ function buildActivityTimeline(
   }));
 }
 
-function buildRadialData(tasks: Task[]) {
+function progressFigures(tasks: Task[]) {
   return [...tasks]
     .filter((t) => t.progress > 0)
     .toSorted((a, b) => b.progress - a.progress)
     .slice(0, 6)
     .map((t, i) => ({
-      name: t.title.length > 14 ? `${t.title.slice(0, 14)}…` : t.title,
+      name: t.title,
       value: t.progress,
       fill: CHART_PALETTE[i % CHART_PALETTE.length],
     }));
 }
 
-function buildHealthRadar(tasks: Task[]) {
+function healthFigures(tasks: Task[]) {
   if (tasks.length === 0) return [];
   const now = new Date();
   const n = tasks.length;
@@ -218,24 +206,9 @@ export function TaskCharts({ tasks = [] }: TaskChartsProps) {
     () => buildActivityTimeline(tasks, period, year, month),
     [tasks, period, year, month]
   );
-  const radialData = useMemo(() => buildRadialData(tasks), [tasks]);
-  const healthData = useMemo(() => buildHealthRadar(tasks), [tasks]);
+  const radialData = useMemo(() => progressFigures(tasks), [tasks]);
+  const healthData = useMemo(() => healthFigures(tasks), [tasks]);
   const categoryData = useMemo(() => buildCategoryMap(tasks), [tasks]);
-
-  const radialConfig = useMemo<ChartConfig>(
-    () =>
-      Object.fromEntries(
-        radialData.map((d) => [d.name, { label: d.name, color: d.fill }])
-      ),
-    [radialData]
-  );
-  const categoryConfig = useMemo<ChartConfig>(
-    () =>
-      Object.fromEntries(
-        categoryData.map((d) => [d.name, { label: d.name, color: d.fill }])
-      ),
-    [categoryData]
-  );
 
   const periodSelector = (
     <div className="flex shrink-0 items-center gap-2">
@@ -244,7 +217,7 @@ export function TaskCharts({ tasks = [] }: TaskChartsProps) {
           value={String(month)}
           onValueChange={(v) => setMonth(Number(v))}
         >
-          <SelectTrigger className="h-7 w-28 text-xs">
+          <SelectTrigger size="sm" className="w-28">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -261,7 +234,7 @@ export function TaskCharts({ tasks = [] }: TaskChartsProps) {
         </Select>
       ) : (
         <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
-          <SelectTrigger className="h-7 w-20 text-xs">
+          <SelectTrigger size="sm" className="w-20">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -273,7 +246,7 @@ export function TaskCharts({ tasks = [] }: TaskChartsProps) {
           </SelectContent>
         </Select>
       )}
-      <div className="flex shrink-0 overflow-hidden rounded-md border">
+      <div className="flex shrink-0 overflow-hidden rounded-lg border">
         {PERIODS.map((p) => (
           <Button
             key={p.value}
@@ -309,32 +282,6 @@ export function TaskCharts({ tasks = [] }: TaskChartsProps) {
           className="lg:col-span-2"
         >
           <AreaChart data={activityData} margin={{ left: -8, right: 8 }}>
-            <defs>
-              <linearGradient id="taskCreated" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor={CHART_PALETTE[0]}
-                  stopOpacity={0.4}
-                />
-                <stop
-                  offset="95%"
-                  stopColor={CHART_PALETTE[0]}
-                  stopOpacity={0.05}
-                />
-              </linearGradient>
-              <linearGradient id="taskCompleted" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor={CHART_PALETTE[1]}
-                  stopOpacity={0.4}
-                />
-                <stop
-                  offset="95%"
-                  stopColor={CHART_PALETTE[1]}
-                  stopOpacity={0.05}
-                />
-              </linearGradient>
-            </defs>
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis
               dataKey="month"
@@ -358,7 +305,8 @@ export function TaskCharts({ tasks = [] }: TaskChartsProps) {
               dataKey="created"
               stroke={CHART_PALETTE[0]}
               strokeWidth={2}
-              fill="url(#taskCreated)"
+              fill={CHART_PALETTE[0]}
+              fillOpacity={0.15}
               dot={false}
               activeDot={{ r: 3 }}
             />
@@ -367,86 +315,34 @@ export function TaskCharts({ tasks = [] }: TaskChartsProps) {
               dataKey="completed"
               stroke={CHART_PALETTE[1]}
               strokeWidth={2}
-              fill="url(#taskCompleted)"
+              fill={CHART_PALETTE[1]}
+              fillOpacity={0.15}
               dot={false}
               activeDot={{ r: 3 }}
             />
           </AreaChart>
         </ChartCard>
 
-        <ChartCard
-          title="Task Progress"
-          description="Top tasks ranked by completion %"
-          config={radialConfig}
-          isEmpty={radialData.length === 0}
-        >
-          <RadialBarChart
-            cx="50%"
-            cy="50%"
-            innerRadius="15%"
-            outerRadius="85%"
-            data={radialData}
-            startAngle={90}
-            endAngle={-270}
-            barSize={14}
-          >
-            <RadialBar
-              dataKey="value"
-              background={{ fill: 'var(--muted)' }}
-              cornerRadius={4}
-              label={{
-                position: 'insideStart',
-                fill: '#fff',
-                fontSize: 9,
-                fontWeight: 600,
-              }}
-            />
-            <ChartLegend
-              content={<ChartLegendContent />}
-              wrapperStyle={{ fontSize: 10, paddingTop: 4 }}
-            />
-            <ChartTooltip content={<ChartTooltipContent hideLabel />} />
-          </RadialBarChart>
-        </ChartCard>
+        <MeterList
+          title="Task progress"
+          description="The six furthest along"
+          rows={percentRows(radialData)}
+        />
       </div>
 
       {/* Row 2 — Health Radar (1/3) + Category Map (2/3) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <ChartCard
-          title="Task Health"
-          description="Key metrics across all tasks (0–100 scale)"
-          config={HEALTH_CONFIG}
-          isEmpty={healthData.length === 0}
-        >
-          <RadarChart
-            data={healthData}
-            margin={{ top: 10, right: 10, bottom: 10, left: 10 }}
-          >
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent indicator="line" />}
-            />
-            <PolarAngleAxis
-              dataKey="metric"
-              tick={{ fontSize: 11, fontWeight: 500 }}
-            />
-            <PolarGrid />
-            <Radar
-              dataKey="value"
-              fill="var(--color-value)"
-              fillOpacity={0.6}
-            />
-          </RadarChart>
-        </ChartCard>
+        <MeterList
+          title="Task health"
+          description="Shares of all tasks"
+          rows={percentRows(healthData)}
+        />
 
-        <TreeMap
-          title="Work Category Map"
-          description="Tasks per work category — area proportional to count"
-          config={categoryConfig}
-          data={categoryData}
+        <MeterList
+          title="Tasks by work category"
+          description="How many in each category"
+          rows={countRows(categoryData)}
           className="lg:col-span-2"
-          isEmpty={categoryData.length === 0}
-          chartClassName="px-1"
         />
       </div>
     </div>

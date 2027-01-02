@@ -371,7 +371,7 @@ export function RegionEditor({
         role="application"
         aria-label="Region editor. Delete removes the selected region."
         className={cn(
-          'rounded-md border outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
+          'rounded-lg border outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
           drawing && 'cursor-crosshair'
         )}
         onPointerMove={onPointerMove}

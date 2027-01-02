@@ -60,13 +60,13 @@ function formatDate(date: Date | null | undefined) {
 }
 
 const EMPLOYEE_STATUS_COLORS: Record<EmployeeStatus, string> = {
-  [EmployeeStatus.active]: '#22c55e',
-  [EmployeeStatus.inactive]: '#fca5a5',
-  [EmployeeStatus.onLeave]: '#f59e0b',
-  [EmployeeStatus.probation]: '#6366f1',
-  [EmployeeStatus.terminated]: '#ef4444',
-  [EmployeeStatus.resigned]: '#ec4899',
-  [EmployeeStatus.suspended]: '#8b5cf6',
+  [EmployeeStatus.active]: 'var(--chart-positive)',
+  [EmployeeStatus.inactive]: 'var(--chart-neutral)',
+  [EmployeeStatus.onLeave]: 'var(--chart-caution)',
+  [EmployeeStatus.probation]: 'var(--chart-1)',
+  [EmployeeStatus.terminated]: 'var(--chart-negative)',
+  [EmployeeStatus.resigned]: 'var(--chart-5)',
+  [EmployeeStatus.suspended]: 'var(--chart-3)',
 };
 
 const ACTIVE_CHART_CONFIG: ChartConfig = Object.fromEntries(
@@ -106,7 +106,7 @@ export function EmployeeOverview({ employees }: EmployeeOverviewProps) {
   );
 
   return (
-    <Card className="gap-0 p-6">
+    <Card className="gap-0 p-5">
       <div className="divide-border grid grid-cols-1 divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
         {/* Donut chart */}
         <div className="flex items-center justify-center gap-4 py-6 sm:py-0 sm:pr-8">
@@ -182,7 +182,7 @@ export function EmployeeOverview({ employees }: EmployeeOverviewProps) {
                     />
                     <AvatarFallback
                       className={cn(
-                        'text-[10px] font-semibold text-white',
+                        'text-xs font-semibold text-white',
                         avatarColor(emp.name)
                       )}
                     >

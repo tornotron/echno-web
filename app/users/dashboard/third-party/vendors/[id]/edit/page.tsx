@@ -1,7 +1,7 @@
 'use client';
 
 import { use } from 'react';
-import { Loader2, Building2 } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/shadcn/button';
 import { routes } from '@/nav';
@@ -16,6 +16,7 @@ import {
 } from '@/components/shadcn/empty';
 import { AccessGate } from '@/components/common';
 import { VENDOR_EDIT_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -28,11 +29,7 @@ function VendorEditPageContent({ params }: PageProps) {
   const { data: vendor, isLoading } = useVendor(vendorId);
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="form" />;
   }
 
   if (!vendor) {

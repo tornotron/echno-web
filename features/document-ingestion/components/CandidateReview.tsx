@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { Check, Loader2, Pencil, X } from 'lucide-react';
 import { getErrorMessage } from '@tornotron/echno-core';
@@ -29,7 +36,6 @@ import {
   bulkAcceptable,
   tickedFor,
 } from '../lib/review';
-import { SELECT_CLASS } from '../lib/styles';
 import { PageViewer } from './PageViewer';
 import { DecisionSummary, FlagList } from './ReviewParts';
 
@@ -147,22 +153,25 @@ export function CandidateReview({
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${kind}-status`}>Status</Label>
-          <select
-            id={`${kind}-status`}
-            className={SELECT_CLASS}
-            value={status}
-            onChange={(event) => {
-              setStatus(event.target.value as CandidateStatus | '');
+          <Select
+            value={String(status ?? '')}
+            onValueChange={(nextValue) => {
+              setStatus(nextValue as CandidateStatus | '');
               changePage(0);
             }}
           >
-            <option value="">All values</option>
-            {REVIEW_STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {candidateStatusLabels[value]}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id={`${kind}-status`} className="w-full">
+              <SelectValue placeholder={<>All values</>} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">All values</SelectItem>
+              {REVIEW_STATUSES.map((value) => (
+                <SelectItem key={value} value={String(value)}>
+                  {candidateStatusLabels[value]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         {canReview && (
           <Button
@@ -216,8 +225,8 @@ export function CandidateReview({
       {data && (
         <>
           {header?.(rows)}
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-            <div className="overflow-x-auto rounded-md border">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="overflow-x-auto rounded-lg border">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-muted/50 text-left">

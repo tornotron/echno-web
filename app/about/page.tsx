@@ -126,7 +126,7 @@ function SectionReveal({
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-zinc-950">
+    <div className="public-page min-h-screen bg-stone-50 dark:bg-zinc-950">
       <MarketingNav currentPage="About Us" />
 
       {/* Hero */}
@@ -161,17 +161,7 @@ export default function AboutPage() {
               <h1 className="mb-6 text-5xl leading-tight font-black text-zinc-900 sm:text-6xl dark:text-white">
                 From IIT Madras
                 <br />
-                <span
-                  className="text-transparent"
-                  style={{
-                    backgroundImage:
-                      'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)',
-                    WebkitBackgroundClip: 'text',
-                    backgroundClip: 'text',
-                  }}
-                >
-                  to the Construction Site.
-                </span>
+                <span className="text-primary">to the Construction Site.</span>
               </h1>
               <p className="mb-5 text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
                 Tornotron Technologies Private Limited was founded in 2021 by

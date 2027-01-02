@@ -29,9 +29,10 @@ import {
   ClipboardCheck,
   Clock,
   Download,
+  TrendingUp,
 } from 'lucide-react';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
-import { PageHeader } from '@/components/common';
+import { EmptyState, PageHeader } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
 import { Card } from '@/components/shadcn/card';
 import { Progress } from '@/components/shadcn/progress';
@@ -352,23 +353,6 @@ function InspectionReportsPageContent() {
         }
       />
 
-      <Card className="p-4">
-        {/*
-          The date window is offered here but not on the inspection list: this
-          page derives every figure from the rows already in the query cache,
-          so the range is applied to the same set the charts are drawn from.
-        */}
-        <InspectionFilters
-          filters={filters}
-          onChange={setFilters}
-          showDateRange
-          projects={projects.map((project) => ({
-            id: project.id,
-            name: project.projectName,
-          }))}
-        />
-      </Card>
-
       <InspectionStats
         isLoading={isLoading}
         stats={[
@@ -407,9 +391,24 @@ function InspectionReportsPageContent() {
         ]}
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      {/*
+          The date window is offered here but not on the inspection list: this
+          page derives every figure from the rows already in the query cache,
+          so the range is applied to the same set the charts are drawn from.
+        */}
+      <InspectionFilters
+        filters={filters}
+        onChange={setFilters}
+        showDateRange
+        projects={projects.map((project) => ({
+          id: project.id,
+          name: project.projectName,
+        }))}
+      />
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* ── Compliance trend ───────────────────────────────────────────── */}
-        <Card className="gap-4 p-6 lg:col-span-2">
+        <Card className="gap-4 p-5 lg:col-span-2">
           <div>
             <h2 className="text-sm font-semibold">Compliance trend</h2>
             <p className="text-muted-foreground text-xs">
@@ -418,10 +417,12 @@ function InspectionReportsPageContent() {
           </div>
 
           {complianceTrend.length === 0 ? (
-            <p className="text-muted-foreground py-12 text-center text-sm">
-              No concluded inspections with a scheduled date in the selected
-              scope.
-            </p>
+            <EmptyState
+              size="compact"
+              icon={TrendingUp}
+              title="No trend to draw yet"
+              description="It needs a concluded inspection with a scheduled date in the chosen filters."
+            />
           ) : (
             <ChartContainer config={CHART_CONFIG} className="h-64 w-full">
               <LineChart
@@ -458,7 +459,7 @@ function InspectionReportsPageContent() {
         </Card>
 
         {/* ── Compliance ─────────────────────────────────────────────────── */}
-        <Card className="gap-4 p-6">
+        <Card className="gap-4 p-5">
           <h2 className="text-sm font-semibold">Compliance</h2>
           <div className="space-y-4">
             <ComplianceBar
@@ -477,7 +478,7 @@ function InspectionReportsPageContent() {
         </Card>
 
         {/* ── By type ────────────────────────────────────────────────────── */}
-        <Card className="gap-4 p-6">
+        <Card className="gap-4 p-5">
           <h2 className="text-sm font-semibold">Inspections by type</h2>
           <ChartContainer config={CHART_CONFIG} className="h-56 w-full">
             <BarChart data={byType} accessibilityLayer>
@@ -496,12 +497,15 @@ function InspectionReportsPageContent() {
         </Card>
 
         {/* ── NCR severity ───────────────────────────────────────────────── */}
-        <Card className="gap-4 p-6">
+        <Card className="gap-4 p-5">
           <h2 className="text-sm font-semibold">NCRs by severity</h2>
           {bySeverity.length === 0 ? (
-            <p className="text-muted-foreground py-12 text-center text-sm">
-              No NCRs in the selected scope.
-            </p>
+            <EmptyState
+              size="compact"
+              icon={AlertTriangle}
+              title="No NCRs here"
+              description="Reports raised in the chosen filters are split by severity."
+            />
           ) : (
             <ChartContainer config={CHART_CONFIG} className="h-56 w-full">
               <PieChart>
@@ -531,9 +535,12 @@ function InspectionReportsPageContent() {
           <Separator />
           <div className="divide-border divide-y">
             {byProject.length === 0 ? (
-              <p className="text-muted-foreground p-6 text-center text-sm">
-                No inspections in the selected scope.
-              </p>
+              <EmptyState
+                size="compact"
+                icon={ClipboardCheck}
+                title="No inspections here"
+                description="Widen the filters to see each project."
+              />
             ) : (
               byProject.map((entry) => (
                 <div

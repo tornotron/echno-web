@@ -61,7 +61,12 @@ describe('TradePicker', () => {
       />
     );
 
-    const groups = getAllByRole('group').map((g) => g.getAttribute('label'));
+    fireEvent.click(getByLabelText('Trade'));
+    const groups = getAllByRole('group').map(
+      (g) =>
+        document.querySelector(`[id="${g.getAttribute('aria-labelledby')}"]`)
+          ?.textContent
+    );
     expect(groups).toEqual(['Structural', 'Fire']);
 
     const options = getAllByRole('option').map((o) => o.textContent);
@@ -72,9 +77,11 @@ describe('TradePicker', () => {
       'Fire systems',
     ]);
 
-    fireEvent.change(getByLabelText('Trade'), {
-      target: { value: 'precast-erection' },
-    });
+    const option = getAllByRole('option').find(
+      (entry) => entry.textContent === 'Precast erection'
+    );
+    if (!option) throw new Error('Missing Precast erection');
+    fireEvent.click(option);
     expect(onChange).toHaveBeenCalledWith('precast-erection', trades[0]);
   });
 
@@ -84,7 +91,7 @@ describe('TradePicker', () => {
       row({ code: 'masonry', name: 'Masonry', groupCode: 'masonry' }),
       row({ code: 'old-trade', name: 'Old trade', active: false }),
     ];
-    const { getAllByRole } = render(
+    const { getAllByRole, getByLabelText } = render(
       <TradePicker
         value="old-trade"
         exclude={new Set(['rcc'])}
@@ -92,6 +99,7 @@ describe('TradePicker', () => {
         aria-label="Trade"
       />
     );
+    fireEvent.click(getByLabelText('Trade'));
     const options = getAllByRole('option').map((o) => o.textContent);
     expect(options).toEqual([
       'Select a trade',
@@ -111,6 +119,7 @@ describe('TradePicker', () => {
       />
     );
     expect(getByLabelText('Trade').getAttribute('aria-busy')).toBe('true');
+    fireEvent.click(getByLabelText('Trade'));
     expect(getAllByRole('option')).toHaveLength(17);
   });
 });

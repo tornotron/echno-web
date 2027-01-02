@@ -4,6 +4,7 @@
  * time widened to `HH:mm:ss`, the attendance as ids on create only, and no
  * project on update since a talk never moves.
  */
+import { pickSelectOption } from '@/test/pick-select-option';
 import { afterEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { cleanup, fireEvent, render } from '@testing-library/react';
@@ -30,10 +31,8 @@ describe('ToolboxTalksForm', () => {
     const { getByLabelText, getByRole } = render(
       createElement(ToolboxTalksForm, { onSaved: noop, onCancel: noop })
     );
-    fireEvent.change(getByLabelText('Project'), { target: { value: '7' } });
-    fireEvent.change(getByLabelText('Conducted by'), {
-      target: { value: '12' },
-    });
+    pickSelectOption(getByLabelText('Project'), '7');
+    pickSelectOption(getByLabelText('Conducted by'), '12');
     fireEvent.change(getByLabelText('Topic'), {
       target: { value: '  Working at height ' },
     });
@@ -62,12 +61,13 @@ describe('ToolboxTalksForm', () => {
   });
 
   test('only active employees can conduct or attend', () => {
-    const { getByLabelText, queryByLabelText } = render(
+    const { getByLabelText, queryByLabelText, getAllByRole } = render(
       createElement(ToolboxTalksForm, { onSaved: noop, onCancel: noop })
     );
-    const conductor = getByLabelText('Conducted by') as HTMLSelectElement;
+    const conductor = getByLabelText('Conducted by');
+    fireEvent.click(conductor);
     expect(
-      [...conductor.options].map((option) => option.textContent)
+      getAllByRole('option').map((option) => option.textContent)
     ).not.toContain('Gone Person (Mason)');
     expect(queryByLabelText('Attendee Gone Person')).toBeNull();
   });
@@ -144,9 +144,7 @@ describe('ToolboxTalksForm', () => {
     fireEvent.submit(getByRole('form', { name: 'Edit toolbox talk' }));
     expect(update.mutate).not.toHaveBeenCalled();
 
-    fireEvent.change(getByLabelText('Conducted by'), {
-      target: { value: '21' },
-    });
+    pickSelectOption(getByLabelText('Conducted by'), '21');
     fireEvent.submit(getByRole('form', { name: 'Edit toolbox talk' }));
 
     expect(update.mutate).toHaveBeenCalledTimes(1);

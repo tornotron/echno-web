@@ -75,6 +75,8 @@ import {
   carryForwardLimitError,
   formatCarryForwardLimit,
 } from '@/features/leave/lib/carry-forward';
+import { EmptyState } from '@/components/common';
+import { FileText } from 'lucide-react';
 
 /**
  * Who a leave type is offered to.
@@ -356,7 +358,7 @@ export function LeavePoliciesManager({
             <div className="space-y-3 md:hidden">
               {policies.map((policy) => (
                 <Card key={policy.id}>
-                  <CardContent className="p-4">
+                  <CardContent>
                     <div className="mb-2 flex items-start justify-between gap-2">
                       <div>
                         <p className="font-medium">
@@ -433,7 +435,7 @@ export function LeavePoliciesManager({
             </div>
 
             {/* Desktop Table View */}
-            <div className="hidden rounded-md border md:block">
+            <div className="hidden rounded-lg border md:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -457,7 +459,7 @@ export function LeavePoliciesManager({
                         )}
                       </TableCell>
                       <TableCell>
-                        <code className="rounded bg-zinc-100 px-2 py-1 text-sm dark:bg-zinc-800">
+                        <code className="rounded-sm bg-zinc-100 px-2 py-1 text-sm dark:bg-zinc-800">
                           {policy.leaveTypeCode}
                         </code>
                       </TableCell>
@@ -486,6 +488,7 @@ export function LeavePoliciesManager({
                         {canMaintain && (
                           <div className="flex justify-end gap-2">
                             <Button
+                              aria-label="Edit"
                               variant="ghost"
                               size="sm"
                               onClick={() => openEditDialog(policy)}
@@ -494,6 +497,7 @@ export function LeavePoliciesManager({
                             </Button>
                             {policy.isActive ? (
                               <Button
+                                aria-label="Delete"
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleDelete(policy.id)}
@@ -502,6 +506,7 @@ export function LeavePoliciesManager({
                               </Button>
                             ) : (
                               <Button
+                                aria-label="Activate policy"
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleActivate(policy.id)}
@@ -519,10 +524,11 @@ export function LeavePoliciesManager({
             </div>
           </>
         ) : (
-          <div className="text-muted-foreground py-8 text-center">
-            <p>No leave policies defined yet.</p>
-            <p className="text-sm">Create your first policy to get started.</p>
-          </div>
+          <EmptyState
+            icon={FileText}
+            title="No leave policies yet"
+            description="A policy sets how many days of each leave type people get. Create the first one to let them apply."
+          />
         )}
 
         {/* Deactivation Confirmation Dialog */}

@@ -10,10 +10,10 @@ import {
   SidebarProvider,
   SidebarInset,
   SidebarTrigger,
-  useSidebar,
 } from '@/components/shadcn/sidebar';
 import { Button } from '@/components/shadcn/button';
-import { Settings, Building } from 'lucide-react';
+import { Settings, Search } from 'lucide-react';
+import { OrganizationSelector } from '@/components/common/organization-selector';
 import { ThemeToggle } from '@/components/common/theme-toggle';
 import { CommandPalette } from '@/features/common/components/command-palette';
 import Link from 'next/link';
@@ -35,13 +35,6 @@ interface AppLayoutProps {
 }
 
 function AppLayoutContent({ children, floatingChat }: AppLayoutProps) {
-  const { isMobile, setOpen } = useSidebar();
-
-  // TODO: re-enable toggle when collapse UX is ready
-  useEffect(() => {
-    if (!isMobile) setOpen(true);
-  }, [isMobile, setOpen]);
-
   const router = useRouter();
   const { data: user, isLoading: userLoading } = useUser();
   const { data: organizations, isLoading: organizationsLoading } =
@@ -69,19 +62,21 @@ function AppLayoutContent({ children, floatingChat }: AppLayoutProps) {
 
   return (
     <>
-      <CommandPalette />
+      <a
+        href="#workspace-content"
+        className="focus:bg-primary focus:text-primary-foreground sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:px-4 focus:py-2"
+      >
+        Skip to content
+      </a>
       <AppSidebar
         chatUnreadCount={chatUnreadCount}
         activePathHint={inspectionListPath(breadcrumbData.inspectionCategory)}
       />
 
       <SidebarInset className="min-w-0">
-        {/* Header */}
-        <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b bg-white px-4 dark:bg-zinc-900">
-          {/* Mobile Sidebar Toggle — hidden on mobile (bottom nav handles navigation) */}
-          {isMobile && <SidebarTrigger className="hidden" />}
-
-          <div className="flex flex-1 items-center justify-between">
+        <header className="bg-card sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 px-3 shadow-sm sm:gap-3 sm:px-4 lg:px-6">
+          <SidebarTrigger className="hidden size-9 lg:inline-flex" />
+          <div className="min-w-0 flex-1">
             <Breadcrumbs
               employee={breadcrumbData.employee}
               project={breadcrumbData.project}
@@ -101,30 +96,49 @@ function AppLayoutContent({ children, floatingChat }: AppLayoutProps) {
               recordNames={breadcrumbData.recordNames}
               inspectionCategory={breadcrumbData.inspectionCategory}
             />
-            <div className="flex items-center gap-2 sm:gap-3">
-              {/* Organizations — hidden on mobile to keep header clean */}
-              <Button variant="outline" asChild className="hidden sm:flex">
-                <Link
-                  href={routes.organizations.href}
-                  className="flex items-center gap-2"
+          </div>
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
+            <CommandPalette
+              trigger={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="lg:border-border lg:bg-background lg:shadow-well size-10 lg:w-auto lg:border lg:px-3"
+                  aria-label="Search workspace"
+                  aria-keyshortcuts="Alt+Space"
                 >
-                  <Building className="h-4 w-4" />
-                  <span className="hidden md:inline">Organizations</span>
-                </Link>
-              </Button>
-              <ThemeToggle />
-              <Button variant="ghost" size="icon" asChild>
-                <Link href={routes.settings}>
-                  <Settings className="h-5 w-5" />
-                </Link>
-              </Button>
-              <UserMenu />
-            </div>
+                  <Search className="size-[1.125rem]" />
+                  <span className="text-muted-foreground hidden lg:inline">
+                    Search
+                  </span>
+                  <kbd className="border-border bg-card text-muted-foreground hidden rounded-sm border px-1.5 py-0.5 font-sans text-[0.6875rem] xl:inline">
+                    Alt + Space
+                  </kbd>
+                </Button>
+              }
+            />
+            <OrganizationSelector />
+            <ThemeToggle />
+            <Button
+              variant="ghost"
+              size="icon"
+              asChild
+              className="hidden size-10 lg:inline-flex"
+            >
+              <Link href={routes.settings} aria-label="Settings">
+                <Settings className="size-[1.125rem]" />
+              </Link>
+            </Button>
+            <UserMenu />
           </div>
         </header>
 
         {/* Main Content — pb-16 on mobile so content isn't hidden behind bottom nav */}
-        <main className="flex-1 bg-slate-100 p-3 pb-20 sm:p-4 sm:pb-20 lg:p-6 lg:pb-6 dark:bg-slate-800/50">
+        <main
+          id="workspace-content"
+          tabIndex={-1}
+          className="bg-background min-w-0 flex-1 p-3 pb-20 sm:p-4 sm:pb-20 lg:p-6"
+        >
           {children}
         </main>
 
@@ -144,19 +158,23 @@ function AppLayoutContent({ children, floatingChat }: AppLayoutProps) {
 export function AppLayout({ children, floatingChat }: AppLayoutProps) {
   return (
     <OrganizationProvider>
-      <SidebarProvider>
-        {/*
-         * Suspense wraps the full AppLayoutContent (not just children) on
-         * purpose: Breadcrumbs and useBreadcrumbData inside the chrome both
-         * call useSearchParams, which suspends during prerender. Scoping the
-         * boundary tighter breaks the static export of /profile/edit.
-         */}
-        <Suspense fallback={null}>
+      {/*
+       * Suspense wraps the full AppLayoutContent (not just children) on
+       * purpose: Breadcrumbs and useBreadcrumbData inside the chrome both
+       * call useSearchParams, which suspends during prerender. Scoping the
+       * boundary tighter breaks the static export of /profile/edit.
+       *
+       * SidebarProvider sits inside the boundary so both hydrate together.
+       * Outside it, the provider switched to the phone layout before the
+       * sidebar had hydrated, and the markup no longer matched.
+       */}
+      <Suspense fallback={null}>
+        <SidebarProvider>
           <AppLayoutContent floatingChat={floatingChat}>
             {children}
           </AppLayoutContent>
-        </Suspense>
-      </SidebarProvider>
+        </SidebarProvider>
+      </Suspense>
     </OrganizationProvider>
   );
 }

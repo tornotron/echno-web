@@ -1,0 +1,1315 @@
+/*
+ * Every Keycloak sign-in page, drawn like the app. The look follows
+ * docs/design-system.md; colours and shadows come from tokens.css, which is
+ * generated from the app's stylesheet. Class names are assigned in
+ * ../../theme.properties. The few pf-v5-* and fa-* names are ones Keycloak
+ * writes straight into its templates.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* The app's root size: 15px unless the reader has raised their own. */
+  font-size: 93.75%;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+h1 p {
+  font: inherit;
+}
+
+h2,
+h3,
+h4 {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+a {
+  border-radius: 0.25rem;
+  color: var(--primary);
+  font-weight: 500;
+  text-underline-offset: 4px;
+}
+
+p a,
+span a,
+.ec-list a {
+  text-decoration-color: color-mix(in oklab, var(--primary) 45%, transparent);
+}
+
+a:hover {
+  text-decoration-color: currentcolor;
+}
+
+a:focus-visible,
+button:focus-visible,
+[role='button']:focus-visible,
+input:is([type='submit'], [type='button']):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ---- Page frame ---- */
+
+.ec-page,
+.ec-frame {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+/* The same bar and logo as the app's welcome page. */
+#kc-header {
+  flex: none;
+  padding: 0.75rem 1.25rem;
+  background: var(--card);
+  box-shadow: var(--elevation-raised);
+}
+
+/* The realm's name stays for screen readers; the logo is drawn over it. */
+#kc-header-wrapper {
+  position: relative;
+  width: 106px;
+  height: 41px;
+  overflow: hidden;
+  color: transparent;
+  font-size: 1px;
+}
+
+#kc-header-wrapper::before {
+  position: absolute;
+  inset: 0;
+  background: url('../img/echno-logo.svg') left center / contain no-repeat;
+  content: '';
+}
+
+.dark #kc-header-wrapper::before {
+  filter: invert(1);
+}
+
+.ec-card {
+  width: calc(100% - 2rem);
+  max-width: 28rem;
+  margin: 1.5rem auto;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: var(--elevation-raised);
+  overflow-wrap: break-word;
+}
+
+.ec-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.ec-title {
+  min-width: 0;
+  flex: 1 1 12rem;
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.ec-title img {
+  display: block;
+  max-height: 3rem;
+  margin-bottom: 0.75rem;
+}
+
+.ec-locale {
+  flex: 0 1 9rem;
+}
+
+.ec-block,
+.ec-alert,
+.ec-list,
+#kc-totp-settings,
+.ec-panel {
+  margin-bottom: 1.25rem;
+}
+
+/* Help, notes and plain reading pages. */
+.subtitle,
+.ec-help-text,
+#kc-info,
+.ec-card-body > p,
+#kc-info-message,
+#kc-error-message,
+#kc-terms-text,
+#kc-logout-confirm > p {
+  color: var(--muted-foreground);
+}
+
+.instruction {
+  text-wrap: pretty;
+}
+
+/* What the page is for reads first, above its one field. */
+.ec-card-body:has(> #kc-reset-password-form) {
+  display: flex;
+  flex-direction: column;
+}
+
+.ec-card-body > #kc-reset-password-form ~ #kc-info {
+  order: -1;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.ec-card-body > #kc-reset-password-form ~ #kc-info + * {
+  margin: 0;
+}
+
+.ec-alert ~ #kc-reset-password-form ~ #kc-info {
+  order: 0;
+}
+
+/*
+ * Keycloak leaves this block open when it shows who is signing in, so it holds
+ * the rest of the page and must not add space under it.
+ */
+.ec-form.ec-block:has(form) {
+  margin-bottom: 0;
+}
+
+.ec-form.ec-block:has(form) :is(.ec-alert, .ec-list, .ec-spaced) {
+  margin-block: 0;
+}
+
+.ec-form.ec-block:has(form) #kc-info {
+  margin-top: 0.25rem;
+}
+
+#kc-webauthn-settings-form:empty,
+form:not(:has(:not([type='hidden']))) {
+  display: none;
+}
+
+#kc-logout-confirm form,
+#register + script + div,
+#kc-oauth form {
+  margin-top: 1.25rem;
+}
+
+#kc-logout-confirm #kc-info-message:has(a) {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+#kc-update-email-form .ec-options + .ec-actions {
+  margin-top: 1rem;
+}
+
+.subtitle,
+.ec-help-text {
+  font-size: 0.8125rem;
+}
+
+.ec-card-body > p + p,
+#kc-info-message p + p,
+#kc-error-message p + p,
+#kc-deleteaccount-form p + p {
+  margin-top: 1rem;
+}
+
+#kc-info {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+#kc-info:not(:has(.instruction)):has(#kc-registration) {
+  text-align: center;
+}
+
+/* ---- Fields ---- */
+
+.ec-form,
+.ec-options,
+#kc-register-form .ec-group:has(> button) {
+  display: grid;
+  gap: 1rem;
+}
+
+.ec-form > *,
+.ec-group > * {
+  min-width: 0;
+}
+
+/* Keycloak leaves a few of these empty. */
+.ec-form > .ec-group:not(:has(*)),
+.ec-options:not(:has(*)),
+#kc-form-options:not(:has(a, input)) {
+  display: none;
+}
+
+.ec-group + .ec-actions,
+.ec-group > .ec-actions,
+#kc-recovery-codes-settings-form > * + * {
+  margin-top: 0.25rem;
+}
+
+div.ec-label,
+.ec-label-wrap {
+  margin-bottom: 0.375rem;
+}
+
+label.ec-label {
+  display: inline-block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+div.ec-label > label:not(.ec-label) {
+  font-weight: 500;
+}
+
+.ec-group-header,
+.ec-group > .ec-block > label {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.ec-group > .ec-block {
+  margin-bottom: 0;
+}
+
+.ec-required {
+  color: var(--destructive);
+}
+
+.ec-control {
+  position: relative;
+  display: block;
+}
+
+input:is(
+  :not([type]),
+  [type='text'],
+  [type='password'],
+  [type='email'],
+  [type='tel'],
+  [type='url'],
+  [type='number'],
+  [type='date'],
+  [type='datetime-local'],
+  [type='month'],
+  [type='time'],
+  [type='week']
+),
+select,
+textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 2.625rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--input);
+  border-radius: 0.75rem;
+  background: var(--card);
+  box-shadow: var(--elevation-well);
+  color: var(--foreground);
+  font: inherit;
+  /* Under 16px, iPhones zoom the page when a field is tapped. */
+  font-size: 16px;
+  outline: none;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+  appearance: none;
+}
+
+textarea {
+  height: auto;
+  min-height: 5rem;
+  padding-block: 0.5rem;
+}
+
+select[multiple],
+select[size] {
+  height: auto;
+}
+
+select:not([multiple], [size]) {
+  padding-right: 2.25rem;
+  text-overflow: ellipsis;
+}
+
+.dark
+  :is(input:not([type='submit'], [type='button']), select, textarea):not(
+    :checked
+  ) {
+  background-color: var(--background);
+}
+
+::placeholder {
+  color: color-mix(in oklab, var(--muted-foreground) 85%, transparent);
+  opacity: 1;
+}
+
+:is(input, select, textarea):enabled:not([readonly], [type='submit']):hover {
+  border-color: color-mix(in oklab, var(--primary) 70%, transparent);
+}
+
+:is(input, select, textarea):not(
+    [type='submit'],
+    [type='button'],
+    [type='checkbox'],
+    [type='radio']
+  ):focus-visible {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 25%, transparent);
+}
+
+:is(input, select, textarea)[aria-invalid='true'],
+:is(input, select, textarea)[aria-invalid='true']:hover {
+  border-color: var(--destructive) !important;
+}
+
+:is(input, select, textarea)[aria-invalid='true']:not(
+    [type='checkbox'],
+    [type='radio']
+  ):focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 25%, transparent);
+}
+
+:is(input, select, textarea):is([readonly], :disabled):not(
+    [type='submit'],
+    [type='button'],
+    [type='checkbox'],
+    [type='radio']
+  ) {
+  border-color: var(--border);
+  background: var(--muted);
+  box-shadow: none;
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+/* Saved passwords: keep our colours instead of the browser's yellow or blue. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover {
+  -webkit-text-fill-color: var(--foreground);
+  box-shadow: inset 0 0 0 100px var(--accent);
+  caret-color: var(--foreground);
+}
+
+input:-webkit-autofill:focus {
+  box-shadow:
+    inset 0 0 0 100px var(--accent),
+    0 0 0 3px color-mix(in oklab, var(--ring) 25%, transparent);
+}
+
+/* A field with a button inside its right edge. */
+.ec-input-group {
+  position: relative;
+}
+
+.ec-input-group input {
+  padding-right: 3rem;
+}
+
+.ec-input-group:has(.ec-field-error-icon) input {
+  padding-right: 4.75rem;
+}
+
+.ec-input-button {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: grid;
+  width: 2.625rem;
+  height: calc(2.625rem - 2px);
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 0.6875rem;
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.ec-input-button:hover {
+  color: var(--foreground);
+}
+
+.ec-input-button:focus-visible {
+  outline-offset: -3px;
+}
+
+.ec-control-icon {
+  position: absolute;
+  top: 0;
+  right: 0.75rem;
+  display: flex;
+  height: 2.625rem;
+  align-items: center;
+  pointer-events: none;
+}
+
+.ec-input-group .ec-control-icon {
+  right: 2.875rem;
+}
+
+.ec-field-error-icon {
+  display: flex;
+  color: var(--destructive);
+}
+
+.ec-select-arrow {
+  display: flex;
+  color: var(--muted-foreground);
+}
+
+.ec-select-arrow svg {
+  display: none;
+}
+
+.ec-control:has(select[multiple]) .ec-control-icon {
+  display: none;
+}
+
+.ec-help,
+.ec-error-text,
+div.ec-help-text {
+  display: block;
+  margin-top: 0.375rem;
+}
+
+div.ec-help-text[id*='-before-'] {
+  margin: 0 0 0.375rem;
+}
+
+.ec-error-text {
+  color: var(--destructive);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.ec-help .ec-error-text {
+  margin-top: 0;
+}
+
+.ec-help + .ec-help {
+  margin-top: 0.25rem;
+}
+
+/* ---- Checkboxes and radios ---- */
+
+div.ec-check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+label.ec-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  cursor: pointer;
+}
+
+/* Keycloak writes this one without our classes. */
+.pf-v5-c-check,
+.ec-options:has(> #kcRecoveryCodesConfirmationCheck),
+.ec-label-wrap:has(> [type='checkbox']) {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+}
+
+.ec-check-label,
+.pf-v5-c-check__label,
+[for='kcRecoveryCodesConfirmationCheck'],
+label[for='termsAccepted'] {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+input:is([type='checkbox'], [type='radio']) {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  margin: 0;
+  border: 1px solid var(--input);
+  border-radius: 0.25rem;
+  background: var(--card) center / 0.875rem no-repeat;
+  box-shadow: var(--elevation-well);
+  cursor: pointer;
+  appearance: none;
+}
+
+input[type='radio'] {
+  border-radius: 50%;
+}
+
+input:is([type='checkbox'], [type='radio']):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+input:is([type='checkbox'], [type='radio']):checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  box-shadow: none;
+}
+
+/* The tick is cut out of the fill, so it suits every palette. */
+input[type='checkbox']:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: '';
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / 0.875rem no-repeat;
+}
+
+input[type='radio']:checked {
+  box-shadow: inset 0 0 0 4px var(--card);
+}
+
+/* ---- Buttons ---- */
+
+.ec-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.ec-actions .ec-actions {
+  flex: 1;
+}
+
+.ec-actions > form {
+  display: contents;
+}
+
+.ec-button,
+.btn {
+  display: inline-flex;
+  min-height: 2.625rem;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    filter 150ms;
+}
+
+.ec-button-block {
+  width: 100%;
+  flex: 1 0 100%;
+}
+
+.ec-button-primary,
+.btn-primary,
+noscript input[type='submit'] {
+  background: var(--primary);
+  box-shadow: var(--elevation-raised);
+  color: var(--primary-foreground);
+}
+
+.ec-button-primary:hover,
+.btn-primary:hover {
+  filter: brightness(1.1);
+}
+
+#kc-deleteaccount-form .ec-button-primary {
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+}
+
+.ec-button-secondary {
+  border-color: color-mix(in oklab, var(--input) 60%, transparent);
+  background: var(--card);
+  box-shadow: var(--elevation-rest);
+}
+
+.ec-button-secondary:hover,
+.ec-button-ghost:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.ec-button-ghost {
+  color: var(--primary);
+}
+
+.ec-button:active {
+  transform: translateY(1px);
+}
+
+.ec-button:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.ec-spaced {
+  margin-top: 1rem;
+}
+
+#kc-webauthn-settings-form:not(.ec-actions > *) {
+  margin-top: 0.75rem;
+}
+
+/* ---- Messages ---- */
+
+.ec-alert {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.125rem 0.625rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in oklab, currentcolor 30%, transparent);
+  border-radius: 0.75rem;
+  background: var(--info-surface);
+  color: var(--info);
+}
+
+.ec-alert-icon {
+  display: flex;
+  height: 1.3125rem;
+  align-items: center;
+}
+
+.ec-alert-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.ec-alert-text {
+  grid-column: 2;
+  color: var(--foreground);
+}
+
+.ec-alert.pf-m-danger {
+  background: var(--destructive-surface);
+  color: var(--destructive);
+}
+
+.ec-alert.pf-m-warning {
+  background: var(--warning-surface);
+  color: var(--warning);
+}
+
+.ec-alert.pf-m-success {
+  background: var(--success-surface);
+  color: var(--success);
+}
+
+/* ---- Lists, codes and setup steps ---- */
+
+ul,
+ol {
+  padding-left: 1.25rem;
+}
+
+li + li {
+  margin-top: 0.25rem;
+}
+
+li::marker {
+  color: var(--muted-foreground);
+}
+
+#kc-totp-settings > li + li {
+  margin-top: 1rem;
+}
+
+#kc-totp-settings ul {
+  margin-top: 0.25rem;
+  color: var(--muted-foreground);
+}
+
+#kc-totp-settings p + p {
+  margin-top: 0.25rem;
+}
+
+/* Scanners need dark on light, so this stays white in dark mode. */
+#kc-totp-secret-qr-code {
+  display: block;
+  width: 12rem;
+  max-width: 100%;
+  height: auto;
+  margin: 0.75rem 0;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: #fff;
+  image-rendering: pixelated;
+}
+
+#kc-totp-settings br {
+  display: none;
+}
+
+#kc-totp-secret-key,
+#kc-recovery-codes-list,
+#kc-code input {
+  font-family: ui-monospace, monospace;
+}
+
+#kc-totp-secret-key {
+  display: inline-block;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--muted);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.ec-panel {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--muted);
+}
+
+#kc-recovery-codes-list {
+  margin: 0;
+  padding-left: 1.75rem;
+  columns: 2;
+  column-gap: 2.25rem;
+  font-size: 0.8125rem;
+}
+
+.ec-code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.ec-code-actions .ec-button {
+  padding-inline: 0.5rem;
+}
+
+#kc-recovery-codes-settings-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+#kc-recovery-codes-settings-form #kc-form-options {
+  margin: 0;
+}
+
+#kc-registration-terms-text {
+  max-height: 12rem;
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+/* ---- Choices: ways to sign in, passkeys, authenticator apps ---- */
+
+.ec-choices,
+.ec-provider-list {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0;
+  list-style: none;
+}
+
+.ec-choices li,
+.ec-provider-list li {
+  margin: 0;
+}
+
+.ec-choices-title {
+  margin-bottom: 0.625rem;
+  color: var(--muted-foreground);
+}
+
+.ec-choice,
+.ec-choice > .pf-v5-c-data-list__item-content {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.ec-choice {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+
+.ec-choice[onclick] {
+  grid-template-columns: 1fr auto;
+  cursor: pointer;
+}
+
+.ec-choice[onclick]:hover {
+  border-color: color-mix(in oklab, var(--primary) 70%, transparent);
+  background: var(--accent);
+}
+
+.ec-choice-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  grid-row: span 2;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.ec-choice-title {
+  font-weight: 600;
+}
+
+.ec-choice-text,
+.ec-choice-body > :not(.ec-choice-title) {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.ec-choice-body i {
+  font-style: normal;
+}
+
+.ec-choice-end {
+  color: var(--muted-foreground);
+}
+
+.ec-passkey-icon svg,
+.ec-passkey-icon svg path {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: currentcolor;
+}
+
+.ec-tile {
+  display: flex;
+  align-items: center;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--input);
+  border-radius: 0.75rem;
+  background: var(--card);
+  cursor: pointer;
+}
+
+.ec-tile + .ec-tile,
+.ec-tile + .ec-tile-input + .ec-tile {
+  margin-top: 0.5rem;
+}
+
+.ec-tile:hover {
+  background: var(--accent);
+}
+
+.ec-tile.ec-selected,
+.ec-tile-input:checked + .ec-tile {
+  border-color: var(--primary);
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--primary);
+  color: var(--accent-foreground);
+  font-weight: 600;
+}
+
+.ec-tile-header {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.ec-tile-icon {
+  display: flex;
+}
+
+/* The radio is hidden from view only: it takes the keys and the focus. */
+input.ec-tile-input {
+  position: absolute;
+  opacity: 0;
+}
+
+.ec-tile-input:focus-visible + .ec-tile {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+#kc-otp-reset-form-description {
+  margin-bottom: 0.75rem;
+}
+
+#kc-otp-reset-form .ec-group .ec-group {
+  margin-top: 1rem;
+}
+
+.pf-v5-c-login__main-footer-band {
+  margin: 1.25rem 0 0.75rem;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.ec-provider-grid {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.ec-provider svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  fill: currentcolor;
+}
+
+/* Keycloak gives these a logo only; the name comes from its label. */
+.ec-provider:has(svg)::after {
+  content: attr(aria-label);
+}
+
+#kc-user-organizations h2 {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.ec-card:has(#kc-user-organizations) .ec-card-header:not(:has(select)) {
+  display: none;
+}
+
+/* ---- The account being signed in to, with a button to change it ---- */
+
+.kc-tooltip-text {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.375rem);
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.5rem;
+  background: var(--foreground);
+  color: var(--card);
+  font-size: 0.75rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms;
+  white-space: nowrap;
+}
+
+.kc-login-tooltip:is(:hover, :focus-visible) .kc-tooltip-text {
+  opacity: 1;
+}
+
+/* ---- Icons: a shape filled with the colour of the text around it ---- */
+
+.ec-icon,
+.fas,
+.ec-select-arrow::after {
+  display: inline-block;
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  background: currentcolor;
+  content: '';
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.ec-select-arrow::after {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.ec-icon-error {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4M12 16h.01'/%3E%3C/svg%3E");
+}
+
+.ec-icon-warning,
+.fa-bell {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01'/%3E%3C/svg%3E");
+}
+
+.ec-icon-success {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8.5 12.5 2.5 2.5 5-5.5'/%3E%3C/svg%3E");
+}
+
+.ec-icon-info {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E");
+}
+
+.ec-icon-next {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+}
+
+.ec-icon-list {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'/%3E%3C/svg%3E");
+}
+
+.ec-icon-lock {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E");
+}
+
+.ec-icon-phone {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='2' width='14' height='20' rx='2'/%3E%3Cpath d='M12 18h.01'/%3E%3C/svg%3E");
+}
+
+.ec-icon-key {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7.5' cy='15.5' r='5.5'/%3E%3Cpath d='m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3'/%3E%3C/svg%3E");
+}
+
+.fa-eye {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+}
+
+.fa-eye-slash {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20'/%3E%3C/svg%3E");
+}
+
+.fa-sync-alt {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E");
+}
+
+.fa-print {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2'/%3E%3Cpath d='M6 14h12v8H6z'/%3E%3C/svg%3E");
+}
+
+.fa-download {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/%3E%3C/svg%3E");
+}
+
+.fa-copy {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='13' height='13' rx='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E");
+}
+
+.pf-screen-reader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Larger screens ---- */
+
+@media (min-width: 40rem) {
+  #kc-header {
+    padding-inline: 2rem;
+  }
+
+  .ec-card {
+    margin-block: auto;
+    padding: 1.75rem;
+  }
+
+  .ec-frame::after {
+    height: 2rem;
+    flex: none;
+    content: '';
+  }
+
+  #kc-header {
+    margin-bottom: 2rem;
+  }
+
+  input:is(
+    :not([type]),
+    [type='text'],
+    [type='password'],
+    [type='email'],
+    [type='tel'],
+    [type='url'],
+    [type='number'],
+    [type='date'],
+    [type='datetime-local'],
+    [type='month'],
+    [type='time'],
+    [type='week']
+  ),
+  select,
+  textarea {
+    font-size: 0.9375rem;
+  }
+}
+
+/*
+ * Desktop: the welcome page's artwork on one half, the form on the other. The
+ * artwork stays put while a long form scrolls. Smaller screens show the form
+ * alone, as the welcome page does.
+ */
+@media (min-width: 64rem) {
+  .ec-frame {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  #kc-header {
+    position: relative;
+    z-index: 1;
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  .ec-card {
+    grid-column: 2;
+    align-self: center;
+    margin-block: 0;
+    padding: 2.5rem 1.5rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .ec-title {
+    font-size: 2.25rem;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .ec-card-header {
+    margin-bottom: 1.75rem;
+  }
+
+  .dark
+    .ec-card
+    :is(input:not([type='submit'], [type='button']), select, textarea):not(
+      :checked,
+      [readonly]
+    ) {
+    background-color: var(--card);
+  }
+
+  .ec-page::before,
+  .ec-page::after,
+  .ec-frame::before,
+  .ec-frame::after {
+    --art-x: 25vw;
+    --art-y: calc(50vh + 2.125rem);
+    position: fixed;
+    top: var(--art-y);
+    inset-inline-start: var(--art-x);
+    content: '';
+  }
+
+  .ec-page::before {
+    width: 50vw;
+    background: var(--deep);
+    inset-block: 0;
+    inset-inline-start: 0;
+  }
+
+  /* The blue square. Its first shadow is the orange one. */
+  .ec-frame::before {
+    width: 14rem;
+    height: 14rem;
+    margin-top: -4rem;
+    border-radius: 1.5rem;
+    background: var(--action-600);
+    box-shadow:
+      10rem -6rem 0 var(--signal),
+      var(--elevation-float);
+    margin-inline-start: -12rem;
+  }
+
+  [dir='rtl'] .ec-frame::before {
+    margin-inline-start: -2rem;
+  }
+
+  .ec-frame::after {
+    width: 12rem;
+    height: 12rem;
+    margin-top: -6rem;
+    border-radius: 1.5rem;
+    background: var(--deep-raised);
+    box-shadow: var(--elevation-float);
+    margin-inline-start: -6rem;
+  }
+
+  .ec-page::after {
+    width: 6rem;
+    height: 6rem;
+    margin-top: -3rem;
+    background: url('../img/echno-mark.svg') center / contain no-repeat;
+    filter: invert(1);
+    margin-inline-start: -3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+
+  .ec-button:active {
+    transform: none;
+  }
+}
+
+/* High contrast settings drop background colours, so keep these visible. */
+@media (forced-colors: active) {
+  .ec-icon,
+  .fas,
+  .ec-select-arrow::after,
+  input[type='checkbox']:checked::before {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .ec-button,
+  .btn {
+    border-color: ButtonBorder;
+  }
+}

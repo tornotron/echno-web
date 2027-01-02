@@ -11,13 +11,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@/components/shadcn/tabs';
-import {
-  AlertCircle,
-  ArrowLeft,
-  Edit,
-  FolderOpen,
-  Loader2,
-} from 'lucide-react';
+import { AlertCircle, ArrowLeft, Edit, FolderOpen } from 'lucide-react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/common/page-header';
 import {
@@ -50,6 +44,7 @@ import {
   HeldActions,
   useClientRemarkHold,
 } from '@/components/shared/client-remarks';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 // ---------------------------------------------------------------------------
 // Status colour helper
@@ -97,11 +92,7 @@ export default function TaskDetailPage({ params }: PageProps) {
   const { allowed: canEditTask } = useCan(TASK_EDIT_ACCESS);
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="detail" />;
   }
 
   if (isError || !task) {

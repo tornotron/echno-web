@@ -138,11 +138,7 @@ describe('PurchaseOrderForm PO number', () => {
  */
 function statusOptions(container: HTMLElement): string[] {
   const trigger = container.querySelector('#status') as HTMLElement;
-  fireEvent.pointerDown(trigger, {
-    button: 0,
-    ctrlKey: false,
-    pointerType: 'mouse',
-  });
+  fireEvent.click(trigger);
   return [...document.querySelectorAll('[role="option"]')].map(
     (option) => option.textContent?.trim() ?? ''
   );

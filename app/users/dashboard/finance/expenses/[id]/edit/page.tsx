@@ -14,6 +14,9 @@ import {
   CardTitle,
 } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
+import { fromIsoDate } from '@/lib/utils/picker-utils';
+import { currencySymbol } from '@/lib/utils/currency';
 import { Label } from '@/components/shadcn/label';
 import {
   Select,
@@ -24,7 +27,7 @@ import {
 } from '@/components/shadcn/select';
 import { Textarea } from '@/components/shadcn/textarea';
 import { Separator } from '@/components/shadcn/separator';
-import { Save, X, DollarSign, Loader2 } from 'lucide-react';
+import { Save, X, DollarSign } from 'lucide-react';
 import { PageHeader } from '@/components/common';
 import {
   Empty,
@@ -43,6 +46,7 @@ import {
 } from '@/types/finance/expense';
 import { AccessGate } from '@/components/common/access-gate';
 import { EXPENSE_EDIT_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 const expenseTypeOptions = Object.entries(ExpenseType).map(([key]) => ({
   value: key,
@@ -75,12 +79,7 @@ function EditExpensePageContent({ params }: EditExpensePageProps) {
   const id = Number.parseInt(resolvedParams.id);
   const { data: expense, isLoading, isError } = useExpenseById(id);
 
-  if (isLoading)
-    return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+  if (isLoading) return <PageSkeleton variant="form" />;
   if (isError)
     return (
       <Empty variant="default">
@@ -195,7 +194,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Edit Expense"
         description="Update expense details and payment information"
@@ -227,15 +226,12 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
 
               <div className="space-y-2">
                 <Label htmlFor="expenseDate">Expense Date</Label>
-                <Input
+                <DatePicker
+                  clearable={false}
                   id="expenseDate"
-                  type="date"
                   value={getDateString(formData.expenseDate || new Date())}
-                  onChange={(e) =>
-                    handleInputChange(
-                      'expenseDate',
-                      new Date(e.target.value) as never
-                    )
+                  onChange={(next) =>
+                    handleInputChange('expenseDate', fromIsoDate(next) as never)
                   }
                 />
               </div>
@@ -248,7 +244,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                     handleInputChange('type', value as never)
                   }
                 >
-                  <SelectTrigger id="type">
+                  <SelectTrigger id="type" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -269,7 +265,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                     handleInputChange('category', value as never)
                   }
                 >
-                  <SelectTrigger id="category">
+                  <SelectTrigger id="category" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -290,7 +286,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                     handleInputChange('status', value as never)
                   }
                 >
-                  <SelectTrigger id="status">
+                  <SelectTrigger id="status" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -336,6 +332,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                 <Input
                   id="amount"
                   type="number"
+                  prefix={currencySymbol(formData.currency)}
                   value={formData.amount || 0}
                   onChange={(e) =>
                     handleInputChange('amount', Number(e.target.value) as never)
@@ -352,6 +349,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                 <Input
                   id="taxRate"
                   type="number"
+                  suffix="%"
                   step="0.01"
                   value={formData.taxRate || 0}
                   onChange={(e) =>
@@ -371,7 +369,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                     handleInputChange('currency', value as never)
                   }
                 >
-                  <SelectTrigger id="currency">
+                  <SelectTrigger id="currency" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -430,7 +428,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                     handleInputChange('paymentMethod', value as never)
                   }
                 >
-                  <SelectTrigger id="paymentMethod">
+                  <SelectTrigger id="paymentMethod" className="w-full">
                     <SelectValue placeholder="Select payment method" />
                   </SelectTrigger>
                   <SelectContent>
@@ -451,7 +449,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                     handleInputChange('paymentStatus', value as never)
                   }
                 >
-                  <SelectTrigger id="paymentStatus">
+                  <SelectTrigger id="paymentStatus" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -470,6 +468,7 @@ function ExpenseEditForm({ initialData, expenseId }: ExpenseEditFormProps) {
                 <Input
                   id="paidAmount"
                   type="number"
+                  prefix={currencySymbol(formData.currency)}
                   value={formData.paidAmount || 0}
                   onChange={(e) =>
                     handleInputChange(

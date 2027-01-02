@@ -18,6 +18,8 @@ import {
   useBillingProjects,
 } from '@tornotron/echno-core/contract-billing/hooks';
 import type { ProjectBillingSummary } from '@tornotron/echno-core/contract-billing/types';
+import { EmptyState, ErrorState, Pagination } from '@/components/common';
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { Button } from '@/components/shadcn/button';
 import {
   Card,
@@ -26,14 +28,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/shadcn/card';
-import {
-  Empty,
-  EmptyDescription,
-  EmptyErrorMedia,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/shadcn/empty';
 import { Input } from '@/components/shadcn/input';
 import { Progress } from '@/components/shadcn/progress';
 import { Skeleton } from '@/components/shadcn/skeleton';
@@ -124,42 +118,40 @@ export function BillingHome() {
   const totalPages = projects.data?.totalPages ?? 0;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 sm:space-y-6">
       {overview.isError ? (
-        <p role="alert" className="text-destructive text-sm">
-          Could not load the billing figures: {getErrorMessage(overview.error)}
-        </p>
+        <Card className="py-0">
+          <ErrorState
+            title="Could not load the billing figures"
+            description={getErrorMessage(overview.error)}
+            onRetry={() => void overview.refetch()}
+          />
+        </Card>
       ) : (
-        <div
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
-          data-testid="billing-overview"
-        >
-          {tiles.map((tile) => (
-            <Card key={tile.label} className="py-4">
-              <CardContent className="flex items-start gap-3 px-4">
-                <span className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-full">
-                  <tile.icon className="size-5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-muted-foreground text-sm">{tile.label}</p>
-                  {overview.isPending ? (
-                    <Skeleton className="mt-1 h-7 w-24" />
+        <div data-testid="billing-overview">
+          <StatTileGrid>
+            {tiles.map((tile) => (
+              <StatTile
+                key={tile.label}
+                label={tile.label}
+                icon={tile.icon}
+                value={
+                  overview.isPending ? (
+                    <Skeleton className="h-7 w-24" />
                   ) : (
-                    <p className="truncate text-xl font-semibold">
-                      {tile.value}
-                    </p>
-                  )}
-                  <p className="text-muted-foreground text-xs">{tile.hint}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                    tile.value
+                  )
+                }
+                hint={overview.isPending ? undefined : tile.hint}
+              />
+            ))}
+          </StatTileGrid>
         </div>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <Card>
-          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <Card className="gap-0 self-start overflow-hidden py-0">
+          <CardHeader className="flex flex-col gap-3 border-b py-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <CardTitle>Projects</CardTitle>
               <CardDescription>
@@ -204,37 +196,42 @@ export function BillingHome() {
               </div>
             </div>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-3 py-5">
             {projects.isPending && <Skeleton className="h-64 w-full" />}
             {projects.isError && (
-              <Empty variant="error">
-                <EmptyErrorMedia>
-                  <FileCheck2 className="size-6" />
-                </EmptyErrorMedia>
-                <EmptyHeader>
-                  <EmptyTitle>Could not load the projects</EmptyTitle>
-                  <EmptyDescription>
-                    {getErrorMessage(projects.error)}
-                  </EmptyDescription>
-                </EmptyHeader>
-              </Empty>
+              <ErrorState
+                title="Could not load the projects"
+                description={getErrorMessage(projects.error)}
+                onRetry={() => void projects.refetch()}
+              />
             )}
             {!projects.isPending && !projects.isError && rows.length === 0 && (
-              <Empty>
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <Building2 className="size-6" />
-                  </EmptyMedia>
-                  <EmptyTitle>
-                    {search ? 'No project by that name' : 'No projects yet'}
-                  </EmptyTitle>
-                  <EmptyDescription>
-                    {search
-                      ? 'Try part of the name.'
-                      : 'Billing is grouped by project. Add a project and a sub-contract on it to start billing.'}
-                  </EmptyDescription>
-                </EmptyHeader>
-              </Empty>
+              <EmptyState
+                icon={Building2}
+                title={search ? 'No project by that name' : 'No projects yet'}
+                description={
+                  search
+                    ? 'Try part of the name.'
+                    : 'Billing is grouped by project. Add a project and a sub-contract on it to start billing.'
+                }
+                action={
+                  search ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setInput('')}
+                    >
+                      Clear search
+                    </Button>
+                  ) : (
+                    <Button asChild size="sm">
+                      <Link href={routes.projects.allProjects.href}>
+                        Go to projects
+                      </Link>
+                    </Button>
+                  )
+                }
+              />
             )}
             {rows.length > 0 &&
               (view === 'cards' ? (
@@ -247,27 +244,12 @@ export function BillingHome() {
                 <ProjectTable rows={rows} />
               ))}
             {totalPages > 1 && (
-              <div className="flex items-center justify-end gap-2 text-sm">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={page === 0}
-                  onClick={() => setPage(page - 1)}
-                >
-                  Previous
-                </Button>
-                <span>
-                  Page {page + 1} of {totalPages}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={page + 1 >= totalPages}
-                  onClick={() => setPage(page + 1)}
-                >
-                  Next
-                </Button>
-              </div>
+              <Pagination
+                className="flex-wrap gap-3 px-0 pb-0"
+                currentPage={page + 1}
+                totalPages={totalPages}
+                onPageChange={(next) => setPage(next - 1)}
+              />
             )}
           </CardContent>
         </Card>
@@ -298,9 +280,9 @@ function billFacts(row: ProjectBillingSummary): string[] {
 function ProjectCard({ row }: { row: ProjectBillingSummary }) {
   const location = projectLocation(row);
   return (
-    <li className="grid gap-3 rounded-lg border p-4 md:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))_auto] md:items-center">
+    <li className="grid grid-cols-1 gap-3 rounded-lg border p-4 md:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))_auto] md:items-center">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="bg-muted flex size-12 shrink-0 items-center justify-center rounded-md">
+        <span className="bg-muted flex size-12 shrink-0 items-center justify-center rounded-lg">
           <Building2 className="size-6" aria-hidden="true" />
         </span>
         <div className="min-w-0">

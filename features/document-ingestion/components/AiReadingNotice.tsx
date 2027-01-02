@@ -17,7 +17,7 @@ export function AiReadingNotice() {
   const privacyUrl = data?.aiProviderPrivacyUrl || undefined;
   return (
     <div
-      className="rounded-md border border-sky-300/60 bg-sky-50 p-3 text-sm dark:border-sky-500/20 dark:bg-sky-500/5"
+      className="rounded-lg border border-sky-300/60 bg-sky-50 p-3 text-sm dark:border-sky-500/20 dark:bg-sky-500/5"
       data-testid="ai-reading-notice"
     >
       <p>{data?.llmReadingDisclosure || FALLBACK}</p>

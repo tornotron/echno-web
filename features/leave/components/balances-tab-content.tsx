@@ -1,8 +1,9 @@
 'use client';
 
+import { useRowSelection } from '@/hooks/use-row-selection';
 import { useState, useMemo } from 'react';
 import { Search, FileText } from 'lucide-react';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import {
   Empty,
   EmptyMedia,
@@ -12,11 +13,13 @@ import {
 } from '@/components/shadcn/empty';
 import {
   Table,
+  TableSelectionBar,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
 } from '@/components/shadcn/table';
 import {
   Select,
@@ -59,7 +62,6 @@ export function BalancesTabContent({
   onYearChange,
 }: BalancesTabContentProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const filtered = useMemo(() => {
     if (!balanceSummary?.balances) return [];
@@ -70,25 +72,16 @@ export function BalancesTabContent({
     );
   }, [balanceSummary, searchQuery]);
 
-  const isAllSelected =
-    filtered.length > 0 && filtered.every((b) => selectedIds.includes(b.id));
-  const isIndeterminate =
-    !isAllSelected && filtered.some((b) => selectedIds.includes(b.id));
-
-  const handleSelectAll = (checked: boolean) => {
-    setSelectedIds(checked ? filtered.map((b) => b.id) : []);
-  };
-
-  const handleSelectOne = (id: number, checked: boolean) => {
-    setSelectedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((x) => x !== id)
-    );
-  };
+  const selection = useRowSelection(
+    filtered.map((row) => row.id),
+    JSON.stringify([searchQuery])
+  );
+  const { selected: selectedIds } = selection;
 
   if (isLoading) {
     return (
       <Card className="gap-0 py-0">
-        <CardContent className="flex items-center justify-center py-12">
+        <CardContent className="flex items-center justify-center py-8">
           <Loader2 className="text-muted-foreground h-8 w-8 animate-spin" />
         </CardContent>
       </Card>
@@ -96,20 +89,21 @@ export function BalancesTabContent({
   }
 
   return (
-    <Card className="gap-0 py-0">
-      <CardHeader className="flex flex-row items-center gap-3 border-b px-4 py-1">
+    <Card className="gap-0 overflow-hidden py-0">
+      <ListToolbar>
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by leave type..."
+            aria-label="Search by leave type"
             className="h-8 pl-8 text-sm"
           />
         </div>
 
         <Select value={selectedYear} onValueChange={onYearChange}>
-          <SelectTrigger className="h-8 w-[110px] text-xs">
+          <SelectTrigger size="sm" className="w-[110px]">
             <SelectValue placeholder="Year" />
           </SelectTrigger>
           <SelectContent>
@@ -131,17 +125,20 @@ export function BalancesTabContent({
             {filtered.length} leave type{filtered.length === 1 ? '' : 's'}
           </span>
         </div>
-      </CardHeader>
+      </ListToolbar>
 
       <CardContent className="overflow-x-auto p-0">
         <Table>
+          <TableSelectionBar
+            count={selection.selected.length}
+            onClear={selection.clear}
+          />
           <TableHeader>
             <TableRow>
               <TableHead className="w-12 pl-5">
                 <Checkbox
-                  checked={isAllSelected}
-                  data-state={isIndeterminate ? 'indeterminate' : undefined}
-                  onCheckedChange={handleSelectAll}
+                  {...selection.headerProps}
+
                   aria-label="Select all"
                 />
               </TableHead>
@@ -187,10 +184,8 @@ export function BalancesTabContent({
                 <TableRow key={balance.id} className="hover:bg-muted/50">
                   <TableCell className="pl-5">
                     <Checkbox
-                      checked={selectedIds.includes(balance.id)}
-                      onCheckedChange={(checked) =>
-                        handleSelectOne(balance.id, checked as boolean)
-                      }
+                      {...selection.rowProps(balance.id)}
+
                       aria-label={`Select ${balance.leaveTypeName}`}
                     />
                   </TableCell>

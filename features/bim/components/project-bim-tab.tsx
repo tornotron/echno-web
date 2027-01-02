@@ -1,9 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { AlertTriangle, Box, ExternalLink, RefreshCw } from 'lucide-react';
+import { Box, ExternalLink } from 'lucide-react';
 import { ApiError } from '@tornotron/echno-core';
-import { useBimImportJobs, useBimModels } from '@tornotron/echno-core/bim/hooks';
+import {
+  useBimImportJobs,
+  useBimModels,
+} from '@tornotron/echno-core/bim/hooks';
 import {
   isBimVersionInProgress,
   type BimModel,
@@ -11,8 +14,13 @@ import {
 } from '@tornotron/echno-core/bim/types';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/shadcn/card';
-import { Skeleton } from '@/components/shadcn/skeleton';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/shadcn/card';
+import { EmptyState, ErrorState, ListSkeleton } from '@/components/common';
 import { moduleDeniedPath } from '@/lib/billing/paths';
 import { bimViewerHref } from '@/lib/bim/show-in-model-href';
 import { pickVersionJob } from '../lib/use-bim-source-upload';
@@ -43,7 +51,12 @@ interface ProjectBimTabProps {
 export function ProjectBimTab({ projectId }: ProjectBimTabProps) {
   const { data: models, isLoading, error, refetch } = useBimModels(projectId);
 
-  if (isLoading) return <Skeleton className="h-32 w-full" />;
+  if (isLoading)
+    return (
+      <Card className="py-0">
+        <ListSkeleton rows={3} label="Loading models" />
+      </Card>
+    );
   if (error) {
     return <BimListError error={error} onRetry={() => void refetch()} />;
   }
@@ -53,18 +66,19 @@ export function ProjectBimTab({ projectId }: ProjectBimTabProps) {
     <div className="space-y-4" data-testid="project-bim-tab">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          IFC models of this project. Each upload becomes a new version; elements keep their
-          identity across versions by IFC GlobalId.
+          IFC models of this project. Each upload becomes a new version;
+          elements keep their identity across versions by IFC GlobalId.
         </p>
         <ModelUploadDialog projectId={projectId} models={list} />
       </div>
 
       {list.length === 0 && (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-2 py-10 text-center text-sm text-zinc-500">
-            <Box className="size-8 text-zinc-400" />
-            No BIM model yet. Upload an IFC to start.
-          </CardContent>
+        <Card className="py-0">
+          <EmptyState
+            icon={Box}
+            title="No BIM model yet"
+            description="Upload an IFC file to see the building in 3D and propose its site structure."
+          />
         </Card>
       )}
 
@@ -75,38 +89,48 @@ export function ProjectBimTab({ projectId }: ProjectBimTabProps) {
   );
 }
 
-function BimListError({ error, onRetry }: { error: Error; onRetry: () => void }) {
+function BimListError({
+  error,
+  onRetry,
+}: {
+  error: Error;
+  onRetry: () => void;
+}) {
   const notInPlan = error instanceof ApiError && error.status === 402;
   return (
-    <Card data-testid="project-bim-tab-error" data-status={notInPlan ? 402 : undefined}>
-      <CardContent className="flex flex-col items-center gap-3 py-10 text-center text-sm">
-        <AlertTriangle className="size-8 text-amber-500" />
-        {notInPlan ? (
-          <>
-            <p className="text-zinc-700 dark:text-zinc-300">
-              BIM is not included in your organization&apos;s plan.
-            </p>
+    <Card
+      className="py-0"
+      data-testid="project-bim-tab-error"
+      data-status={notInPlan ? 402 : undefined}
+    >
+      {notInPlan ? (
+        <EmptyState
+          icon={Box}
+          title="BIM is not included in your organization's plan."
+          action={
             <Button asChild size="sm">
               <Link href={moduleDeniedPath('bim')}>See upgrade options</Link>
             </Button>
-          </>
-        ) : (
-          <>
-            <p className="text-zinc-700 dark:text-zinc-300">
-              The BIM models could not be loaded. {error.message}
-            </p>
-            <Button variant="outline" size="sm" onClick={onRetry}>
-              <RefreshCw className="size-4" />
-              Retry
-            </Button>
-          </>
-        )}
-      </CardContent>
+          }
+        />
+      ) : (
+        <ErrorState
+          title="The BIM models could not be loaded."
+          description={error.message}
+          onRetry={onRetry}
+        />
+      )}
     </Card>
   );
 }
 
-function ModelCard({ projectId, model }: { projectId: number; model: BimModel }) {
+function ModelCard({
+  projectId,
+  model,
+}: {
+  projectId: number;
+  model: BimModel;
+}) {
   const current = model.versions.find((v) => v.id === model.currentVersionId);
   return (
     <Card data-testid="bim-model-card">
@@ -114,7 +138,9 @@ function ModelCard({ projectId, model }: { projectId: number; model: BimModel })
         <div>
           <CardTitle className="text-base">{model.name}</CardTitle>
           {model.description && (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">{model.description}</p>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              {model.description}
+            </p>
           )}
         </div>
         {current && (
@@ -128,12 +154,20 @@ function ModelCard({ projectId, model }: { projectId: number; model: BimModel })
       </CardHeader>
       <CardContent className="space-y-3">
         {model.versions.map((v) => (
-          <div key={v.id} className="rounded-md border p-3" data-testid="bim-version-row">
+          <div
+            key={v.id}
+            className="rounded-lg border p-3"
+            data-testid="bim-version-row"
+          >
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="font-medium">v{v.versionNumber}</span>
               <Badge className={STATUS_STYLE[v.status]}>{v.status}</Badge>
-              {v.sourceFilename && <span className="text-zinc-500">{v.sourceFilename}</span>}
-              {v.ifcSchema && <span className="text-xs text-zinc-500">{v.ifcSchema}</span>}
+              {v.sourceFilename && (
+                <span className="text-zinc-500">{v.sourceFilename}</span>
+              )}
+              {v.ifcSchema && (
+                <span className="text-xs text-zinc-500">{v.ifcSchema}</span>
+              )}
               {v.elementCount !== undefined && (
                 <span className="text-xs text-zinc-500">
                   {v.elementCount} elements · {v.storeyCount ?? 0} storeys
@@ -146,11 +180,13 @@ function ModelCard({ projectId, model }: { projectId: number; model: BimModel })
               </div>
             )}
             {v.status === 'FAILED' && v.error && (
-              <p className="mt-1 text-sm text-red-700 dark:text-red-400">{v.error}</p>
+              <p className="mt-1 text-sm text-red-700 dark:text-red-400">
+                {v.error}
+              </p>
             )}
             {v.status === 'READY' && (
               <div className="mt-3">
-                <h4 className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">
+                <h4 className="mb-2 text-xs font-medium tracking-wide text-zinc-500 uppercase">
                   Site structure proposal
                 </h4>
                 <HierarchyProposalReview
@@ -174,7 +210,13 @@ function ModelCard({ projectId, model }: { projectId: number; model: BimModel })
  * without a reload. The upload dialog closes as soon as the job is queued,
  * so this is where the progress is watched (web #462, #463).
  */
-function VersionImportStatus({ modelId, versionId }: { modelId: string; versionId: string }) {
+function VersionImportStatus({
+  modelId,
+  versionId,
+}: {
+  modelId: string;
+  versionId: string;
+}) {
   const { data: jobs } = useBimImportJobs(modelId, versionId);
   const job = jobs ? pickVersionJob(jobs) : undefined;
   if (!job) {

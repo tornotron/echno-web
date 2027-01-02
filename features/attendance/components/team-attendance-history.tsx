@@ -1,14 +1,16 @@
 'use client';
 
+import { StatTile, StatTileGrid } from '@/components/shared/stat-tiles';
 import { useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQueries } from '@tanstack/react-query';
 import { ActiveFilterChip, Pagination } from '@/components/common';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import { Badge } from '@/components/shadcn/badge';
 import { Input } from '@/components/shadcn/input';
+import { DateRangePicker } from '@/components/shadcn/date-picker';
 import {
   Select,
   SelectContent,
@@ -23,6 +25,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import {
   Tooltip,
@@ -259,7 +263,7 @@ export function TeamAttendanceHistory({
 
       {isCapped && (
         <Card className="border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-900/20">
-          <CardContent className="flex items-start gap-3 p-4">
+          <CardContent className="flex items-start gap-3">
             <AlertCircle className="mt-0.5 size-4 text-amber-600 dark:text-amber-400" />
             <div className="text-sm text-amber-900 dark:text-amber-100">
               <p className="font-medium">
@@ -277,78 +281,44 @@ export function TeamAttendanceHistory({
 
       {/* Statistics */}
       {!hideStats && (
-        <Card className="gap-0 p-6">
-          <div className="sm:divide-border grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-            <div className="flex flex-col gap-1 sm:pr-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Total Records
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                  {stats.total}
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                  <FileText className="size-4 text-blue-600 dark:text-blue-400" />
-                </div>
-              </div>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                in selected range
-              </p>
-            </div>
-            <div className="flex flex-col gap-1 sm:px-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Present
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-                  {stats.present}
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-                  <CheckCircle className="size-4 text-green-600 dark:text-green-400" />
-                </div>
-              </div>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                including overtime
-              </p>
-            </div>
-            <div className="flex flex-col gap-1 sm:px-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Late / Absent
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
-                  {stats.late + stats.absent}
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-                  <AlertCircle className="size-4 text-yellow-600 dark:text-yellow-400" />
-                </div>
-              </div>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                {stats.late} late, {stats.absent} absent
-              </p>
-            </div>
-            <div className="flex flex-col gap-1 sm:pl-6">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Pending Approval
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-2xl font-bold tracking-tight text-purple-600 dark:text-purple-400">
-                  {stats.pendingApproval}
-                </p>
-                <div className="flex size-8 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950/30">
-                  <Clock className="size-4 text-purple-600 dark:text-purple-400" />
-                </div>
-              </div>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                awaiting manager action
-              </p>
-            </div>
-          </div>
-        </Card>
+        <StatTileGrid>
+          <StatTile
+            label="Total Records"
+            value={stats.total}
+            icon={FileText}
+            tone="blue"
+            hint="in selected range"
+          />
+          <StatTile
+            label="Present"
+            value={stats.present}
+            icon={CheckCircle}
+            tone="green"
+            hint="including overtime"
+          />
+          <StatTile
+            label="Late / Absent"
+            value={stats.late + stats.absent}
+            icon={AlertCircle}
+            tone="amber"
+            hint={
+              <>
+                {stats.late}late, {stats.absent}absent
+              </>
+            }
+          />
+          <StatTile
+            label="Pending Approval"
+            value={stats.pendingApproval}
+            icon={Clock}
+            tone="violet"
+            hint="awaiting manager action"
+          />
+        </StatTileGrid>
       )}
 
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-1">
+      <Card className="gap-0 overflow-hidden py-0">
+        <ListToolbar>
           <div className="relative w-full max-w-xs">
             <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
             <Input
@@ -358,6 +328,7 @@ export function TeamAttendanceHistory({
                 setCurrentPage(1);
               }}
               placeholder="Search by employee or project…"
+              aria-label="Search by employee or project"
               className="h-8 pl-8 text-sm"
             />
           </div>
@@ -369,7 +340,7 @@ export function TeamAttendanceHistory({
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-[160px] text-xs">
+            <SelectTrigger size="sm" className="w-[160px]">
               <SelectValue placeholder="All Projects" />
             </SelectTrigger>
             <SelectContent>
@@ -391,7 +362,7 @@ export function TeamAttendanceHistory({
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-[130px] text-xs">
+            <SelectTrigger size="sm" className="w-[130px]">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
@@ -404,27 +375,17 @@ export function TeamAttendanceHistory({
             </SelectContent>
           </Select>
 
-          <Input
-            type="date"
-            value={fromDate}
-            max={toDate}
-            onChange={(e) => {
-              setFromDate(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="h-8 w-[140px] text-xs"
-          />
-          <span className="text-xs text-zinc-500">to</span>
-          <Input
-            type="date"
-            value={toDate}
-            min={fromDate}
+          <DateRangePicker
+            className="h-8 w-60 text-xs md:text-xs"
+            clearable={false}
+            from={fromDate}
+            to={toDate}
             max={format(today, 'yyyy-MM-dd')}
-            onChange={(e) => {
-              setToDate(e.target.value);
+            onChange={(range) => {
+              setFromDate(range.from);
+              setToDate(range.to);
               setCurrentPage(1);
             }}
-            className="h-8 w-[140px] text-xs"
           />
 
           <div className="flex gap-1">
@@ -465,7 +426,7 @@ export function TeamAttendanceHistory({
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="h-8 w-[60px] text-xs">
+              <SelectTrigger size="sm" className="w-[60px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -477,7 +438,7 @@ export function TeamAttendanceHistory({
               </SelectContent>
             </Select>
           </div>
-        </CardHeader>
+        </ListToolbar>
 
         <CardContent className="p-0">
           <Table>
@@ -558,8 +519,8 @@ export function TeamAttendanceHistory({
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-blue-600">
-                          <User className="h-4 w-4 text-white" />
+                        <div className="bg-accent text-accent-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
+                          <User className="h-4 w-4" />
                         </div>
                         <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                           {record.employeeName}
@@ -622,6 +583,7 @@ export function TeamAttendanceHistory({
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button
+                              aria-label="View attendance"
                               variant="ghost"
                               size="sm"
                               className="h-8 w-8 p-0 text-blue-600 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-900/20"
@@ -648,7 +610,7 @@ export function TeamAttendanceHistory({
         </CardContent>
 
         {paginated.length > 0 && (
-          <div className="flex items-center justify-between border-t px-4 py-2">
+          <ListFooter>
             <span className="text-xs text-zinc-500 dark:text-zinc-400">
               Showing {startIndex + 1}–
               {Math.min(startIndex + itemsPerPage, filtered.length)} of{' '}
@@ -659,7 +621,7 @@ export function TeamAttendanceHistory({
               totalPages={totalPages}
               onPageChange={setCurrentPage}
             />
-          </div>
+          </ListFooter>
         )}
       </Card>
     </div>
@@ -735,71 +697,39 @@ export function TeamHistoryStatsCard() {
   }, [records]);
 
   return (
-    <Card className="gap-0 p-6">
-      <div className="sm:divide-border grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-0 sm:divide-x">
-        <div className="flex flex-col gap-1 sm:pr-6">
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Total Records
-          </p>
-          <div className="flex items-center justify-between">
-            <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-              {stats.total}
-            </p>
-            <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/30">
-              <FileText className="size-4 text-blue-600 dark:text-blue-400" />
-            </div>
-          </div>
-          <p className="text-xs text-zinc-400 dark:text-zinc-500">
-            {format(today, 'MMMM yyyy')}
-          </p>
-        </div>
-        <div className="flex flex-col gap-1 sm:px-6">
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">Present</p>
-          <div className="flex items-center justify-between">
-            <p className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-              {stats.present}
-            </p>
-            <div className="flex size-8 items-center justify-center rounded-lg bg-green-50 dark:bg-green-950/30">
-              <CheckCircle className="size-4 text-green-600 dark:text-green-400" />
-            </div>
-          </div>
-          <p className="text-xs text-zinc-400 dark:text-zinc-500">
-            including overtime
-          </p>
-        </div>
-        <div className="flex flex-col gap-1 sm:px-6">
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Late / Absent
-          </p>
-          <div className="flex items-center justify-between">
-            <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
-              {stats.late + stats.absent}
-            </p>
-            <div className="flex size-8 items-center justify-center rounded-lg bg-yellow-50 dark:bg-yellow-950/30">
-              <AlertCircle className="size-4 text-yellow-600 dark:text-yellow-400" />
-            </div>
-          </div>
-          <p className="text-xs text-zinc-400 dark:text-zinc-500">
-            {stats.late} late, {stats.absent} absent
-          </p>
-        </div>
-        <div className="flex flex-col gap-1 sm:pl-6">
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Pending Approval
-          </p>
-          <div className="flex items-center justify-between">
-            <p className="text-2xl font-bold tracking-tight text-purple-600 dark:text-purple-400">
-              {stats.pendingApproval}
-            </p>
-            <div className="flex size-8 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950/30">
-              <Clock className="size-4 text-purple-600 dark:text-purple-400" />
-            </div>
-          </div>
-          <p className="text-xs text-zinc-400 dark:text-zinc-500">
-            awaiting manager action
-          </p>
-        </div>
-      </div>
-    </Card>
+    <StatTileGrid>
+      <StatTile
+        label="Total Records"
+        value={stats.total}
+        icon={FileText}
+        tone="blue"
+        hint={format(today, 'MMMM yyyy')}
+      />
+      <StatTile
+        label="Present"
+        value={stats.present}
+        icon={CheckCircle}
+        tone="green"
+        hint="including overtime"
+      />
+      <StatTile
+        label="Late / Absent"
+        value={stats.late + stats.absent}
+        icon={AlertCircle}
+        tone="amber"
+        hint={
+          <>
+            {stats.late}late, {stats.absent}absent
+          </>
+        }
+      />
+      <StatTile
+        label="Pending Approval"
+        value={stats.pendingApproval}
+        icon={Clock}
+        tone="violet"
+        hint="awaiting manager action"
+      />
+    </StatTileGrid>
   );
 }

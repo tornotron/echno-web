@@ -206,7 +206,7 @@ function EventRow({ event }: { event: InspectionEvent }) {
           <span className="text-sm font-medium">
             {inspectionEventTypeLabel(event.eventType)}
           </span>
-          <Badge variant="outline" className="text-[10px]">
+          <Badge variant="outline" className="text-xs">
             {inspectionEventSubjectTypeLabels[event.subjectType]}
           </Badge>
           <span className="text-muted-foreground text-xs">

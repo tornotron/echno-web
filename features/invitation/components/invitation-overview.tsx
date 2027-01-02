@@ -19,12 +19,12 @@ interface InvitationOverviewProps {
 }
 
 const STAGE_COLORS: Record<MemberInvitationStage, string> = {
-  PENDING: '#f59e0b',
-  ACCEPTED: '#10b981',
-  ACCEPTED_BY_ANOTHER_ADDRESS: '#ef4444',
-  EXPIRED: '#71717a',
-  REVOKED: '#a1a1aa',
-  UNKNOWN: '#d4d4d8',
+  PENDING: 'var(--chart-caution)',
+  ACCEPTED: 'var(--chart-positive)',
+  ACCEPTED_BY_ANOTHER_ADDRESS: 'var(--chart-negative)',
+  EXPIRED: 'var(--chart-neutral)',
+  REVOKED: 'var(--chart-neutral-soft)',
+  UNKNOWN: 'var(--chart-neutral-soft)',
 };
 
 const STAGE_DOT: Record<MemberInvitationStage, string> = {
@@ -132,8 +132,8 @@ export function InvitationOverview({ invitations }: InvitationOverviewProps) {
   );
 
   return (
-    <Card className="gap-0 p-6">
-      <div className="sm:divide-border grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-0 sm:divide-x">
+    <Card className="gap-0 p-5">
+      <div className="sm:divide-border grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-0 sm:divide-x">
         {/* Donut chart + legend */}
         <div className="flex items-center gap-6 sm:pr-8">
           <svg
@@ -228,7 +228,7 @@ export function InvitationOverview({ invitations }: InvitationOverviewProps) {
                   <div key={inv.id} className="flex items-center gap-2.5">
                     <div
                       className={cn(
-                        'flex size-7 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white',
+                        'flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white',
                         DEPT_DOT[i % DEPT_DOT.length]
                       )}
                     >
@@ -238,18 +238,18 @@ export function InvitationOverview({ invitations }: InvitationOverviewProps) {
                       <span className="truncate text-xs font-medium text-zinc-700 dark:text-zinc-300">
                         {name}
                       </span>
-                      <span className="truncate text-[10px] text-zinc-500 dark:text-zinc-400">
+                      <span className="truncate text-xs text-zinc-500 dark:text-zinc-400">
                         {inv.employee.designation ?? inv.email}
                       </span>
                     </div>
                     <div className="flex flex-col items-end gap-0.5">
                       <Badge
                         variant={STAGE_BADGE_VARIANT[inv.status]}
-                        className="px-1.5 py-0 text-[9px]"
+                        className="px-1.5 py-0 text-xs"
                       >
                         {STAGE_LABEL[inv.status]}
                       </Badge>
-                      <span className="text-[10px] text-zinc-400">
+                      <span className="text-xs text-zinc-400">
                         {formatDate(inv.createdAt)}
                       </span>
                     </div>

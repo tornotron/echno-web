@@ -1,0 +1,279 @@
+/*
+ * The account console in the app's colours, type and shapes. It is Keycloak's
+ * own React app built on PatternFly 5, so this sets PatternFly's variables and
+ * touches few of its parts directly. Colours come from tokens.css.
+ */
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+:root,
+:root.pf-v5-theme-dark {
+  --pf-v5-global--FontFamily--text: ui-sans-serif, system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading: ui-sans-serif, system-ui, sans-serif;
+  --pf-v5-global--FontFamily--text--vf: ui-sans-serif, system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading--vf: ui-sans-serif, system-ui, sans-serif;
+  --pf-v5-global--FontFamily--monospace: ui-monospace, monospace;
+  --pf-v5-global--FontFamily--monospace--vf: ui-monospace, monospace;
+
+  --pf-v5-global--BorderRadius--sm: 0.75rem;
+  --pf-v5-global--BorderRadius--lg: 1rem;
+  --pf-v5-global--BoxShadow--sm: var(--elevation-raised);
+  --pf-v5-global--BoxShadow--md: var(--elevation-float);
+  --pf-v5-global--BoxShadow--lg: var(--elevation-float);
+  --pf-v5-global--BoxShadow--xl: var(--elevation-float);
+
+  --pf-v5-global--BackgroundColor--100: var(--card);
+  --pf-v5-global--BackgroundColor--150: var(--muted);
+  --pf-v5-global--BackgroundColor--200: var(--background);
+  --pf-v5-global--BackgroundColor--300: var(--muted);
+  --pf-v5-global--BackgroundColor--400: var(--muted);
+  --pf-v5-global--BackgroundColor--light-100: var(--card);
+  --pf-v5-global--BackgroundColor--light-200: var(--muted);
+  --pf-v5-global--BackgroundColor--light-300: var(--background);
+  --pf-v5-global--Color--100: var(--foreground);
+  --pf-v5-global--Color--200: var(--muted-foreground);
+  --pf-v5-global--Color--dark-100: var(--foreground);
+  --pf-v5-global--Color--dark-200: var(--muted-foreground);
+  --pf-v5-global--BorderColor--100: var(--border);
+  --pf-v5-global--BorderColor--200: var(--border);
+  --pf-v5-global--BorderColor--300: var(--border);
+  --pf-v5-global--BorderColor--400: var(--input);
+
+  --pf-v5-global--primary-color--100: var(--primary);
+  --pf-v5-global--primary-color--200: color-mix(
+    in oklab,
+    var(--primary) 88%,
+    var(--foreground)
+  );
+  --pf-v5-global--primary-color--300: var(--primary);
+  --pf-v5-global--active-color--100: var(--primary);
+  --pf-v5-global--active-color--200: var(--accent);
+  --pf-v5-global--link--Color: var(--primary);
+  --pf-v5-global--link--Color--hover: var(--primary);
+  --pf-v5-global--icon--Color--light: var(--muted-foreground);
+  --pf-v5-global--icon--Color--dark: var(--foreground);
+  --pf-v5-global--danger-color--100: var(--destructive);
+  --pf-v5-global--danger-color--200: var(--destructive);
+  --pf-v5-global--success-color--100: var(--success);
+  --pf-v5-global--success-color--200: var(--success);
+  --pf-v5-global--warning-color--100: var(--warning);
+  --pf-v5-global--warning-color--200: var(--warning);
+  --pf-v5-global--info-color--100: var(--info);
+  --pf-v5-global--info-color--200: var(--info);
+}
+
+/* The bar and logo of the app. */
+.pf-v5-c-masthead {
+  --pf-v5-c-masthead--BackgroundColor: var(--card);
+  z-index: 300;
+  box-shadow: var(--elevation-raised);
+  color: var(--foreground);
+}
+
+.pf-v5-c-masthead button[class]:enabled {
+  color: var(--foreground);
+}
+
+/* One row on phones too. */
+.pf-v5-c-masthead {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  min-height: 4.375rem;
+}
+
+.pf-v5-c-masthead > .pf-v5-c-masthead__content {
+  flex: 1 1 0;
+  order: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.pf-v5-c-masthead > .pf-v5-c-masthead__brand {
+  padding: 0;
+  border: 0;
+}
+
+.pf-v5-c-masthead .pf-v5-c-toolbar {
+  background: transparent;
+}
+
+.pf-v5-c-menu-toggle:not(.pf-m-plain) {
+  border: 1px solid color-mix(in oklab, var(--input) 60%, transparent);
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+
+.pf-v5-c-menu-toggle::before,
+.pf-v5-c-menu-toggle::after {
+  border: 0;
+}
+
+.pf-v5-c-masthead__brand img {
+  width: 106px;
+  height: 41px;
+}
+
+.dark .pf-v5-c-masthead__brand img {
+  filter: invert(1);
+}
+
+.pf-v5-c-page {
+  --pf-v5-c-page--BackgroundColor: var(--background);
+}
+
+.pf-v5-c-page__sidebar {
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  box-shadow: none;
+  color: var(--foreground);
+}
+
+.pf-v5-c-nav {
+  --pf-v5-c-nav__link--before--BorderBottomWidth: 0;
+  --pf-v5-c-nav__item--before--BorderWidth: 0;
+  --pf-v5-c-nav__link--after--BorderLeftWidth: 0;
+}
+
+.pf-v5-c-nav .pf-v5-c-nav__link {
+  width: auto;
+  margin: 2px 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  color: var(--foreground);
+  font-size: 0.875rem;
+}
+
+.pf-v5-c-nav .pf-v5-c-nav__link::before,
+.pf-v5-c-nav .pf-v5-c-nav__link::after {
+  border: 0;
+}
+
+.pf-v5-c-nav .pf-v5-c-nav__link:hover {
+  background: var(--muted);
+}
+
+.pf-v5-c-nav .pf-v5-c-nav__link.pf-m-current {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 600;
+}
+
+/* Each page's content is one plain card on the page background. */
+.pf-v5-c-page__main-section.pf-m-light {
+  background: transparent;
+}
+
+.pf-v5-c-page__main > .pf-v5-c-page__main-section + section {
+  width: auto;
+  margin: 0 1rem 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: var(--elevation-raised);
+}
+
+@media (min-width: 75rem) {
+  .pf-v5-c-page__main > .pf-v5-c-page__main-section + section {
+    margin-inline: 1.5rem;
+  }
+}
+
+.pf-v5-c-title {
+  letter-spacing: -0.015em;
+}
+
+.pf-v5-c-title:is(.pf-m-xl, .pf-m-2xl, .pf-m-3xl) {
+  font-weight: 650;
+}
+
+.pf-v5-c-button {
+  --pf-v5-c-button--BorderRadius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.pf-v5-c-button::after {
+  border-radius: 0.75rem;
+}
+
+.pf-v5-c-button.pf-m-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.pf-v5-c-button.pf-m-secondary {
+  --pf-v5-c-button--after--BorderColor: color-mix(
+    in oklab,
+    var(--input) 60%,
+    transparent
+  );
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.pf-v5-c-button:is(.pf-m-disabled, :disabled) {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+/* Fields: one rounded edge instead of PatternFly's underline. */
+.pf-v5-c-form-control {
+  border: 1px solid var(--input);
+  border-radius: 0.75rem;
+  background: var(--card);
+  box-shadow: var(--elevation-well);
+}
+
+.dark .pf-v5-c-form-control {
+  background: var(--background);
+}
+
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after {
+  border: 0;
+}
+
+.pf-v5-c-form-control > :is(input, select, textarea) {
+  border-radius: inherit;
+  color: var(--foreground);
+  outline: none;
+}
+
+.pf-v5-c-form-control:focus-within {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 25%, transparent);
+}
+
+.pf-v5-c-form-control:is(.pf-m-readonly, .pf-m-disabled) {
+  border-color: var(--border);
+  background: var(--muted);
+  box-shadow: none;
+}
+
+.pf-v5-c-form-control.pf-m-error {
+  border-color: var(--destructive);
+}
+
+.pf-v5-c-data-list[class] {
+  border-top: 1px solid var(--border);
+}
+
+.pf-v5-c-data-list,
+.pf-v5-c-data-list__item {
+  --pf-v5-c-data-list__item--BorderBottomWidth: 1px;
+  --pf-v5-c-data-list__item--sm--BorderBottomWidth: 1px;
+  background: transparent;
+}
+
+:is(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

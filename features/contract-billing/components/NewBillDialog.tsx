@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
@@ -18,12 +25,12 @@ import {
   DialogTitle,
 } from '@/components/shadcn/dialog';
 import { Input } from '@/components/shadcn/input';
+import { DatePicker } from '@/components/shadcn/date-picker';
 import { Label } from '@/components/shadcn/label';
 import { toast } from '@/lib/styles/toast-styles';
 import { routes } from '@/nav';
 import { formatInr, formatPercent, parseAmountInput } from '../lib/format';
 import { MODEL_LABELS } from '../lib/labels';
-import { SELECT_CLASS } from './chips';
 
 interface NewBillDialogProps {
   subContractId: number;
@@ -161,7 +168,7 @@ export function NewBillDialog({
                 (option) => (
                   <label
                     key={option}
-                    className="flex items-start gap-2 rounded-md border p-3 text-sm"
+                    className="flex items-start gap-2 rounded-lg border p-3 text-sm"
                   >
                     <input
                       type="radio"
@@ -200,20 +207,18 @@ export function NewBillDialog({
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <Label htmlFor="period-from">Period from</Label>
-                  <Input
+                  <DatePicker
                     id="period-from"
-                    type="date"
                     value={periodFrom}
-                    onChange={(e) => setPeriodFrom(e.target.value)}
+                    onChange={(next) => setPeriodFrom(next)}
                   />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="period-to">Period to</Label>
-                  <Input
+                  <DatePicker
                     id="period-to"
-                    type="date"
                     value={periodTo}
-                    onChange={(e) => setPeriodTo(e.target.value)}
+                    onChange={(next) => setPeriodTo(next)}
                   />
                 </div>
               </div>
@@ -238,20 +243,23 @@ export function NewBillDialog({
             <>
               <div className="space-y-1">
                 <Label htmlFor="milestone">Milestone</Label>
-                <select
-                  id="milestone"
-                  className={SELECT_CLASS}
-                  value={milestoneId}
-                  onChange={(e) => setMilestoneId(e.target.value)}
+                <Select
+                  value={String(milestoneId ?? '')}
+                  onValueChange={(nextValue) => setMilestoneId(nextValue)}
                 >
-                  <option value="">Choose a milestone</option>
-                  {milestones.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name} ({formatInr(m.value)},{' '}
-                      {formatPercent(m.certifiedPercent)} certified)
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="milestone" className="w-full">
+                    <SelectValue placeholder={<>Choose a milestone</>} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">Choose a milestone</SelectItem>
+                    {milestones.map((m) => (
+                      <SelectItem key={m.id} value={String(m.id)}>
+                        {m.name} ({formatInr(m.value)},{' '}
+                        {formatPercent(m.certifiedPercent)} certified)
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 {contract && milestones.length === 0 && (
                   <p className="text-destructive text-sm">
                     No milestone is left to bill. Add milestones with an amount

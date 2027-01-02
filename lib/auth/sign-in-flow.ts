@@ -1,3 +1,5 @@
+import { signInAppearance } from '@/lib/auth/sign-in-appearance';
+
 /**
  * Keeps a sign-in from racing the sign-out that ends a dead session.
  *
@@ -92,17 +94,23 @@ export function signInRedirectTarget(search: string): string {
 
 type SignInFn = (
   provider: string,
-  options: { redirectTo: string }
+  options: { redirectTo: string },
+  authorizationParams: Record<string, string>
 ) => Promise<unknown>;
 
 /**
  * Starts the Keycloak sign-in once any sign-out in flight has finished, with
- * an explicit landing target.
+ * an explicit landing target. The palette and light or dark mode go along so the
+ * sign-in pages look like the app the user came from.
  */
 export async function startKeycloakSignIn(
   signIn: SignInFn,
   search: string
 ): Promise<void> {
   await waitForPendingSignOut();
-  await signIn('keycloak', { redirectTo: signInRedirectTarget(search) });
+  await signIn(
+    'keycloak',
+    { redirectTo: signInRedirectTarget(search) },
+    signInAppearance()
+  );
 }

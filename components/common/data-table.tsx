@@ -1,17 +1,21 @@
 'use client';
 
+import { useRowSelection } from '@/hooks/use-row-selection';
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pagination } from '@/components/common/pagination';
 import { Checkbox } from '@/components/shadcn/checkbox';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Input } from '@/components/shadcn/input';
 import {
   Table,
+  TableSelectionBar,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  ListToolbar,
+  ListFooter,
 } from '@/components/shadcn/table';
 import {
   Select,
@@ -146,7 +150,6 @@ export function DataTable<T>({
   >({});
   const [internalPage, setInternalPage] = useState(1);
   const [internalPageSize, setInternalPageSize] = useState(defaultPageSize);
-  const [selectedIds, setSelectedIds] = useState<DataTableRowId[]>([]);
 
   // In manual mode every control is owned by the caller; otherwise the table
   // keeps its own client-side search / filter / paging state.
@@ -201,35 +204,27 @@ export function DataTable<T>({
     : filteredData.slice(startIndex, endIndex);
   const safePage = Math.min(currentPage, Math.max(1, totalPages));
 
+  const selection = useRowSelection(
+    paginatedData.map((row) => getRowId(row)),
+    JSON.stringify([currentPage, itemsPerPage, searchQuery, filterValues])
+  );
+  const { selected: selectedIds } = selection;
   useEffect(() => {
     onSelectionChange?.(selectedIds);
   }, [selectedIds, onSelectionChange]);
-
-  const handleSelectAll = (checked: boolean) => {
-    setSelectedIds(checked ? paginatedData.map((row) => getRowId(row)) : []);
-  };
-
-  const handleSelectOne = (id: DataTableRowId, checked: boolean) => {
-    setSelectedIds((previous) =>
-      checked ? [...previous, id] : previous.filter((value) => value !== id)
-    );
-  };
-
-  const isAllSelected =
-    paginatedData.length > 0 &&
-    paginatedData.every((row) => selectedIds.includes(getRowId(row)));
 
   const hasActiveFilters = Boolean(
     searchQuery || filters.some((filter) => filterValueFor(filter.id) !== 'all')
   );
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-1">
+    <Card className="gap-0 overflow-hidden py-0">
+      <ListToolbar>
         {searchPredicate && (
           <div className="relative w-full max-w-xs">
             <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
             <Input
+              aria-label={searchPlaceholder}
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -249,7 +244,7 @@ export function DataTable<T>({
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-32 text-xs">
+            <SelectTrigger size="sm" className="w-32">
               <SelectValue placeholder={filter.placeholder} />
             </SelectTrigger>
             <SelectContent>
@@ -272,7 +267,7 @@ export function DataTable<T>({
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-16 text-xs">
+            <SelectTrigger size="sm" className="w-20">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -284,7 +279,7 @@ export function DataTable<T>({
             </SelectContent>
           </Select>
         </div>
-      </CardHeader>
+      </ListToolbar>
 
       <CardContent className="p-0">
         {(() => {
@@ -316,16 +311,23 @@ export function DataTable<T>({
                     : 'transition-opacity'
                 }
               >
-                <Table>
+                <Table
+                  scrollClassName="max-h-[70vh]"
+                  stickyFirstColumn={!enableSelection}
+                >
+                  {enableSelection && (
+                    <TableSelectionBar
+                      count={selectedIds.length}
+                      onClear={selection.clear}
+                    />
+                  )}
                   <TableHeader>
                     <TableRow>
                       {enableSelection && (
                         <TableHead className="w-12">
                           <Checkbox
-                            checked={isAllSelected}
-                            onCheckedChange={(checked) =>
-                              handleSelectAll(checked as boolean)
-                            }
+                            {...selection.headerProps}
+
                             aria-label="Select all"
                           />
                         </TableHead>
@@ -372,10 +374,8 @@ export function DataTable<T>({
                           {enableSelection && (
                             <TableCell onClick={(e) => e.stopPropagation()}>
                               <Checkbox
-                                checked={selectedIds.includes(rowId)}
-                                onCheckedChange={(checked) =>
-                                  handleSelectOne(rowId, checked as boolean)
-                                }
+                                {...selection.rowProps(rowId)}
+
                                 aria-label="Select row"
                               />
                             </TableCell>
@@ -411,7 +411,7 @@ export function DataTable<T>({
         })()}
       </CardContent>
 
-      <div className="flex items-center justify-between border-t px-4 py-2">
+      <ListFooter>
         <span className="text-sm text-zinc-500">
           {totalItems === 0
             ? `0 ${entityNoun.many}`
@@ -422,7 +422,7 @@ export function DataTable<T>({
           totalPages={totalPages}
           onPageChange={setCurrentPage}
         />
-      </div>
+      </ListFooter>
     </Card>
   );
 }

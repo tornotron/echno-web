@@ -1,7 +1,8 @@
 'use client';
 
+import { ListToolbar } from '@/components/shadcn/table';
 import { useMemo, useState } from 'react';
-import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Card, CardContent } from '@/components/shadcn/card';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
@@ -40,6 +41,7 @@ import {
 } from '@tornotron/echno-core/inventory-transactions/types';
 import type { MaterialMovementHistoryEntry } from '@tornotron/echno-core/inventory-transactions/types';
 import { ApiError } from '@/lib/api/api-client';
+import { ListSkeleton } from '@/components/common/page-skeleton';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -124,9 +126,9 @@ export function MaterialMovementTimelineTab({
   // ── Loading ────────────────────────────────────────────────────────────────
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
-      </div>
+      <Card className="py-0">
+        <ListSkeleton />
+      </Card>
     );
   }
 
@@ -184,8 +186,8 @@ export function MaterialMovementTimelineTab({
   }
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3 border-b px-4 py-3">
+    <Card className="gap-0 overflow-hidden py-0">
+      <ListToolbar>
         <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           <History className="h-4 w-4" />
           Movement History
@@ -196,11 +198,12 @@ export function MaterialMovementTimelineTab({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by reference, location or project…"
+            aria-label="Search by reference, location or project"
             className="h-8 pl-8 text-sm"
           />
         </div>
         <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger className="h-8 w-40 text-xs">
+          <SelectTrigger size="sm" className="w-40">
             <SelectValue placeholder="All Types" />
           </SelectTrigger>
           <SelectContent>
@@ -229,7 +232,7 @@ export function MaterialMovementTimelineTab({
             ? `${filtered.length} of ${movements.length} loaded`
             : `${movements.length} of ${totalMovements} movement${totalMovements === 1 ? '' : 's'}`}
         </span>
-      </CardHeader>
+      </ListToolbar>
 
       <CardContent className="p-0">
         {filtered.length === 0 ? (
@@ -260,7 +263,7 @@ export function MaterialMovementTimelineTab({
         {/* Stays visible under an empty filter result: the next page may hold
             the movements the filter is looking for. */}
         {remaining > 0 && (
-          <div className="flex justify-center border-t px-4 py-3">
+          <div className="flex justify-center border-t px-5 py-3">
             <Button
               variant="outline"
               size="sm"

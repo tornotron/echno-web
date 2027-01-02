@@ -1,5 +1,19 @@
 'use client';
 
+import {
+  Table,
+  TableBody,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/shadcn/table';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn/select';
 import { useState, type ReactNode } from 'react';
 import { Loader2, ShieldAlert } from 'lucide-react';
 import { getErrorMessage } from '@tornotron/echno-core';
@@ -30,7 +44,6 @@ import {
   type RiskResponseType,
 } from '@/types/risk/risk';
 import { INGEST_RISK_ACCESS } from '../lib/access';
-import { SELECT_CLASS } from '../lib/styles';
 
 /**
  * Pieces the register screens share: a loading line, an error line, a plain
@@ -57,26 +70,27 @@ export function ErrorLine({ error }: { error: unknown }) {
 export function RegisterTable({
   headers,
   children,
+  selectionHeader,
   testId,
 }: {
   headers: string[];
   children: ReactNode;
+  selectionHeader?: ReactNode;
   testId?: string;
 }) {
   return (
-    <div className="overflow-x-auto rounded-md border">
-      <table className="w-full text-sm" data-testid={testId}>
-        <thead>
-          <tr className="bg-muted/50 text-left">
+    <div className="overflow-hidden rounded-lg border">
+      <Table data-testid={testId} scrollClassName="max-h-[70vh]">
+        <TableHeader>
+          <TableRow>
+            {selectionHeader && <TableHead>{selectionHeader}</TableHead>}
             {headers.map((header) => (
-              <th key={header} className="px-2 py-2 font-medium">
-                {header}
-              </th>
+              <TableHead key={header}>{header}</TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
+          </TableRow>
+        </TableHeader>
+        <TableBody>{children}</TableBody>
+      </Table>
     </div>
   );
 }
@@ -227,70 +241,82 @@ export function RaiseRiskButton({
           </div>
           <div className="flex flex-col gap-1">
             <Label htmlFor="raise-risk-category">Category</Label>
-            <select
-              id="raise-risk-category"
-              className={SELECT_CLASS}
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
+            <Select
+              value={String(category ?? '')}
+              onValueChange={(nextValue) => setCategory(nextValue)}
             >
-              {RISK_CATEGORIES.map((value) => (
-                <option key={value} value={value}>
-                  {RISK_CATEGORY_LABELS[value]}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="raise-risk-category" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {RISK_CATEGORIES.map((value) => (
+                  <SelectItem key={value} value={String(value)}>
+                    {RISK_CATEGORY_LABELS[value]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="flex flex-col gap-1">
               <Label htmlFor="raise-risk-probability">Probability</Label>
-              <select
-                id="raise-risk-probability"
-                className={SELECT_CLASS}
-                value={probability}
-                onChange={(event) =>
-                  setProbability(event.target.value as RiskProbability)
+              <Select
+                value={String(probability ?? '')}
+                onValueChange={(nextValue) =>
+                  setProbability(nextValue as RiskProbability)
                 }
               >
-                {Object.entries(PROBABILITY_LABELS).map(([value, text]) => (
-                  <option key={value} value={value}>
-                    {text}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="raise-risk-probability" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(PROBABILITY_LABELS).map(([value, text]) => (
+                    <SelectItem key={value} value={String(value)}>
+                      {text}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor="raise-risk-impact">Impact</Label>
-              <select
-                id="raise-risk-impact"
-                className={SELECT_CLASS}
-                value={impact}
-                onChange={(event) =>
-                  setImpact(event.target.value as RiskImpact)
+              <Select
+                value={String(impact ?? '')}
+                onValueChange={(nextValue) =>
+                  setImpact(nextValue as RiskImpact)
                 }
               >
-                {Object.entries(IMPACT_LABELS).map(([value, text]) => (
-                  <option key={value} value={value}>
-                    {text}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="raise-risk-impact" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(IMPACT_LABELS).map(([value, text]) => (
+                    <SelectItem key={value} value={String(value)}>
+                      {text}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor="raise-risk-response">Response</Label>
-              <select
-                id="raise-risk-response"
-                className={SELECT_CLASS}
-                value={responseType}
-                onChange={(event) =>
-                  setResponseType(event.target.value as RiskResponseType)
+              <Select
+                value={String(responseType ?? '')}
+                onValueChange={(nextValue) =>
+                  setResponseType(nextValue as RiskResponseType)
                 }
               >
-                {Object.entries(RISK_RESPONSE_LABELS).map(([value, text]) => (
-                  <option key={value} value={value}>
-                    {text}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="raise-risk-response" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(RISK_RESPONSE_LABELS).map(([value, text]) => (
+                    <SelectItem key={value} value={String(value)}>
+                      {text}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
           <div className="flex flex-col gap-1">

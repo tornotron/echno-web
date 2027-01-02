@@ -14,7 +14,6 @@ import {
   AtSign,
   Briefcase,
   Building2,
-  Loader2,
   User,
   type LucideIcon,
 } from 'lucide-react';
@@ -38,6 +37,7 @@ import { routes } from '@/nav';
 import { employeeFilterHref } from '@/hooks/use-employee-filter';
 import { AccessGate } from '@/components/common/access-gate';
 import { INVITATION_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 const when = (date?: Date) =>
   date ? format(date, "MMM dd, yyyy 'at' h:mm a") : undefined;
@@ -79,11 +79,7 @@ function InvitationPageContent() {
     : undefined;
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />
-      </div>
-    );
+    return <PageSkeleton variant="detail" />;
   }
 
   if (error || !invitation) {
@@ -178,7 +174,7 @@ function InvitationPageContent() {
         </DetailFieldGrid>
       </DetailSummary>
 
-      <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         {/* Where the invitation stands, and what can be done about it. */}
         <Card>
           <CardHeader>

@@ -67,7 +67,7 @@ export function DecisionSummary({
   );
   return (
     <div
-      className="rounded-md border p-3 text-sm"
+      className="rounded-lg border p-3 text-sm"
       role="status"
       data-testid="decision-summary"
     >

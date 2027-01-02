@@ -1,3 +1,4 @@
+import { pickSelectOption } from '@/test/pick-select-option';
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 import { createElement } from 'react';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
@@ -106,7 +107,7 @@ describe('SpatialLocationPicker', () => {
     const floor = getByLabelText('Floor') as HTMLSelectElement;
     expect(floor.disabled).toBe(true);
 
-    fireEvent.change(getByLabelText('Building'), { target: { value: B1 } });
+    pickSelectOption(getByLabelText('Building'), B1);
     expect(onChange).toHaveBeenLastCalledWith(B1);
 
     rerender(
@@ -117,7 +118,7 @@ describe('SpatialLocationPicker', () => {
       })
     );
     expect((getByLabelText('Floor') as HTMLSelectElement).disabled).toBe(false);
-    fireEvent.change(getByLabelText('Floor'), { target: { value: L03 } });
+    pickSelectOption(getByLabelText('Floor'), L03);
     expect(onChange).toHaveBeenLastCalledWith(L03);
 
     rerender(
@@ -127,7 +128,7 @@ describe('SpatialLocationPicker', () => {
         onChange,
       })
     );
-    fireEvent.change(getByLabelText('Zone'), { target: { value: Z1 } });
+    pickSelectOption(getByLabelText('Zone'), Z1);
     expect(onChange).toHaveBeenLastCalledWith(Z1);
   });
 
@@ -145,7 +146,7 @@ describe('SpatialLocationPicker', () => {
     expect((getByLabelText('Zone') as HTMLSelectElement).value).toBe(Z1);
     expect((getByLabelText('Element') as HTMLSelectElement).value).toBe(C4);
 
-    fireEvent.change(getByLabelText('Element'), { target: { value: '' } });
+    pickSelectOption(getByLabelText('Element'), '');
     expect(onChange).toHaveBeenLastCalledWith(Z1);
   });
 });
@@ -168,7 +169,9 @@ describe('SpatialLocationPicker ids', () => {
         })
       )
     );
-    const ids = [...container.querySelectorAll('select')].map((s) => s.id);
+    const ids = [...container.querySelectorAll('[role="combobox"]')].map(
+      (s) => s.id
+    );
     expect(ids).toHaveLength(8);
     expect(new Set(ids).size).toBe(8);
     // Each label still points at its own select.

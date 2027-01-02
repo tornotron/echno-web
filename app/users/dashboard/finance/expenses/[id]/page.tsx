@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enum-label';
 import { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useExpenseById, useDeleteExpense } from '@/hooks/expenses';
@@ -26,7 +27,6 @@ import {
   Hash,
   CheckCircle,
   AlertCircle,
-  Loader2,
   Trash2,
 } from 'lucide-react';
 import {
@@ -57,6 +57,7 @@ import {
 } from '@/types/finance/expense';
 import { Can } from '@/components/common/can';
 import { EXPENSE_EDIT_ACCESS } from '@/nav/access/roles';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 const getStatusColor = (status: ExpenseStatus) => {
   switch (status) {
@@ -133,12 +134,7 @@ export default function ExpenseDetailPage({ params }: ExpenseDetailPageProps) {
     }
   }
 
-  if (isLoading)
-    return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+  if (isLoading) return <PageSkeleton variant="detail" />;
   if (isError)
     return (
       <Empty variant="default">
@@ -271,7 +267,9 @@ export default function ExpenseDetailPage({ params }: ExpenseDetailPageProps) {
             {format(new Date(expense.expenseDate), 'dd MMM yyyy')}
           </DetailField>
           <DetailField label="Payment Method" icon={Hash}>
-            {expense.paymentMethod || 'Not specified'}
+            {expense.paymentMethod
+              ? enumLabel(expense.paymentMethod)
+              : 'Not specified'}
           </DetailField>
           {expense.billNumber && (
             <DetailField label="Bill Number" icon={Hash}>

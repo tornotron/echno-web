@@ -2,11 +2,11 @@
 
 import { useTasks } from '@tornotron/echno-core/task/hooks';
 import { useProjects } from '@tornotron/echno-core/project/hooks';
-import { Loader2 } from 'lucide-react';
 import { PageHeader } from '@/components/common/page-header';
 import { ActiveFilterChip } from '@/components/common';
 import { useEmployeeFilterFromParams } from '@/hooks/use-employee-filter';
 import { TasksList } from '@/features/tasks/components';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 export default function AllTasksPage() {
   const { data: allTasks = [], isLoading: isTasksLoading } = useTasks();
@@ -22,18 +22,15 @@ export default function AllTasksPage() {
     roles: {
       // A task has several assignees, so no single id answers this one.
       assignee: {
-        matches: (task, id) => task.assignees?.some((a) => a.id === id) ?? false,
+        matches: (task, id) =>
+          task.assignees?.some((a) => a.id === id) ?? false,
       },
       creator: (task) => task.creator?.id,
     },
   });
 
   if (isTasksLoading || isProjectsLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+    return <PageSkeleton variant="list" />;
   }
 
   return (

@@ -33,6 +33,7 @@ import {
 import { routes } from '@/nav';
 import { ComplianceGenerationPanel } from './compliance-generation-panel';
 import { GatedLink } from '@/components/common/can';
+import { EmptyState, ErrorState, ListSkeleton } from '@/components/common';
 
 interface ProjectComplianceTabProps {
   projectId: number;
@@ -43,6 +44,7 @@ export function ProjectComplianceTab({ projectId }: ProjectComplianceTabProps) {
     data: compliances = [],
     isLoading,
     isError,
+    refetch,
   } = useComplianceInspectionsByProject(projectId);
   const generation = useComplianceGeneration(projectId);
   const { allowed: canGenerate } = useCan(COMPLIANCE_GENERATE_ACCESS);
@@ -127,6 +129,7 @@ export function ProjectComplianceTab({ projectId }: ProjectComplianceTabProps) {
         isGenerating={isGenerating}
         onGenerate={handleGenerate}
         canGenerate={canGenerate}
+        onRetry={() => void refetch()}
       />
     </div>
   );
@@ -140,6 +143,7 @@ interface ComplianceBodyProps {
   isGenerating: boolean;
   onGenerate: () => void;
   canGenerate: boolean;
+  onRetry: () => void;
 }
 
 function ComplianceBody({
@@ -150,23 +154,20 @@ function ComplianceBody({
   isGenerating,
   onGenerate,
   canGenerate,
+  onRetry,
 }: ComplianceBodyProps) {
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
+      <Card className="py-0">
+        <ListSkeleton label="Loading compliances" />
+      </Card>
     );
   }
 
   if (isError) {
     return (
-      <Card>
-        <CardContent className="py-12 text-center">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Could not load compliances. Please try again.
-          </p>
-        </CardContent>
+      <Card className="py-0">
+        <ErrorState title="Could not load compliances" onRetry={onRetry} />
       </Card>
     );
   }
@@ -193,33 +194,33 @@ function ComplianceBody({
   }
 
   return (
-    <Card>
-      <CardContent className="py-12 text-center">
-        <ShieldCheck className="mx-auto mb-4 h-12 w-12 text-zinc-400" />
-        <h3 className="mb-2 text-lg font-medium text-zinc-900 dark:text-zinc-100">
-          No compliance analysis yet
-        </h3>
-        <p className="mb-4 text-zinc-600 dark:text-zinc-400">
-          {canGenerate
-            ? 'Generate to analyse required compliances.'
-            : 'Nothing has been generated for this project yet.'}
-        </p>
-        {canGenerate && (
-          <Button onClick={onGenerate} disabled={isGenerating}>
-            {isGenerating ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Analysing...
-              </>
-            ) : (
-              <>
-                <Sparkles className="mr-2 h-4 w-4" />
-                Generate compliance
-              </>
-            )}
-          </Button>
-        )}
-      </CardContent>
+    <Card className="py-0">
+      <EmptyState
+        icon={ShieldCheck}
+        title="No compliance analysis yet"
+        description={
+          canGenerate
+            ? 'Generate it to list the approvals and statutory compliances this project needs, by construction phase.'
+            : 'Nothing has been generated for this project yet.'
+        }
+        action={
+          canGenerate && (
+            <Button onClick={onGenerate} disabled={isGenerating}>
+              {isGenerating ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Analysing...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  Generate compliance
+                </>
+              )}
+            </Button>
+          )
+        }
+      />
     </Card>
   );
 }

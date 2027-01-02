@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/shadcn/card';
-import { MapPin, Loader2, Save } from 'lucide-react';
+import { Loader2, Save } from 'lucide-react';
 import { PageHeader, AccessGate } from '@/components/common';
 import { Button } from '@/components/shadcn/button';
 import { getErrorMessage, getErrorTitle } from '@tornotron/echno-core';
@@ -43,13 +43,12 @@ function NewLocationPageContent() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <PageHeader
         sticky
         title="Add New Location"
         description="Create a new storage or operational location"
-        avatar={<MapPin className="h-6 w-6" />}
         actions={
           <>
             <Button

@@ -41,6 +41,7 @@ import { formatInr, formatPercent } from '../lib/format';
 import { BillStatusChip, ModelChip } from './chips';
 import { NewBillDialog } from './NewBillDialog';
 import { useBillingPermissions } from './use-billing-permissions';
+import { Pagination } from '@/components/common/pagination';
 
 const PAGE_SIZE = 20;
 
@@ -132,27 +133,12 @@ export function ContractsTable({ projectId }: { projectId: number }) {
             </Table>
           )}
           {totalPages > 1 && (
-            <div className="mt-3 flex items-center justify-end gap-2 text-sm">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page === 0}
-                onClick={() => setPage(page - 1)}
-              >
-                Previous
-              </Button>
-              <span>
-                Page {page + 1} of {totalPages}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page + 1 >= totalPages}
-                onClick={() => setPage(page + 1)}
-              >
-                Next
-              </Button>
-            </div>
+            <Pagination
+              className="flex-wrap gap-3 px-0 pb-0"
+              currentPage={page + 1}
+              totalPages={totalPages}
+              onPageChange={(next) => setPage(next - 1)}
+            />
           )}
         </CardContent>
       </Card>

@@ -234,7 +234,7 @@ export function IndentItemsCard({ indentId, items }: IndentItemsCardProps) {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Card>
+      <Card className="pb-0">
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
@@ -304,6 +304,7 @@ export function IndentItemsCard({ indentId, items }: IndentItemsCardProps) {
                     </TableCell>
                     <TableCell>
                       <Input
+                        aria-label="Requested quantity"
                         type="number"
                         min="1"
                         className="w-24"
@@ -319,6 +320,7 @@ export function IndentItemsCard({ indentId, items }: IndentItemsCardProps) {
                     </TableCell>
                     <TableCell>
                       <Input
+                        aria-label="Additional specifications"
                         className="w-36"
                         value={editItemRow.additionalSpecifications}
                         onChange={(e) =>
@@ -332,6 +334,7 @@ export function IndentItemsCard({ indentId, items }: IndentItemsCardProps) {
                     </TableCell>
                     <TableCell>
                       <Input
+                        aria-label="Remarks"
                         className="w-36"
                         value={editItemRow.remarks}
                         onChange={(e) =>
@@ -464,6 +467,7 @@ export function IndentItemsCard({ indentId, items }: IndentItemsCardProps) {
                   </TableCell>
                   <TableCell>
                     <Input
+                      aria-label="Requested quantity"
                       type="number"
                       min="1"
                       className="w-24"
@@ -479,6 +483,7 @@ export function IndentItemsCard({ indentId, items }: IndentItemsCardProps) {
                   </TableCell>
                   <TableCell>
                     <Input
+                      aria-label="Additional specifications"
                       className="w-36"
                       value={newItemRow.additionalSpecifications}
                       onChange={(e) =>
@@ -492,6 +497,7 @@ export function IndentItemsCard({ indentId, items }: IndentItemsCardProps) {
                   </TableCell>
                   <TableCell>
                     <Input
+                      aria-label="Remarks"
                       className="w-36"
                       value={newItemRow.remarks}
                       onChange={(e) =>
@@ -507,6 +513,7 @@ export function IndentItemsCard({ indentId, items }: IndentItemsCardProps) {
                   <TableCell className="pr-6">
                     <div className="flex gap-1">
                       <Button
+                        aria-label="Save item"
                         size="sm"
                         variant="ghost"
                         className="h-8 w-8 p-0 text-green-600 hover:text-green-700"
@@ -515,6 +522,7 @@ export function IndentItemsCard({ indentId, items }: IndentItemsCardProps) {
                         <Check className="h-4 w-4" />
                       </Button>
                       <Button
+                        aria-label="Cancel"
                         size="sm"
                         variant="ghost"
                         className="h-8 w-8 p-0"

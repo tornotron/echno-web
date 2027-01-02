@@ -55,7 +55,7 @@ export function OrganizationOverviewTab({
         </DetailFieldGrid>
       </DetailSummary>
 
-      <StatTileGrid className="xl:grid-cols-4">
+      <StatTileGrid>
         <StatTile
           label="Employees"
           icon={Users}

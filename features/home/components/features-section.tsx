@@ -177,7 +177,7 @@ export function FeaturesSection() {
                   <br />
                   Total Command.
                 </h2>
-                <span className="mb-1 shrink-0 font-mono text-sm text-zinc-400 dark:text-zinc-600">
+                <span className="dark:text-muted-foreground mb-1 shrink-0 font-mono text-sm text-zinc-400">
                   <span style={{ color: step.accent }}>{step.num}</span>
                   {' / '}
                   {String(STEPS.length).padStart(2, '0')}

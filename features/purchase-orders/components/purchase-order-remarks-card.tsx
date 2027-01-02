@@ -98,6 +98,7 @@ export function PORemarksCard({ po }: PORemarksCardProps) {
             {isEditing ? (
               <div className="flex gap-1">
                 <Button
+                  aria-label="Save"
                   variant="ghost"
                   size="sm"
                   className="h-7 w-7 p-0 text-green-600 hover:text-green-700"
@@ -111,6 +112,7 @@ export function PORemarksCard({ po }: PORemarksCardProps) {
                   )}
                 </Button>
                 <Button
+                  aria-label="Cancel"
                   variant="ghost"
                   size="sm"
                   className="h-7 w-7 p-0"
@@ -121,6 +123,7 @@ export function PORemarksCard({ po }: PORemarksCardProps) {
               </div>
             ) : (
               <Button
+                aria-label="Edit"
                 variant="ghost"
                 size="sm"
                 className="h-7 w-7 p-0"
@@ -134,6 +137,7 @@ export function PORemarksCard({ po }: PORemarksCardProps) {
         <CardContent>
           {isEditing ? (
             <Textarea
+              aria-label="Remarks"
               value={remarksText}
               onChange={(e) => setRemarksText(e.target.value)}
               placeholder="Add remarks..."

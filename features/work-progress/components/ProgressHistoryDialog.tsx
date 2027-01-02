@@ -74,7 +74,7 @@ function HistoryItem({ record }: { record: ProgressInspection }) {
   const late = delayLabel(record.delayDays);
   return (
     <li
-      className="space-y-2 rounded-md border p-3 text-sm"
+      className="space-y-2 rounded-lg border p-3 text-sm"
       data-testid="progress-record"
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -89,7 +89,7 @@ function HistoryItem({ record }: { record: ProgressInspection }) {
           </Badge>
         )}
       </div>
-      <dl className="text-muted-foreground grid gap-x-4 gap-y-1 sm:grid-cols-2">
+      <dl className="text-muted-foreground grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
         {record.actualStartDate && (
           <div>
             <dt className="inline">Started: </dt>
@@ -150,7 +150,7 @@ function RecordEvidence({ id }: { id: string }) {
           href={file.file}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-1 rounded-md border px-2 py-1 text-xs"
+          className="flex items-center gap-1 rounded-lg border px-2 py-1 text-xs"
         >
           <FileText className="size-3.5" />
           {file.fileName}

@@ -2,7 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import type { KeyboardEvent } from 'react';
 import {
   blockNonNumericKeys,
+  cleanPastedNumber,
   numberFieldDisplay,
+  stepNumber,
   stripLeadingZeros,
 } from './number-input-utils';
 
@@ -87,5 +89,41 @@ describe('numberFieldDisplay', () => {
     expect(numberFieldDisplay(40, '12')).toBe('40');
     expect(numberFieldDisplay(7, '')).toBe('7');
     expect(numberFieldDisplay(0, undefined)).toBe('0');
+  });
+});
+
+describe('stepNumber', () => {
+  test('rounds to the decimals in play', () => {
+    expect(stepNumber('0.2', 1, { step: 0.1 })).toBe('0.3');
+    expect(stepNumber('1.25', 1, { step: '0.5' })).toBe('1.75');
+  });
+
+  test('an empty field starts from 0 inside the bounds', () => {
+    expect(stepNumber('', 1, {})).toBe('1');
+    expect(stepNumber('', 1, { min: 50 })).toBe('50');
+    expect(stepNumber('', -1, { min: 0 })).toBe('0');
+  });
+
+  test('step="any" moves by one', () => {
+    expect(stepNumber('19.076', 1, { step: 'any' })).toBe('20.076');
+  });
+
+  test('a value past a bound is not pulled the other way', () => {
+    expect(stepNumber('120', 1, { max: 100 })).toBe('120');
+    expect(stepNumber('120', -1, { max: 100 })).toBe('100');
+  });
+});
+
+describe('cleanPastedNumber', () => {
+  test('reads grouped amounts and units', () => {
+    expect(cleanPastedNumber('₹1,23,456.50')).toBe('123456.50');
+    expect(cleanPastedNumber('Rs. 500')).toBe('500');
+    expect(cleanPastedNumber(' 18 %')).toBe('18');
+  });
+
+  test('a sign needs a signed field, and words are refused', () => {
+    expect(cleanPastedNumber('-5')).toBeUndefined();
+    expect(cleanPastedNumber('-5', true)).toBe('-5');
+    expect(cleanPastedNumber('12 bags')).toBeUndefined();
   });
 });

@@ -29,7 +29,7 @@ export function BulkInvitationResultSummary({
         . Each person who was sent an invitation joins when they accept the
         link; follow them on the Invitations page.
       </p>
-      <div className="max-h-[50vh] overflow-auto rounded-md border">
+      <div className="max-h-[50vh] overflow-auto rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow>

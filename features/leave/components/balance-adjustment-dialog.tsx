@@ -137,6 +137,7 @@ export function BalanceAdjustmentDialog({
             <Input
               id="days"
               type="number"
+              allowSigned
               step="0.5"
               placeholder="e.g. 2 for credit, -1 for debit"
               value={days}

@@ -206,7 +206,7 @@ export function AddObservationDialog({
                 maxLength={4000}
               />
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label htmlFor="observation-category">Category</Label>
                 <Input
@@ -219,7 +219,7 @@ export function AddObservationDialog({
               <div className="space-y-1">
                 <Label htmlFor="observation-severity">Suggested severity</Label>
                 <Select value={severity} onValueChange={setSeverity}>
-                  <SelectTrigger id="observation-severity">
+                  <SelectTrigger id="observation-severity" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

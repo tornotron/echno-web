@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enum-label';
 import { use, useState } from 'react';
 import { useVendors } from '@tornotron/echno-core/vendor/hooks';
 import { useInvoiceById } from '@/hooks/invoices';
@@ -70,6 +71,7 @@ import {
   FINANCE_EDIT_ACCESS,
 } from '@/nav/access/roles';
 import { Can } from '@/components/common/can';
+import { PageSkeleton } from '@/components/common/page-skeleton';
 
 interface InvoiceDetailPageProps {
   params: Promise<{
@@ -112,12 +114,7 @@ function InvoiceDetailPageContent({ params }: InvoiceDetailPageProps) {
     return vendor?.name || `Vendor #${vendorId}`;
   };
 
-  if (isLoading)
-    return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-      </div>
-    );
+  if (isLoading) return <PageSkeleton variant="detail" />;
   if (isError)
     return (
       <Empty variant="default">
@@ -289,7 +286,7 @@ function InvoiceDetailPageContent({ params }: InvoiceDetailPageProps) {
             ₹{invoice.taxAmount.toLocaleString('en-IN')}
           </DetailField>
           <DetailField label="Payment Method">
-            {invoice.paymentMethod || '—'}
+            {invoice.paymentMethod ? enumLabel(invoice.paymentMethod) : '—'}
           </DetailField>
           <DetailField label="Payment Date">
             {formatDate(invoice.paymentDate)}
@@ -435,7 +432,7 @@ function InvoiceDetailPageContent({ params }: InvoiceDetailPageProps) {
         </div>
       </DetailSummary>
 
-      <StatTileGrid className="xl:grid-cols-5">
+      <StatTileGrid>
         <StatTile
           label="Total Amount"
           icon={DollarSign}

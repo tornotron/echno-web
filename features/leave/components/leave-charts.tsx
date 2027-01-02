@@ -1,19 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import {
-  LineChart,
-  Line,
-  RadialBarChart,
-  RadialBar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  RadarChart,
-  Radar,
-  PolarGrid,
-  PolarAngleAxis,
-} from 'recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid } from 'recharts';
 import {
   ChartCard,
   ChartTooltip,
@@ -23,7 +11,7 @@ import {
   CHART_PALETTE,
   type ChartConfig,
 } from '@/components/shadcn/chart';
-import { TreeMap } from '@/components/shadcn/tree-map';
+import { MeterList, countRows } from '@/components/shared/meter-list';
 import { LeaveRequest, LeaveStatus } from '@tornotron/echno-core/leave/types';
 import { leaveStatusLabel } from '@/features/leave/lib/leave-status-label';
 import {
@@ -47,12 +35,12 @@ interface LeaveChartsProps {
 // ─── Status colours + static ChartConfig ─────────────────────────────────────
 
 const STATUS_COLORS: Record<string, string> = {
-  [LeaveStatus.APPROVED]: '#10b981',
-  [LeaveStatus.PENDING_APPROVAL]: '#f59e0b',
-  [LeaveStatus.REJECTED]: '#ef4444',
-  [LeaveStatus.CANCELLED]: '#f97316',
-  [LeaveStatus.WITHDRAWN]: '#71717a',
-  [LeaveStatus.DRAFT]: '#a1a1aa',
+  [LeaveStatus.APPROVED]: 'var(--chart-positive)',
+  [LeaveStatus.PENDING_APPROVAL]: 'var(--chart-caution)',
+  [LeaveStatus.REJECTED]: 'var(--chart-negative)',
+  [LeaveStatus.CANCELLED]: 'var(--chart-2)',
+  [LeaveStatus.WITHDRAWN]: 'var(--chart-neutral)',
+  [LeaveStatus.DRAFT]: 'var(--chart-neutral-soft)',
 };
 
 /**
@@ -67,10 +55,6 @@ const LEAVE_STATUS_CONFIG: ChartConfig = Object.fromEntries(
 );
 
 /** Approval pipeline — each stage is a data point on the x-axis. */
-const PIPELINE_CONFIG: ChartConfig = {
-  value: { label: 'Requests', color: '#6366f1' },
-};
-
 // ─── Period selector ──────────────────────────────────────────────────────────
 
 type Period = 'month' | 'year';
@@ -255,21 +239,6 @@ export function LeaveCharts({ requests }: LeaveChartsProps) {
   );
 
   // Dynamic configs for charts with data-driven series
-  const radialConfig = useMemo<ChartConfig>(
-    () =>
-      Object.fromEntries(
-        radialData.map((d) => [d.name, { label: d.name, color: d.fill }])
-      ),
-    [radialData]
-  );
-  const deptConfig = useMemo<ChartConfig>(
-    () =>
-      Object.fromEntries(
-        deptBreakdown.map((d) => [d.name, { label: d.name, color: d.fill }])
-      ),
-    [deptBreakdown]
-  );
-
   const trendHeaderAction = (
     <div className="flex shrink-0 items-center gap-2">
       {trendPeriod === 'month' ? (
@@ -277,7 +246,7 @@ export function LeaveCharts({ requests }: LeaveChartsProps) {
           value={String(trendMonth)}
           onValueChange={(v) => setTrendMonth(Number(v))}
         >
-          <SelectTrigger className="h-7 w-28 text-xs">
+          <SelectTrigger size="sm" className="w-28">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -297,7 +266,7 @@ export function LeaveCharts({ requests }: LeaveChartsProps) {
           value={String(trendYear)}
           onValueChange={(v) => setTrendYear(Number(v))}
         >
-          <SelectTrigger className="h-7 w-20 text-xs">
+          <SelectTrigger size="sm" className="w-20">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -309,7 +278,7 @@ export function LeaveCharts({ requests }: LeaveChartsProps) {
           </SelectContent>
         </Select>
       )}
-      <div className="flex shrink-0 overflow-hidden rounded-md border">
+      <div className="flex shrink-0 overflow-hidden rounded-lg border">
         {PERIODS.map((p) => (
           <Button
             key={p.value}
@@ -376,84 +345,26 @@ export function LeaveCharts({ requests }: LeaveChartsProps) {
           </LineChart>
         </ChartCard>
 
-        <ChartCard
-          title="Approval Pipeline"
-          description="Request volume at each stage of the approval flow"
-          config={PIPELINE_CONFIG}
-          isEmpty={approvalFunnel.length === 0}
-        >
-          <RadarChart
-            data={approvalFunnel}
-            margin={{
-              top: 10,
-              right: 10,
-              bottom: 10,
-              left: 10,
-            }}
-          >
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent indicator="line" />}
-            />
-            <PolarAngleAxis
-              dataKey="name"
-              tick={{ fontSize: 12, fontWeight: 500 }}
-            />
-            <PolarGrid />
-            <Radar
-              dataKey="value"
-              fill="var(--color-value)"
-              fillOpacity={0.6}
-            />
-          </RadarChart>
-        </ChartCard>
+        <MeterList
+          title="Approval pipeline"
+          description="Requests at each stage"
+          rows={countRows(approvalFunnel)}
+        />
       </div>
 
       {/* Row 2 — Radial bar (1/3) + Treemap (2/3)  [inverted asymmetry from row 1] */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <ChartCard
-          title="Leave Types"
-          description="Request count by leave category"
-          config={radialConfig}
-          isEmpty={radialData.length === 0}
-        >
-          <RadialBarChart
-            cx="50%"
-            cy="50%"
-            innerRadius="15%"
-            outerRadius="85%"
-            data={radialData}
-            startAngle={90}
-            endAngle={-270}
-            barSize={14}
-          >
-            <RadialBar
-              dataKey="value"
-              background={{ fill: 'var(--muted)' }}
-              cornerRadius={4}
-              label={{
-                position: 'insideStart',
-                fill: '#fff',
-                fontSize: 9,
-                fontWeight: 600,
-              }}
-            />
-            <ChartLegend
-              content={<ChartLegendContent />}
-              wrapperStyle={{ fontSize: 10, paddingTop: 4 }}
-            />
-            <ChartTooltip content={<ChartTooltipContent hideLabel />} />
-          </RadialBarChart>
-        </ChartCard>
+        <MeterList
+          title="Leave types"
+          description="Requests by type"
+          rows={countRows(radialData)}
+        />
 
-        <TreeMap
-          title="Department Leave Map"
-          description="Leave request volume across departments — area proportional to count"
-          config={deptConfig}
-          data={deptBreakdown}
+        <MeterList
+          title="Leave by department"
+          description="Requests from each department"
+          rows={countRows(deptBreakdown)}
           className="lg:col-span-2"
-          isEmpty={deptBreakdown.length === 0}
-          chartClassName="px-1"
         />
       </div>
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/common/page-header';
 import { PageSkeleton } from '@/components/common/page-skeleton';
 import { useAuthSession } from '@/lib/auth/client';
 import { useRouter } from 'next/navigation';
@@ -14,7 +15,7 @@ export default function DashboardPage() {
   const loginToastShown = useRef(false);
   const { data: user } = useUser();
   const displayName =
-    user?.name?.split(' ')[0] ?? session?.user?.name?.split(' ')[0] ?? 'there';
+    user?.name?.split(' ')[0] ?? session?.user?.name?.split(' ')[0];
 
   useEffect(() => {
     if (status === 'unauthenticated') {
@@ -60,23 +61,15 @@ export default function DashboardPage() {
     return null;
   }
 
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
+
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Welcome Banner */}
-      <div>
-        <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-          Good{' '}
-          {new Date().getHours() < 12
-            ? 'morning'
-            : new Date().getHours() < 17
-              ? 'afternoon'
-              : 'evening'}
-          , {displayName}
-        </h1>
-        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-          Here&apos;s what&apos;s happening on site today.
-        </p>
-      </div>
+      <PageHeader
+        title={`Good ${greeting}${displayName ? `, ${displayName}` : ''}`}
+        description="Your projects, tasks and team at a glance."
+      />
 
       <HomeDashboard />
     </div>

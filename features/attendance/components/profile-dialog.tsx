@@ -124,7 +124,7 @@ export function ProfileDialog({
                   }))
                 }
               >
-                <SelectTrigger id="project-select">
+                <SelectTrigger id="project-select" className="w-full">
                   <SelectValue placeholder="Select a project (optional)" />
                 </SelectTrigger>
                 <SelectContent>
@@ -154,7 +154,7 @@ export function ProfileDialog({
                   }))
                 }
               >
-                <SelectTrigger id="default-shift">
+                <SelectTrigger id="default-shift" className="w-full">
                   <SelectValue placeholder="Select a shift template" />
                 </SelectTrigger>
                 <SelectContent>

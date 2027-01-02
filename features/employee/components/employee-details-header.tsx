@@ -59,15 +59,13 @@ export function EmployeeDetailsHeader({
   const { data: me } = useCurrentUserEmployee();
 
   return (
-    <div className="mb-6 rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="page-panel p-5">
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="flex items-start space-x-4">
           <EmployeeAvatar employee={employee} size="lg" />
           <div>
             <div className="mb-2 flex items-center space-x-3">
-              <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-                {employee.name}
-              </h1>
+              <h1 className="page-title">{employee.name}</h1>
               <Badge className={getStatusColor(employee.status)}>
                 {getStatusLabel(employee.status)}
               </Badge>

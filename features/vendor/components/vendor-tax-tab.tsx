@@ -178,6 +178,7 @@ export function VendorTaxTab({ vendorId }: VendorTaxTabProps) {
                   <div className="flex items-center gap-1">
                     {canEdit && (
                       <Button
+                        aria-label="Edit"
                         size="sm"
                         variant="ghost"
                         onClick={() => openEdit(t)}
@@ -187,6 +188,7 @@ export function VendorTaxTab({ vendorId }: VendorTaxTabProps) {
                     )}
                     {canDelete && (
                       <Button
+                        aria-label="Delete"
                         size="sm"
                         variant="ghost"
                         className="text-red-500 hover:text-red-600"
@@ -233,6 +235,7 @@ export function VendorTaxTab({ vendorId }: VendorTaxTabProps) {
             <div>
               <Label>Number / Value</Label>
               <Input
+                aria-label="Number / Value"
                 value={form.value}
                 onChange={(e) =>
                   setForm((p) => ({ ...p, value: e.target.value }))

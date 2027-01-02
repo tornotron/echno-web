@@ -56,7 +56,7 @@ export function OrganizationHierarchyTab({
                 key={dept}
                 type="button"
                 onClick={() => onSelectDepartment(dept)}
-                className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${
+                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors ${
                   isActive
                     ? 'bg-white font-medium text-zinc-900 shadow-sm dark:bg-zinc-800 dark:text-zinc-100'
                     : 'text-zinc-600 hover:bg-white/60 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-100'
@@ -99,7 +99,7 @@ export function OrganizationHierarchyTab({
               </div>
             ) : (
               <div className="py-12 text-center">
-                <Users className="mx-auto mb-3 h-10 w-10 text-zinc-300 dark:text-zinc-600" />
+                <Users className="dark:text-muted-foreground mx-auto mb-3 h-10 w-10 text-zinc-300" />
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">
                   No employees in this department
                 </p>
