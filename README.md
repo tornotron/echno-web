@@ -2,7 +2,7 @@
 
 <div align="center">
   <img src="public/echno-logo.svg" alt="Echno" width="240">
-  
+
   <h3>The Primary Web Client for the Echno Construction Platform</h3>
   <p>An open source construction-management web application built with Next.js 16</p>
 
@@ -43,6 +43,8 @@
 A separate, older Flutter mobile app (`echno`, formerly `echno_attendance`) exists and is attendance-focused. It is legacy and is not required to run or use this web client.
 
 For how to _use_ the product rather than how to build it, see the [Echno user guide](docs/user-guide/README.md).
+
+The sign-in pages, account console and emails are Keycloak's, in our own theme. See [the Keycloak theme](docs/keycloak-theme.md).
 
 ### Key Highlights
 
