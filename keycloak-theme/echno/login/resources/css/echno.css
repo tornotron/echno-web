@@ -1184,6 +1184,110 @@ input.ec-tile-input {
   }
 }
 
+/*
+ * Desktop: the welcome page's artwork on one half, the form on the other. The
+ * artwork stays put while a long form scrolls. Smaller screens show the form
+ * alone, as the welcome page does.
+ */
+@media (min-width: 64rem) {
+  .ec-frame {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  #kc-header {
+    position: relative;
+    z-index: 1;
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  .ec-card {
+    grid-column: 2;
+    align-self: center;
+    margin-block: 0;
+    padding: 2.5rem 1.5rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .ec-title {
+    font-size: 2.25rem;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .ec-card-header {
+    margin-bottom: 1.75rem;
+  }
+
+  .dark
+    .ec-card
+    :is(input:not([type='submit'], [type='button']), select, textarea):not(
+      :checked,
+      [readonly]
+    ) {
+    background-color: var(--card);
+  }
+
+  .ec-page::before,
+  .ec-page::after,
+  .ec-frame::before,
+  .ec-frame::after {
+    --art-x: 25vw;
+    --art-y: calc(50vh + 2.125rem);
+    position: fixed;
+    top: var(--art-y);
+    inset-inline-start: var(--art-x);
+    content: '';
+  }
+
+  .ec-page::before {
+    width: 50vw;
+    background: var(--deep);
+    inset-block: 0;
+    inset-inline-start: 0;
+  }
+
+  /* The blue square. Its first shadow is the orange one. */
+  .ec-frame::before {
+    width: 14rem;
+    height: 14rem;
+    margin-top: -4rem;
+    border-radius: 1.5rem;
+    background: var(--action-600);
+    box-shadow:
+      10rem -6rem 0 var(--signal),
+      var(--elevation-float);
+    margin-inline-start: -12rem;
+  }
+
+  [dir='rtl'] .ec-frame::before {
+    margin-inline-start: -2rem;
+  }
+
+  .ec-frame::after {
+    width: 12rem;
+    height: 12rem;
+    margin-top: -6rem;
+    border-radius: 1.5rem;
+    background: var(--deep-raised);
+    box-shadow: var(--elevation-float);
+    margin-inline-start: -6rem;
+  }
+
+  .ec-page::after {
+    width: 6rem;
+    height: 6rem;
+    margin-top: -3rem;
+    background: url('../img/echno-mark.svg') center / contain no-repeat;
+    filter: invert(1);
+    margin-inline-start: -3rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
