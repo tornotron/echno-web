@@ -63,7 +63,11 @@ describe('OrgGuard error notice', () => {
     fireEvent.click(view.getByText('Sign in'));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(signInCalls).toEqual([
-      ['keycloak', { redirectTo: '/users/dashboard/workforce/employees' }],
+      [
+        'keycloak',
+        { redirectTo: '/users/dashboard/workforce/employees' },
+        { echno_palette: 'blueprint', echno_mode: 'system' },
+      ],
     ]);
   });
 
