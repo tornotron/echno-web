@@ -1,0 +1,25 @@
+# A throwaway Keycloak for working on the theme, with a mail catcher. It shares
+# nothing with the backend's development stack. See docs/keycloak-theme.md.
+name: echno-keycloak-theme
+
+services:
+  keycloak:
+    # Keep to the version the deployments run.
+    image: quay.io/keycloak/keycloak:26.0.7
+    # start-dev turns theme caching off, so an edit shows on reload.
+    command: ['start-dev', '--import-realm']
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${THEME_ADMIN_PASSWORD:?Set THEME_ADMIN_PASSWORD to any value}
+      # Off by default in Keycloak, on here so their pages can be looked at.
+      KC_FEATURES: recovery-codes,passkeys,update-email
+    ports:
+      - '127.0.0.1:${THEME_KEYCLOAK_PORT:-8480}:8080'
+    volumes:
+      - ./echno:/opt/keycloak/themes/echno:ro
+      - ./dev:/opt/keycloak/data/import:ro
+
+  mail:
+    image: axllent/mailpit:v1.21.8
+    ports:
+      - '127.0.0.1:${THEME_MAIL_PORT:-8426}:8025'

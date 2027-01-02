@@ -13,6 +13,7 @@
     "prepare": "husky",
     "routes:generate": "node --experimental-strip-types scripts/generate-routes.ts",
     "routes:watch": "node --experimental-strip-types scripts/watch-routes.ts",
+    "keycloak:sync": "bun scripts/sync-keycloak-theme.ts",
     "seed": "bun scripts/seed-sample-data.ts",
     "scaffold:feature": "bun scripts/scaffold-feature.ts"
   },
